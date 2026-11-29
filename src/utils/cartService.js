@@ -4,6 +4,8 @@
  * Handles cart persistence, item comparison, quantity aggregation, and reactive updates.
  */
 
+import { getActiveTranslations } from "./LanguageLoader.jsx";
+
 const CART_STORAGE_KEY = "cart";
 
 /**
@@ -115,6 +117,7 @@ const mergeDuplicateCartItems = (cart = []) => {
  * Otherwise, creates a new cart entry with unique cartItemId.
  */
 export const addItemToCart = (item, options = {}) => {
+  const translations = options.translations || getActiveTranslations();
   try {
     const {
       addons = [],
@@ -160,7 +163,7 @@ export const addItemToCart = (item, options = {}) => {
       resultingCartItem = {
         cartItemId: generateCartItemId(),
         itemId: item.itemid || item.id || item.itemId || item.dealsbundlesid,
-        name: item.itemname || item.name || item.title || item.dealsbundlesname || "Delicious Item",
+        name: item.itemname || item.name || item.title || item.dealsbundlesname || translations.deliciousitem,
         price: Number(item.price || 0),
         rawPrice: item.rawPrice ?? item.price ?? 0,
         taxes: item.taxes || [],
@@ -216,8 +219,8 @@ export const addItemToCart = (item, options = {}) => {
 
       // Show user feedback toast/snackbar
       if (typeof showToast === "function") {
-        const itemName = item.itemname || item.name || item.title || item.dealsbundlesname || "Item";
-        showToast(`${itemName} added to cart!`, "success", 3000);
+        const itemName = item.itemname || item.name || item.title || item.dealsbundlesname || translations.item;
+        showToast(`${itemName} ${translations.addedtocart}`, "success", 3000);
       }
 
       return { success: true, cart: newCart, cartItem: resultingCartItem };
@@ -227,7 +230,7 @@ export const addItemToCart = (item, options = {}) => {
   } catch (error) {
     console.error("Error adding item to cart:", error);
     if (typeof options.showToast === "function") {
-      options.showToast("Failed to add item to cart", "error", 3000);
+      options.showToast(translations.failedtoadditemtocart, "error", 3000);
     }
     return { success: false, error };
   }

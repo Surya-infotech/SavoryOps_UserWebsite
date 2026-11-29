@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "پرداخت آنلاین در حال حاضر برای این شعبه در دسترس نیست.",
   "cardsupinetbanking": "UPI، کارت‌ها و بانکداری اینترنتی",
   "cardswallets": "کارت‌ها و کیف پول‌های دیجیتال",
-  "paypalandcards": "حساب PayPal و کارت‌ها"
+  "paypalandcards": "حساب PayPal و کارت‌ها",
+  "deliciousitem": "غذای خوشمزه",
+  "addedtocart": "به سبد خرید اضافه شد!",
+  "failedtoadditemtocart": "افزودن محصول به سبد خرید ناموفق بود",
+  "youareconnectedtotable": "شما به میز متصل هستید",
+  "browsemenuplaceorders": "منو را مرور کرده و مستقیماً از میز خود سفارش دهید.",
+  "orderplacedshort": "ثبت شد",
+  "orderreceivedpreparing": "سفارش شما دریافت شد و در حال آماده‌سازی با مواد تازه است.",
+  "savoryopsupdate": "به‌روزرسانی SavoryOps"
 }

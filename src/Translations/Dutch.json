@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "Online betalen is momenteel niet beschikbaar voor deze vestiging.",
   "cardsupinetbanking": "UPI, kaarten & internetbankieren",
   "cardswallets": "Kaarten & digitale wallets",
-  "paypalandcards": "PayPal-account & kaarten"
+  "paypalandcards": "PayPal-account & kaarten",
+  "deliciousitem": "Heerlijk gerecht",
+  "addedtocart": "toegevoegd aan winkelwagen!",
+  "failedtoadditemtocart": "Toevoegen aan winkelwagen mislukt",
+  "youareconnectedtotable": "U bent verbonden met tafel",
+  "browsemenuplaceorders": "Bekijk het menu en plaats bestellingen direct vanaf uw tafel.",
+  "orderplacedshort": "Geplaatst",
+  "orderreceivedpreparing": "Uw bestelling is ontvangen en wordt bereid met verse ingrediënten.",
+  "savoryopsupdate": "SavoryOps-update"
 }

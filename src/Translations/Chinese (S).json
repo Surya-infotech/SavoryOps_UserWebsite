@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "该门店暂不支持在线支付。",
   "cardsupinetbanking": "UPI、银行卡和网银",
   "cardswallets": "银行卡和数字钱包",
-  "paypalandcards": "PayPal 账户和银行卡"
+  "paypalandcards": "PayPal 账户和银行卡",
+  "deliciousitem": "美味餐品",
+  "addedtocart": "已加入购物车！",
+  "failedtoadditemtocart": "添加商品到购物车失败",
+  "youareconnectedtotable": "您已连接到餐桌",
+  "browsemenuplaceorders": "浏览菜单并直接从您的餐桌下单。",
+  "orderplacedshort": "已下单",
+  "orderreceivedpreparing": "您的订单已收到，正在使用新鲜食材精心制作。",
+  "savoryopsupdate": "SavoryOps 更新"
 }

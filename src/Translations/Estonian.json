@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "Veebimakse pole selles poes praegu saadaval.",
   "cardsupinetbanking": "UPI, kaardid ja internetipank",
   "cardswallets": "Kaardid ja digirahakotid",
-  "paypalandcards": "PayPal konto ja kaardid"
+  "paypalandcards": "PayPal konto ja kaardid",
+  "deliciousitem": "Maitsev roog",
+  "addedtocart": "lisatud ostukorvi!",
+  "failedtoadditemtocart": "Toote lisamine ostukorvi ebaõnnestus",
+  "youareconnectedtotable": "Olete ühendatud lauaga",
+  "browsemenuplaceorders": "Sirvige menüüd ja esitage tellimusi otse oma lauast.",
+  "orderplacedshort": "Esitatud",
+  "orderreceivedpreparing": "Teie tellimus on vastu võetud ja seda valmistatakse värsketest koostisosadest.",
+  "savoryopsupdate": "SavoryOps uuendus"
 }

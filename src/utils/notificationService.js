@@ -1,5 +1,6 @@
 import { getWebsiteSubdomain } from "../Pages/Partials/UnderMaintenance.jsx";
 import HandleUnauthorized from "./HandleUnauthorized.jsx";
+import { getActiveTranslations } from "./LanguageLoader.jsx";
 
 /**
  * Centralized Notification Service for SavoryOps User Website
@@ -511,9 +512,10 @@ if (typeof window !== "undefined") {
   window.addEventListener("tableChange", (event) => {
     const tableNo = event?.detail?.tableNo || event?.detail?.tableno;
     if (tableNo) {
+      const translations = getActiveTranslations();
       addNotification({
-        title: `Connected to Table ${tableNo}`,
-        message: `You are connected to Table ${tableNo}. Browse the menu and place orders directly from your table.`,
+        title: `${translations.connectedtotable} ${tableNo}`,
+        message: `${translations.youareconnectedtotable} ${tableNo}. ${translations.browsemenuplaceorders}`,
         type: "table",
         url: "/cart",
       });
@@ -524,9 +526,10 @@ if (typeof window !== "undefined") {
     const orderNo = event?.detail?.orderNo || event?.detail?.orderno;
     const orderId = event?.detail?.orderId || event?.detail?.orderid;
     if (orderNo) {
+      const translations = getActiveTranslations();
       addNotification({
-        title: `Order #${orderNo} Placed`,
-        message: "Your order has been received and is being prepared with fresh ingredients.",
+        title: `${translations.orderno} #${orderNo} ${translations.orderplacedshort}`,
+        message: translations.orderreceivedpreparing,
         type: "order",
         url: orderId ? `/orderdetails/${orderId}` : "/orders",
       });

@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "Online payment is currently unavailable for this store.",
   "cardsupinetbanking": "UPI, Cards & Netbanking",
   "cardswallets": "Cards & Digital Wallets",
-  "paypalandcards": "PayPal Account & Cards"
+  "paypalandcards": "PayPal Account & Cards",
+  "deliciousitem": "Delicious Item",
+  "addedtocart": "added to cart!",
+  "failedtoadditemtocart": "Failed to add item to cart",
+  "youareconnectedtotable": "You are connected to Table",
+  "browsemenuplaceorders": "Browse the menu and place orders directly from your table.",
+  "orderplacedshort": "Placed",
+  "orderreceivedpreparing": "Your order has been received and is being prepared with fresh ingredients.",
+  "savoryopsupdate": "SavoryOps Update"
 }

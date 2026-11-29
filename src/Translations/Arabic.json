@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "الدفع الإلكتروني غير متاح حالياً لهذا المتجر.",
   "cardsupinetbanking": "UPI والبطاقات والخدمات المصرفية عبر الإنترنت",
   "cardswallets": "البطاقات والمحافظ الرقمية",
-  "paypalandcards": "حساب PayPal والبطاقات"
+  "paypalandcards": "حساب PayPal والبطاقات",
+  "deliciousitem": "صنف شهي",
+  "addedtocart": "تمت إضافته إلى السلة!",
+  "failedtoadditemtocart": "فشل في إضافة الصنف إلى السلة",
+  "youareconnectedtotable": "أنت متصل بالطاولة",
+  "browsemenuplaceorders": "تصفح القائمة واطلب مباشرة من طاولتك.",
+  "orderplacedshort": "تم تقديمه",
+  "orderreceivedpreparing": "تم استلام طلبك ويتم تحضيره بمكونات طازجة.",
+  "savoryopsupdate": "تحديث SavoryOps"
 }

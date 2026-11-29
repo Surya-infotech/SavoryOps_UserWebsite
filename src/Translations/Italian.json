@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "Il pagamento online non è al momento disponibile per questo punto vendita.",
   "cardsupinetbanking": "UPI, carte e home banking",
   "cardswallets": "Carte e portafogli digitali",
-  "paypalandcards": "Account PayPal e carte"
+  "paypalandcards": "Account PayPal e carte",
+  "deliciousitem": "Piatto delizioso",
+  "addedtocart": "aggiunto al carrello!",
+  "failedtoadditemtocart": "Impossibile aggiungere l'articolo al carrello",
+  "youareconnectedtotable": "Sei collegato al tavolo",
+  "browsemenuplaceorders": "Sfoglia il menu e ordina direttamente dal tuo tavolo.",
+  "orderplacedshort": "Effettuato",
+  "orderreceivedpreparing": "Il tuo ordine è stato ricevuto e viene preparato con ingredienti freschi.",
+  "savoryopsupdate": "Aggiornamento SavoryOps"
 }

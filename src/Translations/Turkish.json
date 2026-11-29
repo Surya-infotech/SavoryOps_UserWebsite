@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "Bu şube için çevrimiçi ödeme şu anda kullanılamıyor.",
   "cardsupinetbanking": "UPI, Kartlar ve İnternet Bankacılığı",
   "cardswallets": "Kartlar ve Dijital Cüzdanlar",
-  "paypalandcards": "PayPal Hesabı ve Kartlar"
+  "paypalandcards": "PayPal Hesabı ve Kartlar",
+  "deliciousitem": "Lezzetli Ürün",
+  "addedtocart": "sepete eklendi!",
+  "failedtoadditemtocart": "Ürün sepete eklenemedi",
+  "youareconnectedtotable": "Masaya bağlandınız",
+  "browsemenuplaceorders": "Menüyü inceleyin ve doğrudan masanızdan sipariş verin.",
+  "orderplacedshort": "Verildi",
+  "orderreceivedpreparing": "Siparişiniz alındı ve taze malzemelerle hazırlanıyor.",
+  "savoryopsupdate": "SavoryOps Güncellemesi"
 }

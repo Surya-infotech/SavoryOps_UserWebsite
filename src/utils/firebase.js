@@ -5,6 +5,7 @@ import {
   normalizeNotificationCategory,
   resolveNotificationPath,
 } from "./notificationService.js";
+import { getActiveTranslations } from "./LanguageLoader.jsx";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDwK5CJM5X5MwRWSpTTFjBoq5O6YuYGUYo",
@@ -318,7 +319,7 @@ export const setupCustomerForegroundNotificationListener = async (onReceive) => 
   foregroundListenerRegistered = true;
 
   onMessage(messaging, (payload) => {
-    const title = payload.notification?.title || payload.data?.title || "SavoryOps Update";
+    const title = payload.notification?.title || payload.data?.title || getActiveTranslations().savoryopsupdate;
     const body = payload.notification?.body || payload.data?.body || "";
     const icon = payload.notification?.icon || payload.data?.icon || "/favicon.ico";
     const tag = payload.data?.tag || payload.data?.type || `${title}_${body}`;

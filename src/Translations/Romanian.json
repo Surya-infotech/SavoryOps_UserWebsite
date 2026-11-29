@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "Plata online este indisponibilă momentan pentru această locație.",
   "cardsupinetbanking": "UPI, carduri și internet banking",
   "cardswallets": "Carduri și portofele digitale",
-  "paypalandcards": "Cont PayPal și carduri"
+  "paypalandcards": "Cont PayPal și carduri",
+  "deliciousitem": "Preparat delicios",
+  "addedtocart": "adăugat în coș!",
+  "failedtoadditemtocart": "Nu s-a putut adăuga produsul în coș",
+  "youareconnectedtotable": "Sunteți conectat la masa",
+  "browsemenuplaceorders": "Răsfoiți meniul și plasați comenzi direct de la masa dvs.",
+  "orderplacedshort": "Plasată",
+  "orderreceivedpreparing": "Comanda dvs. a fost primită și este pregătită cu ingrediente proaspete.",
+  "savoryopsupdate": "Actualizare SavoryOps"
 }

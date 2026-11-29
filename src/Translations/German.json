@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "Online-Zahlung ist für diese Filiale derzeit nicht verfügbar.",
   "cardsupinetbanking": "UPI, Karten & Online-Banking",
   "cardswallets": "Karten & digitale Wallets",
-  "paypalandcards": "PayPal-Konto & Karten"
+  "paypalandcards": "PayPal-Konto & Karten",
+  "deliciousitem": "Köstliches Gericht",
+  "addedtocart": "zum Warenkorb hinzugefügt!",
+  "failedtoadditemtocart": "Artikel konnte nicht in den Warenkorb gelegt werden",
+  "youareconnectedtotable": "Sie sind verbunden mit Tisch",
+  "browsemenuplaceorders": "Durchstöbern Sie die Speisekarte und bestellen Sie direkt von Ihrem Tisch aus.",
+  "orderplacedshort": "Aufgegeben",
+  "orderreceivedpreparing": "Ihre Bestellung ist eingegangen und wird mit frischen Zutaten zubereitet.",
+  "savoryopsupdate": "SavoryOps-Aktualisierung"
 }

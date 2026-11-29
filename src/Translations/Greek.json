@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "Η ηλεκτρονική πληρωμή δεν είναι διαθέσιμη για αυτό το κατάστημα.",
   "cardsupinetbanking": "UPI, κάρτες & ηλεκτρονική τραπεζική",
   "cardswallets": "Κάρτες & ψηφιακά πορτοφόλια",
-  "paypalandcards": "Λογαριασμός PayPal & κάρτες"
+  "paypalandcards": "Λογαριασμός PayPal & κάρτες",
+  "deliciousitem": "Νόστιμο πιάτο",
+  "addedtocart": "προστέθηκε στο καλάθι!",
+  "failedtoadditemtocart": "Αποτυχία προσθήκης προϊόντος στο καλάθι",
+  "youareconnectedtotable": "Συνδεθήκατε στο τραπέζι",
+  "browsemenuplaceorders": "Περιηγηθείτε στο μενού και παραγγείλτε απευθείας από το τραπέζι σας.",
+  "orderplacedshort": "Καταχωρήθηκε",
+  "orderreceivedpreparing": "Η παραγγελία σας παραλήφθηκε και ετοιμάζεται με φρέσκα υλικά.",
+  "savoryopsupdate": "Ενημέρωση SavoryOps"
 }

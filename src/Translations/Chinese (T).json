@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "此門市目前不提供線上付款。",
   "cardsupinetbanking": "UPI、銀行卡與網路銀行",
   "cardswallets": "銀行卡與數位錢包",
-  "paypalandcards": "PayPal 帳戶與銀行卡"
+  "paypalandcards": "PayPal 帳戶與銀行卡",
+  "deliciousitem": "美味餐點",
+  "addedtocart": "已加入購物車！",
+  "failedtoadditemtocart": "無法將商品加入購物車",
+  "youareconnectedtotable": "您已連接到餐桌",
+  "browsemenuplaceorders": "瀏覽菜單並直接從您的餐桌下單。",
+  "orderplacedshort": "已下單",
+  "orderreceivedpreparing": "您的訂單已收到，正使用新鮮食材為您製作。",
+  "savoryopsupdate": "SavoryOps 更新"
 }

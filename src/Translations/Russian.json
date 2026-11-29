@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "Онлайн-оплата временно недоступна для этого заведения.",
   "cardsupinetbanking": "UPI, карты и онлайн-банкинг",
   "cardswallets": "Карты и цифровые кошельки",
-  "paypalandcards": "Счёт PayPal и карты"
+  "paypalandcards": "Счёт PayPal и карты",
+  "deliciousitem": "Вкусное блюдо",
+  "addedtocart": "добавлено в корзину!",
+  "failedtoadditemtocart": "Не удалось добавить товар в корзину",
+  "youareconnectedtotable": "Вы подключены к столу",
+  "browsemenuplaceorders": "Просматривайте меню и делайте заказы прямо со своего стола.",
+  "orderplacedshort": "Оформлен",
+  "orderreceivedpreparing": "Ваш заказ получен и готовится из свежих ингредиентов.",
+  "savoryopsupdate": "Обновление SavoryOps"
 }

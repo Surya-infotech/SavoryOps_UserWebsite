@@ -620,5 +620,13 @@
   "onlinepaymentunavailable": "El pago en línea no está disponible actualmente para esta tienda.",
   "cardsupinetbanking": "UPI, tarjetas y banca en línea",
   "cardswallets": "Tarjetas y billeteras digitales",
-  "paypalandcards": "Cuenta PayPal y tarjetas"
+  "paypalandcards": "Cuenta PayPal y tarjetas",
+  "deliciousitem": "Plato delicioso",
+  "addedtocart": "¡añadido al carrito!",
+  "failedtoadditemtocart": "No se pudo agregar el artículo al carrito",
+  "youareconnectedtotable": "Está conectado a la mesa",
+  "browsemenuplaceorders": "Explore el menú y realice pedidos directamente desde su mesa.",
+  "orderplacedshort": "Realizado",
+  "orderreceivedpreparing": "Su pedido ha sido recibido y se está preparando con ingredientes frescos.",
+  "savoryopsupdate": "Actualización de SavoryOps"
 }
