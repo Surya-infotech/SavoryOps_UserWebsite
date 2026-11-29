@@ -972,6 +972,34 @@ const OrderDetails = ({ orderId, onBack }) => {
                     </div>
                   </div>
                 )}
+
+                {order.paymentmethod && (
+                  <div className="info-row">
+                    <div className="info-icon-wrap teal">
+                      <PaymentsOutlinedIcon fontSize="small" />
+                    </div>
+                    <div className="info-text payment-method-info-text">
+                      <div className="payment-method-top">
+                        <span>
+                          {translations[String(order.paymentmethod).toLowerCase()] ||
+                            translations[order.paymentmethod] ||
+                            order.paymentmethod}
+                        </span>
+                        {order.paymentProvider && (
+                          <span className="payment-provider-pill">
+                            {translations[String(order.paymentProvider).toLowerCase()] ||
+                              order.paymentProvider}
+                          </span>
+                        )}
+                      </div>
+                      {order.paymentTransactionRef && (
+                        <span className="payment-txn-ref">
+                          {order.paymentTransactionRef}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
