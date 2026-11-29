@@ -459,7 +459,7 @@
   "systemmaintenancemode": "系统计划维护中",
   "tabledetails": "餐桌详情",
   "tableisnotavailablefororderingpleaseselectanothertable": "该餐桌当前不可点餐，请选择其他餐桌",
-  "tablelabel": "表",
+  "tablelabel": "餐桌",
   "tableno": "表号",
   "tablenotfound": "未找到餐桌信息",
   "tablenotfoundpleasescanthetableqrcode": "未找到桌号，请扫描餐桌二维码",
