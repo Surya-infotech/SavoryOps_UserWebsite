@@ -913,24 +913,14 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                 </Link>
 
                 {membershipEnabled && (
-                  <>
-                    <Link
-                      to="/membership"
-                      className="profile-menu-item"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <CardMembershipIcon fontSize="small" />
-                      <span>{translations.membership || "Membership"}</span>
-                    </Link>
-                    <Link
-                      to="/membershiphistory"
-                      className="profile-menu-item"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <HistoryIcon fontSize="small" />
-                      <span>Membership History</span>
-                    </Link>
-                  </>
+                  <Link
+                    to="/membershiphistory"
+                    className="profile-menu-item"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <HistoryIcon fontSize="small" />
+                    <span>Membership History</span>
+                  </Link>
                 )}
 
                 <Link
