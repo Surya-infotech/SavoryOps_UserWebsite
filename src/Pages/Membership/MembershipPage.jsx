@@ -128,7 +128,7 @@ const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
     });
   }
 
-  if (benefits.discountType === "percentage" && Number(benefits.maxDiscountAmount || 0) > 0) {
+  if (Number(benefits.maxDiscountAmount || 0) > 0) {
     perks.push({
       key: "max-discount",
       text: `Max discount per order: ${formatAmt(benefits.maxDiscountAmount, plan)}`,
