@@ -265,9 +265,7 @@ const MembershipPage = () => {
   const [detailPlan, setDetailPlan] = useState(null);
   const [checkoutPlan, setCheckoutPlan] = useState(null);
   const [selectedProvider, setSelectedProvider] = useState("");
-  const [autoRenewJoin, setAutoRenewJoin] = useState(true);
   const [processingPayment, setProcessingPayment] = useState(false);
-  const [togglingRenew, setTogglingRenew] = useState(false);
 
   const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : "";
   const subdomain = getWebsiteSubdomain();
@@ -439,7 +437,6 @@ const MembershipPage = () => {
           customerId,
           planId: plan.planid,
           branchId,
-          autoRenew: false,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -482,7 +479,6 @@ const MembershipPage = () => {
           provider: selectedProvider,
           isRenewal,
           membershipId: activeMembership?.membershipid ?? null,
-          autoRenew: autoRenewJoin,
           idempotencyKey: `web_mem_${customerId}_${checkoutPlan.planid}_${Date.now()}`,
         }),
       });
@@ -567,35 +563,6 @@ const MembershipPage = () => {
     } catch {
       showSnackbar("Payment initialization failed.", "error");
       setProcessingPayment(false);
-    }
-  };
-
-  const handleToggleAutoRenew = async () => {
-    if (!activeMembership || !customerId) return;
-    setTogglingRenew(true);
-    try {
-      const res = await fetch(
-        `${adminPanelBackendPath}/Website/Membership/ToggleAutoRenew/${activeMembership.membershipid}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "x-user": "admin",
-            "x-subdomain": subdomain,
-          },
-          body: JSON.stringify({
-            customerId,
-            autoRenew: !activeMembership.autoRenew,
-          }),
-        }
-      );
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data?.membership) {
-        setActiveMembership(data.membership);
-        showSnackbar(data.message || "Preferences updated.", "success");
-      }
-    } finally {
-      setTogglingRenew(false);
     }
   };
 
@@ -710,17 +677,6 @@ const MembershipPage = () => {
                 <div className="stat-box">
                   <span>Member Orders</span>
                   <strong>{activeMembership.memberOrdersCount || 0}</strong>
-                </div>
-                <div className="stat-box">
-                  <span>Auto-Renew</span>
-                  <button
-                    type="button"
-                    disabled={togglingRenew}
-                    onClick={handleToggleAutoRenew}
-                    className={`digital-renew-btn ${activeMembership.autoRenew ? "is-on" : ""}`}
-                  >
-                    {activeMembership.autoRenew ? "Enabled (Pause)" : "Off (Enable)"}
-                  </button>
                 </div>
               </div>
             </div>
@@ -1176,14 +1132,6 @@ const MembershipPage = () => {
               })}
             </div>
 
-            <label className="autorenew-checkbox-row">
-              <input
-                type="checkbox"
-                checked={autoRenewJoin}
-                onChange={(e) => setAutoRenewJoin(e.target.checked)}
-              />
-              <span>Enable auto-renew preference</span>
-            </label>
 
             <button
               type="button"

@@ -154,7 +154,7 @@
 
     .digital-card-stats {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
 
       @media (max-width: 520px) {
@@ -177,27 +177,6 @@
           margin-top: 3px;
           font-size: 1rem;
           font-weight: 800;
-        }
-      }
-
-      .digital-renew-btn {
-        margin-top: 4px;
-        border: none;
-        border-radius: 8px;
-        padding: 4px 10px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        cursor: pointer;
-        background: rgba(255, 255, 255, 0.24);
-        color: #ffffff;
-
-        &.is-on {
-          background: #22c55e;
-        }
-
-        &:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
         }
       }
     }
@@ -1207,20 +1186,6 @@
       color: #028802;
       font-size: 1.25rem;
       flex-shrink: 0;
-    }
-  }
-
-  .autorenew-checkbox-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 1rem;
-    font-size: 0.86rem;
-    color: #334155;
-    cursor: pointer;
-
-    input {
-      accent-color: #028802;
     }
   }
 
