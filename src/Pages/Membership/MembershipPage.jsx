@@ -119,20 +119,26 @@ const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
   const benefits = plan.benefits || {};
 
   if (Number(benefits.discountValue || 0) > 0) {
-    const baseText =
-      benefits.discountType === "percentage"
-        ? `${benefits.discountValue}% discount on orders`
-        : `${formatAmt(benefits.discountValue, plan)} off orders`;
-    const modifiers = [];
-    if (benefits.discountType === "percentage" && Number(benefits.maxDiscountAmount || 0) > 0) {
-      modifiers.push(`max ${formatAmt(benefits.maxDiscountAmount, plan)}`);
-    }
-    if (Number(benefits.minOrderAmount || 0) > 0) {
-      modifiers.push(`min ${formatAmt(benefits.minOrderAmount, plan)}`);
-    }
     perks.push({
       key: "discount",
-      text: modifiers.length > 0 ? `${baseText} (${modifiers.join(", ")})` : baseText,
+      text:
+        benefits.discountType === "percentage"
+          ? `${benefits.discountValue}% discount on orders`
+          : `${formatAmt(benefits.discountValue, plan)} off orders`,
+    });
+  }
+
+  if (benefits.discountType === "percentage" && Number(benefits.maxDiscountAmount || 0) > 0) {
+    perks.push({
+      key: "max-discount",
+      text: `Max discount per order: ${formatAmt(benefits.maxDiscountAmount, plan)}`,
+    });
+  }
+
+  if (Number(benefits.minOrderAmount || 0) > 0) {
+    perks.push({
+      key: "min-order",
+      text: `Minimum order amount: ${formatAmt(benefits.minOrderAmount, plan)}`,
     });
   }
 
@@ -146,11 +152,14 @@ const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
   if (benefits.freeDelivery) {
     perks.push({
       key: "free-delivery",
-      text:
-        Number(benefits.freeDeliveryMinOrder || 0) > 0
-          ? `Free Delivery (min ${formatAmt(benefits.freeDeliveryMinOrder, plan)})`
-          : "Free Delivery on eligible orders",
+      text: "Free Delivery on eligible orders",
     });
+    if (Number(benefits.freeDeliveryMinOrder || 0) > 0) {
+      perks.push({
+        key: "free-delivery-min",
+        text: `Free delivery minimum order: ${formatAmt(benefits.freeDeliveryMinOrder, plan)}`,
+      });
+    }
   }
 
   if (benefits.priorityReservation) {
