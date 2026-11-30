@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { jsPDF } from "jspdf";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
@@ -55,7 +55,6 @@ const MembershipPage = () => {
   const [plans, setPlans] = useState([]);
   const [currencyMeta, setCurrencyMeta] = useState(null);
   const [activeMembership, setActiveMembership] = useState(null);
-  const [cycleFilter, setCycleFilter] = useState("all");
   const [gatewaysInfo, setGatewaysInfo] = useState({ onlineEnabled: false, gateways: [] });
 
   const [checkoutPlan, setCheckoutPlan] = useState(null);
@@ -194,14 +193,6 @@ const MembershipPage = () => {
     };
     handleReturn();
   }, [location.search, subdomain, branchId, navigate, showSnackbar, translations, loadMembershipData]);
-
-  const filteredPlans = useMemo(() => {
-    if (cycleFilter === "all") return plans;
-    if (cycleFilter === "tier") {
-      return plans.filter((p) => p.planType !== "paid" || p.billingCycle === "lifetime");
-    }
-    return plans.filter((p) => String(p.billingCycle || "").toLowerCase() === cycleFilter);
-  }, [plans, cycleFilter]);
 
   const handleJoinOrRenewClick = (plan) => {
     if (!customerId) {
@@ -569,48 +560,22 @@ const MembershipPage = () => {
           </div>
         )}
 
-        {/* Plan Comparison Section */}
-        <div className="cycle-filter-bar">
-          <div>
-            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800 }}>
-              {activeMembership ? "Compare / Renew / Upgrade Plans" : "Choose Your Membership Plan"}
-            </h2>
-          </div>
-          <div className="cycle-pills">
-            {[
-              { id: "all", label: "All Plans" },
-              { id: "monthly", label: "Monthly" },
-              { id: "yearly", label: "Yearly" },
-              { id: "tier", label: "Tiers / Lifetime" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className={cycleFilter === tab.id ? "active" : ""}
-                onClick={() => setCycleFilter(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
         {loading ? (
           <div className="membership-faq-section" style={{ textAlign: "center", padding: 40, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
             <CircularProgress size={28} style={{ color: "#0d9488" }} />
             <span style={{ color: "#64748b", fontSize: 14 }}>Loading membership plans...</span>
           </div>
-        ) : filteredPlans.length === 0 ? (
+        ) : plans.length === 0 ? (
           <div className="membership-faq-section" style={{ textAlign: "center", padding: 40 }}>
             <CardMembershipIcon style={{ fontSize: 38, color: "#0d9488", marginBottom: 8 }} />
             <h3 style={{ marginBottom: 6 }}>No membership plans found</h3>
             <p style={{ margin: 0, color: "#64748b", fontSize: 14 }}>
-              Try switching the filter tabs above or check back later for new plans.
+              Check back later for new membership plans.
             </p>
           </div>
         ) : (
           <div className="plans-grid">
-            {filteredPlans.map((plan) => {
+            {plans.map((plan) => {
               const isCurrent = Number(activeMembership?.planid) === Number(plan.planid) && activeMembership?.status === "active";
               const benefits = plan.benefits || {};
               const isPaid = plan.planType === "paid" && Number(plan.price || 0) + Number(plan.signupFee || 0) > 0;

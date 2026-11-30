@@ -157,40 +157,6 @@
     }
   }
 
-  .cycle-filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 20px;
-
-    .cycle-pills {
-      display: inline-flex;
-      padding: 4px;
-      border-radius: 12px;
-      background: var(--bg-soft, #f1f5f9);
-      border: 1px solid var(--border-color, #e2e8f0);
-      gap: 4px;
-
-      button {
-        border: none;
-        background: transparent;
-        padding: 7px 14px;
-        border-radius: 9px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        color: var(--text-secondary, #475569);
-
-        &.active {
-          background: #0d9488;
-          color: #fff;
-        }
-      }
-    }
-  }
-
   .plans-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
