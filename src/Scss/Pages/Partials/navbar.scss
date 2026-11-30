@@ -265,7 +265,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: clamp(0.65rem, 1.35vw, 1.5rem);
 }
 
 /* Brand */
@@ -274,6 +274,7 @@
   align-items: center;
   gap: 12px;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .nav-brand-link {
@@ -315,19 +316,21 @@
 }
 
 .nav-brand-name {
-  font-size: 1.35rem;
+  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
   font-weight: 800;
   color: #028802;
   letter-spacing: -0.5px;
   line-height: 1.1;
   margin: 0;
+  white-space: nowrap;
 }
 
 /* Nav Links */
 .nav-links-container {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: clamp(0.2rem, 0.45vw, 0.5rem);
+  flex-shrink: 0;
 }
 
 .nav-link-item {
@@ -335,12 +338,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0.55rem 0.95rem;
-  font-size: 0.9375rem;
+  padding: 0.5rem clamp(0.55rem, 0.8vw, 0.95rem);
+  font-size: clamp(0.86rem, 0.95vw, 0.9375rem);
   font-weight: 600;
   color: #334155;
   text-decoration: none;
   border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: all 0.2s ease;
 
   &:hover {
@@ -381,7 +386,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  flex: 0 1 260px;
+  flex: 1 1 200px;
+  max-width: 260px;
+  min-width: 140px;
 }
 
 .nav-search-box {
@@ -659,7 +666,8 @@
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: clamp(0.45rem, 0.75vw, 0.85rem);
+  flex-shrink: 0;
 }
 
 .nav-scanner-btn,
@@ -2023,13 +2031,33 @@
 
 /* Responsive Breakpoints - Mobile, Tablet & Laptop Architecture */
 
+@media (max-width: 1180px) {
+  .nav-search-wrapper {
+    max-width: 175px;
+    min-width: 120px;
+  }
+}
+
 @media (max-width: 1080px) {
+
+  .nav-search-wrapper,
   .nav-search-box {
     display: none;
   }
 }
 
 @media (max-width: 900px) {
+  .nav-brand-group {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .nav-brand-info,
+  .nav-brand-name-link {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .profile-dropdown-menu {
     display: none !important;
   }
@@ -2063,6 +2091,9 @@
 
   .nav-brand-name {
     font-size: 1.15rem;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .nav-actions {
