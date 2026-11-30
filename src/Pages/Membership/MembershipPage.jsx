@@ -11,7 +11,7 @@ import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import DiamondIcon from "@mui/icons-material/Diamond";
 import DownloadIcon from "@mui/icons-material/Download";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import LoyaltyIcon from "@mui/icons-material/Loyalty";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import ScheduleIcon from "@mui/icons-material/Schedule";
@@ -187,14 +187,6 @@ const buildPlanPerks = (plan, formatAmt) => {
       text: `Unlocks after ${plan.minOrders || 0} completed visits${windowText}`,
     });
   }
-
-  perks.push({
-    key: "stacking",
-    text: benefits.allowCouponStacking
-      ? "Stacks with promo coupons"
-      : "Does not stack with promo coupons",
-    muted: !benefits.allowCouponStacking,
-  });
 
   return perks;
 };
@@ -779,6 +771,13 @@ const MembershipPage = () => {
               const branchNames = Array.isArray(plan.eligibleBranches)
                 ? plan.eligibleBranches.map((b) => b.branchname).filter(Boolean)
                 : [];
+              const branchesLabel =
+                plan.planLevel === "business"
+                  ? "All Branches"
+                  : branchNames.length > 0
+                    ? branchNames.join(", ")
+                    : "All Branches";
+              const allowStacking = Boolean(plan.benefits?.allowCouponStacking);
 
               return (
                 <div key={plan.planid} className={`plan-card ${isCurrent ? "is-current" : ""}`}>
@@ -813,31 +812,51 @@ const MembershipPage = () => {
                       </div>
                     )}
 
-                    <div className="plan-meta-pills">
-                      <span className="plan-meta-pill">
-                        <ScheduleIcon className="meta-pill-icon" />
-                        <span>{durationText}</span>
-                      </span>
+                    <div className="plan-specs-card">
+                      <div className="plan-spec-row">
+                        <span className="plan-spec-label">
+                          <ScheduleIcon className="plan-spec-icon" />
+                          <span>Validity</span>
+                        </span>
+                        <span className="plan-spec-value">{durationText}</span>
+                      </div>
+                      <div className="plan-spec-row">
+                        <span className="plan-spec-label">
+                          <StorefrontIcon className="plan-spec-icon" />
+                          <span>Branches</span>
+                        </span>
+                        <span className="plan-spec-value">{branchesLabel}</span>
+                      </div>
+                      <div className="plan-spec-row">
+                        <span className="plan-spec-label">
+                          <LocalOfferOutlinedIcon className="plan-spec-icon" />
+                          <span>Promo Coupons</span>
+                        </span>
+                        <span className={`plan-spec-badge ${allowStacking ? "is-allowed" : "is-restricted"}`}>
+                          {allowStacking ? "Stackable" : "Not Stackable"}
+                        </span>
+                      </div>
                     </div>
 
-                    <div className="plan-card-divider" />
-
-                    <ul className="plan-perks">
-                      {perks.map((perk) => (
-                        <li key={perk.key} className={perk.muted ? "is-muted" : ""}>
-                          <span className={`perk-check-icon ${perk.muted ? "is-muted" : ""}`}>
-                            {perk.kind === "birthday" ? (
-                              <CakeOutlinedIcon fontSize="inherit" />
-                            ) : perk.muted ? (
-                              <InfoOutlinedIcon fontSize="inherit" />
-                            ) : (
-                              <CheckIcon fontSize="inherit" />
-                            )}
-                          </span>
-                          <span>{perk.text}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    {perks.length > 0 && (
+                      <div className="plan-benefits-block">
+                        <span className="plan-section-mini-label">Plan Benefits</span>
+                        <ul className="plan-perks">
+                          {perks.map((perk) => (
+                            <li key={perk.key}>
+                              <span className="perk-check-icon">
+                                {perk.kind === "birthday" ? (
+                                  <CakeOutlinedIcon fontSize="inherit" />
+                                ) : (
+                                  <CheckIcon fontSize="inherit" />
+                                )}
+                              </span>
+                              <span>{perk.text}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
                     {orderTypes.length > 0 && (
                       <div className="plan-ordertypes-block">
@@ -849,17 +868,6 @@ const MembershipPage = () => {
                             </span>
                           ))}
                         </div>
-                      </div>
-                    )}
-
-                    {(plan.planLevel === "business" || branchNames.length > 0) && (
-                      <div className="plan-branch-pill">
-                        <StorefrontIcon className="branch-icon" />
-                        <span>
-                          {plan.planLevel === "business"
-                            ? "All Branches"
-                            : `Valid at: ${branchNames.join(", ")}`}
-                        </span>
                       </div>
                     )}
 

@@ -256,7 +256,7 @@
       background: #e2e8f0;
       overflow: hidden;
 
-      > div {
+      >div {
         height: 100%;
         border-radius: 9999px;
         background: #028802;
@@ -357,8 +357,8 @@
       border-color 0.25s ease;
 
     &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.1), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.1), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
       border-color: #cbd5e1;
     }
 
@@ -480,27 +480,68 @@
       margin-top: -0.35rem;
     }
 
-    .plan-meta-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
-
-    .plan-meta-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.3rem 0.65rem;
-      border-radius: 8px;
+    .plan-specs-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #334155;
+      border-radius: 14px;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
 
-      .meta-pill-icon {
-        font-size: 0.92rem;
-        color: #028802;
+      .plan-spec-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.82rem;
+
+        &:not(:last-child) {
+          padding-bottom: 0.5rem;
+          border-bottom: 1px solid #eef2f7;
+        }
+      }
+
+      .plan-spec-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        color: #64748b;
+        font-weight: 600;
+        flex-shrink: 0;
+
+        .plan-spec-icon {
+          font-size: 1rem;
+          color: #028802;
+        }
+      }
+
+      .plan-spec-value {
+        color: #0f172a;
+        font-weight: 700;
+        text-align: end;
+        line-height: 1.35;
+      }
+
+      .plan-spec-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.18rem 0.6rem;
+        border-radius: 9999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+
+        &.is-allowed {
+          background: #dcfce7;
+          color: #166534;
+          border: 1px solid #bbf7d0;
+        }
+
+        &.is-restricted {
+          background: #fff7ed;
+          color: #c2410c;
+          border: 1px solid #fed7aa;
+        }
       }
     }
 
@@ -508,6 +549,11 @@
       height: 1px;
       background: #f1f5f9;
       width: 100%;
+    }
+
+    .plan-benefits-block {
+      display: flex;
+      flex-direction: column;
     }
 
     .plan-perks {
@@ -527,10 +573,6 @@
         color: #334155;
         line-height: 1.4;
 
-        &.is-muted {
-          color: #64748b;
-        }
-
         .perk-check-icon {
           width: 20px;
           height: 20px;
@@ -543,11 +585,6 @@
           justify-content: center;
           font-size: 0.85rem;
           flex-shrink: 0;
-
-          &.is-muted {
-            background: #f1f5f9;
-            color: #64748b;
-          }
         }
       }
     }
@@ -559,7 +596,7 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: #64748b;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.4rem;
     }
 
     .plan-ordertypes-block {
@@ -583,28 +620,6 @@
       color: #166534;
       font-size: 0.74rem;
       font-weight: 600;
-    }
-
-    .plan-branch-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.45rem 0.75rem;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #475569;
-      line-height: 1.4;
-      width: fit-content;
-      max-width: 100%;
-
-      .branch-icon {
-        font-size: 1rem;
-        color: #028802;
-        flex-shrink: 0;
-      }
     }
 
     .plan-terms-box {
@@ -987,6 +1002,7 @@
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
