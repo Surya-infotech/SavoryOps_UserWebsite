@@ -244,7 +244,8 @@ const MembershipPage = () => {
 
   const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : "";
   const subdomain = getWebsiteSubdomain();
-  const branchId = selectedBranch?._id || selectedBranch?.branchid || currencyMeta?.branchId || "";
+  const membershipBranchId = selectedBranch?.branchid ?? selectedBranch?._id ?? null;
+  const branchId = membershipBranchId || currencyMeta?.branchId || "";
 
   const formatAmt = useCallback(
     (amount, currencySource = null) => {
@@ -269,11 +270,11 @@ const MembershipPage = () => {
     setLoading(true);
     try {
       const [plansRes, myRes] = await Promise.all([
-        fetchWebsiteMembershipPlans({ branchId: selectedBranch?._id || selectedBranch?.branchid || null, subdomain }),
+        fetchWebsiteMembershipPlans({ branchId: membershipBranchId, subdomain }),
         customerId
           ? fetchWebsiteMyMembership({
             customerId,
-            branchId: selectedBranch?._id || selectedBranch?.branchid || null,
+            branchId: membershipBranchId,
             subdomain,
           })
           : Promise.resolve({ enabled: true, activeMembership: null, memberships: [] }),
@@ -302,7 +303,7 @@ const MembershipPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [subdomain, selectedBranch, customerId]);
+  }, [subdomain, selectedBranch, membershipBranchId, customerId]);
 
   useEffect(() => {
     document.title = `${translations.membership || "Membership"} | ${business?.businessname || "SavoryOps"}`;
