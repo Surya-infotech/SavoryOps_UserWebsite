@@ -13,7 +13,6 @@ import DownloadIcon from "@mui/icons-material/Download";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import LoyaltyIcon from "@mui/icons-material/Loyalty";
-import PublicIcon from "@mui/icons-material/Public";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import ScheduleIcon from "@mui/icons-material/Schedule";
 import StarIcon from "@mui/icons-material/Star";
@@ -776,7 +775,6 @@ const MembershipPage = () => {
                 Number(plan.durationDays || 0) > 0
                   ? `${plan.durationDays} Days Validity`
                   : "Lifetime Validity";
-              const regionText = [plan.country, plan.currency].filter(Boolean).join(" · ");
               const orderTypes = Array.isArray(plan.ordertypes) ? plan.ordertypes.filter(Boolean) : [];
               const branchNames = Array.isArray(plan.eligibleBranches)
                 ? plan.eligibleBranches.map((b) => b.branchname).filter(Boolean)
@@ -820,12 +818,6 @@ const MembershipPage = () => {
                         <ScheduleIcon className="meta-pill-icon" />
                         <span>{durationText}</span>
                       </span>
-                      {regionText && (
-                        <span className="plan-meta-pill">
-                          <PublicIcon className="meta-pill-icon" />
-                          <span>{regionText}</span>
-                        </span>
-                      )}
                     </div>
 
                     <div className="plan-card-divider" />
