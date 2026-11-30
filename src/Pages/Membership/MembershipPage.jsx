@@ -270,7 +270,7 @@ const MembershipPage = () => {
     setLoading(true);
     try {
       const [plansRes, myRes] = await Promise.all([
-        fetchWebsiteMembershipPlans({ branchId: membershipBranchId, subdomain }),
+        fetchWebsiteMembershipPlans({ subdomain }),
         customerId
           ? fetchWebsiteMyMembership({
             customerId,

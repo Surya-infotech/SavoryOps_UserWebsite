@@ -81,11 +81,9 @@ const buildHeaders = (subdomain) => ({
   ...(subdomain ? { "x-subdomain": subdomain } : {}),
 });
 
-export const fetchWebsiteMembershipPlans = async ({ branchId = null, subdomain = "" } = {}) => {
+export const fetchWebsiteMembershipPlans = async ({ subdomain = "" } = {}) => {
   if (!adminPanelBackendPath || !subdomain) return { enabled: false, plans: [] };
-  const url = branchId
-    ? `${adminPanelBackendPath}/Website/Membership/GetPlans/${encodeURIComponent(branchId)}`
-    : `${adminPanelBackendPath}/Website/Membership/GetPlans`;
+  const url = `${adminPanelBackendPath}/Website/Membership/GetPlans`;
   const res = await fetch(url, { method: "GET", headers: buildHeaders(subdomain) });
   const data = await res.json().catch(() => ({}));
   return res.ok ? data : { enabled: false, plans: [], message: data?.message };
