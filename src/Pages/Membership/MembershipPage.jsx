@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { jsPDF } from "jspdf";
 import BoltIcon from "@mui/icons-material/Bolt";
-import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CheckIcon from "@mui/icons-material/Check";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -153,14 +152,6 @@ const buildPlanPerks = (plan, formatAmt) => {
 
   if (benefits.priorityReservation) {
     perks.push({ key: "priority-res", text: "Priority Table Reservation" });
-  }
-
-  if (benefits.birthdayPerkText) {
-    perks.push({
-      key: "birthday",
-      text: `Birthday Perk: ${benefits.birthdayPerkText}`,
-      kind: "birthday",
-    });
   }
 
   if (Array.isArray(plan.itemAllowances)) {
@@ -846,11 +837,7 @@ const MembershipPage = () => {
                           {perks.map((perk) => (
                             <li key={perk.key}>
                               <span className="perk-check-icon">
-                                {perk.kind === "birthday" ? (
-                                  <CakeOutlinedIcon fontSize="inherit" />
-                                ) : (
-                                  <CheckIcon fontSize="inherit" />
-                                )}
+                                <CheckIcon fontSize="inherit" />
                               </span>
                               <span>{perk.text}</span>
                             </li>
