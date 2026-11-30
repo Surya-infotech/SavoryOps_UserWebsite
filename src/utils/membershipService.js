@@ -6,6 +6,17 @@ const APPLIED_MEMBERSHIP_KEY = "appliedWebsiteMembership";
 const REMOVED_MEMBERSHIP_KEY = "removedWebsiteMembership";
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 
+export const formatAllowancePeriod = (period) => {
+  const map = {
+    daily: "Daily",
+    weekly: "Weekly",
+    monthly: "Monthly",
+    per_visit: "Per Visit",
+  };
+  const key = String(period || "monthly").trim().toLowerCase();
+  return map[key] || String(period || "Monthly").replace(/_/g, " ");
+};
+
 export const getAppliedWebsiteMembership = () => {
   try {
     if (typeof localStorage === "undefined") return null;

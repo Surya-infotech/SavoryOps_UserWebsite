@@ -28,6 +28,7 @@ import {
   fetchWebsiteMembershipPlans,
   fetchWebsiteMyMembership,
   fetchWebsitePaymentGateways,
+  formatAllowancePeriod,
   saveAppliedWebsiteMembership,
 } from "../../utils/membershipService.js";
 import "../../Scss/Pages/Membership/membershippage.scss";
@@ -158,7 +159,7 @@ const buildPlanPerks = (plan, formatAmt) => {
     plan.itemAllowances.forEach((a) => {
       perks.push({
         key: `allowance-${a.itemid}`,
-        text: `Free ${a.itemname || `Item #${a.itemid}`} (${a.maxQtyPerPeriod || 1}/${a.period || "monthly"})`,
+        text: `Free ${a.itemname || `Item #${a.itemid}`} (${a.maxQtyPerPeriod || 1}/${formatAllowancePeriod(a.period)})`,
       });
     });
   }
@@ -689,7 +690,7 @@ const MembershipPage = () => {
                       <div className="allowance-head">
                         <span>{a.itemname || `Item #${a.itemid}`}</span>
                         <span>
-                          {a.remainingQty}/{a.maxQtyPerPeriod} left ({a.period})
+                          {a.remainingQty}/{a.maxQtyPerPeriod} left ({formatAllowancePeriod(a.period)})
                         </span>
                       </div>
                       <div className="allowance-bar">

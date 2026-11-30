@@ -3,6 +3,7 @@ import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
+import { formatAllowancePeriod } from "../../utils/membershipService.js";
 
 const MembershipPerkBox = ({
   membershipEnabled,
@@ -115,7 +116,7 @@ const MembershipPerkBox = ({
                     fontWeight: 600,
                   }}
                 >
-                  🎁 Redeem {r.itemname} — {r.remainingQty}/{r.maxQtyPerPeriod} left ({r.period})
+                  🎁 Redeem {r.itemname} — {r.remainingQty}/{r.maxQtyPerPeriod} left ({formatAllowancePeriod(r.period)})
                 </span>
               ))}
           </div>
