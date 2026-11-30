@@ -580,7 +580,7 @@ const MembershipHistoryPage = () => {
                         </span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Enrolled / Start Date</span>
+                        <span className="detail-k">Start Date</span>
                         <span className="detail-v">{formatDateValue(m.startDate, true)}</span>
                       </div>
                       <div className="history-detail-cell">
