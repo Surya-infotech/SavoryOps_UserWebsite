@@ -34,8 +34,7 @@
     }
   }
 
-  .membership-history-link-btn,
-  .membership-history-back-btn {
+  .membership-history-link-btn {
     border: 1px solid #cce8cc;
     background: #f0fdf4;
     color: #026b02;
@@ -1208,81 +1207,6 @@
 
 /* Dedicated Membership Purchase History Page */
 .membership-history-page {
-  .history-page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.4rem;
-  }
-
-  .history-page-title {
-    margin: 0;
-    font-size: 1.55rem;
-    font-weight: 800;
-    color: #0f172a;
-  }
-
-  .history-page-subtitle {
-    margin: 0.3rem 0 0;
-    font-size: 0.9rem;
-    color: #64748b;
-  }
-
-  .history-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.35rem;
-
-    @media (max-width: 960px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @media (max-width: 520px) {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .history-kpi-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 1rem 1.15rem;
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
-
-    .kpi-icon-box {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #f0fdf4;
-      color: #028802;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .kpi-label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #64748b;
-    }
-
-    .kpi-value {
-      display: block;
-      margin-top: 2px;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #0f172a;
-    }
-  }
-
   .history-toolbar {
     display: flex;
     justify-content: space-between;

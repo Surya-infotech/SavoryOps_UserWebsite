@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
@@ -9,10 +8,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DownloadIcon from "@mui/icons-material/Download";
 import HistoryIcon from "@mui/icons-material/History";
-import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
-import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
 import SearchIcon from "@mui/icons-material/Search";
-import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
@@ -175,29 +171,6 @@ const MembershipHistoryPage = () => {
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
   }, [memberships, branchMap]);
 
-  const summaryStats = useMemo(() => {
-    let totalSpent = 0;
-    let totalSaved = 0;
-    let totalOrders = 0;
-    let totalReceipts = 0;
-
-    memberships.forEach((m) => {
-      totalSaved += Number(m.totalSavedAmount || 0);
-      totalOrders += Number(m.memberOrdersCount || 0);
-      const history = Array.isArray(m.paymentHistory) ? m.paymentHistory : [];
-      totalReceipts += history.length;
-      totalSpent += getMembershipTotalPaid(m);
-    });
-
-    return {
-      totalPurchases: memberships.length,
-      totalSpent,
-      totalSaved,
-      totalOrders,
-      totalReceipts,
-    };
-  }, [memberships]);
-
   const filteredMemberships = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return memberships.filter((m) => {
@@ -236,66 +209,6 @@ const MembershipHistoryPage = () => {
       />
 
       <div className="membership-container">
-        <div className="history-page-header">
-          <div>
-            <h1 className="history-page-title">Membership History</h1>
-            <p className="history-page-subtitle">
-              Track enrolled plans, payment receipts, branch usage, and member savings at a glance.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="membership-history-back-btn"
-            onClick={() => navigate("/membership")}
-          >
-            <ArrowBackIcon style={{ fontSize: 17 }} />
-            <span>Back to Membership Plans</span>
-          </button>
-        </div>
-
-        {/* Overview KPI Strip */}
-        <div className="history-summary-grid">
-          <div className="history-kpi-card">
-            <div className="kpi-icon-box">
-              <CardMembershipIcon fontSize="small" />
-            </div>
-            <div>
-              <span className="kpi-label">Enrolled Plans</span>
-              <strong className="kpi-value">{summaryStats.totalPurchases}</strong>
-            </div>
-          </div>
-
-          <div className="history-kpi-card">
-            <div className="kpi-icon-box">
-              <ReceiptLongOutlinedIcon fontSize="small" />
-            </div>
-            <div>
-              <span className="kpi-label">Total Purchased ({summaryStats.totalReceipts} payments)</span>
-              <strong className="kpi-value">{formatAmt(summaryStats.totalSpent)}</strong>
-            </div>
-          </div>
-
-          <div className="history-kpi-card">
-            <div className="kpi-icon-box">
-              <SavingsOutlinedIcon fontSize="small" />
-            </div>
-            <div>
-              <span className="kpi-label">Total Saved</span>
-              <strong className="kpi-value">{formatAmt(summaryStats.totalSaved)}</strong>
-            </div>
-          </div>
-
-          <div className="history-kpi-card">
-            <div className="kpi-icon-box">
-              <ShoppingBagOutlinedIcon fontSize="small" />
-            </div>
-            <div>
-              <span className="kpi-label">Member Orders</span>
-              <strong className="kpi-value">{summaryStats.totalOrders}</strong>
-            </div>
-          </div>
-        </div>
-
         {/* Status, Branch & Search Controls */}
         {memberships.length > 0 && (
           <div className="history-toolbar">
