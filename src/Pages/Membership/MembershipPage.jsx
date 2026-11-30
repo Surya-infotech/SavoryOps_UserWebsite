@@ -60,12 +60,17 @@ const GATEWAY_SUBTITLE_KEYS = {
   paypal: "paypalandcards",
 };
 
-const resolvePlanAccent = (color) => {
+const resolvePlanAccent = (color, fallback = "#028802") => {
   const normalized = String(color || "").trim().toLowerCase();
   if (!normalized || normalized === "#0d9488" || normalized === "#0f766e") {
-    return "#028802";
+    return fallback;
   }
   return color;
+};
+
+const formatCycleLabel = (cycle) => {
+  const value = String(cycle || "monthly").trim();
+  return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : "Monthly";
 };
 
 const GatewayLogo = ({ id }) => {
@@ -498,12 +503,7 @@ const MembershipPage = () => {
             <div
               className="digital-member-card"
               style={{
-                background: `linear-gradient(135deg, ${activeMembership.planSnapshot?.badgeColor &&
-                  activeMembership.planSnapshot.badgeColor.toLowerCase() !== "#0d9488" &&
-                  activeMembership.planSnapshot.badgeColor.toLowerCase() !== "#0f766e"
-                  ? activeMembership.planSnapshot.badgeColor
-                  : "#026b02"
-                  } 0%, #0f172a 100%)`,
+                background: `linear-gradient(135deg, ${resolvePlanAccent(activeMembership.planSnapshot?.badgeColor, "#026b02")} 0%, #0f172a 100%)`,
               }}
             >
               <div className="digital-card-top">
@@ -667,7 +667,7 @@ const MembershipPage = () => {
 
                     <div className="plan-price-row">
                       <span className="price">{isPaid ? formatAmt(plan.price, plan) : "Free"}</span>
-                      {isPaid && <span className="cycle">/ {plan.billingCycle || "monthly"}</span>}
+                      {isPaid && <span className="cycle">/ {formatCycleLabel(plan.billingCycle)}</span>}
                     </div>
                     {Number(plan.signupFee || 0) > 0 && !isCurrent && (
                       <div className="plan-signup-fee">
@@ -831,7 +831,7 @@ const MembershipPage = () => {
               </button>
             </div>
             <p className="modal-plan-summary">
-              Plan: <strong>{checkoutPlan.planname}</strong> ({formatAmt(checkoutPlan.price, checkoutPlan)} / {checkoutPlan.billingCycle})
+              Plan: <strong>{checkoutPlan.planname}</strong> ({formatAmt(checkoutPlan.price, checkoutPlan)} / {formatCycleLabel(checkoutPlan.billingCycle)})
             </p>
 
             <div className="gateway-options-list">
