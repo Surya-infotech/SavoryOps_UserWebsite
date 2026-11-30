@@ -80,15 +80,23 @@ const computeCouponDiscount = (coupon, subtotal, decimalPlaces = 2) => {
   return parseFloat(clamped.toFixed(places));
 };
 
-export const computeCartBilling = (items, payload, selectedOrderType = null, appliedCoupon = null) => {
+export const computeCartBilling = (
+  items,
+  payload,
+  selectedOrderType = null,
+  appliedCoupon = null,
+  appliedMembership = null
+) => {
   const decimalPlaces = Number.isFinite(Number(payload?.decimal)) ? Math.max(0, Number(payload.decimal)) : 2;
   const roundToDec = (val) => parseFloat((Number(val) || 0).toFixed(decimalPlaces));
   if (!items || items.length === 0) {
     return {
       subtotal: 0,
       discountAmount: 0,
+      membershipDiscountAmount: 0,
       netSubtotal: 0,
       coupon: null,
+      membership: null,
       beforeTaxCharges: [],
       taxRows: [],
       totalExclusiveTax: 0,
@@ -111,16 +119,35 @@ export const computeCartBilling = (items, payload, selectedOrderType = null, app
     return sum + itemPrice * itemQty + addonsTotal;
   }, 0));
 
-  // STAGE 1B: Pre-Tax Coupon Discount Resolution
-  const discountAmount = appliedCoupon ? computeCouponDiscount(appliedCoupon, subtotal, decimalPlaces) : 0;
-  const netSubtotal = roundToDec(Math.max(0, subtotal - discountAmount));
+  // STAGE 1B: Pre-Tax Membership & Coupon Discount Resolution
+  const activeMemberObj =
+    appliedMembership && (appliedMembership.valid || appliedMembership.membership || appliedMembership.memberCode)
+      ? appliedMembership
+      : null;
+  const rawMemberDiscount = activeMemberObj
+    ? Number(activeMemberObj.membershipDiscountAmount ?? activeMemberObj.membership?.discountamount ?? 0)
+    : 0;
+  const membershipDiscountAmount = roundToDec(Math.min(subtotal, Math.max(0, rawMemberDiscount)));
+  const allowCouponStacking = Boolean(activeMemberObj?.allowCouponStacking ?? activeMemberObj?.benefits?.allowCouponStacking);
+  const couponBlockedByMembership = Boolean(membershipDiscountAmount > 0 && !allowCouponStacking);
+
+  const rawCouponDiscount =
+    appliedCoupon && !couponBlockedByMembership
+      ? computeCouponDiscount(appliedCoupon, subtotal, decimalPlaces)
+      : 0;
+  const discountAmount = roundToDec(Math.min(Math.max(0, subtotal - membershipDiscountAmount), rawCouponDiscount));
+  const totalDiscountAmount = roundToDec(Math.min(subtotal, membershipDiscountAmount + discountAmount));
+
+  const netSubtotal = roundToDec(Math.max(0, subtotal - totalDiscountAmount));
   const discountFactor = subtotal > 0 ? netSubtotal / subtotal : 1;
-  const couponSnapshot = appliedCoupon && appliedCoupon.couponcode
-    ? {
-      ...appliedCoupon,
-      discountamount: discountAmount,
-    }
-    : null;
+  const couponSnapshot =
+    appliedCoupon && appliedCoupon.couponcode && !couponBlockedByMembership
+      ? {
+          ...appliedCoupon,
+          discountamount: discountAmount,
+        }
+      : null;
+  const membershipSnapshot = activeMemberObj?.membership || (activeMemberObj?.memberCode ? activeMemberObj : null);
 
   // STAGE 2: Priority Charges & BEFORE TAX Charges (percentage computed against netSubtotal)
   const { activeCharges, isSpecialDay } = resolveActiveCharges(payload);
@@ -362,8 +389,11 @@ export const computeCartBilling = (items, payload, selectedOrderType = null, app
   return {
     subtotal,
     discountAmount,
+    membershipDiscountAmount,
+    couponBlockedByMembership,
     netSubtotal,
     coupon: couponSnapshot,
+    membership: membershipSnapshot,
     beforeTaxCharges,
     taxRows: rows,
     totalExclusiveTax,

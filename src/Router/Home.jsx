@@ -15,6 +15,7 @@ const MyReviewsPage = lazy(() => import("../Pages/Profile/MyReviewsPage.jsx"));
 const AboutPage = lazy(() => import("../Pages/About/AboutPage.jsx"));
 const MenuPage = lazy(() => import("../Pages/Menu/MenuPage.jsx"));
 const OffersPage = lazy(() => import("../Pages/Offers/OffersPage.jsx"));
+const MembershipPage = lazy(() => import("../Pages/Membership/MembershipPage.jsx"));
 const CartPage = lazy(() => import("../Pages/Cart/CartPage.jsx"));
 const CheckoutPage = lazy(() => import("../Pages/Cart/CheckoutPage.jsx"));
 const OrdersPage = lazy(() => import("../Pages/Orders/OrdersPage.jsx"));
@@ -62,6 +63,7 @@ const HomeRouter = () => {
         <Route path="/cart" element={withRouteSkeleton(<CartPage />, "cart")} />
         <Route path="/checkout" element={withRouteSkeleton(<CheckoutPage />, "checkout", true)} />
         <Route path="/offers" element={withRouteSkeleton(<OffersPage />, "offers")} />
+        <Route path="/membership" element={withRouteSkeleton(<MembershipPage />, "offers")} />
         <Route
           path="/reservation"
           element={withRouteSkeleton(<ReservationPage />, reservationSkeletonType, true)}

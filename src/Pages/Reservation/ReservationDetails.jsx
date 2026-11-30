@@ -328,6 +328,24 @@ const ReservationDetails = ({
         </div>
 
         <div className="header-actions">
+          {(reservation.membershipVip?.memberCode || reservation.membership?.memberCode) && (
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                padding: "4px 10px",
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 700,
+                color: "#fff",
+                backgroundColor: (reservation.membershipVip || reservation.membership)?.badgeColor || "#0d9488",
+              }}
+            >
+              {(reservation.membershipVip || reservation.membership)?.badgeText || "VIP"} ·{" "}
+              {(reservation.membershipVip || reservation.membership)?.planname || "Member"}
+            </span>
+          )}
           <button
             type="button"
             className="history-btn"

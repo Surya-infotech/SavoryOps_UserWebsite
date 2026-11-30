@@ -54,6 +54,7 @@ export const WebsiteStatusProvider = ({ children }) => {
   const [policies, setPolicies] = useState([]);
   const [modules, setModules] = useState({});
   const [couponEnabled, setCouponEnabled] = useState(false);
+  const [membershipEnabled, setMembershipEnabled] = useState(false);
   const [subdomain, setSubdomain] = useState(() => getWebsiteSubdomain());
   const [error, setError] = useState(null);
   const [lastChecked, setLastChecked] = useState(null);
@@ -115,11 +116,14 @@ export const WebsiteStatusProvider = ({ children }) => {
         }
         const nextModules = data.modules && typeof data.modules === "object" ? data.modules : {};
         const nextCouponEnabled = data.couponEnabled === true || nextModules.coupon === true;
+        const nextMembershipEnabled = data.membershipEnabled === true || nextModules.membership === true;
         setModules(nextModules);
         setCouponEnabled(nextCouponEnabled);
+        setMembershipEnabled(nextMembershipEnabled);
         if (typeof window !== "undefined") {
           window.__modules = nextModules;
           window.__couponEnabled = nextCouponEnabled;
+          window.__membershipEnabled = nextMembershipEnabled;
         }
         setError(null);
       } else {
@@ -167,6 +171,7 @@ export const WebsiteStatusProvider = ({ children }) => {
     policies,
     modules,
     couponEnabled,
+    membershipEnabled,
     subdomain,
     error,
     lastChecked,

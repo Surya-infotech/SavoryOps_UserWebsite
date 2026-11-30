@@ -13,6 +13,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import PhoneInTalkIcon from "@mui/icons-material/PhoneInTalk";
 import TableRestaurantIcon from "@mui/icons-material/TableRestaurant";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
+import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import LoginIcon from "@mui/icons-material/Login";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -29,6 +30,7 @@ const QrScannerModal = lazy(() => import("./QrScannerModal.jsx"));
 import { useLanguage } from "../../Context/useLanguage.js";
 import { getCartTotalCount } from "../../utils/cartService.js";
 import { clearAppliedCoupon } from "../../utils/couponService.js";
+import { clearMembershipSessionState } from "../../utils/membershipService.js";
 import { clearStorageOnLogout, logoutCustomerApi } from "../../utils/authUtils.js";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { clearSelectedTable } from "../../utils/qrTableService.js";
@@ -428,11 +430,13 @@ const OrderTypeDropdown = ({ className = "" }) => {
       if (res.ok && data.success && data.branchSetting) {
         const nextModules = data.modules && typeof data.modules === "object" ? data.modules : (window.__modules || {});
         const nextCouponEnabled = data.couponEnabled === true || nextModules.coupon === true;
+        const nextMembershipEnabled = data.membershipEnabled === true || nextModules.membership === true;
         if (typeof window !== "undefined") {
           window.__branchSetting = data.branchSetting;
           window.__branchHours = data.branchHours || null;
           window.__modules = nextModules;
           window.__couponEnabled = nextCouponEnabled;
+          window.__membershipEnabled = nextMembershipEnabled;
         }
         window.dispatchEvent(
           new CustomEvent("branchSettingChange", {
@@ -733,6 +737,7 @@ const useCustomerAuth = () => {
 
     // Call backend API to remove token from database tokens array
     await logoutCustomerApi(token, customerId);
+    clearMembershipSessionState();
     clearStorageOnLogout();
     window.dispatchEvent(
       new CustomEvent("cartUpdated", {
@@ -780,6 +785,7 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
   const localAuth = useCustomerAuth();
   const auth = externalAuth || localAuth;
   const { customerDetails, isLoggedIn, handleSignOut, displayName, displaySubtitle, translations } = auth;
+  const { membershipEnabled } = useWebsiteStatus();
 
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -904,6 +910,17 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                   <TableRestaurantIcon fontSize="small" />
                   <span>{translations.tablereservation}</span>
                 </Link>
+
+                {membershipEnabled && (
+                  <Link
+                    to="/membership"
+                    className="profile-menu-item"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <CardMembershipIcon fontSize="small" />
+                    <span>{translations.membership || "Membership"}</span>
+                  </Link>
+                )}
 
                 <Link
                   to="/manage-address"
@@ -1136,15 +1153,18 @@ const Navbar = () => {
     };
   }, [mobileMenuOpen]);
 
+  const { business, membershipEnabled } = useWebsiteStatus();
+  const brandDisplayName = business?.businessname;
+  const brandLogoUrl = business?.imageUrl;
+
   const navLinks = [
     { label: translations.menu, path: "/menu", icon: <RestaurantMenuIcon fontSize="inherit" /> },
     { label: translations.offers, path: "/offers", badge: translations.hot, icon: <LocalOfferIcon fontSize="inherit" /> },
     { label: translations.booktable, path: "/reservation", icon: <TableRestaurantIcon fontSize="inherit" /> },
+    ...(membershipEnabled
+      ? [{ label: translations.membership || "Membership", path: "/membership", badge: "VIP", icon: <CardMembershipIcon fontSize="inherit" /> }]
+      : []),
   ];
-
-  const { business } = useWebsiteStatus();
-  const brandDisplayName = business?.businessname;
-  const brandLogoUrl = business?.imageUrl;
 
   const [announcement, setAnnouncement] = useState({
     showAnnouncement: true,

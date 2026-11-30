@@ -39,6 +39,13 @@ import {
   clearAppliedCoupon,
   validateCouponCode,
 } from "../../utils/couponService.js";
+import MembershipPerkBox from "../../Components/Common/MembershipPerkBox.jsx";
+import {
+  isMembershipOptedOut,
+  saveAppliedWebsiteMembership,
+  setMembershipOptedOut,
+  validateWebsiteMembershipForCart,
+} from "../../utils/membershipService.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
 import { computeCartBilling } from "../../utils/billingCalculator.js";
 import { clearSelectedTable } from "../../utils/qrTableService.js";
@@ -95,7 +102,7 @@ const getOrderTypeIcon = (orderType) => {
 const CartPage = () => {
   const navigate = useNavigate();
   const { translations = {}, isRtl } = useLanguage();
-  const { business, couponEnabled: ctxCouponEnabled } = useWebsiteStatus();
+  const { business, couponEnabled: ctxCouponEnabled, membershipEnabled: ctxMembershipEnabled } = useWebsiteStatus();
   const { showSnackbar } = useSnackbar();
   const businessDisplayName = business?.businessname || "";
 
@@ -104,7 +111,13 @@ const CartPage = () => {
   const [branchCouponEnabled, setBranchCouponEnabled] = useState(() =>
     Boolean(typeof window !== "undefined" && window.__couponEnabled)
   );
+  const [branchMembershipEnabled, setBranchMembershipEnabled] = useState(() =>
+    Boolean(typeof window !== "undefined" && window.__membershipEnabled)
+  );
   const couponEnabled = Boolean(ctxCouponEnabled || branchCouponEnabled);
+  const membershipEnabled = Boolean(ctxMembershipEnabled || branchMembershipEnabled);
+  const [membershipState, setMembershipState] = useState(null);
+  const [membershipRemoved, setMembershipRemoved] = useState(isMembershipOptedOut);
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
   const [openNotesMap, setOpenNotesMap] = useState({});
   const [selectedOrderType, setSelectedOrderType] = useState(() => {
@@ -180,6 +193,9 @@ const CartPage = () => {
         if (e.detail.branchHours) setBranchHours(e.detail.branchHours);
         if (e.detail.couponEnabled !== undefined) {
           setBranchCouponEnabled(Boolean(e.detail.couponEnabled || e.detail.modules?.coupon));
+        }
+        if (e.detail.membershipEnabled !== undefined || e.detail.modules?.membership !== undefined) {
+          setBranchMembershipEnabled(Boolean(e.detail.membershipEnabled || e.detail.modules?.membership));
         }
       }
     };
@@ -372,9 +388,11 @@ const CartPage = () => {
 
   // Calculations & Billing Summary
   const activeCartCoupon = currentOrderNo ? null : appliedCoupon;
+  const activeCartMembership =
+    !membershipEnabled || currentOrderNo || !cartItems.length || membershipRemoved ? null : membershipState;
   const billingSummary = useMemo(() => {
-    return computeCartBilling(cartItems, posPayload, selectedOrderType, activeCartCoupon);
-  }, [cartItems, posPayload, selectedOrderType, activeCartCoupon]);
+    return computeCartBilling(cartItems, posPayload, selectedOrderType, activeCartCoupon, activeCartMembership);
+  }, [cartItems, posPayload, selectedOrderType, activeCartCoupon, activeCartMembership]);
 
   const grandTotal = billingSummary.grandTotal;
   const activeBranchIdForCoupon =
@@ -384,6 +402,50 @@ const CartPage = () => {
     localStorage.getItem("selectedBranchId");
   const cartCustomerId = localStorage.getItem(customerIdName) || null;
   const cartSubdomain = getWebsiteSubdomain();
+
+  useEffect(() => {
+    if (!membershipEnabled || currentOrderNo || !cartItems.length || !activeBranchIdForCoupon || !cartSubdomain) {
+      return;
+    }
+    let cancelled = false;
+    const orderTypeLabel =
+      typeof selectedOrderType === "object" && selectedOrderType !== null
+        ? selectedOrderType.ordertypename || selectedOrderType.name || ""
+        : selectedOrderType || "";
+    validateWebsiteMembershipForCart({
+      branchId: activeBranchIdForCoupon,
+      customerId: cartCustomerId,
+      orderType: orderTypeLabel,
+      subtotalprice: billingSummary.subtotal,
+      items: cartItems.map((it) => ({
+        itemid: Number(it.itemid ?? it.itemId ?? it.id),
+        itemname: it.itemname || it.name || "",
+        price: Number(it.price) || 0,
+        qty: Number(it.quantity) || 1,
+      })),
+      subdomain: cartSubdomain,
+    })
+      .then((res) => {
+        if (cancelled) return;
+        setMembershipState(res);
+        if (res?.valid && res?.membership) {
+          saveAppliedWebsiteMembership(res);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    membershipEnabled,
+    currentOrderNo,
+    cartItems,
+    activeBranchIdForCoupon,
+    cartCustomerId,
+    selectedOrderType,
+    billingSummary.subtotal,
+    cartSubdomain,
+  ]);
 
   // Re-validate applied coupon whenever subtotal, branch, or order type changes
   useEffect(() => {
@@ -594,6 +656,14 @@ const CartPage = () => {
                 couponCode: billingSummary.coupon.couponcode,
               }
             : {}),
+          membershipDiscountAmount: billingSummary.membershipDiscountAmount || 0,
+          ...(activeCartMembership?.valid && activeCartMembership?.membership
+            ? {
+                memberCode: activeCartMembership.membership.memberCode,
+                membershipId: activeCartMembership.membership.membershipid,
+              }
+            : {}),
+          removeMembership: Boolean(membershipRemoved),
           channel: "website",
           beforeTaxCharges: billingSummary.beforeTaxCharges,
           taxes: billingSummary.taxRows,
@@ -714,6 +784,14 @@ const CartPage = () => {
                 couponCode: billingSummary.coupon.couponcode,
               }
             : {}),
+          membershipDiscountAmount: billingSummary.membershipDiscountAmount || 0,
+          ...(activeCartMembership?.valid && activeCartMembership?.membership
+            ? {
+                memberCode: activeCartMembership.membership.memberCode,
+                membershipId: activeCartMembership.membership.membershipid,
+              }
+            : {}),
+          removeMembership: Boolean(membershipRemoved),
           channel: "website",
           beforeTaxCharges: billingSummary.beforeTaxCharges,
           taxes: billingSummary.taxRows,
@@ -1143,21 +1221,40 @@ const CartPage = () => {
 
                 <div className="cart-bill-summary-card">
                   {!currentOrderNo && (
-                    <CouponBox
-                      branchId={activeBranchIdForCoupon}
-                      customerId={cartCustomerId}
-                      selectedBranch={selectedBranch}
-                      orderType={effectiveOrderType}
-                      subtotal={billingSummary.subtotal}
-                      subdomain={cartSubdomain}
-                      couponEnabled={couponEnabled}
-                      appliedCoupon={appliedCoupon}
-                      discountAmount={billingSummary.discountAmount}
-                      onApplyCoupon={saveAppliedCoupon}
-                      onRemoveCoupon={clearAppliedCoupon}
-                      disabled={isSubmitting}
-                      showSnackbar={showSnackbar}
-                    />
+                    <>
+                      <MembershipPerkBox
+                        membershipEnabled={membershipEnabled}
+                        membershipState={membershipState}
+                        membershipDiscountAmount={billingSummary.membershipDiscountAmount}
+                        optedOut={membershipRemoved}
+                        appliedCoupon={appliedCoupon}
+                        selectedBranch={selectedBranch}
+                        showUpsell={true}
+                        onRemove={() => {
+                          setMembershipRemoved(true);
+                          setMembershipOptedOut(true);
+                        }}
+                        onReapply={() => {
+                          setMembershipRemoved(false);
+                          setMembershipOptedOut(false);
+                        }}
+                      />
+                      <CouponBox
+                        branchId={activeBranchIdForCoupon}
+                        customerId={cartCustomerId}
+                        selectedBranch={selectedBranch}
+                        orderType={effectiveOrderType}
+                        subtotal={billingSummary.subtotal}
+                        subdomain={cartSubdomain}
+                        couponEnabled={couponEnabled}
+                        appliedCoupon={appliedCoupon}
+                        discountAmount={billingSummary.discountAmount}
+                        onApplyCoupon={saveAppliedCoupon}
+                        onRemoveCoupon={clearAppliedCoupon}
+                        disabled={isSubmitting}
+                        showSnackbar={showSnackbar}
+                      />
+                    </>
                   )}
                   <div className="bill-rows-container">
                     {/* Sub Total */}
@@ -1167,6 +1264,19 @@ const CartPage = () => {
                         {formatPriceFromBranch(billingSummary.subtotal, selectedBranch)}
                       </span>
                     </div>
+
+                    {/* Membership Discount */}
+                    {billingSummary.membershipDiscountAmount > 0 && (
+                      <div className="bill-row bill-discount-row">
+                        <span className="bill-row-label" style={{ color: "#0f766e", fontWeight: 600 }}>
+                          {translations.membershipdiscount || "Membership Discount"}
+                          {billingSummary.membership?.memberCode ? ` (${billingSummary.membership.memberCode})` : ""}
+                        </span>
+                        <span className="bill-row-value" style={{ color: "#0f766e", fontWeight: 700 }}>
+                          - {formatPriceFromBranch(billingSummary.membershipDiscountAmount, selectedBranch)}
+                        </span>
+                      </div>
+                    )}
 
                     {/* Coupon Discount */}
                     {billingSummary.discountAmount > 0 && (

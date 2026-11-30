@@ -508,6 +508,22 @@ const OffersPage = () => {
                   <div key={c.couponid || c.couponcode} className="promo-coupon-card">
                     <div className="promo-coupon-top">
                       <span className="promo-discount-badge">{badgeText}</span>
+                      {String(c.eligibility || "").toLowerCase() === "members_only" && (
+                        <Link
+                          to="/membership"
+                          style={{
+                            fontSize: 11,
+                            fontWeight: 700,
+                            padding: "2px 8px",
+                            borderRadius: 999,
+                            background: "#0d9488",
+                            color: "#fff",
+                            textDecoration: "none",
+                          }}
+                        >
+                          Members Only
+                        </Link>
+                      )}
                       {c.endDate && (
                         <span className="promo-expiry-text">
                           {translations.validuntil}: {String(c.endDate).slice(0, 10)}
@@ -542,9 +558,11 @@ const OffersPage = () => {
                       <button
                         type="button"
                         className={`promo-apply-btn ${isApplied ? "is-applied" : ""}`}
+                        disabled={c.isEligible === false}
+                        title={c.isEligible === false ? (c.ineligibleReason || "Members only coupon") : ""}
                         onClick={() => handleApplyOfferCoupon(c)}
                       >
-                        {isApplied ? translations.applied : translations.apply}
+                        {isApplied ? translations.applied : c.isEligible === false ? "Locked" : translations.apply}
                       </button>
                     </div>
                   </div>
