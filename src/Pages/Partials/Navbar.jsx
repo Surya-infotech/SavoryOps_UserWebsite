@@ -14,6 +14,7 @@ import PhoneInTalkIcon from "@mui/icons-material/PhoneInTalk";
 import TableRestaurantIcon from "@mui/icons-material/TableRestaurant";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
+import HistoryIcon from "@mui/icons-material/History";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import LoginIcon from "@mui/icons-material/Login";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -912,14 +913,24 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                 </Link>
 
                 {membershipEnabled && (
-                  <Link
-                    to="/membership"
-                    className="profile-menu-item"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    <CardMembershipIcon fontSize="small" />
-                    <span>{translations.membership || "Membership"}</span>
-                  </Link>
+                  <>
+                    <Link
+                      to="/membership"
+                      className="profile-menu-item"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <CardMembershipIcon fontSize="small" />
+                      <span>{translations.membership || "Membership"}</span>
+                    </Link>
+                    <Link
+                      to="/membership/history"
+                      className="profile-menu-item"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <HistoryIcon fontSize="small" />
+                      <span>Purchase History</span>
+                    </Link>
+                  </>
                 )}
 
                 <Link
@@ -1445,6 +1456,17 @@ const Navbar = () => {
                         <TableRestaurantIcon fontSize="small" />
                         <span>{translations.tablereservation}</span>
                       </Link>
+
+                      {membershipEnabled && (
+                        <Link
+                          to="/membership/history"
+                          className="drawer-account-item"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          <HistoryIcon fontSize="small" />
+                          <span>Membership History</span>
+                        </Link>
+                      )}
 
                       <Link
                         to="/manage-address"

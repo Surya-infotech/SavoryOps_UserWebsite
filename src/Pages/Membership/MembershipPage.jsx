@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { jsPDF } from "jspdf";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import BoltIcon from "@mui/icons-material/Bolt";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
@@ -10,8 +9,8 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import DiamondIcon from "@mui/icons-material/Diamond";
-import DownloadIcon from "@mui/icons-material/Download";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import HistoryIcon from "@mui/icons-material/History";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import LoyaltyIcon from "@mui/icons-material/Loyalty";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
@@ -25,7 +24,7 @@ import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
-import { formatCurrency, getActiveBranch } from "../../utils/formatCurrency.js";
+import { getActiveBranch } from "../../utils/formatCurrency.js";
 import {
   fetchWebsiteMembershipPlans,
   fetchWebsiteMyMembership,
@@ -33,6 +32,13 @@ import {
   formatAllowancePeriod,
   saveAppliedWebsiteMembership,
 } from "../../utils/membershipService.js";
+import {
+  buildPlanPerks,
+  createMembershipAmountFormatter,
+  formatCycleLabel,
+  getPlanTypeLabel,
+  resolvePlanAccent,
+} from "../../utils/membershipDisplay.js";
 import "../../Scss/Pages/Membership/membershippage.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -72,14 +78,6 @@ const GATEWAY_SUBTITLE_KEYS = {
   paypal: "paypalandcards",
 };
 
-const resolvePlanAccent = (color, fallback = "#028802") => {
-  const normalized = String(color || "").trim().toLowerCase();
-  if (!normalized || normalized === "#0d9488" || normalized === "#0f766e") {
-    return fallback;
-  }
-  return color;
-};
-
 const PLAN_ICON_MAP = {
   crown: WorkspacePremiumIcon,
   card_membership: CardMembershipIcon,
@@ -94,112 +92,6 @@ const PLAN_ICON_MAP = {
 const PlanBadgeIcon = ({ icon = "crown" }) => {
   const IconComp = PLAN_ICON_MAP[icon] || WorkspacePremiumIcon;
   return <IconComp style={{ fontSize: 14 }} />;
-};
-
-const formatCycleLabel = (cycle) => {
-  const value = String(cycle || "monthly").trim();
-  return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : "Monthly";
-};
-
-const getPlanTypeLabel = (planType) => {
-  switch (planType) {
-    case "paid":
-      return "Paid Subscription";
-    case "tier_spend":
-      return "Spend Tier";
-    case "tier_visits":
-      return "Visit Tier";
-    default:
-      return "Membership";
-  }
-};
-
-const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
-  const perks = [];
-  const benefits = plan.benefits || {};
-
-  if (Number(benefits.discountValue || 0) > 0) {
-    perks.push({
-      key: "discount",
-      text:
-        benefits.discountType === "percentage"
-          ? `${benefits.discountValue}% discount on orders`
-          : `${formatAmt(benefits.discountValue, plan)} off orders`,
-    });
-  }
-
-  if (Number(benefits.maxDiscountAmount || 0) > 0) {
-    perks.push({
-      key: "max-discount",
-      text: `Max discount per order: ${formatAmt(benefits.maxDiscountAmount, plan)}`,
-    });
-  }
-
-  if (Number(benefits.minOrderAmount || 0) > 0) {
-    perks.push({
-      key: "min-order",
-      text: `Minimum order amount: ${formatAmt(benefits.minOrderAmount, plan)}`,
-    });
-  }
-
-  if (Number(benefits.monthlyDiscountLimit || 0) > 0) {
-    perks.push({
-      key: "monthly-cap",
-      text: `Monthly discount cap: ${formatAmt(benefits.monthlyDiscountLimit, plan)}`,
-    });
-  }
-
-  if (benefits.freeDelivery) {
-    perks.push({
-      key: "free-delivery",
-      text: "Free Delivery on eligible orders",
-    });
-    if (Number(benefits.freeDeliveryMinOrder || 0) > 0) {
-      perks.push({
-        key: "free-delivery-min",
-        text: `Free delivery minimum order: ${formatAmt(benefits.freeDeliveryMinOrder, plan)}`,
-      });
-    }
-  }
-
-  if (benefits.priorityReservation) {
-    perks.push({ key: "priority-res", text: "Priority Table Reservation" });
-  }
-
-  const allowances = Array.isArray(plan.itemAllowances) ? plan.itemAllowances : [];
-  if (compact) {
-    if (allowances.length > 0) {
-      perks.push({
-        key: "allowance-summary",
-        text: `${allowances.length} Free Item Allowance${allowances.length > 1 ? "s" : ""} Included`,
-      });
-    }
-  } else {
-    allowances.forEach((a, idx) => {
-      perks.push({
-        key: `allowance-${a.itemid}_${idx}`,
-        text: `Free ${a.itemname || `Item #${a.itemid}`} (${a.maxQtyPerPeriod || 1}/${formatAllowancePeriod(a.period)})`,
-      });
-    });
-  }
-
-  if (plan.planType === "tier_spend") {
-    const windowText =
-      Number(plan.lookbackDays || 0) > 0 ? ` within ${plan.lookbackDays} days` : " (lifetime)";
-    perks.push({
-      key: "tier-spend",
-      text: `Unlocks at ${formatAmt(plan.minSpend || 0, plan)} spend${windowText}`,
-    });
-  } else if (plan.planType === "tier_visits") {
-    const windowText =
-      Number(plan.lookbackDays || 0) > 0 ? ` within ${plan.lookbackDays} days` : " (lifetime)";
-    perks.push({
-      key: "tier-visits",
-      text: `Unlocks after ${plan.minOrders || 0} completed visits${windowText}`,
-    });
-  }
-
-  return perks;
 };
 
 const getPlanCtaLabel = ({ isCurrent, isPaid }) => {
@@ -272,21 +164,8 @@ const MembershipPage = () => {
   const membershipBranchId = selectedBranch?.branchid ?? selectedBranch?._id ?? null;
   const branchId = membershipBranchId || currencyMeta?.branchId || "";
 
-  const formatAmt = useCallback(
-    (amount, currencySource = null) => {
-      const ref =
-        currencySource?.currencysymbol || currencySource?.currency
-          ? currencySource
-          : currencyMeta || selectedBranch || {};
-      return formatCurrency(
-        amount,
-        ref.decimal ?? 2,
-        ref.thousandseparator || ",",
-        ref.decimalseparator || ".",
-        ref.currencysymbol || "$",
-        ref.currencyposition || "left"
-      );
-    },
+  const formatAmt = useMemo(
+    () => createMembershipAmountFormatter(currencyMeta, selectedBranch),
     [currencyMeta, selectedBranch]
   );
 
@@ -565,27 +444,6 @@ const MembershipPage = () => {
     }
   };
 
-  const handleDownloadReceipt = (paymentRow) => {
-    if (!activeMembership || !paymentRow) return;
-    const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text(business?.businessname || "SavoryOps Membership", 18, 22);
-    doc.setFontSize(11);
-    doc.text("Official Membership Payment Receipt", 18, 30);
-    doc.line(18, 34, 192, 34);
-    doc.text(`Invoice No: ${paymentRow.invoiceNo || paymentRow.transactionRef || "-"}`, 18, 44);
-    doc.text(`Member Name: ${activeMembership.customername || "-"}`, 18, 52);
-    doc.text(`Member Code: ${activeMembership.memberCode || "-"}`, 18, 60);
-    doc.text(`Plan: ${activeMembership.planSnapshot?.planname || "-"}`, 18, 68);
-    doc.text(`Date: ${paymentRow.paidAt ? new Date(paymentRow.paidAt).toLocaleString() : "-"}`, 18, 76);
-    doc.text(`Method: ${paymentRow.paymentMethod || paymentRow.provider || "Online"}`, 18, 84);
-    doc.text(`Subtotal: ${formatAmt(paymentRow.amount || 0)}`, 18, 94);
-    doc.text(`Tax: ${formatAmt(paymentRow.taxAmount || 0)}`, 18, 102);
-    doc.setFontSize(13);
-    doc.text(`Total Paid: ${formatAmt(paymentRow.totalAmount || 0)}`, 18, 114);
-    doc.save(`${paymentRow.invoiceNo || activeMembership.memberCode || "membership-receipt"}.pdf`);
-  };
-
   if (!membershipEnabled && !loading) {
     return (
       <div className={`membership-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
@@ -617,7 +475,22 @@ const MembershipPage = () => {
 
   return (
     <div className={`membership-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
-      <Breadcrumbs items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]} />
+      <div className="membership-top-bar">
+        <Breadcrumbs
+          noContainer
+          items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]}
+        />
+        {customerId ? (
+          <button
+            type="button"
+            className="membership-history-link-btn"
+            onClick={() => navigate("/membership/history")}
+          >
+            <HistoryIcon style={{ fontSize: 17 }} />
+            <span>Purchase History & Details</span>
+          </button>
+        ) : null}
+      </div>
       <div className="membership-container">
 
         {/* Active Digital Member Card */}
@@ -720,6 +593,18 @@ const MembershipPage = () => {
                       : "Applies automatically on all eligible delivery orders."}
                   </div>
                 </div>
+              )}
+
+              {customerId && (
+                <button
+                  type="button"
+                  className="side-panel-history-btn"
+                  onClick={() => navigate("/membership/history")}
+                >
+                  <HistoryIcon style={{ fontSize: 16 }} />
+                  <span>View Purchased History & Receipts</span>
+                  <ArrowForwardIcon style={{ fontSize: 15 }} />
+                </button>
               )}
             </div>
           </div>
@@ -875,43 +760,6 @@ const MembershipPage = () => {
                 </div>
               );
             })}
-          </div>
-        )}
-
-        {/* Payment History & Downloadable Receipts */}
-        {activeMembership?.paymentHistory?.length > 0 && (
-          <div className="membership-receipts-card">
-            <h3>Membership Payment Receipts</h3>
-            <table className="payment-history-table">
-              <thead>
-                <tr>
-                  <th>Invoice</th>
-                  <th>Date</th>
-                  <th>Method</th>
-                  <th>Total</th>
-                  <th>Receipt</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activeMembership.paymentHistory.map((row, idx) => (
-                  <tr key={row.transactionRef || idx}>
-                    <td>{row.invoiceNo || row.transactionRef}</td>
-                    <td>{row.paidAt ? new Date(row.paidAt).toLocaleDateString() : "-"}</td>
-                    <td>{row.paymentMethod || row.provider || "-"}</td>
-                    <td>{formatAmt(row.totalAmount || 0)}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="receipt-download-btn"
-                        onClick={() => handleDownloadReceipt(row)}
-                      >
-                        <DownloadIcon style={{ fontSize: 15 }} /> PDF
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
           </div>
         )}
       </div>
