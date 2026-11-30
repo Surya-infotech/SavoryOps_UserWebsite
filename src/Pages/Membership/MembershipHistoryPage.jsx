@@ -61,14 +61,6 @@ const formatChannelLabel = (channel) => {
   return map[key] || (channel ? String(channel) : "-");
 };
 
-const formatProviderLabel = (provider) => {
-  if (!provider) return "-";
-  const val = String(provider).trim().toLowerCase();
-  if (val === "pos_terminal") return "POS Terminal";
-  if (val === "free") return "Free / Tier";
-  return val.charAt(0).toUpperCase() + val.slice(1);
-};
-
 const formatDateValue = (value, includeTime = false) => {
   if (!value) return "-";
   const dt = new Date(value);
@@ -582,14 +574,6 @@ const MembershipHistoryPage = () => {
 
                     <div className="history-details-grid">
                       <div className="history-detail-cell">
-                        <span className="detail-k">Member Name</span>
-                        <span className="detail-v">{m.customername || "-"}</span>
-                      </div>
-                      <div className="history-detail-cell">
-                        <span className="detail-k">Phone</span>
-                        <span className="detail-v">{m.customerphone || "-"}</span>
-                      </div>
-                      <div className="history-detail-cell">
                         <span className="detail-k">Business & Branch</span>
                         <span className="detail-v">
                           {[m.businessname, branchLabel].filter(Boolean).join(" · ")}
@@ -603,12 +587,6 @@ const MembershipHistoryPage = () => {
                         <span className="detail-k">Valid Until</span>
                         <span className="detail-v">
                           {m.endDate ? formatDateValue(m.endDate, true) : "Lifetime Validity"}
-                        </span>
-                      </div>
-                      <div className="history-detail-cell">
-                        <span className="detail-k">Channel & Gateway</span>
-                        <span className="detail-v">
-                          {formatChannelLabel(m.enrollmentChannel)} · {formatProviderLabel(m.gatewayProvider)}
                         </span>
                       </div>
                       <div className="history-detail-cell">
