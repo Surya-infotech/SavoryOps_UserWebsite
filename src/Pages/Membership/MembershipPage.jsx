@@ -431,20 +431,6 @@ const MembershipPage = () => {
       <div className="membership-container">
         <Breadcrumbs items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]} />
 
-        <div className="membership-hero">
-          <div>
-            <span className="membership-hero-badge">
-              <CardMembershipIcon style={{ fontSize: 15 }} /> VIP CLUB
-            </span>
-            <h1 className="membership-hero-title">
-              {business?.businessname ? `${business.businessname} Membership` : "VIP Membership"}
-            </h1>
-            <p className="membership-hero-sub">
-              Unlock member-only discounts, free delivery waivers, complimentary item allowances, and priority table reservations.
-            </p>
-          </div>
-        </div>
-
         {/* Active Digital Member Card */}
         {activeMembership && (
           <div className="membership-card-grid">
@@ -794,23 +780,6 @@ const MembershipPage = () => {
             </table>
           </div>
         )}
-
-        {/* FAQ */}
-        <div className="membership-faq-section">
-          <h3>Frequently Asked Questions</h3>
-          <div className="faq-item">
-            <strong>How do my membership perks apply at checkout?</strong>
-            <p>When signed in, your active membership discount, free delivery, and daily/monthly allowances apply automatically on eligible orders.</p>
-          </div>
-          <div className="faq-item">
-            <strong>Can I scan my digital card inside the restaurant?</strong>
-            <p>Yes. Show the QR code or share your Member Code at POS, Waiter table ordering, or Cashier checkout to apply your perks.</p>
-          </div>
-          <div className="faq-item">
-            <strong>Can memberships stack with promo coupons?</strong>
-            <p>Depending on the plan policy configured by the restaurant, coupons may either stack with your membership or apply separately.</p>
-          </div>
-        </div>
       </div>
 
       {/* Payment Gateway Checkout Modal */}
