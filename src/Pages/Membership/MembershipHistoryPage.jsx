@@ -45,7 +45,6 @@ const STATUS_TABS = [
 
 const DETAIL_TABS = [
   { key: "overview", label: "Overview & Pass" },
-  { key: "billing", label: "Billing & Receipts" },
   { key: "redemptions", label: "Order Savings Log" },
 ];
 
@@ -554,11 +553,7 @@ const MembershipHistoryPage = () => {
                 <div className="history-modal-tabs">
                   {DETAIL_TABS.map((t) => {
                     const countSuffix =
-                      t.key === "billing"
-                        ? ` (${paymentRows.length})`
-                        : t.key === "redemptions"
-                          ? ` (${redemptionRows.length})`
-                          : "";
+                      t.key === "redemptions" ? ` (${redemptionRows.length})` : "";
                     return (
                       <button
                         key={t.key}
@@ -685,70 +680,6 @@ const MembershipHistoryPage = () => {
                   </>
                 )}
 
-                {detailTab === "billing" && (
-                  <div className="history-sub-section" style={{ borderTop: "none", paddingTop: 0 }}>
-                    {paymentRows.length === 0 ? (
-                      <p className="history-empty-note">No payment transactions recorded for this plan.</p>
-                    ) : (
-                      <div className="history-table-scroll">
-                        <table className="payment-history-table">
-                          <thead>
-                            <tr>
-                              <th>Invoice / Ref</th>
-                              <th>Date</th>
-                              <th>Method</th>
-                              <th>Subtotal</th>
-                              <th>Tax</th>
-                              <th>Total</th>
-                              <th>Status</th>
-                              <th>Receipt</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {paymentRows.map((row, idx) => (
-                              <tr key={`${row.transactionRef || "pay"}-${idx}`}>
-                                <td>
-                                  <div className="cell-strong">{row.invoiceNo || "-"}</div>
-                                  {row.transactionRef && <div className="cell-sub">{row.transactionRef}</div>}
-                                </td>
-                                <td>{formatDateValue(row.paidAt, true)}</td>
-                                <td>
-                                  {row.paymentMethod || "-"}
-                                  {row.provider ? ` (${row.provider})` : ""}
-                                </td>
-                                <td>{formatAmt(row.amount || 0, m)}</td>
-                                <td>{formatAmt(row.taxAmount || 0, m)}</td>
-                                <td className="cell-strong">{formatAmt(row.totalAmount || 0, m)}</td>
-                                <td>
-                                  <span className={`pay-status-badge status-${String(row.paymentStatus || "paid").toLowerCase()}`}>
-                                    {row.paymentStatus || "Paid"}
-                                  </span>
-                                </td>
-                                <td>
-                                  <button
-                                    type="button"
-                                    className="receipt-download-btn"
-                                    onClick={() =>
-                                      downloadMembershipReceiptPdf({
-                                        membership: m,
-                                        paymentRow: row,
-                                        businessName: business?.businessname,
-                                        formatAmt,
-                                      })
-                                    }
-                                  >
-                                    <DownloadIcon style={{ fontSize: 15 }} /> PDF
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {detailTab === "redemptions" && (
                   <div className="history-sub-section" style={{ borderTop: "none", paddingTop: 0 }}>
                     {redemptionRows.length === 0 ? (
@@ -810,6 +741,23 @@ const MembershipHistoryPage = () => {
                   >
                     Close
                   </button>
+                  {paymentRows.length > 0 && (
+                    <button
+                      type="button"
+                      className="detail-invoice-btn"
+                      onClick={() =>
+                        downloadMembershipReceiptPdf({
+                          membership: m,
+                          paymentRow: paymentRows[0],
+                          businessName: business?.businessname,
+                          formatAmt,
+                        })
+                      }
+                    >
+                      <DownloadIcon style={{ fontSize: 18 }} />
+                      <span>Download Invoice</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

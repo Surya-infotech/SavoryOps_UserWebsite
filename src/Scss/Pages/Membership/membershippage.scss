@@ -1008,8 +1008,31 @@
     }
 
     .plan-cta-btn,
-    .plan-counter-notice {
+    .plan-counter-notice,
+    .detail-invoice-btn {
       flex: 1;
+    }
+
+    .detail-invoice-btn {
+      min-height: 44px;
+      padding: 0.65rem 1.25rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #028802 0%, #026b02 100%);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(2, 136, 2, 0.22);
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: linear-gradient(135deg, #029902 0%, #027a02 100%);
+      }
     }
   }
 }
