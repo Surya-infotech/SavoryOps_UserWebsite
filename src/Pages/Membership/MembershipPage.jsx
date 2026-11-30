@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { jsPDF } from "jspdf";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import BoltIcon from "@mui/icons-material/Bolt";
+import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CheckIcon from "@mui/icons-material/Check";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -112,7 +114,7 @@ const getPlanTypeLabel = (planType) => {
   }
 };
 
-const buildPlanPerks = (plan, formatAmt) => {
+const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
   const perks = [];
   const benefits = plan.benefits || {};
 
@@ -155,10 +157,18 @@ const buildPlanPerks = (plan, formatAmt) => {
     perks.push({ key: "priority-res", text: "Priority Table Reservation" });
   }
 
-  if (Array.isArray(plan.itemAllowances)) {
-    plan.itemAllowances.forEach((a) => {
+  const allowances = Array.isArray(plan.itemAllowances) ? plan.itemAllowances : [];
+  if (compact) {
+    if (allowances.length > 0) {
       perks.push({
-        key: `allowance-${a.itemid}`,
+        key: "allowance-summary",
+        text: `${allowances.length} Free Item Allowance${allowances.length > 1 ? "s" : ""} Included`,
+      });
+    }
+  } else {
+    allowances.forEach((a, idx) => {
+      perks.push({
+        key: `allowance-${a.itemid}_${idx}`,
         text: `Free ${a.itemname || `Item #${a.itemid}`} (${a.maxQtyPerPeriod || 1}/${formatAllowancePeriod(a.period)})`,
       });
     });
@@ -181,6 +191,21 @@ const buildPlanPerks = (plan, formatAmt) => {
   }
 
   return perks;
+};
+
+const getPlanCtaLabel = ({ isCurrent, isPaid }) => {
+  if (isCurrent) return isPaid ? "Renew Now" : "Active Plan";
+  return isPaid ? "Join Now" : "Claim Tier / Activate";
+};
+
+const getPlanBranchSummary = (plan, { compact = false } = {}) => {
+  if (plan?.planLevel === "business") return "All Branches";
+  const branchNames = Array.isArray(plan?.eligibleBranches)
+    ? plan.eligibleBranches.map((b) => b.branchname).filter(Boolean)
+    : [];
+  if (branchNames.length === 0) return "All Branches";
+  if (compact && branchNames.length > 1) return `${branchNames.length} Branches`;
+  return branchNames.join(", ");
 };
 
 const GatewayLogo = ({ id }) => {
@@ -228,6 +253,7 @@ const MembershipPage = () => {
   const [activeMembership, setActiveMembership] = useState(null);
   const [gatewaysInfo, setGatewaysInfo] = useState({ onlineEnabled: false, gateways: [] });
 
+  const [detailPlan, setDetailPlan] = useState(null);
   const [checkoutPlan, setCheckoutPlan] = useState(null);
   const [selectedProvider, setSelectedProvider] = useState("");
   const [autoRenewJoin, setAutoRenewJoin] = useState(true);
@@ -365,6 +391,17 @@ const MembershipPage = () => {
     };
     handleReturn();
   }, [location.search, subdomain, branchId, navigate, showSnackbar, translations, loadMembershipData]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        if (checkoutPlan && !processingPayment) setCheckoutPlan(null);
+        else if (detailPlan) setDetailPlan(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [detailPlan, checkoutPlan, processingPayment]);
 
   const handleJoinOrRenewClick = (plan) => {
     if (!customerId) {
@@ -755,21 +792,14 @@ const MembershipPage = () => {
               const isPaid = plan.planType === "paid" && Number(plan.price || 0) + Number(plan.signupFee || 0) > 0;
               const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
               const accentColor = resolvePlanAccent(plan.badgeColor);
-              const perks = buildPlanPerks(plan, formatAmt);
+              const compactPerks = buildPlanPerks(plan, formatAmt, { compact: true });
+              const visiblePerks = compactPerks.slice(0, 3);
+              const hiddenPerksCount = Math.max(0, compactPerks.length - visiblePerks.length);
               const durationText =
                 Number(plan.durationDays || 0) > 0
-                  ? `${plan.durationDays} Days Validity`
-                  : "Lifetime Validity";
-              const orderTypes = Array.isArray(plan.ordertypes) ? plan.ordertypes.filter(Boolean) : [];
-              const branchNames = Array.isArray(plan.eligibleBranches)
-                ? plan.eligibleBranches.map((b) => b.branchname).filter(Boolean)
-                : [];
-              const branchesLabel =
-                plan.planLevel === "business"
-                  ? "All Branches"
-                  : branchNames.length > 0
-                    ? branchNames.join(", ")
-                    : "All Branches";
+                  ? `${plan.durationDays} Days`
+                  : "Lifetime";
+              const branchesLabel = getPlanBranchSummary(plan, { compact: true });
               const allowStacking = Boolean(plan.benefits?.allowCouponStacking);
 
               return (
@@ -792,7 +822,11 @@ const MembershipPage = () => {
 
                     <div className="plan-header-block">
                       <h3 className="plan-name">{plan.planname}</h3>
-                      {plan.tagline && <p className="plan-tagline">{plan.tagline}</p>}
+                      {plan.tagline && (
+                        <p className="plan-tagline is-clamped" title={plan.tagline}>
+                          {plan.tagline}
+                        </p>
+                      )}
                     </div>
 
                     <div className="plan-price-row">
@@ -831,43 +865,33 @@ const MembershipPage = () => {
                       </div>
                     </div>
 
-                    {perks.length > 0 && (
-                      <div className="plan-benefits-block">
-                        <span className="plan-section-mini-label">Plan Benefits</span>
-                        <ul className="plan-perks">
-                          {perks.map((perk) => (
-                            <li key={perk.key}>
-                              <span className="perk-check-icon">
-                                <CheckIcon fontSize="inherit" />
-                              </span>
-                              <span>{perk.text}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {orderTypes.length > 0 && (
-                      <div className="plan-ordertypes-block">
-                        <span className="plan-section-mini-label">Valid Order Types</span>
-                        <div className="plan-ordertype-chips">
-                          {orderTypes.map((ot) => (
-                            <span key={ot} className="plan-ordertype-chip">
-                              {ot}
+                    {visiblePerks.length > 0 && (
+                      <ul className="plan-perks is-compact">
+                        {visiblePerks.map((perk) => (
+                          <li key={perk.key}>
+                            <span className="perk-check-icon">
+                              <CheckIcon fontSize="inherit" />
                             </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {plan.termsAndConditions && (
-                      <div className="plan-terms-box">
-                        <span className="plan-section-mini-label">Terms & Conditions</span>
-                        <p>{plan.termsAndConditions}</p>
-                      </div>
+                            <span>{perk.text}</span>
+                          </li>
+                        ))}
+                      </ul>
                     )}
 
                     <div className="plan-card-footer">
+                      <button
+                        type="button"
+                        className="plan-details-link-btn"
+                        onClick={() => setDetailPlan(plan)}
+                      >
+                        <span>
+                          {hiddenPerksCount > 0
+                            ? `View Full Details (+${hiddenPerksCount} more)`
+                            : "View Full Details"}
+                        </span>
+                        <ArrowForwardIcon style={{ fontSize: 15 }} />
+                      </button>
+
                       {canJoinPaid ? (
                         <button
                           type="button"
@@ -875,13 +899,7 @@ const MembershipPage = () => {
                           disabled={processingPayment}
                           onClick={() => handleJoinOrRenewClick(plan)}
                         >
-                          {isCurrent
-                            ? isPaid
-                              ? "Renew Now"
-                              : "Active Plan"
-                            : isPaid
-                              ? "Join Now"
-                              : "Claim Tier / Activate"}
+                          {getPlanCtaLabel({ isCurrent, isPaid })}
                         </button>
                       ) : (
                         <div className="plan-counter-notice">
@@ -933,6 +951,178 @@ const MembershipPage = () => {
           </div>
         )}
       </div>
+
+      {/* Full Plan Details Modal */}
+      {detailPlan && (() => {
+        const isCurrent = Number(activeMembership?.planid) === Number(detailPlan.planid) && activeMembership?.status === "active";
+        const isPaid = detailPlan.planType === "paid" && Number(detailPlan.price || 0) + Number(detailPlan.signupFee || 0) > 0;
+        const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
+        const accentColor = resolvePlanAccent(detailPlan.badgeColor);
+        const allPerks = buildPlanPerks(detailPlan, formatAmt, { compact: false }).filter(
+          (perk) => !perk.key.startsWith("allowance-")
+        );
+        const allowances = Array.isArray(detailPlan.itemAllowances) ? detailPlan.itemAllowances : [];
+        const orderTypes = Array.isArray(detailPlan.ordertypes) ? detailPlan.ordertypes.filter(Boolean) : [];
+        const branchesText = getPlanBranchSummary(detailPlan, { compact: false });
+        const allowStacking = Boolean(detailPlan.benefits?.allowCouponStacking);
+        const birthdayPerk = String(detailPlan.benefits?.birthdayPerkText || "").trim();
+        const durationText =
+          Number(detailPlan.durationDays || 0) > 0
+            ? `${detailPlan.durationDays} Days Validity`
+            : "Lifetime Validity";
+
+        return (
+          <div className="membership-checkout-modal-backdrop" onClick={() => setDetailPlan(null)}>
+            <div className="membership-detail-modal" onClick={(e) => e.stopPropagation()}>
+              <div
+                className="detail-modal-accent-bar"
+                style={{ background: `linear-gradient(90deg, ${accentColor} 0%, #22c55e 100%)` }}
+              />
+              <div className="detail-modal-inner">
+                <div className="modal-header-row">
+                  <div className="detail-modal-badges">
+                    <span className="plan-badge" style={{ background: accentColor }}>
+                      <PlanBadgeIcon icon={detailPlan.icon} />
+                      {detailPlan.badgeText || "VIP"}
+                    </span>
+                    <span className="plan-type-chip">{getPlanTypeLabel(detailPlan.planType)}</span>
+                    {isCurrent && <span className="plan-current-chip">Active</span>}
+                  </div>
+                  <button
+                    type="button"
+                    className="modal-close-btn"
+                    onClick={() => setDetailPlan(null)}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </button>
+                </div>
+
+                <div className="detail-modal-title-row">
+                  <div>
+                    <h3>{detailPlan.planname}</h3>
+                    {detailPlan.tagline && <p className="detail-modal-tagline">{detailPlan.tagline}</p>}
+                  </div>
+                  <div className="detail-modal-price-box">
+                    <span className="price">{isPaid ? formatAmt(detailPlan.price, detailPlan) : "Free"}</span>
+                    {isPaid && <span className="cycle">/ {formatCycleLabel(detailPlan.billingCycle)}</span>}
+                    {Number(detailPlan.signupFee || 0) > 0 && !isCurrent && (
+                      <div className="detail-signup-note">
+                        + {formatAmt(detailPlan.signupFee, detailPlan)} signup fee
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="detail-specs-grid">
+                  <div className="detail-spec-cell">
+                    <span className="detail-spec-label">Validity</span>
+                    <span className="detail-spec-val">{durationText}</span>
+                  </div>
+                  <div className="detail-spec-cell">
+                    <span className="detail-spec-label">Promo Coupons</span>
+                    <span className={`plan-spec-badge ${allowStacking ? "is-allowed" : "is-restricted"}`}>
+                      {allowStacking ? "Allowed" : "Not Allowed"}
+                    </span>
+                  </div>
+                  <div className="detail-spec-cell is-full">
+                    <span className="detail-spec-label">Eligible Branches</span>
+                    <span className="detail-spec-val">{branchesText}</span>
+                  </div>
+                </div>
+
+                {allPerks.length > 0 && (
+                  <div className="detail-modal-section">
+                    <span className="plan-section-mini-label">Plan Benefits & Rules</span>
+                    <ul className="plan-perks">
+                      {allPerks.map((perk) => (
+                        <li key={perk.key}>
+                          <span className="perk-check-icon">
+                            <CheckIcon fontSize="inherit" />
+                          </span>
+                          <span>{perk.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {allowances.length > 0 && (
+                  <div className="detail-modal-section">
+                    <span className="plan-section-mini-label">Free Item Allowances ({allowances.length})</span>
+                    <div className="detail-allowance-pills">
+                      {allowances.map((a, idx) => (
+                        <span key={`${a.itemid}_${idx}`} className="detail-allowance-pill">
+                          {a.itemname || `Item #${a.itemid}`} · {a.maxQtyPerPeriod || 1}/{formatAllowancePeriod(a.period)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {birthdayPerk && (
+                  <div className="detail-modal-section">
+                    <span className="plan-section-mini-label">Birthday Perk</span>
+                    <div className="detail-birthday-box">
+                      <CakeOutlinedIcon className="birthday-icon" />
+                      <span>{birthdayPerk}</span>
+                    </div>
+                  </div>
+                )}
+
+                {orderTypes.length > 0 && (
+                  <div className="detail-modal-section">
+                    <span className="plan-section-mini-label">Valid Order Types</span>
+                    <div className="plan-ordertype-chips">
+                      {orderTypes.map((ot) => (
+                        <span key={ot} className="plan-ordertype-chip">
+                          {ot}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {detailPlan.termsAndConditions && (
+                  <div className="detail-modal-section">
+                    <span className="plan-section-mini-label">Terms & Conditions</span>
+                    <div className="plan-terms-box">
+                      <p>{detailPlan.termsAndConditions}</p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="detail-modal-footer">
+                  <button
+                    type="button"
+                    className="detail-modal-secondary-btn"
+                    onClick={() => setDetailPlan(null)}
+                  >
+                    Close
+                  </button>
+                  {canJoinPaid ? (
+                    <button
+                      type="button"
+                      className="plan-cta-btn"
+                      disabled={processingPayment}
+                      onClick={() => {
+                        const target = detailPlan;
+                        setDetailPlan(null);
+                        handleJoinOrRenewClick(target);
+                      }}
+                    >
+                      {getPlanCtaLabel({ isCurrent, isPaid })}
+                    </button>
+                  ) : (
+                    <div className="plan-counter-notice">
+                      Enroll at Counter — Visit any branch to join.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Payment Gateway Checkout Modal */}
       {checkoutPlan && (
