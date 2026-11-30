@@ -461,8 +461,7 @@ const MembershipPage = () => {
     try {
       const isRenewal = Boolean(
         activeMembership &&
-        Number(activeMembership.planid) === Number(checkoutPlan.planid) &&
-        activeMembership.status !== "cancelled"
+        Number(activeMembership.planid) === Number(checkoutPlan.planid)
       );
 
       const sessionRes = await fetch(`${adminPanelBackendPath}/Website/Membership/CreatePaymentSession`, {
