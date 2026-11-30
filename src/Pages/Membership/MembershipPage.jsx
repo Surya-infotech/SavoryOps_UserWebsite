@@ -7,6 +7,7 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DownloadIcon from "@mui/icons-material/Download";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import CloseIcon from "@mui/icons-material/Close";
+import CircularProgress from "@mui/material/CircularProgress";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
@@ -68,8 +69,11 @@ const MembershipPage = () => {
   const branchId = selectedBranch?._id || selectedBranch?.branchid || currencyMeta?.branchId || "";
 
   const formatAmt = useCallback(
-    (amount) => {
-      const ref = currencyMeta || selectedBranch || {};
+    (amount, currencySource = null) => {
+      const ref =
+        currencySource?.currencysymbol || currencySource?.currency
+          ? currencySource
+          : currencyMeta || selectedBranch || {};
       return formatCurrency(
         amount,
         ref.decimal ?? 2,
@@ -90,10 +94,10 @@ const MembershipPage = () => {
         fetchWebsiteMembershipPlans({ branchId: selectedBranch?._id || selectedBranch?.branchid || null, subdomain }),
         customerId
           ? fetchWebsiteMyMembership({
-              customerId,
-              branchId: selectedBranch?._id || selectedBranch?.branchid || null,
-              subdomain,
-            })
+            customerId,
+            branchId: selectedBranch?._id || selectedBranch?.branchid || null,
+            subdomain,
+          })
           : Promise.resolve({ enabled: true, activeMembership: null, memberships: [] }),
       ]);
 
@@ -111,7 +115,8 @@ const MembershipPage = () => {
         const gwRes = await fetchWebsitePaymentGateways({ branchId: resolvedBranchId, subdomain });
         setGatewaysInfo(gwRes || { onlineEnabled: false, gateways: [] });
         if (Array.isArray(gwRes?.gateways) && gwRes.gateways.length > 0) {
-          setSelectedProvider((prev) => prev || gwRes.gateways[0].provider);
+          const firstProvider = gwRes.gateways[0].provider || gwRes.gateways[0].id || "";
+          setSelectedProvider((prev) => prev || firstProvider);
         }
       }
     } catch (err) {
@@ -250,8 +255,8 @@ const MembershipPage = () => {
     try {
       const isRenewal = Boolean(
         activeMembership &&
-          Number(activeMembership.planid) === Number(checkoutPlan.planid) &&
-          activeMembership.status !== "cancelled"
+        Number(activeMembership.planid) === Number(checkoutPlan.planid) &&
+        activeMembership.status !== "cancelled"
       );
 
       const sessionRes = await fetch(`${adminPanelBackendPath}/Website/Membership/CreatePaymentSession`, {
@@ -556,11 +561,10 @@ const MembershipPage = () => {
               ) : (
                 <p style={{ margin: 0, color: "#64748b", fontSize: 13.5 }}>
                   {activeMembership.planSnapshot?.benefits?.discountType !== "none"
-                    ? `Enjoy ${
-                        activeMembership.planSnapshot?.benefits?.discountType === "percentage"
-                          ? `${activeMembership.planSnapshot?.benefits?.discountValue}%`
-                          : formatAmt(activeMembership.planSnapshot?.benefits?.discountValue || 0)
-                      } off eligible orders.`
+                    ? `Enjoy ${activeMembership.planSnapshot?.benefits?.discountType === "percentage"
+                      ? `${activeMembership.planSnapshot?.benefits?.discountValue}%`
+                      : formatAmt(activeMembership.planSnapshot?.benefits?.discountValue || 0)
+                    } off eligible orders.`
                     : "Enjoy member rewards on every visit."}
                 </p>
               )}
@@ -605,127 +609,142 @@ const MembershipPage = () => {
           </div>
         </div>
 
-        <div className="plans-grid">
-          {filteredPlans.map((plan) => {
-            const isCurrent = Number(activeMembership?.planid) === Number(plan.planid) && activeMembership?.status === "active";
-            const benefits = plan.benefits || {};
-            const isPaid = plan.planType === "paid" && Number(plan.price || 0) + Number(plan.signupFee || 0) > 0;
-            const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
+        {loading ? (
+          <div className="membership-faq-section" style={{ textAlign: "center", padding: 40, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+            <CircularProgress size={28} style={{ color: "#0d9488" }} />
+            <span style={{ color: "#64748b", fontSize: 14 }}>Loading membership plans...</span>
+          </div>
+        ) : filteredPlans.length === 0 ? (
+          <div className="membership-faq-section" style={{ textAlign: "center", padding: 40 }}>
+            <CardMembershipIcon style={{ fontSize: 38, color: "#0d9488", marginBottom: 8 }} />
+            <h3 style={{ marginBottom: 6 }}>No membership plans found</h3>
+            <p style={{ margin: 0, color: "#64748b", fontSize: 14 }}>
+              Try switching the filter tabs above or check back later for new plans.
+            </p>
+          </div>
+        ) : (
+          <div className="plans-grid">
+            {filteredPlans.map((plan) => {
+              const isCurrent = Number(activeMembership?.planid) === Number(plan.planid) && activeMembership?.status === "active";
+              const benefits = plan.benefits || {};
+              const isPaid = plan.planType === "paid" && Number(plan.price || 0) + Number(plan.signupFee || 0) > 0;
+              const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
 
-            return (
-              <div key={plan.planid} className={`plan-card ${isCurrent ? "is-current" : ""}`}>
-                <div>
-                  <span className="plan-badge" style={{ background: plan.badgeColor || "#0d9488" }}>
-                    {plan.badgeText || "VIP"}
-                  </span>
-                  <h3 className="plan-name">{plan.planname}</h3>
-                  {plan.tagline && <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>{plan.tagline}</p>}
+              return (
+                <div key={plan.planid} className={`plan-card ${isCurrent ? "is-current" : ""}`}>
+                  <div>
+                    <span className="plan-badge" style={{ background: plan.badgeColor || "#0d9488" }}>
+                      {plan.badgeText || "VIP"}
+                    </span>
+                    <h3 className="plan-name">{plan.planname}</h3>
+                    {plan.tagline && <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>{plan.tagline}</p>}
 
-                  <div className="plan-price-row">
-                    <span className="price">{isPaid ? formatAmt(plan.price) : "Free"}</span>
-                    {isPaid && <span className="cycle">/ {plan.billingCycle || "monthly"}</span>}
-                  </div>
-                  {Number(plan.signupFee || 0) > 0 && !isCurrent && (
-                    <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>
-                      + {formatAmt(plan.signupFee)} one-time signup fee
+                    <div className="plan-price-row">
+                      <span className="price">{isPaid ? formatAmt(plan.price, plan) : "Free"}</span>
+                      {isPaid && <span className="cycle">/ {plan.billingCycle || "monthly"}</span>}
                     </div>
-                  )}
+                    {Number(plan.signupFee || 0) > 0 && !isCurrent && (
+                      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>
+                        + {formatAmt(plan.signupFee, plan)} one-time signup fee
+                      </div>
+                    )}
 
-                  <ul className="plan-perks">
-                    {benefits.discountType !== "none" && Number(benefits.discountValue || 0) > 0 && (
-                      <li>
-                        <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
-                        <span>
-                          {benefits.discountType === "percentage"
-                            ? `${benefits.discountValue}% discount on orders`
-                            : `${formatAmt(benefits.discountValue)} off orders`}
-                          {Number(benefits.minOrderAmount || 0) > 0
-                            ? ` (min ${formatAmt(benefits.minOrderAmount)})`
-                            : ""}
-                        </span>
-                      </li>
-                    )}
-                    {benefits.freeDelivery && (
-                      <li>
-                        <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
-                        <span>Free Delivery</span>
-                      </li>
-                    )}
-                    {benefits.priorityReservation && (
-                      <li>
-                        <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
-                        <span>Priority Table Reservation</span>
-                      </li>
-                    )}
-                    {Array.isArray(plan.itemAllowances) &&
-                      plan.itemAllowances.map((a) => (
-                        <li key={a.itemid}>
+                    <ul className="plan-perks">
+                      {benefits.discountType !== "none" && Number(benefits.discountValue || 0) > 0 && (
+                        <li>
                           <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
                           <span>
-                            Free {a.itemname || `Item #${a.itemid}`} ({a.maxQtyPerPeriod}/{a.period})
+                            {benefits.discountType === "percentage"
+                              ? `${benefits.discountValue}% discount on orders`
+                              : `${formatAmt(benefits.discountValue, plan)} off orders`}
+                            {Number(benefits.minOrderAmount || 0) > 0
+                              ? ` (min ${formatAmt(benefits.minOrderAmount, plan)})`
+                              : ""}
                           </span>
                         </li>
-                      ))}
-                    {plan.planType === "tier_spend" && (
-                      <li>
-                        <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
-                        <span>Unlocks at {formatAmt(plan.minSpend || 0)} total spend</span>
-                      </li>
-                    )}
-                    {plan.planType === "tier_visits" && (
-                      <li>
-                        <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
-                        <span>Unlocks after {plan.minOrders || 0} completed visits</span>
-                      </li>
-                    )}
-                  </ul>
+                      )}
+                      {benefits.freeDelivery && (
+                        <li>
+                          <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                          <span>Free Delivery</span>
+                        </li>
+                      )}
+                      {benefits.priorityReservation && (
+                        <li>
+                          <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                          <span>Priority Table Reservation</span>
+                        </li>
+                      )}
+                      {Array.isArray(plan.itemAllowances) &&
+                        plan.itemAllowances.map((a) => (
+                          <li key={a.itemid}>
+                            <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                            <span>
+                              Free {a.itemname || `Item #${a.itemid}`} ({a.maxQtyPerPeriod}/{a.period})
+                            </span>
+                          </li>
+                        ))}
+                      {plan.planType === "tier_spend" && (
+                        <li>
+                          <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                          <span>Unlocks at {formatAmt(plan.minSpend || 0, plan)} total spend</span>
+                        </li>
+                      )}
+                      {plan.planType === "tier_visits" && (
+                        <li>
+                          <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                          <span>Unlocks after {plan.minOrders || 0} completed visits</span>
+                        </li>
+                      )}
+                    </ul>
 
-                  {Array.isArray(plan.eligibleBranches) && plan.eligibleBranches.length > 0 && (
-                    <div style={{ marginTop: 12, fontSize: 12, color: "#64748b", display: "flex", gap: 6, alignItems: "center" }}>
-                      <StorefrontIcon style={{ fontSize: 15 }} />
-                      <span>
-                        {plan.planLevel === "business"
-                          ? "Valid across all branches"
-                          : `Valid at: ${plan.eligibleBranches.map((b) => b.branchname).filter(Boolean).join(", ")}`}
-                      </span>
+                    {Array.isArray(plan.eligibleBranches) && plan.eligibleBranches.length > 0 && (
+                      <div style={{ marginTop: 12, fontSize: 12, color: "#64748b", display: "flex", gap: 6, alignItems: "center" }}>
+                        <StorefrontIcon style={{ fontSize: 15 }} />
+                        <span>
+                          {plan.planLevel === "business"
+                            ? "Valid across all branches"
+                            : `Valid at: ${plan.eligibleBranches.map((b) => b.branchname).filter(Boolean).join(", ")}`}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {canJoinPaid ? (
+                    <button
+                      type="button"
+                      className="plan-cta-btn"
+                      disabled={processingPayment}
+                      onClick={() => handleJoinOrRenewClick(plan)}
+                    >
+                      {isCurrent
+                        ? isPaid
+                          ? "Renew Now"
+                          : "Active Plan"
+                        : isPaid
+                          ? "Join Now"
+                          : "Claim Tier / Activate"}
+                    </button>
+                  ) : (
+                    <div
+                      style={{
+                        padding: "10px 12px",
+                        borderRadius: 10,
+                        background: "#f1f5f9",
+                        color: "#334155",
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        textAlign: "center",
+                      }}
+                    >
+                      Enroll at Counter — Visit any branch to join this plan.
                     </div>
                   )}
                 </div>
-
-                {canJoinPaid ? (
-                  <button
-                    type="button"
-                    className="plan-cta-btn"
-                    disabled={processingPayment}
-                    onClick={() => handleJoinOrRenewClick(plan)}
-                  >
-                    {isCurrent
-                      ? isPaid
-                        ? "Renew Now"
-                        : "Active Plan"
-                      : isPaid
-                        ? "Join Now"
-                        : "Claim Tier / Activate"}
-                  </button>
-                ) : (
-                  <div
-                    style={{
-                      padding: "10px 12px",
-                      borderRadius: 10,
-                      background: "#f1f5f9",
-                      color: "#334155",
-                      fontSize: 12.5,
-                      fontWeight: 600,
-                      textAlign: "center",
-                    }}
-                  >
-                    Enroll at Counter — Visit any branch to join this plan.
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
 
         {/* Payment History & Downloadable Receipts */}
         {activeMembership?.paymentHistory?.length > 0 && (
@@ -809,21 +828,25 @@ const MembershipPage = () => {
               </button>
             </div>
             <p style={{ margin: "0 0 14px", color: "#475569", fontSize: 14 }}>
-              Plan: <strong>{checkoutPlan.planname}</strong> ({formatAmt(checkoutPlan.price)} / {checkoutPlan.billingCycle})
+              Plan: <strong>{checkoutPlan.planname}</strong> ({formatAmt(checkoutPlan.price, checkoutPlan)} / {checkoutPlan.billingCycle})
             </p>
 
             <div style={{ marginBottom: 14 }}>
-              {gatewaysInfo.gateways.map((gw) => (
-                <button
-                  key={gw.provider}
-                  type="button"
-                  className={`gateway-option ${selectedProvider === gw.provider ? "selected" : ""}`}
-                  onClick={() => setSelectedProvider(gw.provider)}
-                >
-                  <span style={{ textTransform: "capitalize" }}>{gw.displayName || gw.provider}</span>
-                  <span>{selectedProvider === gw.provider ? "Selected" : "Select"}</span>
-                </button>
-              ))}
+              {gatewaysInfo.gateways.map((gw) => {
+                const gwId = gw.provider || gw.id;
+                const gwLabel = gw.displayName || gw.name || gwId;
+                return (
+                  <button
+                    key={gwId}
+                    type="button"
+                    className={`gateway-option ${selectedProvider === gwId ? "selected" : ""}`}
+                    onClick={() => setSelectedProvider(gwId)}
+                  >
+                    <span style={{ textTransform: "capitalize" }}>{gwLabel}</span>
+                    <span>{selectedProvider === gwId ? "Selected" : "Select"}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, fontSize: 13.5, cursor: "pointer" }}>
