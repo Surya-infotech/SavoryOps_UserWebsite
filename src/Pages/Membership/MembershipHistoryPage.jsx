@@ -203,7 +203,6 @@ const MembershipHistoryPage = () => {
       <Breadcrumbs
         items={[
           { label: translations.home || "Home", path: "/" },
-          { label: translations.membership || "Membership", path: "/membership" },
           { label: "Membership History" },
         ]}
       />
