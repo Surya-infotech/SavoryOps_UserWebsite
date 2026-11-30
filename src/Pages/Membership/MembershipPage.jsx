@@ -852,12 +852,12 @@ const MembershipPage = () => {
                       </div>
                     )}
 
-                    {branchNames.length > 0 && (
+                    {(plan.planLevel === "business" || branchNames.length > 0) && (
                       <div className="plan-branch-pill">
                         <StorefrontIcon className="branch-icon" />
                         <span>
                           {plan.planLevel === "business"
-                            ? `All Branches (${branchNames.length}): ${branchNames.join(", ")}`
+                            ? "All Branches"
                             : `Valid at: ${branchNames.join(", ")}`}
                         </span>
                       </div>

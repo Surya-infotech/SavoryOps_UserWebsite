@@ -586,10 +586,10 @@
     }
 
     .plan-branch-pill {
-      display: flex;
-      align-items: flex-start;
+      display: inline-flex;
+      align-items: center;
       gap: 0.45rem;
-      padding: 0.55rem 0.75rem;
+      padding: 0.45rem 0.75rem;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
@@ -597,10 +597,11 @@
       font-weight: 600;
       color: #475569;
       line-height: 1.4;
+      width: fit-content;
+      max-width: 100%;
 
       .branch-icon {
         font-size: 1rem;
-        margin-top: 2px;
         color: #028802;
         flex-shrink: 0;
       }
