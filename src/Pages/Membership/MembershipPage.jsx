@@ -487,7 +487,7 @@ const MembershipPage = () => {
             onClick={() => navigate("/membership/history")}
           >
             <HistoryIcon style={{ fontSize: 17 }} />
-            <span>Purchase History & Details</span>
+            <span>Membership History</span>
           </button>
         ) : null}
       </div>
@@ -593,18 +593,6 @@ const MembershipPage = () => {
                       : "Applies automatically on all eligible delivery orders."}
                   </div>
                 </div>
-              )}
-
-              {customerId && (
-                <button
-                  type="button"
-                  className="side-panel-history-btn"
-                  onClick={() => navigate("/membership/history")}
-                >
-                  <HistoryIcon style={{ fontSize: 16 }} />
-                  <span>View Purchased History & Receipts</span>
-                  <ArrowForwardIcon style={{ fontSize: 15 }} />
-                </button>
               )}
             </div>
           </div>

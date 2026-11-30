@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CheckIcon from "@mui/icons-material/Check";
+import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DownloadIcon from "@mui/icons-material/Download";
 import HistoryIcon from "@mui/icons-material/History";
-import QrCode2Icon from "@mui/icons-material/QrCode2";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
+import SearchIcon from "@mui/icons-material/Search";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
@@ -41,6 +43,12 @@ const STATUS_TABS = [
   { key: "cancelled", label: "Cancelled" },
 ];
 
+const DETAIL_TABS = [
+  { key: "overview", label: "Overview & Pass" },
+  { key: "billing", label: "Billing & Receipts" },
+  { key: "redemptions", label: "Order Savings Log" },
+];
+
 const formatChannelLabel = (channel) => {
   const map = {
     website: "Website",
@@ -69,6 +77,12 @@ const formatDateValue = (value, includeTime = false) => {
   return includeTime ? dt.toLocaleString() : dt.toLocaleDateString();
 };
 
+const getMembershipTotalPaid = (m) =>
+  (Array.isArray(m?.paymentHistory) ? m.paymentHistory : []).reduce((sum, row) => {
+    if (String(row.paymentStatus || "").toLowerCase() === "refunded") return sum;
+    return sum + Number(row.totalAmount || 0);
+  }, 0);
+
 const MembershipHistoryPage = () => {
   const { translations = {}, isRtl } = useLanguage();
   const { showSnackbar } = useSnackbar();
@@ -78,9 +92,14 @@ const MembershipHistoryPage = () => {
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
   const [loading, setLoading] = useState(true);
   const [memberships, setMemberships] = useState([]);
+  const [branchMap, setBranchMap] = useState({});
   const [currencyMeta, setCurrencyMeta] = useState(null);
+
   const [statusFilter, setStatusFilter] = useState("all");
-  const [openQrIds, setOpenQrIds] = useState({});
+  const [branchFilter, setBranchFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedMembership, setSelectedMembership] = useState(null);
+  const [detailTab, setDetailTab] = useState("overview");
 
   const subdomain = getWebsiteSubdomain();
   const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
@@ -105,17 +124,32 @@ const MembershipHistoryPage = () => {
       if (plansRes?.currencyMeta) {
         setCurrencyMeta(plansRes.currencyMeta);
       }
-      setMemberships(Array.isArray(myRes?.memberships) ? myRes.memberships : []);
+      const nextBranchMap = {};
+      (Array.isArray(plansRes?.plans) ? plansRes.plans : []).forEach((p) => {
+        (Array.isArray(p.eligibleBranches) ? p.eligibleBranches : []).forEach((b) => {
+          if (b?.branchid != null && b?.branchname) {
+            nextBranchMap[Number(b.branchid)] = b.branchname;
+          }
+        });
+      });
+      const list = Array.isArray(myRes?.memberships) ? myRes.memberships : [];
+      list.forEach((m) => {
+        if (m?.branchid != null && m?.branchname) {
+          nextBranchMap[Number(m.branchid)] = m.branchname;
+        }
+      });
+      setBranchMap(nextBranchMap);
+      setMemberships(list);
     } catch (err) {
-      console.error("Failed loading membership purchase history:", err);
-      showSnackbar("Unable to load membership purchase history.", "error");
+      console.error("Failed loading membership history:", err);
+      showSnackbar("Unable to load membership history.", "error");
     } finally {
       setLoading(false);
     }
   }, [subdomain, customerId, branchId, showSnackbar]);
 
   useEffect(() => {
-    document.title = `Membership Purchase History | ${business?.businessname || "SavoryOps"}`;
+    document.title = `Membership History | ${business?.businessname || "SavoryOps"}`;
   }, [business]);
 
   useEffect(() => {
@@ -130,6 +164,17 @@ const MembershipHistoryPage = () => {
     loadHistory();
   }, [loadHistory]);
 
+  const branchOptions = useMemo(() => {
+    const map = new Map();
+    memberships.forEach((m) => {
+      if (m.branchid != null) {
+        const label = m.branchname || branchMap[Number(m.branchid)] || `Branch #${m.branchid}`;
+        map.set(String(m.branchid), label);
+      }
+    });
+    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
+  }, [memberships, branchMap]);
+
   const summaryStats = useMemo(() => {
     let totalSpent = 0;
     let totalSaved = 0;
@@ -141,11 +186,7 @@ const MembershipHistoryPage = () => {
       totalOrders += Number(m.memberOrdersCount || 0);
       const history = Array.isArray(m.paymentHistory) ? m.paymentHistory : [];
       totalReceipts += history.length;
-      history.forEach((p) => {
-        if (String(p.paymentStatus || "").toLowerCase() !== "refunded") {
-          totalSpent += Number(p.totalAmount || 0);
-        }
-      });
+      totalSpent += getMembershipTotalPaid(m);
     });
 
     return {
@@ -158,12 +199,30 @@ const MembershipHistoryPage = () => {
   }, [memberships]);
 
   const filteredMemberships = useMemo(() => {
-    if (statusFilter === "all") return memberships;
-    return memberships.filter((m) => String(m.status || "").toLowerCase() === statusFilter);
-  }, [memberships, statusFilter]);
+    const q = searchTerm.trim().toLowerCase();
+    return memberships.filter((m) => {
+      if (statusFilter !== "all" && String(m.status || "").toLowerCase() !== statusFilter) {
+        return false;
+      }
+      if (branchFilter !== "all" && String(m.branchid ?? "") !== branchFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const planName = String(m.planSnapshot?.planname || "").toLowerCase();
+      const code = String(m.memberCode || "").toLowerCase();
+      const bName = String(m.branchname || branchMap[Number(m.branchid)] || "").toLowerCase();
+      const hasInvoiceMatch = (Array.isArray(m.paymentHistory) ? m.paymentHistory : []).some(
+        (p) =>
+          String(p.invoiceNo || "").toLowerCase().includes(q) ||
+          String(p.transactionRef || "").toLowerCase().includes(q)
+      );
+      return planName.includes(q) || code.includes(q) || bName.includes(q) || hasInvoiceMatch;
+    });
+  }, [memberships, statusFilter, branchFilter, searchTerm, branchMap]);
 
-  const toggleQrPreview = (membershipId) => {
-    setOpenQrIds((prev) => ({ ...prev, [membershipId]: !prev[membershipId] }));
+  const openDetails = (membership) => {
+    setDetailTab("overview");
+    setSelectedMembership(membership);
   };
 
   return (
@@ -172,16 +231,16 @@ const MembershipHistoryPage = () => {
         items={[
           { label: translations.home || "Home", path: "/" },
           { label: translations.membership || "Membership", path: "/membership" },
-          { label: "Purchase History" },
+          { label: "Membership History" },
         ]}
       />
 
       <div className="membership-container">
         <div className="history-page-header">
           <div>
-            <h1 className="history-page-title">Membership Purchase History</h1>
+            <h1 className="history-page-title">Membership History</h1>
             <p className="history-page-subtitle">
-              View all enrolled memberships, plan benefits, billing receipts, and member order usage details.
+              Track enrolled plans, payment receipts, branch usage, and member savings at a glance.
             </p>
           </div>
           <button
@@ -237,32 +296,62 @@ const MembershipHistoryPage = () => {
           </div>
         </div>
 
-        {/* Status Filter Tabs */}
+        {/* Status, Branch & Search Controls */}
         {memberships.length > 0 && (
-          <div className="history-filter-tabs">
-            {STATUS_TABS.map((tab) => {
-              const count =
-                tab.key === "all"
-                  ? memberships.length
-                  : memberships.filter((m) => String(m.status || "").toLowerCase() === tab.key).length;
-              if (tab.key !== "all" && count === 0) return null;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  className={`history-filter-tab ${statusFilter === tab.key ? "is-active" : ""}`}
-                  onClick={() => setStatusFilter(tab.key)}
+          <div className="history-toolbar">
+            <div className="history-filter-tabs">
+              {STATUS_TABS.map((tab) => {
+                const count =
+                  tab.key === "all"
+                    ? memberships.length
+                    : memberships.filter((m) => String(m.status || "").toLowerCase() === tab.key).length;
+                if (tab.key !== "all" && count === 0) return null;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    className={`history-filter-tab ${statusFilter === tab.key ? "is-active" : ""}`}
+                    onClick={() => setStatusFilter(tab.key)}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="tab-count">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="history-toolbar-right">
+              {branchOptions.length > 1 && (
+                <select
+                  className="history-branch-select"
+                  value={branchFilter}
+                  onChange={(e) => setBranchFilter(e.target.value)}
+                  aria-label="Filter by branch"
                 >
-                  <span>{tab.label}</span>
-                  <span className="tab-count">{count}</span>
-                </button>
-              );
-            })}
+                  <option value="all">All Branches</option>
+                  {branchOptions.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <div className="history-search-box">
+                <SearchIcon className="search-icon" style={{ fontSize: 17 }} />
+                <input
+                  type="text"
+                  placeholder="Search code, plan, invoice..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </div>
           </div>
         )}
 
         {loading ? (
-          <div className="plans-grid">
+          <div className="history-compact-grid">
             {[1, 2].map((k) => (
               <div key={k} className="plan-card shimmer-tile">
                 <div className="shimmer-bar" />
@@ -280,11 +369,11 @@ const MembershipHistoryPage = () => {
             <div className="empty-icon-wrap">
               <HistoryIcon className="empty-icon" />
             </div>
-            <h2 className="empty-title">No membership purchases found</h2>
+            <h2 className="empty-title">No membership records found</h2>
             <p className="empty-subtitle">
-              {statusFilter === "all"
+              {memberships.length === 0
                 ? "You have not enrolled in or purchased a membership plan at this restaurant yet."
-                : `No ${statusFilter} membership records found.`}
+                : "Try adjusting your search or filter criteria."}
             </p>
             <button
               type="button"
@@ -296,27 +385,24 @@ const MembershipHistoryPage = () => {
             </button>
           </div>
         ) : (
-          <div className="history-cards-stack">
+          <div className="history-compact-grid">
             {filteredMemberships.map((m) => {
               const snap = m.planSnapshot || {};
               const accent = resolvePlanAccent(snap.badgeColor);
               const isPaidPlan =
                 snap.planType === "paid" && Number(snap.price || 0) + Number(snap.signupFee || 0) > 0;
-              const perks = buildPlanPerks(snap, (v) => formatAmt(v, m), { compact: false });
-              const paymentRows = Array.isArray(m.paymentHistory) ? [...m.paymentHistory].reverse() : [];
-              const redemptionRows = Array.isArray(m.redemptionLogs) ? [...m.redemptionLogs].reverse() : [];
-              const allowances = Array.isArray(m.remainingAllowances) ? m.remainingAllowances : [];
-              const birthdayPerk = String(snap.benefits?.birthdayPerkText || "").trim();
-              const allowStacking = Boolean(snap.benefits?.allowCouponStacking);
-              const showQr = Boolean(openQrIds[m.membershipid]);
+              const paymentRows = Array.isArray(m.paymentHistory) ? m.paymentHistory : [];
+              const latestPayment = paymentRows.length > 0 ? paymentRows[paymentRows.length - 1] : null;
+              const totalPaid = getMembershipTotalPaid(m);
+              const branchLabel =
+                m.branchname || (m.branchid != null ? branchMap[Number(m.branchid)] : "") || "All Branches";
 
               return (
-                <div key={m._id || m.membershipid} className="history-purchase-card">
+                <div key={m._id || m.membershipid} className="history-compact-card">
                   <div className="history-card-accent" style={{ background: accent }} />
-                  <div className="history-card-body">
-                    {/* Top Header */}
-                    <div className="history-card-top">
-                      <div className="history-card-identity">
+                  <div className="history-compact-body">
+                    <div className="history-compact-top">
+                      <div>
                         <div className="history-badge-row">
                           <span className="plan-badge" style={{ background: accent }}>
                             {snap.badgeText || "VIP"}
@@ -326,57 +412,200 @@ const MembershipHistoryPage = () => {
                             {String(m.status || "active").replace(/_/g, " ").toUpperCase()}
                           </span>
                         </div>
-                        <h2 className="history-plan-title">{snap.planname || "Membership Plan"}</h2>
-                        <div className="history-code-inline">
-                          <span className="member-code-chip">{m.memberCode}</span>
-                          <button
-                            type="button"
-                            className="inline-icon-btn"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(m.memberCode);
-                              showSnackbar("Member code copied!", "success");
-                            }}
-                          >
-                            <ContentCopyIcon style={{ fontSize: 13 }} />
-                            <span>Copy Code</span>
-                          </button>
-                          {m.qrCodeDataUrl && (
-                            <button
-                              type="button"
-                              className="inline-icon-btn"
-                              onClick={() => toggleQrPreview(m.membershipid)}
-                            >
-                              <QrCode2Icon style={{ fontSize: 14 }} />
-                              <span>{showQr ? "Hide Pass QR" : "Show Pass QR"}</span>
-                            </button>
-                          )}
-                        </div>
+                        <h2 className="history-compact-title">{snap.planname || "Membership Plan"}</h2>
                       </div>
 
                       <div className="history-price-box">
                         <div className="history-price-main">
                           {isPaidPlan ? formatAmt(snap.price || 0, m) : "Free"}
-                          {isPaidPlan && <span className="price-cycle"> / {formatCycleLabel(snap.billingCycle)}</span>}
                         </div>
-                        {Number(snap.signupFee || 0) > 0 && (
-                          <div className="price-signup-sub">
-                            + {formatAmt(snap.signupFee, m)} signup fee
-                          </div>
+                        {isPaidPlan && (
+                          <div className="price-cycle-sub">/ {formatCycleLabel(snap.billingCycle)}</div>
                         )}
                       </div>
                     </div>
 
-                    {showQr && m.qrCodeDataUrl && (
+                    <div className="history-code-inline">
+                      <span className="member-code-chip">{m.memberCode}</span>
+                      <button
+                        type="button"
+                        className="inline-icon-btn"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(m.memberCode);
+                          showSnackbar("Member code copied!", "success");
+                        }}
+                      >
+                        <ContentCopyIcon style={{ fontSize: 13 }} />
+                        <span>Copy</span>
+                      </button>
+                    </div>
+
+                    <div className="history-compact-specs">
+                      <div className="compact-spec-cell">
+                        <span className="spec-k">Branch & Channel</span>
+                        <span className="spec-v">
+                          {branchLabel} · {formatChannelLabel(m.enrollmentChannel)}
+                        </span>
+                      </div>
+                      <div className="compact-spec-cell">
+                        <span className="spec-k">Validity</span>
+                        <span className="spec-v">
+                          {formatDateValue(m.startDate)} → {m.endDate ? formatDateValue(m.endDate) : "Lifetime"}
+                        </span>
+                      </div>
+                      <div className="compact-spec-cell">
+                        <span className="spec-k">Total Paid ({paymentRows.length})</span>
+                        <span className="spec-v">{formatAmt(totalPaid, m)}</span>
+                      </div>
+                      <div className="compact-spec-cell">
+                        <span className="spec-k">Saved / Orders</span>
+                        <span className="spec-v highlight-green">
+                          {formatAmt(m.totalSavedAmount || 0, m)} · {m.memberOrdersCount || 0} orders
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="history-compact-footer">
+                      <button
+                        type="button"
+                        className="history-view-details-btn"
+                        onClick={() => openDetails(m)}
+                      >
+                        <span>View Full Details</span>
+                        <ArrowForwardIcon style={{ fontSize: 15 }} />
+                      </button>
+
+                      {latestPayment && (
+                        <button
+                          type="button"
+                          className="receipt-download-btn"
+                          onClick={() =>
+                            downloadMembershipReceiptPdf({
+                              membership: m,
+                              paymentRow: latestPayment,
+                              businessName: business?.businessname,
+                              formatAmt,
+                            })
+                          }
+                        >
+                          <DownloadIcon style={{ fontSize: 15 }} />
+                          <span>Receipt PDF</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Level 2: Full Purchased Details Modal */}
+      {selectedMembership && (() => {
+        const m = selectedMembership;
+        const snap = m.planSnapshot || {};
+        const accent = resolvePlanAccent(snap.badgeColor);
+        const isPaidPlan =
+          snap.planType === "paid" && Number(snap.price || 0) + Number(snap.signupFee || 0) > 0;
+        const perks = buildPlanPerks(snap, (v) => formatAmt(v, m), { compact: false });
+        const paymentRows = Array.isArray(m.paymentHistory) ? [...m.paymentHistory].reverse() : [];
+        const redemptionRows = Array.isArray(m.redemptionLogs) ? [...m.redemptionLogs].reverse() : [];
+        const allowances = Array.isArray(m.remainingAllowances) ? m.remainingAllowances : [];
+        const birthdayPerk = String(snap.benefits?.birthdayPerkText || "").trim();
+        const allowStacking = Boolean(snap.benefits?.allowCouponStacking);
+        const branchLabel =
+          m.branchname || (m.branchid != null ? branchMap[Number(m.branchid)] : "") || "All Branches";
+        const totalPaid = getMembershipTotalPaid(m);
+
+        return (
+          <div className="membership-checkout-modal-backdrop" onClick={() => setSelectedMembership(null)}>
+            <div className="membership-detail-modal history-detail-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="detail-modal-accent-bar" style={{ background: accent }} />
+              <div className="detail-modal-inner">
+                <div className="modal-header-row">
+                  <div className="detail-modal-badges">
+                    <span className="plan-badge" style={{ background: accent }}>
+                      {snap.badgeText || "VIP"}
+                    </span>
+                    <span className="plan-type-chip">{getPlanTypeLabel(snap.planType)}</span>
+                    <span className={`history-status-pill status-${String(m.status || "").toLowerCase()}`}>
+                      {String(m.status || "active").replace(/_/g, " ").toUpperCase()}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="modal-close-btn"
+                    onClick={() => setSelectedMembership(null)}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </button>
+                </div>
+
+                <div className="detail-modal-title-row">
+                  <div>
+                    <h3>{snap.planname || "Membership Plan"}</h3>
+                    <div className="history-code-inline" style={{ marginTop: 6 }}>
+                      <span className="member-code-chip">{m.memberCode}</span>
+                      <button
+                        type="button"
+                        className="inline-icon-btn"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(m.memberCode);
+                          showSnackbar("Member code copied!", "success");
+                        }}
+                      >
+                        <ContentCopyIcon style={{ fontSize: 13 }} />
+                        <span>Copy Code</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div className="detail-modal-price-box">
+                    <span className="price">{isPaidPlan ? formatAmt(snap.price || 0, m) : "Free"}</span>
+                    {isPaidPlan && <span className="cycle">/ {formatCycleLabel(snap.billingCycle)}</span>}
+                    {Number(snap.signupFee || 0) > 0 && (
+                      <div className="detail-signup-note">
+                        + {formatAmt(snap.signupFee, m)} signup fee
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Modal Tabs */}
+                <div className="history-modal-tabs">
+                  {DETAIL_TABS.map((t) => {
+                    const countSuffix =
+                      t.key === "billing"
+                        ? ` (${paymentRows.length})`
+                        : t.key === "redemptions"
+                          ? ` (${redemptionRows.length})`
+                          : "";
+                    return (
+                      <button
+                        key={t.key}
+                        type="button"
+                        className={`history-modal-tab ${detailTab === t.key ? "is-active" : ""}`}
+                        onClick={() => setDetailTab(t.key)}
+                      >
+                        {t.label}
+                        {countSuffix}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {detailTab === "overview" && (
+                  <>
+                    {m.qrCodeDataUrl && (
                       <div className="history-qr-drawer">
                         <img src={m.qrCodeDataUrl} alt={m.memberCode} />
                         <div>
                           <strong>Member Pass QR ({m.memberCode})</strong>
-                          <p>Present this code at any eligible branch counter to verify your membership.</p>
+                          <p>Present this code at {m.businessname || "the restaurant"} counter to verify perks.</p>
                         </div>
                       </div>
                     )}
 
-                    {/* All Purchased Details Grid */}
                     <div className="history-details-grid">
                       <div className="history-detail-cell">
                         <span className="detail-k">Member Name</span>
@@ -387,13 +616,13 @@ const MembershipHistoryPage = () => {
                         <span className="detail-v">{m.customerphone || "-"}</span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Restaurant & Branch</span>
+                        <span className="detail-k">Business & Branch</span>
                         <span className="detail-v">
-                          {[m.businessname, m.branchname].filter(Boolean).join(" · ") || "-"}
+                          {[m.businessname, branchLabel].filter(Boolean).join(" · ")}
                         </span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Start / Enrolled Date</span>
+                        <span className="detail-k">Enrolled / Start Date</span>
                         <span className="detail-v">{formatDateValue(m.startDate, true)}</span>
                       </div>
                       <div className="history-detail-cell">
@@ -403,12 +632,14 @@ const MembershipHistoryPage = () => {
                         </span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Enrollment Channel</span>
-                        <span className="detail-v">{formatChannelLabel(m.enrollmentChannel)}</span>
+                        <span className="detail-k">Channel & Gateway</span>
+                        <span className="detail-v">
+                          {formatChannelLabel(m.enrollmentChannel)} · {formatProviderLabel(m.gatewayProvider)}
+                        </span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Gateway / Method</span>
-                        <span className="detail-v">{formatProviderLabel(m.gatewayProvider)}</span>
+                        <span className="detail-k">Total Paid</span>
+                        <span className="detail-v">{formatAmt(totalPaid, m)}</span>
                       </div>
                       <div className="history-detail-cell">
                         <span className="detail-k">Total Saved</span>
@@ -417,26 +648,18 @@ const MembershipHistoryPage = () => {
                         </span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Orders Used</span>
-                        <span className="detail-v">{m.memberOrdersCount || 0}</span>
+                        <span className="detail-k">Orders / Coupons</span>
+                        <span className="detail-v">
+                          {m.memberOrdersCount || 0} orders · {allowStacking ? "Stackable" : "Not Stackable"}
+                        </span>
                       </div>
-                      <div className="history-detail-cell">
-                        <span className="detail-k">Promo Coupons</span>
-                        <span className="detail-v">{allowStacking ? "Stackable" : "Not Stackable"}</span>
-                      </div>
-                      {m.customeremail ? (
-                        <div className="history-detail-cell">
-                          <span className="detail-k">Email</span>
-                          <span className="detail-v">{m.customeremail}</span>
-                        </div>
-                      ) : null}
-                      {m.pausedAt ? (
+                      {m.pausedAt && (
                         <div className="history-detail-cell">
                           <span className="detail-k">Paused At</span>
                           <span className="detail-v">{formatDateValue(m.pausedAt, true)}</span>
                         </div>
-                      ) : null}
-                      {m.cancelledAt ? (
+                      )}
+                      {m.cancelledAt && (
                         <div className="history-detail-cell">
                           <span className="detail-k">Cancelled At</span>
                           <span className="detail-v">
@@ -444,10 +667,9 @@ const MembershipHistoryPage = () => {
                             {m.cancelReason ? ` (${m.cancelReason})` : ""}
                           </span>
                         </div>
-                      ) : null}
+                      )}
                     </div>
 
-                    {/* Purchased Plan Benefits & Allowances */}
                     {(perks.length > 0 || allowances.length > 0 || birthdayPerk) && (
                       <div className="history-sub-section">
                         <h4>Included Plan Benefits & Allowances</h4>
@@ -481,124 +703,140 @@ const MembershipHistoryPage = () => {
                         )}
                       </div>
                     )}
+                  </>
+                )}
 
-                    {/* Payment Transactions & Receipts */}
-                    <div className="history-sub-section">
-                      <h4>Payment History & Receipts ({paymentRows.length})</h4>
-                      {paymentRows.length === 0 ? (
-                        <p className="history-empty-note">No payment transactions recorded for this plan.</p>
-                      ) : (
-                        <div className="history-table-scroll">
-                          <table className="payment-history-table">
-                            <thead>
-                              <tr>
-                                <th>Invoice / Ref</th>
-                                <th>Date</th>
-                                <th>Method</th>
-                                <th>Subtotal</th>
-                                <th>Tax</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                                <th>Receipt</th>
+                {detailTab === "billing" && (
+                  <div className="history-sub-section" style={{ borderTop: "none", paddingTop: 0 }}>
+                    {paymentRows.length === 0 ? (
+                      <p className="history-empty-note">No payment transactions recorded for this plan.</p>
+                    ) : (
+                      <div className="history-table-scroll">
+                        <table className="payment-history-table">
+                          <thead>
+                            <tr>
+                              <th>Invoice / Ref</th>
+                              <th>Date</th>
+                              <th>Method</th>
+                              <th>Subtotal</th>
+                              <th>Tax</th>
+                              <th>Total</th>
+                              <th>Status</th>
+                              <th>Receipt</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {paymentRows.map((row, idx) => (
+                              <tr key={`${row.transactionRef || "pay"}-${idx}`}>
+                                <td>
+                                  <div className="cell-strong">{row.invoiceNo || "-"}</div>
+                                  {row.transactionRef && <div className="cell-sub">{row.transactionRef}</div>}
+                                </td>
+                                <td>{formatDateValue(row.paidAt, true)}</td>
+                                <td>
+                                  {row.paymentMethod || "-"}
+                                  {row.provider ? ` (${row.provider})` : ""}
+                                </td>
+                                <td>{formatAmt(row.amount || 0, m)}</td>
+                                <td>{formatAmt(row.taxAmount || 0, m)}</td>
+                                <td className="cell-strong">{formatAmt(row.totalAmount || 0, m)}</td>
+                                <td>
+                                  <span className={`pay-status-badge status-${String(row.paymentStatus || "paid").toLowerCase()}`}>
+                                    {row.paymentStatus || "Paid"}
+                                  </span>
+                                </td>
+                                <td>
+                                  <button
+                                    type="button"
+                                    className="receipt-download-btn"
+                                    onClick={() =>
+                                      downloadMembershipReceiptPdf({
+                                        membership: m,
+                                        paymentRow: row,
+                                        businessName: business?.businessname,
+                                        formatAmt,
+                                      })
+                                    }
+                                  >
+                                    <DownloadIcon style={{ fontSize: 15 }} /> PDF
+                                  </button>
+                                </td>
                               </tr>
-                            </thead>
-                            <tbody>
-                              {paymentRows.map((row, idx) => (
-                                <tr key={`${row.transactionRef || "pay"}-${idx}`}>
-                                  <td>
-                                    <div className="cell-strong">{row.invoiceNo || "-"}</div>
-                                    {row.transactionRef && (
-                                      <div className="cell-sub">{row.transactionRef}</div>
-                                    )}
-                                  </td>
-                                  <td>{formatDateValue(row.paidAt, true)}</td>
-                                  <td>
-                                    {row.paymentMethod || "-"}
-                                    {row.provider ? ` (${row.provider})` : ""}
-                                  </td>
-                                  <td>{formatAmt(row.amount || 0, m)}</td>
-                                  <td>{formatAmt(row.taxAmount || 0, m)}</td>
-                                  <td className="cell-strong">{formatAmt(row.totalAmount || 0, m)}</td>
-                                  <td>
-                                    <span className={`pay-status-badge status-${String(row.paymentStatus || "paid").toLowerCase()}`}>
-                                      {row.paymentStatus || "Paid"}
-                                    </span>
-                                  </td>
-                                  <td>
-                                    <button
-                                      type="button"
-                                      className="receipt-download-btn"
-                                      onClick={() =>
-                                        downloadMembershipReceiptPdf({
-                                          membership: m,
-                                          paymentRow: row,
-                                          businessName: business?.businessname,
-                                          formatAmt,
-                                        })
-                                      }
-                                    >
-                                      <DownloadIcon style={{ fontSize: 15 }} /> PDF
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Member Order Savings / Redemption Log */}
-                    {redemptionRows.length > 0 && (
-                      <div className="history-sub-section">
-                        <h4>Order Redemption Log ({redemptionRows.length})</h4>
-                        <div className="history-table-scroll">
-                          <table className="payment-history-table">
-                            <thead>
-                              <tr>
-                                <th>Order No</th>
-                                <th>Date</th>
-                                <th>Channel</th>
-                                <th>Order Total</th>
-                                <th>Total Saved</th>
-                                <th>Status</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {redemptionRows.map((log, idx) => {
-                                const savedTotal =
-                                  Number(log.discountamount || 0) +
-                                  Number(log.freeDeliverySaved || 0) +
-                                  Number(log.allowanceSavings || 0);
-                                return (
-                                  <tr key={`${log.orderId || log.redeemedAt || idx}`}>
-                                    <td className="cell-strong">
-                                      {log.orderno != null ? `#${log.orderno}` : log.orderId || "-"}
-                                    </td>
-                                    <td>{formatDateValue(log.redeemedAt, true)}</td>
-                                    <td>{formatChannelLabel(log.channel)}</td>
-                                    <td>{formatAmt(log.ordertotal || 0, m)}</td>
-                                    <td className="cell-strong">{formatAmt(savedTotal, m)}</td>
-                                    <td>
-                                      <span className={`pay-status-badge status-${String(log.status || "redeemed").toLowerCase()}`}>
-                                        {log.status || "redeemed"}
-                                      </span>
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
                     )}
                   </div>
+                )}
+
+                {detailTab === "redemptions" && (
+                  <div className="history-sub-section" style={{ borderTop: "none", paddingTop: 0 }}>
+                    {redemptionRows.length === 0 ? (
+                      <p className="history-empty-note">No order redemptions recorded yet.</p>
+                    ) : (
+                      <div className="history-table-scroll">
+                        <table className="payment-history-table">
+                          <thead>
+                            <tr>
+                              <th>Order No</th>
+                              <th>Branch</th>
+                              <th>Date</th>
+                              <th>Channel</th>
+                              <th>Order Total</th>
+                              <th>Saved</th>
+                              <th>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {redemptionRows.map((log, idx) => {
+                              const savedTotal =
+                                Number(log.discountamount || 0) +
+                                Number(log.freeDeliverySaved || 0) +
+                                Number(log.allowanceSavings || 0);
+                              const logBranch =
+                                log.branchid != null
+                                  ? branchMap[Number(log.branchid)] || `Branch #${log.branchid}`
+                                  : "-";
+                              return (
+                                <tr key={`${log.orderId || log.redeemedAt || idx}`}>
+                                  <td className="cell-strong">
+                                    {log.orderno != null ? `#${log.orderno}` : log.orderId || "-"}
+                                  </td>
+                                  <td>{logBranch}</td>
+                                  <td>{formatDateValue(log.redeemedAt, true)}</td>
+                                  <td>{formatChannelLabel(log.channel)}</td>
+                                  <td>{formatAmt(log.ordertotal || 0, m)}</td>
+                                  <td className="cell-strong">{formatAmt(savedTotal, m)}</td>
+                                  <td>
+                                    <span className={`pay-status-badge status-${String(log.status || "redeemed").toLowerCase()}`}>
+                                      {log.status || "redeemed"}
+                                    </span>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <div className="detail-modal-footer">
+                  <button
+                    type="button"
+                    className="detail-modal-secondary-btn"
+                    onClick={() => setSelectedMembership(null)}
+                  >
+                    Close
+                  </button>
                 </div>
-              );
-            })}
+              </div>
+            </div>
           </div>
-        )}
-      </div>
+        );
+      })()}
     </div>
   );
 };

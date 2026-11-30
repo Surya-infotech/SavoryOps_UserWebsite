@@ -928,7 +928,7 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                       onClick={() => setIsOpen(false)}
                     >
                       <HistoryIcon fontSize="small" />
-                      <span>Purchase History</span>
+                      <span>Membership History</span>
                     </Link>
                   </>
                 )}
