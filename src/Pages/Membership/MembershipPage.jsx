@@ -484,7 +484,7 @@ const MembershipPage = () => {
           <button
             type="button"
             className="membership-history-link-btn"
-            onClick={() => navigate("/membership/history")}
+            onClick={() => navigate("/membershiphistory")}
           >
             <HistoryIcon style={{ fontSize: 17 }} />
             <span>Membership History</span>

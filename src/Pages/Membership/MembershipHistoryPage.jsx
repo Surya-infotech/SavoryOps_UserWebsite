@@ -16,7 +16,7 @@ import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintena
 import { getActiveBranch } from "../../utils/formatCurrency.js";
 import {
   fetchWebsiteMembershipPlans,
-  fetchWebsiteMyMembership,
+  fetchWebsiteMembershipHistory,
   formatAllowancePeriod,
 } from "../../utils/membershipService.js";
 import {
@@ -115,7 +115,7 @@ const MembershipHistoryPage = () => {
     try {
       const [plansRes, myRes] = await Promise.all([
         fetchWebsiteMembershipPlans({ subdomain }),
-        fetchWebsiteMyMembership({ customerId, branchId, subdomain }),
+        fetchWebsiteMembershipHistory({ customerId, branchId, subdomain }),
       ]);
       if (plansRes?.currencyMeta) {
         setCurrencyMeta(plansRes.currencyMeta);

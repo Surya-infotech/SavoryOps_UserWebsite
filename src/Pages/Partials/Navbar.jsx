@@ -923,7 +923,7 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                       <span>{translations.membership || "Membership"}</span>
                     </Link>
                     <Link
-                      to="/membership/history"
+                      to="/membershiphistory"
                       className="profile-menu-item"
                       onClick={() => setIsOpen(false)}
                     >
@@ -1459,7 +1459,7 @@ const Navbar = () => {
 
                       {membershipEnabled && (
                         <Link
-                          to="/membership/history"
+                          to="/membershiphistory"
                           className="drawer-account-item"
                           onClick={() => setMobileMenuOpen(false)}
                         >
