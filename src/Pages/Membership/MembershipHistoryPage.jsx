@@ -2,13 +2,17 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DownloadIcon from "@mui/icons-material/Download";
-import HistoryIcon from "@mui/icons-material/History";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import SearchIcon from "@mui/icons-material/Search";
+import SearchOffIcon from "@mui/icons-material/SearchOff";
+import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
@@ -250,42 +254,63 @@ const MembershipHistoryPage = () => {
               )}
 
               <div className="history-search-box">
-                <SearchIcon className="search-icon" style={{ fontSize: 17 }} />
+                <SearchIcon className="search-icon" />
                 <input
                   type="text"
                   placeholder="Search code, plan, invoice..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    className="search-clear-btn"
+                    onClick={() => setSearchTerm("")}
+                    aria-label="Clear search"
+                  >
+                    <CloseIcon fontSize="small" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
         )}
 
         {loading ? (
-          <div className="history-compact-grid">
-            {[1, 2].map((k) => (
-              <div key={k} className="plan-card shimmer-tile">
-                <div className="shimmer-bar" />
-                <div className="plan-card-body">
-                  <div className="shimmer-line line-pill" />
-                  <div className="shimmer-line line-title" />
-                  <div className="shimmer-line line-meta" />
-                  <div className="shimmer-line line-meta short" />
+          <div className="memberships-history-grid">
+            {[1, 2, 3].map((k) => (
+              <div key={k} className="membership-card-tile membership-shimmer-card">
+                <div className="shimmer-box top-accent" />
+                <div className="membership-card-main">
+                  <div className="shimmer-header">
+                    <div className="shimmer-box badge" />
+                    <div className="shimmer-box pill" />
+                  </div>
+                  <div className="shimmer-brand-row">
+                    <div className="shimmer-box avatar" />
+                    <div className="shimmer-col">
+                      <div className="shimmer-box line title-line" />
+                      <div className="shimmer-box line sub-line" />
+                    </div>
+                  </div>
+                  <div className="shimmer-box preview-line" />
+                  <div className="shimmer-divider" />
+                  <div className="shimmer-footer">
+                    <div className="shimmer-box price" />
+                    <div className="shimmer-box circle-btn" />
+                  </div>
                 </div>
               </div>
             ))}
           </div>
-        ) : filteredMemberships.length === 0 ? (
+        ) : memberships.length === 0 ? (
           <div className="membership-empty-state">
             <div className="empty-icon-wrap">
-              <HistoryIcon className="empty-icon" />
+              <CardMembershipIcon className="empty-icon" />
             </div>
-            <h2 className="empty-title">No membership records found</h2>
+            <h2 className="empty-title">No memberships found</h2>
             <p className="empty-subtitle">
-              {memberships.length === 0
-                ? "You have not enrolled in or purchased a membership plan at this restaurant yet."
-                : "Try adjusting your search or filter criteria."}
+              You have not enrolled in or purchased a membership plan at this restaurant yet.
             </p>
             <button
               type="button"
@@ -296,8 +321,30 @@ const MembershipHistoryPage = () => {
               <span>Browse Membership Plans</span>
             </button>
           </div>
+        ) : filteredMemberships.length === 0 ? (
+          <div className="membership-empty-state">
+            <div className="empty-icon-wrap">
+              <SearchOffIcon className="empty-icon" />
+            </div>
+            <h2 className="empty-title">No matching memberships</h2>
+            <p className="empty-subtitle">
+              Try adjusting your search or filter criteria.
+            </p>
+            <button
+              type="button"
+              className="empty-add-btn"
+              onClick={() => {
+                setSearchTerm("");
+                setStatusFilter("all");
+                setBranchFilter("all");
+              }}
+            >
+              <CloseIcon fontSize="small" />
+              <span>Clear Filters</span>
+            </button>
+          </div>
         ) : (
-          <div className="history-compact-grid">
+          <div className="memberships-history-grid">
             {filteredMemberships.map((m) => {
               const snap = m.planSnapshot || {};
               const accent = resolvePlanAccent(snap.badgeColor);
@@ -310,100 +357,120 @@ const MembershipHistoryPage = () => {
                 m.branchname || (m.branchid != null ? branchMap[Number(m.branchid)] : "") || "All Branches";
 
               return (
-                <div key={m._id || m.membershipid} className="history-compact-card">
-                  <div className="history-card-accent" style={{ background: accent }} />
-                  <div className="history-compact-body">
-                    <div className="history-compact-top">
-                      <div>
-                        <div className="history-badge-row">
-                          <span className="plan-badge" style={{ background: accent }}>
-                            {snap.badgeText || "VIP"}
-                          </span>
-                          <span className="plan-type-chip">{getPlanTypeLabel(snap.planType)}</span>
-                          <span className={`history-status-pill status-${String(m.status || "").toLowerCase()}`}>
-                            {String(m.status || "active").replace(/_/g, " ").toUpperCase()}
-                          </span>
+                <div
+                  key={m._id || m.membershipid}
+                  className="membership-card-tile"
+                  onClick={() => openDetails(m)}
+                >
+                  <div className="card-accent-bar" style={{ background: accent }} />
+
+                  <div className="membership-card-main">
+                    {/* 1. Header: Member Code, Plan Type, Status Pill */}
+                    <div className="membership-tile-header">
+                      <div className="header-tags-left">
+                        <div className="member-no-badge">
+                          <CardMembershipIcon className="member-no-icon" />
+                          <span>{m.memberCode}</span>
+                          <button
+                            type="button"
+                            className="code-copy-icon-btn"
+                            title="Copy member code"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigator.clipboard?.writeText(m.memberCode);
+                              showSnackbar("Member code copied!", "success");
+                            }}
+                          >
+                            <ContentCopyIcon style={{ fontSize: 13 }} />
+                          </button>
                         </div>
-                        <h2 className="history-compact-title">{snap.planname || "Membership Plan"}</h2>
+
+                        <span className="membership-type-chip">{getPlanTypeLabel(snap.planType)}</span>
                       </div>
 
-                      <div className="history-price-box">
-                        <div className="history-price-main">
-                          {isPaidPlan ? formatAmt(snap.price || 0, m) : "Free"}
+                      <span className={`history-status-pill status-${String(m.status || "").toLowerCase()}`}>
+                        {String(m.status || "active").replace(/_/g, " ").toUpperCase()}
+                      </span>
+                    </div>
+
+                    {/* 2. Plan & Branch Identity */}
+                    <div className="membership-brand-row">
+                      <div className="membership-avatar-box">
+                        <WorkspacePremiumIcon />
+                      </div>
+                      <div className="membership-meta-col">
+                        <h4 className="membership-plan-title" title={snap.planname || "Membership Plan"}>
+                          {snap.planname || "Membership Plan"}
+                        </h4>
+                        <div className="membership-branch-subline" title={`${branchLabel} · ${formatChannelLabel(m.enrollmentChannel)}`}>
+                          <LocationOnOutlinedIcon className="branch-pin-icon" />
+                          <span>
+                            {branchLabel} · {formatChannelLabel(m.enrollmentChannel)}
+                          </span>
                         </div>
-                        {isPaidPlan && (
-                          <div className="price-cycle-sub">/ {formatCycleLabel(snap.billingCycle)}</div>
-                        )}
                       </div>
                     </div>
 
-                    <div className="history-code-inline">
-                      <span className="member-code-chip">{m.memberCode}</span>
-                      <button
-                        type="button"
-                        className="inline-icon-btn"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(m.memberCode);
-                          showSnackbar("Member code copied!", "success");
-                        }}
-                      >
-                        <ContentCopyIcon style={{ fontSize: 13 }} />
-                        <span>Copy</span>
-                      </button>
+                    {/* 3. Usage & Savings Summary Preview */}
+                    <div className="membership-summary-preview">
+                      <span className="summary-count-badge">
+                        {m.memberOrdersCount || 0} {Number(m.memberOrdersCount || 0) === 1 ? "order" : "orders"}
+                      </span>
+                      <span className="summary-preview-text">
+                        Saved {formatAmt(m.totalSavedAmount || 0, m)} · {paymentRows.length}{" "}
+                        {paymentRows.length === 1 ? "payment" : "payments"}
+                      </span>
                     </div>
 
-                    <div className="history-compact-specs">
-                      <div className="compact-spec-cell">
-                        <span className="spec-k">Branch & Channel</span>
-                        <span className="spec-v">
-                          {branchLabel} · {formatChannelLabel(m.enrollmentChannel)}
-                        </span>
-                      </div>
-                      <div className="compact-spec-cell">
-                        <span className="spec-k">Validity</span>
-                        <span className="spec-v">
+                    {/* 4. Payment & Validity Row */}
+                    <div className="membership-tile-meta-row">
+                      <span className="payment-badge-pill">
+                        <PaymentsOutlinedIcon fontSize="inherit" />
+                        <span>Paid: {formatAmt(totalPaid, m)}</span>
+                      </span>
+
+                      <div className="membership-date-pill">
+                        <CalendarMonthOutlinedIcon fontSize="inherit" />
+                        <span>
                           {formatDateValue(m.startDate)} → {m.endDate ? formatDateValue(m.endDate) : "Lifetime"}
                         </span>
                       </div>
-                      <div className="compact-spec-cell">
-                        <span className="spec-k">Total Paid ({paymentRows.length})</span>
-                        <span className="spec-v">{formatAmt(totalPaid, m)}</span>
-                      </div>
-                      <div className="compact-spec-cell">
-                        <span className="spec-k">Saved / Orders</span>
-                        <span className="spec-v highlight-green">
-                          {formatAmt(m.totalSavedAmount || 0, m)} · {m.memberOrdersCount || 0} orders
-                        </span>
-                      </div>
+                    </div>
+                  </div>
+
+                  {/* 5. Footer: Plan Price, Receipt PDF & Circular Arrow */}
+                  <div className="membership-tile-footer">
+                    <div className="membership-amount-display">
+                      <span className="total-val">
+                        {isPaidPlan ? formatAmt(snap.price || 0, m) : "Free"}
+                      </span>
+                      {isPaidPlan && (
+                        <span className="total-cycle">/ {formatCycleLabel(snap.billingCycle)}</span>
+                      )}
                     </div>
 
-                    <div className="history-compact-footer">
-                      <button
-                        type="button"
-                        className="history-view-details-btn"
-                        onClick={() => openDetails(m)}
-                      >
-                        <span>View Full Details</span>
-                        <ArrowForwardIcon style={{ fontSize: 15 }} />
-                      </button>
-
+                    <div className="footer-actions-group">
                       {latestPayment && (
                         <button
                           type="button"
                           className="receipt-download-btn"
-                          onClick={() =>
+                          onClick={(e) => {
+                            e.stopPropagation();
                             downloadMembershipReceiptPdf({
                               membership: m,
                               paymentRow: latestPayment,
                               businessName: business?.businessname,
                               formatAmt,
-                            })
-                          }
+                            });
+                          }}
                         >
                           <DownloadIcon style={{ fontSize: 15 }} />
-                          <span>Receipt PDF</span>
+                          <span>PDF</span>
                         </button>
                       )}
+                      <div className="membership-action-circle" title="View Full Details">
+                        <ArrowForwardIcon className="arrow-icon" fontSize="small" />
+                      </div>
                     </div>
                   </div>
                 </div>
