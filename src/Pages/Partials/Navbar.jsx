@@ -14,7 +14,6 @@ import PhoneInTalkIcon from "@mui/icons-material/PhoneInTalk";
 import TableRestaurantIcon from "@mui/icons-material/TableRestaurant";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
-import HistoryIcon from "@mui/icons-material/History";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import LoginIcon from "@mui/icons-material/Login";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -918,8 +917,8 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                     className="profile-menu-item"
                     onClick={() => setIsOpen(false)}
                   >
-                    <HistoryIcon fontSize="small" />
-                    <span>Membership History</span>
+                    <CardMembershipIcon fontSize="small" />
+                    <span>My Memberships</span>
                   </Link>
                 )}
 
@@ -1453,8 +1452,8 @@ const Navbar = () => {
                           className="drawer-account-item"
                           onClick={() => setMobileMenuOpen(false)}
                         >
-                          <HistoryIcon fontSize="small" />
-                          <span>Membership History</span>
+                          <CardMembershipIcon fontSize="small" />
+                          <span>My Memberships</span>
                         </Link>
                       )}
 

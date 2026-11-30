@@ -10,7 +10,6 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import DiamondIcon from "@mui/icons-material/Diamond";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
-import HistoryIcon from "@mui/icons-material/History";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import LoyaltyIcon from "@mui/icons-material/Loyalty";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
@@ -486,8 +485,8 @@ const MembershipPage = () => {
             className="membership-history-link-btn"
             onClick={() => navigate("/membershiphistory")}
           >
-            <HistoryIcon style={{ fontSize: 17 }} />
-            <span>Membership History</span>
+            <CardMembershipIcon style={{ fontSize: 17 }} />
+            <span>My Memberships</span>
           </button>
         ) : null}
       </div>

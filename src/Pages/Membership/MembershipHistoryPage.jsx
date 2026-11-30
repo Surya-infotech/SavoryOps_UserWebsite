@@ -145,7 +145,7 @@ const MembershipHistoryPage = () => {
   }, [subdomain, customerId, branchId, showSnackbar]);
 
   useEffect(() => {
-    document.title = `Membership History | ${business?.businessname || "SavoryOps"}`;
+    document.title = `My Memberships | ${business?.businessname || "SavoryOps"}`;
   }, [business]);
 
   useEffect(() => {
@@ -203,7 +203,7 @@ const MembershipHistoryPage = () => {
       <Breadcrumbs
         items={[
           { label: translations.home || "Home", path: "/" },
-          { label: "Membership History" },
+          { label: "My Memberships" },
         ]}
       />
 
