@@ -115,7 +115,7 @@ const buildPlanPerks = (plan, formatAmt) => {
   const perks = [];
   const benefits = plan.benefits || {};
 
-  if (benefits.discountType !== "none" && Number(benefits.discountValue || 0) > 0) {
+  if (Number(benefits.discountValue || 0) > 0) {
     const baseText =
       benefits.discountType === "percentage"
         ? `${benefits.discountValue}% discount on orders`
@@ -700,10 +700,10 @@ const MembershipPage = () => {
                 })
               ) : (
                 <p className="side-panel-desc">
-                  {activeMembership.planSnapshot?.benefits?.discountType !== "none"
-                    ? `Enjoy ${activeMembership.planSnapshot?.benefits?.discountType === "percentage"
-                      ? `${activeMembership.planSnapshot?.benefits?.discountValue}%`
-                      : formatAmt(activeMembership.planSnapshot?.benefits?.discountValue || 0)
+                  {Number(activeMembership.planSnapshot?.benefits?.discountValue || 0) > 0
+                    ? `Enjoy ${activeMembership.planSnapshot?.benefits?.discountType === "fixed"
+                      ? formatAmt(activeMembership.planSnapshot?.benefits?.discountValue || 0)
+                      : `${activeMembership.planSnapshot?.benefits?.discountValue}%`
                     } off eligible orders.`
                     : "Enjoy member rewards on every visit."}
                 </p>
