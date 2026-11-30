@@ -825,7 +825,7 @@ const MembershipPage = () => {
                           <span>Promo Coupons</span>
                         </span>
                         <span className={`plan-spec-badge ${allowStacking ? "is-allowed" : "is-restricted"}`}>
-                          {allowStacking ? "Stackable" : "Not Stackable"}
+                          {allowStacking ? "Allowed" : "Not Allowed"}
                         </span>
                       </div>
                     </div>

@@ -123,7 +123,7 @@ const MembershipPerkBox = ({
 
         {appliedCoupon && !membershipState.allowCouponStacking && membershipDiscountAmount > 0 && (
           <div style={{ fontSize: 11.5, color: "#b45309", marginTop: 6 }}>
-            Coupon {appliedCoupon.couponcode} is paused because this plan cannot stack with promo coupons. Remove Membership to use coupon instead.
+            Coupon {appliedCoupon.couponcode} is paused because this membership cannot be used with promo coupons. Remove Membership to use coupon instead.
           </div>
         )}
       </div>
