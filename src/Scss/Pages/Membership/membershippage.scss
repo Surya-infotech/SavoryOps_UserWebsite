@@ -402,6 +402,25 @@
       width: fit-content;
     }
 
+    .plan-top-chips {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .plan-type-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+
     .plan-current-chip {
       display: inline-flex;
       align-items: center;
@@ -461,6 +480,30 @@
       margin-top: -0.35rem;
     }
 
+    .plan-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .plan-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #334155;
+
+      .meta-pill-icon {
+        font-size: 0.92rem;
+        color: #028802;
+      }
+    }
+
     .plan-card-divider {
       height: 1px;
       background: #f1f5f9;
@@ -473,19 +516,25 @@
       margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 0.6rem;
+      gap: 0.55rem;
 
       li {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 0.55rem;
-        font-size: 0.86rem;
+        font-size: 0.85rem;
         font-weight: 500;
         color: #334155;
+        line-height: 1.4;
+
+        &.is-muted {
+          color: #64748b;
+        }
 
         .perk-check-icon {
           width: 20px;
           height: 20px;
+          margin-top: 1px;
           border-radius: 50%;
           background: rgba(2, 136, 2, 0.1);
           color: #028802;
@@ -494,28 +543,81 @@
           justify-content: center;
           font-size: 0.85rem;
           flex-shrink: 0;
+
+          &.is-muted {
+            background: #f1f5f9;
+            color: #64748b;
+          }
         }
       }
     }
 
-    .plan-branch-pill {
+    .plan-section-mini-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 0.35rem;
+    }
+
+    .plan-ordertypes-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan-ordertype-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .plan-ordertype-chip {
       display: inline-flex;
       align-items: center;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .plan-branch-pill {
+      display: flex;
+      align-items: flex-start;
       gap: 0.45rem;
-      padding: 0.45rem 0.7rem;
+      padding: 0.55rem 0.75rem;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       font-size: 0.78rem;
       font-weight: 600;
       color: #475569;
-      width: fit-content;
-      max-width: 100%;
+      line-height: 1.4;
 
       .branch-icon {
         font-size: 1rem;
+        margin-top: 2px;
         color: #028802;
         flex-shrink: 0;
+      }
+    }
+
+    .plan-terms-box {
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+
+      p {
+        margin: 0;
+        font-size: 0.78rem;
+        color: #475569;
+        line-height: 1.45;
+        white-space: pre-line;
       }
     }
 

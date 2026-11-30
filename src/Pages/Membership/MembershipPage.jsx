@@ -1,14 +1,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { jsPDF } from "jspdf";
+import BoltIcon from "@mui/icons-material/Bolt";
+import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CheckIcon from "@mui/icons-material/Check";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
+import DiamondIcon from "@mui/icons-material/Diamond";
 import DownloadIcon from "@mui/icons-material/Download";
+import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import LoyaltyIcon from "@mui/icons-material/Loyalty";
+import PublicIcon from "@mui/icons-material/Public";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
+import ScheduleIcon from "@mui/icons-material/Schedule";
+import StarIcon from "@mui/icons-material/Star";
 import StorefrontIcon from "@mui/icons-material/Storefront";
+import VerifiedIcon from "@mui/icons-material/Verified";
+import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import CloseIcon from "@mui/icons-material/Close";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
@@ -68,9 +79,125 @@ const resolvePlanAccent = (color, fallback = "#028802") => {
   return color;
 };
 
+const PLAN_ICON_MAP = {
+  crown: WorkspacePremiumIcon,
+  card_membership: CardMembershipIcon,
+  star: StarIcon,
+  diamond: DiamondIcon,
+  verified: VerifiedIcon,
+  loyalty: LoyaltyIcon,
+  award: EmojiEventsIcon,
+  bolt: BoltIcon,
+};
+
+const PlanBadgeIcon = ({ icon = "crown" }) => {
+  const IconComp = PLAN_ICON_MAP[icon] || WorkspacePremiumIcon;
+  return <IconComp style={{ fontSize: 14 }} />;
+};
+
 const formatCycleLabel = (cycle) => {
   const value = String(cycle || "monthly").trim();
   return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : "Monthly";
+};
+
+const getPlanTypeLabel = (planType) => {
+  switch (planType) {
+    case "paid":
+      return "Paid Subscription";
+    case "tier_spend":
+      return "Spend Tier";
+    case "tier_visits":
+      return "Visit Tier";
+    default:
+      return "Membership";
+  }
+};
+
+const buildPlanPerks = (plan, formatAmt) => {
+  const perks = [];
+  const benefits = plan.benefits || {};
+
+  if (benefits.discountType !== "none" && Number(benefits.discountValue || 0) > 0) {
+    const baseText =
+      benefits.discountType === "percentage"
+        ? `${benefits.discountValue}% discount on orders`
+        : `${formatAmt(benefits.discountValue, plan)} off orders`;
+    const modifiers = [];
+    if (benefits.discountType === "percentage" && Number(benefits.maxDiscountAmount || 0) > 0) {
+      modifiers.push(`max ${formatAmt(benefits.maxDiscountAmount, plan)}`);
+    }
+    if (Number(benefits.minOrderAmount || 0) > 0) {
+      modifiers.push(`min ${formatAmt(benefits.minOrderAmount, plan)}`);
+    }
+    perks.push({
+      key: "discount",
+      text: modifiers.length > 0 ? `${baseText} (${modifiers.join(", ")})` : baseText,
+    });
+  }
+
+  if (Number(benefits.monthlyDiscountLimit || 0) > 0) {
+    perks.push({
+      key: "monthly-cap",
+      text: `Monthly discount cap: ${formatAmt(benefits.monthlyDiscountLimit, plan)}`,
+    });
+  }
+
+  if (benefits.freeDelivery) {
+    perks.push({
+      key: "free-delivery",
+      text:
+        Number(benefits.freeDeliveryMinOrder || 0) > 0
+          ? `Free Delivery (min ${formatAmt(benefits.freeDeliveryMinOrder, plan)})`
+          : "Free Delivery on eligible orders",
+    });
+  }
+
+  if (benefits.priorityReservation) {
+    perks.push({ key: "priority-res", text: "Priority Table Reservation" });
+  }
+
+  if (benefits.birthdayPerkText) {
+    perks.push({
+      key: "birthday",
+      text: `Birthday Perk: ${benefits.birthdayPerkText}`,
+      kind: "birthday",
+    });
+  }
+
+  if (Array.isArray(plan.itemAllowances)) {
+    plan.itemAllowances.forEach((a) => {
+      perks.push({
+        key: `allowance-${a.itemid}`,
+        text: `Free ${a.itemname || `Item #${a.itemid}`} (${a.maxQtyPerPeriod || 1}/${a.period || "monthly"})`,
+      });
+    });
+  }
+
+  if (plan.planType === "tier_spend") {
+    const windowText =
+      Number(plan.lookbackDays || 0) > 0 ? ` within ${plan.lookbackDays} days` : " (lifetime)";
+    perks.push({
+      key: "tier-spend",
+      text: `Unlocks at ${formatAmt(plan.minSpend || 0, plan)} spend${windowText}`,
+    });
+  } else if (plan.planType === "tier_visits") {
+    const windowText =
+      Number(plan.lookbackDays || 0) > 0 ? ` within ${plan.lookbackDays} days` : " (lifetime)";
+    perks.push({
+      key: "tier-visits",
+      text: `Unlocks after ${plan.minOrders || 0} completed visits${windowText}`,
+    });
+  }
+
+  perks.push({
+    key: "stacking",
+    text: benefits.allowCouponStacking
+      ? "Stacks with promo coupons"
+      : "Does not stack with promo coupons",
+    muted: !benefits.allowCouponStacking,
+  });
+
+  return perks;
 };
 
 const GatewayLogo = ({ id }) => {
@@ -641,10 +768,19 @@ const MembershipPage = () => {
           <div className="plans-grid">
             {plans.map((plan) => {
               const isCurrent = Number(activeMembership?.planid) === Number(plan.planid) && activeMembership?.status === "active";
-              const benefits = plan.benefits || {};
               const isPaid = plan.planType === "paid" && Number(plan.price || 0) + Number(plan.signupFee || 0) > 0;
               const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
               const accentColor = resolvePlanAccent(plan.badgeColor);
+              const perks = buildPlanPerks(plan, formatAmt);
+              const durationText =
+                Number(plan.durationDays || 0) > 0
+                  ? `${plan.durationDays} Days Validity`
+                  : "Lifetime Validity";
+              const regionText = [plan.country, plan.currency].filter(Boolean).join(" · ");
+              const orderTypes = Array.isArray(plan.ordertypes) ? plan.ordertypes.filter(Boolean) : [];
+              const branchNames = Array.isArray(plan.eligibleBranches)
+                ? plan.eligibleBranches.map((b) => b.branchname).filter(Boolean)
+                : [];
 
               return (
                 <div key={plan.planid} className={`plan-card ${isCurrent ? "is-current" : ""}`}>
@@ -655,9 +791,13 @@ const MembershipPage = () => {
                   <div className="plan-card-body">
                     <div className="plan-card-top">
                       <span className="plan-badge" style={{ background: accentColor }}>
+                        <PlanBadgeIcon icon={plan.icon} />
                         {plan.badgeText || "VIP"}
                       </span>
-                      {isCurrent && <span className="plan-current-chip">Active</span>}
+                      <div className="plan-top-chips">
+                        <span className="plan-type-chip">{getPlanTypeLabel(plan.planType)}</span>
+                        {isCurrent && <span className="plan-current-chip">Active</span>}
+                      </div>
                     </div>
 
                     <div className="plan-header-block">
@@ -675,77 +815,66 @@ const MembershipPage = () => {
                       </div>
                     )}
 
+                    <div className="plan-meta-pills">
+                      <span className="plan-meta-pill">
+                        <ScheduleIcon className="meta-pill-icon" />
+                        <span>{durationText}</span>
+                      </span>
+                      {regionText && (
+                        <span className="plan-meta-pill">
+                          <PublicIcon className="meta-pill-icon" />
+                          <span>{regionText}</span>
+                        </span>
+                      )}
+                    </div>
+
                     <div className="plan-card-divider" />
 
                     <ul className="plan-perks">
-                      {benefits.discountType !== "none" && Number(benefits.discountValue || 0) > 0 && (
-                        <li>
-                          <span className="perk-check-icon">
-                            <CheckIcon fontSize="inherit" />
-                          </span>
-                          <span>
-                            {benefits.discountType === "percentage"
-                              ? `${benefits.discountValue}% discount on orders`
-                              : `${formatAmt(benefits.discountValue, plan)} off orders`}
-                            {Number(benefits.minOrderAmount || 0) > 0
-                              ? ` (min ${formatAmt(benefits.minOrderAmount, plan)})`
-                              : ""}
-                          </span>
-                        </li>
-                      )}
-                      {benefits.freeDelivery && (
-                        <li>
-                          <span className="perk-check-icon">
-                            <CheckIcon fontSize="inherit" />
-                          </span>
-                          <span>Free Delivery</span>
-                        </li>
-                      )}
-                      {benefits.priorityReservation && (
-                        <li>
-                          <span className="perk-check-icon">
-                            <CheckIcon fontSize="inherit" />
-                          </span>
-                          <span>Priority Table Reservation</span>
-                        </li>
-                      )}
-                      {Array.isArray(plan.itemAllowances) &&
-                        plan.itemAllowances.map((a) => (
-                          <li key={a.itemid}>
-                            <span className="perk-check-icon">
+                      {perks.map((perk) => (
+                        <li key={perk.key} className={perk.muted ? "is-muted" : ""}>
+                          <span className={`perk-check-icon ${perk.muted ? "is-muted" : ""}`}>
+                            {perk.kind === "birthday" ? (
+                              <CakeOutlinedIcon fontSize="inherit" />
+                            ) : perk.muted ? (
+                              <InfoOutlinedIcon fontSize="inherit" />
+                            ) : (
                               <CheckIcon fontSize="inherit" />
-                            </span>
-                            <span>
-                              Free {a.itemname || `Item #${a.itemid}`} ({a.maxQtyPerPeriod}/{a.period})
-                            </span>
-                          </li>
-                        ))}
-                      {plan.planType === "tier_spend" && (
-                        <li>
-                          <span className="perk-check-icon">
-                            <CheckIcon fontSize="inherit" />
+                            )}
                           </span>
-                          <span>Unlocks at {formatAmt(plan.minSpend || 0, plan)} total spend</span>
+                          <span>{perk.text}</span>
                         </li>
-                      )}
-                      {plan.planType === "tier_visits" && (
-                        <li>
-                          <span className="perk-check-icon">
-                            <CheckIcon fontSize="inherit" />
-                          </span>
-                          <span>Unlocks after {plan.minOrders || 0} completed visits</span>
-                        </li>
-                      )}
+                      ))}
                     </ul>
 
-                    {Array.isArray(plan.eligibleBranches) && plan.eligibleBranches.length > 0 && (
+                    {orderTypes.length > 0 && (
+                      <div className="plan-ordertypes-block">
+                        <span className="plan-section-mini-label">Valid Order Types</span>
+                        <div className="plan-ordertype-chips">
+                          {orderTypes.map((ot) => (
+                            <span key={ot} className="plan-ordertype-chip">
+                              {ot}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {branchNames.length > 0 && (
                       <div className="plan-branch-pill">
                         <StorefrontIcon className="branch-icon" />
                         <span>
                           {plan.planLevel === "business"
-                            ? "Valid across all branches"
-                            : `Valid at: ${plan.eligibleBranches.map((b) => b.branchname).filter(Boolean).join(", ")}`}
+                            ? `All Branches (${branchNames.length}): ${branchNames.join(", ")}`
+                            : `Valid at: ${branchNames.join(", ")}`}
                         </span>
+                      </div>
+                    )}
+
+                    {plan.termsAndConditions && (
+                      <div className="plan-terms-box">
+                        <span className="plan-section-mini-label">Terms & Conditions</span>
+                        <p>{plan.termsAndConditions}</p>
                       </div>
                     )}
 
