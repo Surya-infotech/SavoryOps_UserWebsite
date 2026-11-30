@@ -3,11 +3,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { jsPDF } from "jspdf";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CheckIcon from "@mui/icons-material/Check";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import DownloadIcon from "@mui/icons-material/Download";
+import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import CloseIcon from "@mui/icons-material/Close";
-import CircularProgress from "@mui/material/CircularProgress";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
@@ -43,8 +45,62 @@ const loadRazorpayScript = () =>
     document.body.appendChild(script);
   });
 
+const GATEWAY_LOGO_PATHS = {
+  razorpay:
+    "M22.436 0l-11.91 7.773-1.174 4.276 6.625-4.297L11.65 24h4.391l6.395-24zM14.26 10.098L3.389 17.166 1.564 24h9.008l3.688-13.902Z",
+  paypal:
+    "M15.607 4.653H8.941L6.645 19.251H1.82L4.862 0h7.995c3.754 0 6.375 2.294 6.473 5.513-.648-.478-2.105-.86-3.722-.86m6.57 5.546c0 3.41-3.01 6.853-6.958 6.853h-2.493L11.595 24H6.74l1.845-11.538h3.592c4.208 0 7.346-3.634 7.153-6.949a5.24 5.24 0 0 1 2.848 4.686M9.653 5.546h6.408c.907 0 1.942.222 2.363.541-.195 2.741-2.655 5.483-6.441 5.483H8.714Z",
+  stripe:
+    "M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z",
+};
+
+const GATEWAY_SUBTITLE_KEYS = {
+  razorpay: "cardsupinetbanking",
+  stripe: "cardswallets",
+  paypal: "paypalandcards",
+};
+
+const resolvePlanAccent = (color) => {
+  const normalized = String(color || "").trim().toLowerCase();
+  if (!normalized || normalized === "#0d9488" || normalized === "#0f766e") {
+    return "#028802";
+  }
+  return color;
+};
+
+const GatewayLogo = ({ id }) => {
+  const key = String(id || "").toLowerCase().trim();
+  const path = GATEWAY_LOGO_PATHS[key];
+  return (
+    <div className={`gateway-logo-badge ${path ? `${key}-logo` : "default-logo"}`} aria-hidden="true">
+      {path ? (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d={path} />
+        </svg>
+      ) : (
+        <CreditCardOutlinedIcon fontSize="small" />
+      )}
+    </div>
+  );
+};
+
+const PlanShimmerCard = () => (
+  <div className="plan-card shimmer-tile">
+    <div className="shimmer-bar" />
+    <div className="plan-card-body">
+      <div className="shimmer-line line-pill" />
+      <div className="shimmer-line line-title" />
+      <div className="shimmer-line line-price" />
+      <div className="plan-card-divider" />
+      <div className="shimmer-line line-meta" />
+      <div className="shimmer-line line-meta short" />
+      <div className="shimmer-line line-btn" />
+    </div>
+  </div>
+);
+
 const MembershipPage = () => {
-  const { translations = {} } = useLanguage();
+  const { translations = {}, isRtl } = useLanguage();
   const { showSnackbar } = useSnackbar();
   const { business, membershipEnabled } = useWebsiteStatus();
   const location = useLocation();
@@ -304,7 +360,7 @@ const MembershipPage = () => {
           order_id: session.providerOrderId,
           name: business?.businessname || "SavoryOps",
           description: `${checkoutPlan.planname} Membership`,
-          theme: { color: checkoutPlan.badgeColor || "#0d9488" },
+          theme: { color: resolvePlanAccent(checkoutPlan.badgeColor) },
           handler: async (response) => {
             try {
               const verifyRes = await fetch(`${adminPanelBackendPath}/Website/Membership/VerifyPaymentAndComplete`, {
@@ -404,13 +460,27 @@ const MembershipPage = () => {
 
   if (!membershipEnabled && !loading) {
     return (
-      <div className="membership-page">
+      <div className={`membership-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
+        <Breadcrumbs items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]} />
         <div className="membership-container">
-          <Breadcrumbs items={[{ label: translations.home, path: "/" }, { label: "Membership" }]} />
-          <div className="membership-faq-section" style={{ textAlign: "center", padding: 48 }}>
-            <CardMembershipIcon style={{ fontSize: 42, color: "#0d9488", marginBottom: 10 }} />
-            <h3>{translations.membershipunavailable || "Membership program is currently unavailable"}</h3>
-            <p>Check back later or explore our current menu and offers.</p>
+          <div className="membership-empty-state">
+            <div className="empty-icon-wrap">
+              <CardMembershipIcon className="empty-icon" />
+            </div>
+            <h2 className="empty-title">
+              {translations.membershipunavailable || "Membership program is currently unavailable"}
+            </h2>
+            <p className="empty-subtitle">
+              Check back later or explore our current menu and offers.
+            </p>
+            <button
+              type="button"
+              className="empty-add-btn"
+              onClick={() => navigate("/menu")}
+            >
+              <RestaurantMenuIcon fontSize="small" />
+              <span>{translations.exploremenu || "Explore Menu"}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -418,9 +488,9 @@ const MembershipPage = () => {
   }
 
   return (
-    <div className="membership-page">
+    <div className={`membership-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
+      <Breadcrumbs items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]} />
       <div className="membership-container">
-        <Breadcrumbs items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]} />
 
         {/* Active Digital Member Card */}
         {activeMembership && (
@@ -428,7 +498,12 @@ const MembershipPage = () => {
             <div
               className="digital-member-card"
               style={{
-                background: `linear-gradient(135deg, ${activeMembership.planSnapshot?.badgeColor || "#0f766e"} 0%, #0f172a 100%)`,
+                background: `linear-gradient(135deg, ${activeMembership.planSnapshot?.badgeColor &&
+                  activeMembership.planSnapshot.badgeColor.toLowerCase() !== "#0d9488" &&
+                  activeMembership.planSnapshot.badgeColor.toLowerCase() !== "#0f766e"
+                  ? activeMembership.planSnapshot.badgeColor
+                  : "#026b02"
+                  } 0%, #0f172a 100%)`,
               }}
             >
               <div className="digital-card-top">
@@ -437,10 +512,10 @@ const MembershipPage = () => {
                     <CardMembershipIcon style={{ fontSize: 14 }} />
                     {activeMembership.planSnapshot?.badgeText || "VIP"} · {String(activeMembership.status || "active").toUpperCase()}
                   </span>
-                  <h2 style={{ margin: "12px 0 4px", fontSize: 24, fontWeight: 800 }}>
+                  <h2 className="digital-card-title">
                     {activeMembership.planSnapshot?.planname || "Membership"}
                   </h2>
-                  <p style={{ margin: 0, opacity: 0.85, fontSize: 13.5 }}>
+                  <p className="digital-card-subtitle">
                     {activeMembership.customername} · Valid{" "}
                     {activeMembership.endDate
                       ? `until ${new Date(activeMembership.endDate).toLocaleDateString()}`
@@ -456,26 +531,14 @@ const MembershipPage = () => {
               </div>
 
               <div className="digital-card-code-row">
-                <span style={{ fontSize: 12, opacity: 0.85 }}>MEMBER CODE</span>
+                <span className="digital-card-code-label">MEMBER CODE</span>
                 <span className="digital-card-code">{activeMembership.memberCode}</span>
                 <button
                   type="button"
+                  className="digital-card-copy-btn"
                   onClick={() => {
                     navigator.clipboard?.writeText(activeMembership.memberCode);
                     showSnackbar("Member code copied!", "success");
-                  }}
-                  style={{
-                    marginLeft: "auto",
-                    border: "none",
-                    background: "rgba(255,255,255,0.2)",
-                    color: "#fff",
-                    padding: "5px 10px",
-                    borderRadius: 8,
-                    cursor: "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 4,
-                    fontSize: 12,
                   }}
                 >
                   <ContentCopyIcon style={{ fontSize: 14 }} /> Copy
@@ -497,17 +560,7 @@ const MembershipPage = () => {
                     type="button"
                     disabled={togglingRenew}
                     onClick={handleToggleAutoRenew}
-                    style={{
-                      marginTop: 4,
-                      border: "none",
-                      borderRadius: 8,
-                      padding: "3px 10px",
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: "pointer",
-                      background: activeMembership.autoRenew ? "#22c55e" : "rgba(255,255,255,0.25)",
-                      color: "#fff",
-                    }}
+                    className={`digital-renew-btn ${activeMembership.autoRenew ? "is-on" : ""}`}
                   >
                     {activeMembership.autoRenew ? "Enabled (Pause)" : "Off (Enable)"}
                   </button>
@@ -516,7 +569,7 @@ const MembershipPage = () => {
             </div>
 
             <div className="member-side-panel">
-              <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Active Perks & Allowances</h3>
+              <h3 className="side-panel-title">Active Perks & Allowances</h3>
 
               {Array.isArray(activeMembership.remainingAllowances) && activeMembership.remainingAllowances.length > 0 ? (
                 activeMembership.remainingAllowances.map((a) => {
@@ -536,7 +589,7 @@ const MembershipPage = () => {
                   );
                 })
               ) : (
-                <p style={{ margin: 0, color: "#64748b", fontSize: 13.5 }}>
+                <p className="side-panel-desc">
                   {activeMembership.planSnapshot?.benefits?.discountType !== "none"
                     ? `Enjoy ${activeMembership.planSnapshot?.benefits?.discountType === "percentage"
                       ? `${activeMembership.planSnapshot?.benefits?.discountValue}%`
@@ -549,7 +602,7 @@ const MembershipPage = () => {
               {activeMembership.planSnapshot?.benefits?.freeDelivery && (
                 <div className="allowance-item">
                   <strong>Free Delivery Included</strong>
-                  <div style={{ fontSize: 12.5, color: "#64748b", marginTop: 2 }}>
+                  <div className="allowance-sub">
                     {Number(activeMembership.planSnapshot.benefits.freeDeliveryMinOrder || 0) > 0
                       ? `On orders above ${formatAmt(activeMembership.planSnapshot.benefits.freeDeliveryMinOrder)}`
                       : "Applies automatically on all eligible delivery orders."}
@@ -561,17 +614,28 @@ const MembershipPage = () => {
         )}
 
         {loading ? (
-          <div className="membership-faq-section" style={{ textAlign: "center", padding: 40, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
-            <CircularProgress size={28} style={{ color: "#0d9488" }} />
-            <span style={{ color: "#64748b", fontSize: 14 }}>Loading membership plans...</span>
+          <div className="plans-grid">
+            {[1, 2, 3].map((k) => (
+              <PlanShimmerCard key={k} />
+            ))}
           </div>
         ) : plans.length === 0 ? (
-          <div className="membership-faq-section" style={{ textAlign: "center", padding: 40 }}>
-            <CardMembershipIcon style={{ fontSize: 38, color: "#0d9488", marginBottom: 8 }} />
-            <h3 style={{ marginBottom: 6 }}>No membership plans found</h3>
-            <p style={{ margin: 0, color: "#64748b", fontSize: 14 }}>
-              Check back later for new membership plans.
+          <div className="membership-empty-state">
+            <div className="empty-icon-wrap">
+              <CardMembershipIcon className="empty-icon" />
+            </div>
+            <h2 className="empty-title">No membership plans found</h2>
+            <p className="empty-subtitle">
+              Check back later for new membership plans or browse our latest menu and offers.
             </p>
+            <button
+              type="button"
+              className="empty-add-btn"
+              onClick={() => navigate("/menu")}
+            >
+              <RestaurantMenuIcon fontSize="small" />
+              <span>{translations.exploremenu || "Explore Menu"}</span>
+            </button>
           </div>
         ) : (
           <div className="plans-grid">
@@ -580,30 +644,45 @@ const MembershipPage = () => {
               const benefits = plan.benefits || {};
               const isPaid = plan.planType === "paid" && Number(plan.price || 0) + Number(plan.signupFee || 0) > 0;
               const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
+              const accentColor = resolvePlanAccent(plan.badgeColor);
 
               return (
                 <div key={plan.planid} className={`plan-card ${isCurrent ? "is-current" : ""}`}>
-                  <div>
-                    <span className="plan-badge" style={{ background: plan.badgeColor || "#0d9488" }}>
-                      {plan.badgeText || "VIP"}
-                    </span>
-                    <h3 className="plan-name">{plan.planname}</h3>
-                    {plan.tagline && <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>{plan.tagline}</p>}
+                  <div
+                    className="plan-card-accent-bar"
+                    style={{ background: `linear-gradient(90deg, ${accentColor} 0%, #22c55e 100%)` }}
+                  />
+                  <div className="plan-card-body">
+                    <div className="plan-card-top">
+                      <span className="plan-badge" style={{ background: accentColor }}>
+                        {plan.badgeText || "VIP"}
+                      </span>
+                      {isCurrent && <span className="plan-current-chip">Active</span>}
+                    </div>
+
+                    <div className="plan-header-block">
+                      <h3 className="plan-name">{plan.planname}</h3>
+                      {plan.tagline && <p className="plan-tagline">{plan.tagline}</p>}
+                    </div>
 
                     <div className="plan-price-row">
                       <span className="price">{isPaid ? formatAmt(plan.price, plan) : "Free"}</span>
                       {isPaid && <span className="cycle">/ {plan.billingCycle || "monthly"}</span>}
                     </div>
                     {Number(plan.signupFee || 0) > 0 && !isCurrent && (
-                      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 8 }}>
+                      <div className="plan-signup-fee">
                         + {formatAmt(plan.signupFee, plan)} one-time signup fee
                       </div>
                     )}
 
+                    <div className="plan-card-divider" />
+
                     <ul className="plan-perks">
                       {benefits.discountType !== "none" && Number(benefits.discountValue || 0) > 0 && (
                         <li>
-                          <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                          <span className="perk-check-icon">
+                            <CheckIcon fontSize="inherit" />
+                          </span>
                           <span>
                             {benefits.discountType === "percentage"
                               ? `${benefits.discountValue}% discount on orders`
@@ -616,20 +695,26 @@ const MembershipPage = () => {
                       )}
                       {benefits.freeDelivery && (
                         <li>
-                          <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                          <span className="perk-check-icon">
+                            <CheckIcon fontSize="inherit" />
+                          </span>
                           <span>Free Delivery</span>
                         </li>
                       )}
                       {benefits.priorityReservation && (
                         <li>
-                          <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                          <span className="perk-check-icon">
+                            <CheckIcon fontSize="inherit" />
+                          </span>
                           <span>Priority Table Reservation</span>
                         </li>
                       )}
                       {Array.isArray(plan.itemAllowances) &&
                         plan.itemAllowances.map((a) => (
                           <li key={a.itemid}>
-                            <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                            <span className="perk-check-icon">
+                              <CheckIcon fontSize="inherit" />
+                            </span>
                             <span>
                               Free {a.itemname || `Item #${a.itemid}`} ({a.maxQtyPerPeriod}/{a.period})
                             </span>
@@ -637,21 +722,25 @@ const MembershipPage = () => {
                         ))}
                       {plan.planType === "tier_spend" && (
                         <li>
-                          <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                          <span className="perk-check-icon">
+                            <CheckIcon fontSize="inherit" />
+                          </span>
                           <span>Unlocks at {formatAmt(plan.minSpend || 0, plan)} total spend</span>
                         </li>
                       )}
                       {plan.planType === "tier_visits" && (
                         <li>
-                          <CheckIcon fontSize="small" style={{ color: "#0d9488" }} />
+                          <span className="perk-check-icon">
+                            <CheckIcon fontSize="inherit" />
+                          </span>
                           <span>Unlocks after {plan.minOrders || 0} completed visits</span>
                         </li>
                       )}
                     </ul>
 
                     {Array.isArray(plan.eligibleBranches) && plan.eligibleBranches.length > 0 && (
-                      <div style={{ marginTop: 12, fontSize: 12, color: "#64748b", display: "flex", gap: 6, alignItems: "center" }}>
-                        <StorefrontIcon style={{ fontSize: 15 }} />
+                      <div className="plan-branch-pill">
+                        <StorefrontIcon className="branch-icon" />
                         <span>
                           {plan.planLevel === "business"
                             ? "Valid across all branches"
@@ -659,38 +748,30 @@ const MembershipPage = () => {
                         </span>
                       </div>
                     )}
-                  </div>
 
-                  {canJoinPaid ? (
-                    <button
-                      type="button"
-                      className="plan-cta-btn"
-                      disabled={processingPayment}
-                      onClick={() => handleJoinOrRenewClick(plan)}
-                    >
-                      {isCurrent
-                        ? isPaid
-                          ? "Renew Now"
-                          : "Active Plan"
-                        : isPaid
-                          ? "Join Now"
-                          : "Claim Tier / Activate"}
-                    </button>
-                  ) : (
-                    <div
-                      style={{
-                        padding: "10px 12px",
-                        borderRadius: 10,
-                        background: "#f1f5f9",
-                        color: "#334155",
-                        fontSize: 12.5,
-                        fontWeight: 600,
-                        textAlign: "center",
-                      }}
-                    >
-                      Enroll at Counter — Visit any branch to join this plan.
+                    <div className="plan-card-footer">
+                      {canJoinPaid ? (
+                        <button
+                          type="button"
+                          className="plan-cta-btn"
+                          disabled={processingPayment}
+                          onClick={() => handleJoinOrRenewClick(plan)}
+                        >
+                          {isCurrent
+                            ? isPaid
+                              ? "Renew Now"
+                              : "Active Plan"
+                            : isPaid
+                              ? "Join Now"
+                              : "Claim Tier / Activate"}
+                        </button>
+                      ) : (
+                        <div className="plan-counter-notice">
+                          Enroll at Counter — Visit any branch to join this plan.
+                        </div>
+                      )}
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
@@ -699,7 +780,7 @@ const MembershipPage = () => {
 
         {/* Payment History & Downloadable Receipts */}
         {activeMembership?.paymentHistory?.length > 0 && (
-          <div className="membership-faq-section">
+          <div className="membership-receipts-card">
             <h3>Membership Payment Receipts</h3>
             <table className="payment-history-table">
               <thead>
@@ -721,20 +802,8 @@ const MembershipPage = () => {
                     <td>
                       <button
                         type="button"
+                        className="receipt-download-btn"
                         onClick={() => handleDownloadReceipt(row)}
-                        style={{
-                          border: "1px solid #0d9488",
-                          background: "transparent",
-                          color: "#0d9488",
-                          borderRadius: 8,
-                          padding: "4px 10px",
-                          cursor: "pointer",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 4,
-                          fontSize: 12.5,
-                          fontWeight: 600,
-                        }}
                       >
                         <DownloadIcon style={{ fontSize: 15 }} /> PDF
                       </button>
@@ -751,39 +820,46 @@ const MembershipPage = () => {
       {checkoutPlan && (
         <div className="membership-checkout-modal-backdrop" onClick={() => !processingPayment && setCheckoutPlan(null)}>
           <div className="membership-checkout-modal" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 19, fontWeight: 800 }}>Complete Membership Payment</h3>
+            <div className="modal-header-row">
+              <h3>Complete Membership Payment</h3>
               <button
                 type="button"
+                className="modal-close-btn"
                 onClick={() => !processingPayment && setCheckoutPlan(null)}
-                style={{ border: "none", background: "transparent", cursor: "pointer" }}
               >
-                <CloseIcon />
+                <CloseIcon fontSize="small" />
               </button>
             </div>
-            <p style={{ margin: "0 0 14px", color: "#475569", fontSize: 14 }}>
+            <p className="modal-plan-summary">
               Plan: <strong>{checkoutPlan.planname}</strong> ({formatAmt(checkoutPlan.price, checkoutPlan)} / {checkoutPlan.billingCycle})
             </p>
 
-            <div style={{ marginBottom: 14 }}>
+            <div className="gateway-options-list">
               {gatewaysInfo.gateways.map((gw) => {
                 const gwId = gw.provider || gw.id;
+                const gwKey = String(gwId || "").toLowerCase().trim();
                 const gwLabel = gw.displayName || gw.name || gwId;
+                const subtitleKey = GATEWAY_SUBTITLE_KEYS[gwKey] || "creditdebitcardnetbanking";
+                const isSelected = selectedProvider === gwId;
                 return (
                   <button
                     key={gwId}
                     type="button"
-                    className={`gateway-option ${selectedProvider === gwId ? "selected" : ""}`}
+                    className={`gateway-option ${isSelected ? "selected" : ""}`}
                     onClick={() => setSelectedProvider(gwId)}
                   >
-                    <span style={{ textTransform: "capitalize" }}>{gwLabel}</span>
-                    <span>{selectedProvider === gwId ? "Selected" : "Select"}</span>
+                    <GatewayLogo id={gwId} />
+                    <div className="gateway-info">
+                      <span className="gateway-title">{translations[gwKey] || gwLabel}</span>
+                      <span className="gateway-subtitle">{translations[subtitleKey] || "Cards / Online Payment"}</span>
+                    </div>
+                    {isSelected && <CheckCircleIcon className="gateway-check-icon" />}
                   </button>
                 );
               })}
             </div>
 
-            <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, fontSize: 13.5, cursor: "pointer" }}>
+            <label className="autorenew-checkbox-row">
               <input
                 type="checkbox"
                 checked={autoRenewJoin}
@@ -794,21 +870,11 @@ const MembershipPage = () => {
 
             <button
               type="button"
+              className="modal-pay-btn"
               disabled={processingPayment || !selectedProvider}
               onClick={handleOnlineMembershipPay}
-              style={{
-                width: "100%",
-                border: "none",
-                borderRadius: 12,
-                padding: "12px 16px",
-                background: "#0d9488",
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: 15,
-                cursor: "pointer",
-              }}
             >
-              {processingPayment ? "Processing..." : `Pay & Activate`}
+              {processingPayment ? "Processing..." : "Pay & Activate"}
             </button>
           </div>
         </div>
