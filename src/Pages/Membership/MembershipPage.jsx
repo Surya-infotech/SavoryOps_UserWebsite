@@ -1136,18 +1136,6 @@ const MembershipPage = () => {
                   <span>Total Payable</span>
                   <span>{formattedTotalPayable}</span>
                 </div>
-                {breakdown.inclusiveTaxes.length > 0 && (
-                  <div className="breakdown-inclusive-note">
-                    Includes inclusive tax
-                    {breakdown.inclusiveTaxes.length > 1 ? "es" : ""}:{" "}
-                    {breakdown.inclusiveTaxes
-                      .map(
-                        (tx) =>
-                          `${tx.taxname} (${tx.taxtype === "fixed" ? formatAmt(tx.price, checkoutPlan) : `${tx.price}%`} · ${formatAmt(tx.calculatedAmount, checkoutPlan)})`
-                      )
-                      .join(", ")}
-                  </div>
-                )}
               </div>
 
               {checkoutActionState.helperText && (
