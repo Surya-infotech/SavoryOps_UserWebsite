@@ -370,7 +370,7 @@ const MembershipPage = () => {
         if (data.membership.status === "scheduled") {
           showSnackbar(
             data.message ||
-              `Scheduled! Your new plan will start automatically on ${getFormattedMemberDate(data.membership, "startDate")}.`,
+            `Scheduled! Your new plan will start automatically on ${getFormattedMemberDate(data.membership, "startDate")}.`,
             "success"
           );
         } else {
@@ -646,22 +646,9 @@ const MembershipPage = () => {
 
   return (
     <div className={`membership-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
-      <div className="membership-top-bar">
-        <Breadcrumbs
-          noContainer
-          items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]}
-        />
-        {customerId ? (
-          <button
-            type="button"
-            className="membership-history-link-btn"
-            onClick={() => navigate("/membershiphistory")}
-          >
-            <CardMembershipIcon style={{ fontSize: 17 }} />
-            <span>My Memberships</span>
-          </button>
-        ) : null}
-      </div>
+      <Breadcrumbs
+        items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]}
+      />
       <div className="membership-container">
         {!loading && (activeMembership || scheduledMembership) && (
           <div className="membership-active-status-banner">
@@ -1054,74 +1041,74 @@ const MembershipPage = () => {
               : "Pay & Activate";
 
         return (
-        <div className="membership-checkout-modal-backdrop" onClick={() => !processingPayment && setCheckoutPlan(null)}>
-          <div className="membership-checkout-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header-row">
-              <h3>
-                {checkoutActionState.mode === "queue"
-                  ? "Schedule Next Membership"
-                  : checkoutActionState.mode === "renew"
-                    ? "Renew Membership Early"
-                    : "Complete Membership Payment"}
-              </h3>
+          <div className="membership-checkout-modal-backdrop" onClick={() => !processingPayment && setCheckoutPlan(null)}>
+            <div className="membership-checkout-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-header-row">
+                <h3>
+                  {checkoutActionState.mode === "queue"
+                    ? "Schedule Next Membership"
+                    : checkoutActionState.mode === "renew"
+                      ? "Renew Membership Early"
+                      : "Complete Membership Payment"}
+                </h3>
+                <button
+                  type="button"
+                  className="modal-close-btn"
+                  onClick={() => !processingPayment && setCheckoutPlan(null)}
+                >
+                  <CloseIcon fontSize="small" />
+                </button>
+              </div>
+              <p className="modal-plan-summary">
+                Plan: <strong>{checkoutPlan.planname}</strong> ({formatAmt(checkoutPlan.price, checkoutPlan)} / {formatCycleLabel(checkoutPlan.billingCycle)})
+                {!hasPriorMembership && Number(checkoutPlan.signupFee || 0) > 0 && (
+                  <span> + {formatAmt(checkoutPlan.signupFee, checkoutPlan)} signup fee</span>
+                )}
+              </p>
+
+              {checkoutActionState.helperText && (
+                <div className="modal-queue-notice">
+                  <ScheduleIcon style={{ fontSize: 18, flexShrink: 0 }} />
+                  <span>{checkoutActionState.helperText}</span>
+                </div>
+              )}
+
+              <div className="gateway-options-list">
+                {gatewaysInfo.gateways.map((gw) => {
+                  const gwId = gw.provider || gw.id;
+                  const gwKey = String(gwId || "").toLowerCase().trim();
+                  const gwLabel = gw.displayName || gw.name || gwId;
+                  const subtitleKey = GATEWAY_SUBTITLE_KEYS[gwKey] || "creditdebitcardnetbanking";
+                  const isSelected = selectedProvider === gwId;
+                  return (
+                    <button
+                      key={gwId}
+                      type="button"
+                      className={`gateway-option ${isSelected ? "selected" : ""}`}
+                      onClick={() => setSelectedProvider(gwId)}
+                    >
+                      <GatewayLogo id={gwId} />
+                      <div className="gateway-info">
+                        <span className="gateway-title">{translations[gwKey] || gwLabel}</span>
+                        <span className="gateway-subtitle">{translations[subtitleKey] || "Cards / Online Payment"}</span>
+                      </div>
+                      {isSelected && <CheckCircleIcon className="gateway-check-icon" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+
               <button
                 type="button"
-                className="modal-close-btn"
-                onClick={() => !processingPayment && setCheckoutPlan(null)}
+                className="modal-pay-btn"
+                disabled={processingPayment || !selectedProvider}
+                onClick={handleOnlineMembershipPay}
               >
-                <CloseIcon fontSize="small" />
+                {payCtaLabel}
               </button>
             </div>
-            <p className="modal-plan-summary">
-              Plan: <strong>{checkoutPlan.planname}</strong> ({formatAmt(checkoutPlan.price, checkoutPlan)} / {formatCycleLabel(checkoutPlan.billingCycle)})
-              {!hasPriorMembership && Number(checkoutPlan.signupFee || 0) > 0 && (
-                <span> + {formatAmt(checkoutPlan.signupFee, checkoutPlan)} signup fee</span>
-              )}
-            </p>
-
-            {checkoutActionState.helperText && (
-              <div className="modal-queue-notice">
-                <ScheduleIcon style={{ fontSize: 18, flexShrink: 0 }} />
-                <span>{checkoutActionState.helperText}</span>
-              </div>
-            )}
-
-            <div className="gateway-options-list">
-              {gatewaysInfo.gateways.map((gw) => {
-                const gwId = gw.provider || gw.id;
-                const gwKey = String(gwId || "").toLowerCase().trim();
-                const gwLabel = gw.displayName || gw.name || gwId;
-                const subtitleKey = GATEWAY_SUBTITLE_KEYS[gwKey] || "creditdebitcardnetbanking";
-                const isSelected = selectedProvider === gwId;
-                return (
-                  <button
-                    key={gwId}
-                    type="button"
-                    className={`gateway-option ${isSelected ? "selected" : ""}`}
-                    onClick={() => setSelectedProvider(gwId)}
-                  >
-                    <GatewayLogo id={gwId} />
-                    <div className="gateway-info">
-                      <span className="gateway-title">{translations[gwKey] || gwLabel}</span>
-                      <span className="gateway-subtitle">{translations[subtitleKey] || "Cards / Online Payment"}</span>
-                    </div>
-                    {isSelected && <CheckCircleIcon className="gateway-check-icon" />}
-                  </button>
-                );
-              })}
-            </div>
-
-
-            <button
-              type="button"
-              className="modal-pay-btn"
-              disabled={processingPayment || !selectedProvider}
-              onClick={handleOnlineMembershipPay}
-            >
-              {payCtaLabel}
-            </button>
           </div>
-        </div>
         );
       })()}
     </div>

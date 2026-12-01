@@ -15,46 +15,6 @@
     padding: 1.5rem 1.5rem 1rem;
   }
 
-  .membership-top-bar {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 1.5rem 1.5rem 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-
-    @media (max-width: 768px) {
-      padding: 1.15rem 1rem 0.85rem;
-    }
-
-    @media (max-width: 480px) {
-      padding: 1rem 0.85rem 0.75rem;
-    }
-  }
-
-  .membership-history-link-btn {
-    border: 1px solid #cce8cc;
-    background: #f0fdf4;
-    color: #026b02;
-    border-radius: 9999px;
-    padding: 0.48rem 0.95rem;
-    font-size: 0.83rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s ease;
-
-    &:hover {
-      background: #dcfce7;
-      border-color: #028802;
-      color: #024f02;
-    }
-  }
-
   &.is-rtl {
     direction: rtl;
     text-align: right;
