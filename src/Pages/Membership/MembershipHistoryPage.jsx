@@ -488,8 +488,6 @@ const MembershipHistoryPage = () => {
         const birthdayPerk = String(benefits.birthdayPerkText || "").trim();
         const allowStacking = Boolean(benefits.allowCouponStacking);
         const orderTypes = Array.isArray(snap.ordertypes) ? snap.ordertypes.filter(Boolean) : [];
-        const branchLabel =
-          m.branchname || (m.branchid != null ? branchMap[Number(m.branchid)] : "") || "All Branches";
         const eligibleBranchesDisplay =
           snap.planLevel === "branch"
             ? (Array.isArray(snap.eligibleBranches) && snap.eligibleBranches.length > 0
@@ -603,10 +601,6 @@ const MembershipHistoryPage = () => {
                       <div className="history-detail-cell">
                         <span className="detail-k">Business Name</span>
                         <span className="detail-v">{m.businessname || "-"}</span>
-                      </div>
-                      <div className="history-detail-cell">
-                        <span className="detail-k">Enrolled Branch</span>
-                        <span className="detail-v">{branchLabel}</span>
                       </div>
                       <div className="history-detail-cell">
                         <span className="detail-k">Start Date</span>
