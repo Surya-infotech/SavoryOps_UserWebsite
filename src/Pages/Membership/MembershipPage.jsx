@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import BoltIcon from "@mui/icons-material/Bolt";
@@ -151,6 +151,7 @@ const MembershipPage = () => {
   const [checkoutPlan, setCheckoutPlan] = useState(null);
   const [selectedProvider, setSelectedProvider] = useState("");
   const [processingPayment, setProcessingPayment] = useState(false);
+  const handledReturnTxnsRef = useRef(new Set());
 
   const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : "";
   const subdomain = getWebsiteSubdomain();
@@ -211,6 +212,10 @@ const MembershipPage = () => {
     const paymentStatus = params.get("payment_status");
     const txn = params.get("txn");
     if (!paymentStatus || !txn || !subdomain) return;
+
+    const returnKey = `${paymentStatus}:${txn}`;
+    if (handledReturnTxnsRef.current.has(returnKey)) return;
+    handledReturnTxnsRef.current.add(returnKey);
 
     const handleReturn = async () => {
       if (paymentStatus === "cancel") {
