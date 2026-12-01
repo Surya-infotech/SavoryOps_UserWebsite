@@ -668,14 +668,16 @@ const MembershipHistoryPage = () => {
                           <span className="detail-k">Order Discount</span>
                           <span className="detail-v highlight-green">{discountDisplay}</span>
                         </div>
-                        <div className="history-detail-cell">
-                          <span className="detail-k">Max Discount</span>
-                          <span className="detail-v">
-                            {Number(benefits.maxDiscountAmount || 0) > 0
-                              ? formatAmt(benefits.maxDiscountAmount, m)
-                              : "Unlimited"}
-                          </span>
-                        </div>
+                        {benefits.discountType !== "fixed" && (
+                          <div className="history-detail-cell">
+                            <span className="detail-k">Max Discount</span>
+                            <span className="detail-v">
+                              {Number(benefits.maxDiscountAmount || 0) > 0
+                                ? formatAmt(benefits.maxDiscountAmount, m)
+                                : "Unlimited"}
+                            </span>
+                          </div>
+                        )}
                         <div className="history-detail-cell">
                           <span className="detail-k">Minimum Order Amount</span>
                           <span className="detail-v">

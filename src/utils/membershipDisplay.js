@@ -72,7 +72,7 @@ export const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
     });
   }
 
-  if (Number(benefits.maxDiscountAmount || 0) > 0) {
+  if (benefits.discountType !== "fixed" && Number(benefits.maxDiscountAmount || 0) > 0) {
     perks.push({
       key: "max-discount",
       text: `Max discount per order: ${formatAmt(benefits.maxDiscountAmount, plan)}`,
