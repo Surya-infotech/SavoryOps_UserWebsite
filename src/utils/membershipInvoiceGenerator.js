@@ -456,10 +456,6 @@ export const generateMembershipInvoicePdf = async ({
               String(t.taxtype || "").toLowerCase() === "percentage"
                 ? `${Number(t.price || 0)}%`
                 : formatAmt(t.price || 0, membership);
-            const compStr =
-              String(t.taxcomputation || "").toLowerCase() === "inclusive"
-                ? "Inclusive"
-                : "Exclusive";
             const amtForLine =
               String(t.taxcomputation || "").toLowerCase() === "inclusive"
                 ? String(t.taxtype || "").toLowerCase() === "percentage"
@@ -470,7 +466,7 @@ export const generateMembershipInvoicePdf = async ({
                   : Number(t.price || 0);
             return `
               <div class="mem-sum-row mem-sum-sub">
-                <span>${escapeHtml(t.taxname || `Tax #${t.taxid}`)} (${escapeHtml(rateStr)} · ${compStr})</span>
+                <span>${escapeHtml(t.taxname || `Tax #${t.taxid}`)} (${escapeHtml(rateStr)})</span>
                 <span>${escapeHtml(formatAmt(amtForLine, membership))}</span>
               </div>
             `;
@@ -502,7 +498,7 @@ export const generateMembershipInvoicePdf = async ({
           <div class="mem-header-titles">
             <h1>Membership Invoice</h1>
             <h2>${escapeHtml(resolvedBizName)}</h2>
-            ${resolvedBranchName ? `<p>Branch: ${escapeHtml(resolvedBranchName)}${snap.currency ? ` · Currency: ${escapeHtml(snap.currency)}` : ""}</p>` : ""}
+            ${resolvedBranchName ? `<p>Branch: ${escapeHtml(resolvedBranchName)}</p>` : ""}
           </div>
         </div>
         <div class="mem-header-right">
