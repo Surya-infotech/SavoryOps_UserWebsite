@@ -1,10 +1,36 @@
 /**
  * Centralized Membership Storage & API Helper for SavoryOps User Website
  */
+import moment from "moment-timezone";
 
 const APPLIED_MEMBERSHIP_KEY = "appliedWebsiteMembership";
 const REMOVED_MEMBERSHIP_KEY = "removedWebsiteMembership";
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
+
+const normalizeCustomerDateFormat = (fmt) => {
+  if (!fmt || typeof fmt !== "string") return "DD/MM/YYYY";
+  return fmt.replace(/yyyy/g, "YYYY").replace(/yy/g, "YY").replace(/dd/g, "DD");
+};
+
+/**
+ * Formats an ISO timestamp using backend-resolved Customer DB datetime and timezone settings.
+ */
+export const formatMembershipDateValue = (value, settings = null, includeTime = false) => {
+  if (!value) return "";
+  const dateFmt = normalizeCustomerDateFormat(
+    settings?.dateformat || settings?.dateFormat || "DD/MM/YYYY"
+  );
+  const timeFmt = settings?.timeformat || settings?.timeFormat || "hh:mm A";
+  const tz = settings?.timezone || settings?.timeZone || "Asia/Kolkata";
+  const formatStr = includeTime ? `${dateFmt} ${timeFmt}` : dateFmt;
+  try {
+    const m = moment(value);
+    if (!m.isValid()) return String(value);
+    return moment.tz.zone(tz) ? m.tz(tz).format(formatStr) : m.format(formatStr);
+  } catch {
+    return String(value);
+  }
+};
 
 export const formatAllowancePeriod = (period) => {
   const map = {

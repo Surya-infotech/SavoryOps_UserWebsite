@@ -20,6 +20,7 @@ import {
   fetchWebsiteMembershipPlans,
   fetchWebsiteMembershipHistory,
   formatAllowancePeriod,
+  formatMembershipDateValue,
 } from "../../utils/membershipService.js";
 import {
   createMembershipAmountFormatter,
@@ -59,13 +60,8 @@ const formatChannelLabel = (channel) => {
   return map[key] || (channel ? String(channel) : "-");
 };
 
-const formatDateValue = (value, includeTime = false) => {
-  if (!value) return "-";
-  const dt = new Date(value);
-  if (Number.isNaN(dt.getTime())) return String(value);
-  const datePart = dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-  return includeTime ? `${datePart}, ${dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : datePart;
-};
+const formatDateValue = (value, includeTime = false, settings = null) =>
+  formatMembershipDateValue(value, settings, includeTime) || "-";
 
 const getMembershipTotalPaid = (m) =>
   (Array.isArray(m?.paymentHistory) ? m.paymentHistory : []).reduce((sum, row) => {
@@ -417,7 +413,10 @@ const MembershipHistoryPage = () => {
                       <div className="membership-date-pill">
                         <CalendarMonthOutlinedIcon fontSize="inherit" />
                         <span>
-                          {formatDateValue(m.startDate)} → {m.endDate ? formatDateValue(m.endDate) : "Lifetime"}
+                          {m.startDateFormatted || formatDateValue(m.startDate, false, m.dateTimeSettings)} →{" "}
+                          {m.endDate
+                            ? m.endDateFormatted || formatDateValue(m.endDate, false, m.dateTimeSettings)
+                            : "Lifetime"}
                         </span>
                       </div>
                     </div>
@@ -584,12 +583,16 @@ const MembershipHistoryPage = () => {
                       </div>
                       <div className="history-detail-cell">
                         <span className="detail-k">Start Date</span>
-                        <span className="detail-v">{formatDateValue(m.startDate, true)}</span>
+                        <span className="detail-v">
+                          {m.startDateTimeFormatted || formatDateValue(m.startDate, true, m.dateTimeSettings)}
+                        </span>
                       </div>
                       <div className="history-detail-cell">
                         <span className="detail-k">Valid Until</span>
                         <span className="detail-v">
-                          {m.endDate ? formatDateValue(m.endDate, true) : "Lifetime Validity"}
+                          {m.endDate
+                            ? m.endDateTimeFormatted || formatDateValue(m.endDate, true, m.dateTimeSettings)
+                            : "Lifetime Validity"}
                         </span>
                       </div>
                       <div className="history-detail-cell">
@@ -605,14 +608,16 @@ const MembershipHistoryPage = () => {
                       {m.pausedAt && (
                         <div className="history-detail-cell">
                           <span className="detail-k">Paused At</span>
-                          <span className="detail-v">{formatDateValue(m.pausedAt, true)}</span>
+                          <span className="detail-v">
+                            {m.pausedAtDateTimeFormatted || formatDateValue(m.pausedAt, true, m.dateTimeSettings)}
+                          </span>
                         </div>
                       )}
                       {m.cancelledAt && (
                         <div className="history-detail-cell">
                           <span className="detail-k">Cancelled At</span>
                           <span className="detail-v">
-                            {formatDateValue(m.cancelledAt, true)}
+                            {m.cancelledAtDateTimeFormatted || formatDateValue(m.cancelledAt, true, m.dateTimeSettings)}
                             {m.cancelReason ? ` (${m.cancelReason})` : ""}
                           </span>
                         </div>
@@ -790,7 +795,10 @@ const MembershipHistoryPage = () => {
                                     {log.orderno != null ? `#${log.orderno}` : log.orderId || "-"}
                                   </td>
                                   <td>{logBranch}</td>
-                                  <td>{formatDateValue(log.redeemedAt, true)}</td>
+                                  <td>
+                                    {log.redeemedAtDateTimeFormatted ||
+                                      formatDateValue(log.redeemedAt, true, m.dateTimeSettings)}
+                                  </td>
                                   <td>{formatChannelLabel(log.channel)}</td>
                                   <td>{formatAmt(log.ordertotal || 0, m)}</td>
                                   <td className="cell-strong">{formatAmt(savedTotal, m)}</td>

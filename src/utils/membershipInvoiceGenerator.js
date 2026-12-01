@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 import { formatPhoneNumberIntl, parsePhoneNumber } from "react-phone-number-input";
+import { formatMembershipDateValue } from "./membershipService.js";
 
 const escapeHtml = (value) =>
   String(value ?? "")
@@ -36,20 +37,6 @@ const formatPhoneDisplay = (value) => {
   }
 
   return raw;
-};
-
-const formatDateLabel = (value, includeTime = false) => {
-  if (!value) return "-";
-  const dt = new Date(value);
-  if (Number.isNaN(dt.getTime())) return String(value);
-  const datePart = dt.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-  return includeTime
-    ? `${datePart}, ${dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-    : datePart;
 };
 
 const loadImageAsBase64 = async (url) => {
@@ -423,9 +410,19 @@ export const generateMembershipInvoicePdf = async ({
 
   const invoiceNo = paymentRow.invoiceNo || paymentRow.transactionRef || membership.memberCode || "MEM-INV";
   const txRef = paymentRow.transactionRef || "-";
-  const paidDate = formatDateLabel(paymentRow.paidAt, true);
-  const validFrom = formatDateLabel(membership.startDate);
-  const validUntil = membership.endDate ? formatDateLabel(membership.endDate) : "Lifetime";
+  const paidDate =
+    paymentRow.paidAtDateTimeFormatted ||
+    formatMembershipDateValue(paymentRow.paidAt, membership.dateTimeSettings, true) ||
+    "-";
+  const validFrom =
+    membership.startDateFormatted ||
+    formatMembershipDateValue(membership.startDate, membership.dateTimeSettings, false) ||
+    "-";
+  const validUntil = membership.endDate
+    ? membership.endDateFormatted ||
+      formatMembershipDateValue(membership.endDate, membership.dateTimeSettings, false) ||
+      "-"
+    : "Lifetime";
 
   const paymentStatusRaw = String(paymentRow.paymentStatus || "Paid");
   const isRefunded = paymentStatusRaw.toLowerCase() === "refunded";

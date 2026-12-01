@@ -28,6 +28,7 @@ import {
   fetchWebsiteMembershipPlans,
   fetchWebsitePaymentGateways,
   formatAllowancePeriod,
+  formatMembershipDateValue,
   saveAppliedWebsiteMembership,
 } from "../../utils/membershipService.js";
 import {
@@ -94,18 +95,22 @@ const PlanBadgeIcon = ({ icon = "crown" }) => {
 
 const getPlanCtaLabel = ({ isPaid }) => (isPaid ? "Join Now" : "Claim Tier / Activate");
 
-const formatReadableDate = (value) => {
-  if (!value) return "";
-  const dt = new Date(value);
-  if (Number.isNaN(dt.getTime())) return String(value);
-  return dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+const formatReadableDate = (value, settings = null) =>
+  formatMembershipDateValue(value, settings, false);
+
+const getFormattedMemberDate = (membership, field) => {
+  if (!membership) return "";
+  return (
+    membership[`${field}Formatted`] ||
+    formatMembershipDateValue(membership[field], membership.dateTimeSettings, false)
+  );
 };
 
-const computeExtendedDateLabel = (baseIso, durationDays) => {
+const computeExtendedDateLabel = (baseIso, durationDays, settings = null) => {
   if (!baseIso || !Number(durationDays)) return "";
   const baseMs = new Date(baseIso).getTime();
   if (!Number.isFinite(baseMs)) return "";
-  return formatReadableDate(new Date(baseMs + Number(durationDays) * 86400 * 1000).toISOString());
+  return formatReadableDate(new Date(baseMs + Number(durationDays) * 86400 * 1000).toISOString(), settings);
 };
 
 const getPlanBranchSummary = (plan, { compact = false } = {}) => {
@@ -289,7 +294,7 @@ const MembershipPage = () => {
           if (res.ok && data?.membership) {
             if (data.membership.status === "scheduled") {
               const planLabel = data.membership.planname || data.membership.planSnapshot?.planname || "Your new plan";
-              const startsOn = formatReadableDate(data.membership.startDate);
+              const startsOn = getFormattedMemberDate(data.membership, "startDate");
               showSnackbar(
                 `${planLabel} scheduled! It will start automatically on ${startsOn}.`,
                 "success"
@@ -365,7 +370,7 @@ const MembershipPage = () => {
         if (data.membership.status === "scheduled") {
           showSnackbar(
             data.message ||
-              `Scheduled! Your new plan will start automatically on ${formatReadableDate(data.membership.startDate)}.`,
+              `Scheduled! Your new plan will start automatically on ${getFormattedMemberDate(data.membership, "startDate")}.`,
             "success"
           );
         } else {
@@ -459,7 +464,7 @@ const MembershipPage = () => {
                 setCheckoutPlan(null);
                 if (verifyData.membership.status === "scheduled") {
                   const planLabel = verifyData.membership.planname || verifyData.membership.planSnapshot?.planname || "Your new plan";
-                  const startsOn = formatReadableDate(verifyData.membership.startDate);
+                  const startsOn = getFormattedMemberDate(verifyData.membership, "startDate");
                   showSnackbar(
                     `${planLabel} scheduled! It will start automatically on ${startsOn}.`,
                     "success"
@@ -506,7 +511,7 @@ const MembershipPage = () => {
       );
 
       if (isQueuedPlan) {
-        const startsOn = formatReadableDate(scheduledMembership.startDate);
+        const startsOn = getFormattedMemberDate(scheduledMembership, "startDate");
         return {
           mode: "already_queued",
           disabled: true,
@@ -520,7 +525,7 @@ const MembershipPage = () => {
       }
 
       if (isCurrentActive) {
-        const endsOn = formatReadableDate(activeMembership.endDate);
+        const endsOn = getFormattedMemberDate(activeMembership, "endDate");
         if (!activeMembership.endDate) {
           return {
             mode: "current_lifetime",
@@ -532,7 +537,11 @@ const MembershipPage = () => {
           };
         }
         if (isPaid && durationDays > 0) {
-          const extendedUntil = computeExtendedDateLabel(activeMembership.endDate, durationDays);
+          const extendedUntil = computeExtendedDateLabel(
+            activeMembership.endDate,
+            durationDays,
+            activeMembership.dateTimeSettings
+          );
           return {
             mode: "renew",
             disabled: false,
@@ -567,7 +576,7 @@ const MembershipPage = () => {
         }
         if (scheduledMembership) {
           const queuedName = scheduledMembership.planname || scheduledMembership.planSnapshot?.planname || "another plan";
-          const startsOn = formatReadableDate(scheduledMembership.startDate);
+          const startsOn = getFormattedMemberDate(scheduledMembership, "startDate");
           return {
             mode: "blocked_queued",
             disabled: true,
@@ -581,7 +590,7 @@ const MembershipPage = () => {
         }
 
         const currentName = activeMembership.planname || activeMembership.planSnapshot?.planname || "your current plan";
-        const startsOn = formatReadableDate(activeMembership.endDate);
+        const startsOn = getFormattedMemberDate(activeMembership, "endDate");
         return {
           mode: "queue",
           disabled: false,
@@ -666,7 +675,7 @@ const MembershipPage = () => {
                     Active Plan: <strong>{activeMembership.planname || activeMembership.planSnapshot?.planname || "Membership"}</strong>
                     <span className="status-banner-meta">
                       {activeMembership.endDate
-                        ? ` · Valid until ${formatReadableDate(activeMembership.endDate)}`
+                        ? ` · Valid until ${getFormattedMemberDate(activeMembership, "endDate")}`
                         : " · Lifetime"}
                     </span>
                   </p>
@@ -674,12 +683,12 @@ const MembershipPage = () => {
                 {scheduledMembership ? (
                   <p className="status-banner-sub">
                     Queued Next: <strong>{scheduledMembership.planname || scheduledMembership.planSnapshot?.planname || "New Plan"}</strong> — starts automatically on{" "}
-                    <strong>{formatReadableDate(scheduledMembership.startDate)}</strong>.
+                    <strong>{getFormattedMemberDate(scheduledMembership, "startDate")}</strong>.
                   </p>
                 ) : activeMembership?.endDate ? (
                   <p className="status-banner-sub">
                     Selecting another plan will schedule it to start automatically on{" "}
-                    <strong>{formatReadableDate(activeMembership.endDate)}</strong> when your current plan ends.
+                    <strong>{getFormattedMemberDate(activeMembership, "endDate")}</strong> when your current plan ends.
                   </p>
                 ) : null}
               </div>
