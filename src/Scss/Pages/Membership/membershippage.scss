@@ -378,6 +378,38 @@
     border: 1px solid #e2e8f0;
   }
 
+  .member-no-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 0.26rem 0.65rem;
+    border-radius: 9999px;
+    letter-spacing: 0.01em;
+
+    .member-no-icon {
+      font-size: 1rem;
+      color: #028802;
+    }
+
+    .code-copy-icon-btn {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      padding: 0 2px;
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+
+      &:hover {
+        color: #028802;
+      }
+    }
+  }
+
   .plan-current-chip {
     display: inline-flex;
     align-items: center;
@@ -1583,38 +1615,6 @@
         flex-wrap: wrap;
       }
 
-      .member-no-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        background: #f1f5f9;
-        color: #0f172a;
-        font-weight: 800;
-        font-size: 0.85rem;
-        padding: 0.26rem 0.65rem;
-        border-radius: 9999px;
-        letter-spacing: 0.01em;
-
-        .member-no-icon {
-          font-size: 1rem;
-          color: #028802;
-        }
-
-        .code-copy-icon-btn {
-          border: none;
-          background: transparent;
-          color: #64748b;
-          padding: 0 2px;
-          display: inline-flex;
-          align-items: center;
-          cursor: pointer;
-
-          &:hover {
-            color: #028802;
-          }
-        }
-      }
-
       .membership-type-chip {
         display: inline-flex;
         align-items: center;
@@ -2051,11 +2051,19 @@
       border: 1px solid #e2e8f0;
     }
 
+    .qr-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 4px;
+    }
+
     strong {
       display: block;
       font-size: 0.9rem;
       color: #0f172a;
-      margin-bottom: 4px;
+      margin: 0;
     }
 
     p {

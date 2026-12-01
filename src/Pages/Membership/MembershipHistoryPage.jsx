@@ -192,6 +192,25 @@ const MembershipHistoryPage = () => {
     setSelectedMembership(membership);
   };
 
+  const renderMemberCodeBadge = (code) => (
+    <div className="member-no-badge">
+      <CardMembershipIcon className="member-no-icon" />
+      <span>{code}</span>
+      <button
+        type="button"
+        className="code-copy-icon-btn"
+        title="Copy member code"
+        onClick={(e) => {
+          e.stopPropagation();
+          navigator.clipboard?.writeText(code);
+          showSnackbar("Member code copied!", "success");
+        }}
+      >
+        <ContentCopyIcon style={{ fontSize: 13 }} />
+      </button>
+    </div>
+  );
+
   return (
     <div className={`membership-page-wrapper membership-history-page ${isRtl ? "is-rtl" : ""}`}>
       <Breadcrumbs
@@ -357,22 +376,7 @@ const MembershipHistoryPage = () => {
                     {/* 1. Header: Member Code, Plan Type, Status Pill */}
                     <div className="membership-tile-header">
                       <div className="header-tags-left">
-                        <div className="member-no-badge">
-                          <CardMembershipIcon className="member-no-icon" />
-                          <span>{m.memberCode}</span>
-                          <button
-                            type="button"
-                            className="code-copy-icon-btn"
-                            title="Copy member code"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              navigator.clipboard?.writeText(m.memberCode);
-                              showSnackbar("Member code copied!", "success");
-                            }}
-                          >
-                            <ContentCopyIcon style={{ fontSize: 13 }} />
-                          </button>
-                        </div>
+                        {renderMemberCodeBadge(m.memberCode)}
                       </div>
 
                       <span className={`history-status-pill status-${String(m.status || "").toLowerCase()}`}>
@@ -529,18 +533,7 @@ const MembershipHistoryPage = () => {
                     <h3>{snap.planname || "Membership Plan"}</h3>
                     {snap.tagline && <p className="detail-modal-tagline">{snap.tagline}</p>}
                     <div className="history-code-inline" style={{ marginTop: 6 }}>
-                      <span className="member-code-chip">{m.memberCode}</span>
-                      <button
-                        type="button"
-                        className="inline-icon-btn"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(m.memberCode);
-                          showSnackbar("Member code copied!", "success");
-                        }}
-                      >
-                        <ContentCopyIcon style={{ fontSize: 13 }} />
-                        <span>Copy Code</span>
-                      </button>
+                      {renderMemberCodeBadge(m.memberCode)}
                     </div>
                   </div>
                   <div className="detail-modal-price-box">
@@ -579,7 +572,10 @@ const MembershipHistoryPage = () => {
                       <div className="history-qr-drawer">
                         <img src={m.qrCodeDataUrl} alt={m.memberCode} />
                         <div>
-                          <strong>Member Pass QR ({m.memberCode})</strong>
+                          <div className="qr-title-row">
+                            <strong>Member Pass QR</strong>
+                            {renderMemberCodeBadge(m.memberCode)}
+                          </div>
                           <p>Present this code at {m.businessname || "the restaurant"} counter to verify perks.</p>
                         </div>
                       </div>
