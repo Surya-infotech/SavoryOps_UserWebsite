@@ -504,7 +504,6 @@ const MembershipHistoryPage = () => {
             : benefits.discountType === "fixed"
               ? formatAmt(0, m)
               : "0%";
-        const totalPaid = getMembershipTotalPaid(m);
 
         return (
           <div className="membership-checkout-modal-backdrop" onClick={() => setSelectedMembership(null)}>
@@ -605,10 +604,6 @@ const MembershipHistoryPage = () => {
                         <span className="detail-v">
                           {m.endDate ? formatDateValue(m.endDate, true) : "Lifetime Validity"}
                         </span>
-                      </div>
-                      <div className="history-detail-cell">
-                        <span className="detail-k">Total Paid</span>
-                        <span className="detail-v">{formatAmt(totalPaid, m)}</span>
                       </div>
                       <div className="history-detail-cell">
                         <span className="detail-k">Total Saved</span>
