@@ -410,13 +410,6 @@ export const generateMembershipInvoicePdf = async ({
     ? `${paymentRow.paymentMethod || "Online"} (${String(paymentRow.provider).toUpperCase()})`
     : paymentRow.paymentMethod || "Online";
 
-  const branchesText =
-    snap.planLevel === "branch"
-      ? (Array.isArray(snap.eligibleBranches) && snap.eligibleBranches.length > 0
-          ? snap.eligibleBranches.map((b) => b.branchname || `#${b.branchid}`).filter(Boolean).join(", ")
-          : membership.branchname || "Selected Branches")
-      : "All Branches";
-
   // Build itemized subtotal lines that match paymentRow.amount
   const subtotalAmt = Number(paymentRow.amount || 0);
   const planPrice = Number(snap.price || 0);
@@ -552,10 +545,6 @@ export const generateMembershipInvoicePdf = async ({
               <div class="mem-info-row">
                 <span class="mem-info-label">Valid Until</span>
                 <span class="mem-info-value">${escapeHtml(validUntil)}</span>
-              </div>
-              <div class="mem-info-row">
-                <span class="mem-info-label">Eligible Branches</span>
-                <span class="mem-info-value">${escapeHtml(branchesText)}</span>
               </div>
             </div>
             ${membership.qrCodeDataUrl ? `
