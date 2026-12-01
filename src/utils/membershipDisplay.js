@@ -1,6 +1,6 @@
-import { jsPDF } from "jspdf";
 import { formatCurrency } from "./formatCurrency.js";
 import { formatAllowancePeriod } from "./membershipService.js";
+import { generateMembershipInvoicePdf } from "./membershipInvoiceGenerator.js";
 
 /**
  * Resolves membership accent colors, keeping default teal aligned with the green website theme.
@@ -149,24 +149,28 @@ export const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
 /**
  * Generates and downloads a PDF payment receipt for any membership payment history entry.
  */
-export const downloadMembershipReceiptPdf = ({ membership, paymentRow, businessName, formatAmt }) => {
+export const downloadMembershipReceiptPdf = async ({
+  membership,
+  paymentRow,
+  businessName,
+  businessLogoUrl = "",
+  formatAmt,
+}) => {
   if (!membership || !paymentRow) return;
-  const doc = new jsPDF();
-  const planName = membership.planname || membership.planSnapshot?.planname || "-";
-  doc.setFontSize(18);
-  doc.text(businessName || membership.businessname || "SavoryOps Membership", 18, 22);
-  doc.setFontSize(11);
-  doc.text("Official Membership Payment Receipt", 18, 30);
-  doc.line(18, 34, 192, 34);
-  doc.text(`Invoice No: ${paymentRow.invoiceNo || paymentRow.transactionRef || "-"}`, 18, 44);
-  doc.text(`Member Name: ${membership.customername || "-"}`, 18, 52);
-  doc.text(`Member Code: ${membership.memberCode || "-"}`, 18, 60);
-  doc.text(`Plan: ${planName}`, 18, 68);
-  doc.text(`Date: ${paymentRow.paidAt ? new Date(paymentRow.paidAt).toLocaleString() : "-"}`, 18, 76);
-  doc.text(`Method: ${paymentRow.paymentMethod || paymentRow.provider || "Online"}`, 18, 84);
-  doc.text(`Subtotal: ${formatAmt(paymentRow.amount || 0, membership)}`, 18, 94);
-  doc.text(`Tax: ${formatAmt(paymentRow.taxAmount || 0, membership)}`, 18, 102);
-  doc.setFontSize(13);
-  doc.text(`Total Paid: ${formatAmt(paymentRow.totalAmount || 0, membership)}`, 18, 114);
-  doc.save(`${paymentRow.invoiceNo || membership.memberCode || "membership-receipt"}.pdf`);
+  const snap = membership.planname ? membership : (membership.planSnapshot || membership);
+  const planTypeLabel = getPlanTypeLabel(snap.planType);
+  const cycleLabel = formatCycleLabel(snap.billingCycle);
+  const perks = buildPlanPerks(snap, (v) => formatAmt(v, membership), { compact: false });
+
+  await generateMembershipInvoicePdf({
+    membership,
+    paymentRow,
+    businessName,
+    businessLogoUrl,
+    formatAmt,
+    planTypeLabel,
+    cycleLabel,
+    perks,
+    allowancePeriodFormatter: formatAllowancePeriod,
+  });
 };

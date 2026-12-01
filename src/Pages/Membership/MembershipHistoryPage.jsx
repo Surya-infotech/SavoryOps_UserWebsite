@@ -441,14 +441,19 @@ const MembershipHistoryPage = () => {
                         <button
                           type="button"
                           className="receipt-download-btn"
-                          onClick={(e) => {
+                          onClick={async (e) => {
                             e.stopPropagation();
-                            downloadMembershipReceiptPdf({
-                              membership: m,
-                              paymentRow: latestPayment,
-                              businessName: business?.businessname,
-                              formatAmt,
-                            });
+                            try {
+                              await downloadMembershipReceiptPdf({
+                                membership: m,
+                                paymentRow: latestPayment,
+                                businessName: business?.businessname,
+                                businessLogoUrl: business?.imageUrl || m.businessImageUrl || "",
+                                formatAmt,
+                              });
+                            } catch {
+                              showSnackbar("Unable to generate invoice PDF.", "error");
+                            }
                           }}
                         >
                           <DownloadIcon style={{ fontSize: 15 }} />
@@ -822,14 +827,19 @@ const MembershipHistoryPage = () => {
                     <button
                       type="button"
                       className="detail-invoice-btn"
-                      onClick={() =>
-                        downloadMembershipReceiptPdf({
-                          membership: m,
-                          paymentRow: paymentRows[0],
-                          businessName: business?.businessname,
-                          formatAmt,
-                        })
-                      }
+                      onClick={async () => {
+                        try {
+                          await downloadMembershipReceiptPdf({
+                            membership: m,
+                            paymentRow: paymentRows[0],
+                            businessName: business?.businessname,
+                            businessLogoUrl: business?.imageUrl || m.businessImageUrl || "",
+                            formatAmt,
+                          });
+                        } catch {
+                          showSnackbar("Unable to generate invoice PDF.", "error");
+                        }
+                      }}
                     >
                       <DownloadIcon style={{ fontSize: 18 }} />
                       <span>Download Invoice</span>
