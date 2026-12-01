@@ -432,7 +432,7 @@ const CartPage = () => {
           saveAppliedWebsiteMembership(res);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       cancelled = true;
     };
@@ -474,7 +474,7 @@ const CartPage = () => {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       cancelled = true;
@@ -589,20 +589,20 @@ const CartPage = () => {
 
         const mappedBundleItems = Array.isArray(item.bundleItems) && item.bundleItems.length > 0
           ? item.bundleItems.map((bi) => ({
+            itemid: bi.itemid != null && !isNaN(Number(bi.itemid)) ? Number(bi.itemid) : undefined,
+            itemname: bi.itemname || bi.name || "",
+            quantity: bi.quantity ?? bi.qty ?? 1,
+            qty: bi.quantity ?? bi.qty ?? 1,
+            isunlimited: Boolean(bi.isunlimited),
+          }))
+          : (Array.isArray(item.items)
+            ? item.items.map((bi) => ({
               itemid: bi.itemid != null && !isNaN(Number(bi.itemid)) ? Number(bi.itemid) : undefined,
               itemname: bi.itemname || bi.name || "",
               quantity: bi.quantity ?? bi.qty ?? 1,
               qty: bi.quantity ?? bi.qty ?? 1,
               isunlimited: Boolean(bi.isunlimited),
             }))
-          : (Array.isArray(item.items)
-            ? item.items.map((bi) => ({
-                itemid: bi.itemid != null && !isNaN(Number(bi.itemid)) ? Number(bi.itemid) : undefined,
-                itemname: bi.itemname || bi.name || "",
-                quantity: bi.quantity ?? bi.qty ?? 1,
-                qty: bi.quantity ?? bi.qty ?? 1,
-                isunlimited: Boolean(bi.isunlimited),
-              }))
             : []);
 
         return {
@@ -652,16 +652,16 @@ const CartPage = () => {
           coupon: billingSummary.coupon || null,
           ...(billingSummary.coupon?.couponcode
             ? {
-                couponcode: billingSummary.coupon.couponcode,
-                couponCode: billingSummary.coupon.couponcode,
-              }
+              couponcode: billingSummary.coupon.couponcode,
+              couponCode: billingSummary.coupon.couponcode,
+            }
             : {}),
           membershipDiscountAmount: billingSummary.membershipDiscountAmount || 0,
           ...(activeCartMembership?.valid && activeCartMembership?.membership
             ? {
-                memberCode: activeCartMembership.membership.memberCode,
-                membershipId: activeCartMembership.membership.membershipid,
-              }
+              memberCode: activeCartMembership.membership.memberCode,
+              membershipId: activeCartMembership.membership.membershipid,
+            }
             : {}),
           removeMembership: Boolean(membershipRemoved),
           channel: "website",
@@ -780,16 +780,16 @@ const CartPage = () => {
           coupon: billingSummary.coupon || null,
           ...(billingSummary.coupon?.couponcode
             ? {
-                couponcode: billingSummary.coupon.couponcode,
-                couponCode: billingSummary.coupon.couponcode,
-              }
+              couponcode: billingSummary.coupon.couponcode,
+              couponCode: billingSummary.coupon.couponcode,
+            }
             : {}),
           membershipDiscountAmount: billingSummary.membershipDiscountAmount || 0,
           ...(activeCartMembership?.valid && activeCartMembership?.membership
             ? {
-                memberCode: activeCartMembership.membership.memberCode,
-                membershipId: activeCartMembership.membership.membershipid,
-              }
+              memberCode: activeCartMembership.membership.memberCode,
+              membershipId: activeCartMembership.membership.membershipid,
+            }
             : {}),
           removeMembership: Boolean(membershipRemoved),
           channel: "website",
@@ -1209,7 +1209,7 @@ const CartPage = () => {
                     </div>
                   );
                 })}
-                </div>
+              </div>
 
               {/* Right Column: Bill Details / Order Summary Card */}
               <div className="cart-summary-sidebar">
@@ -1266,27 +1266,68 @@ const CartPage = () => {
                     </div>
 
                     {/* Membership Discount */}
-                    {billingSummary.membershipDiscountAmount > 0 && (
-                      <div className="bill-row bill-discount-row">
-                        <span className="bill-row-label" style={{ color: "#0f766e", fontWeight: 600 }}>
-                          {translations.membershipdiscount || "Membership Discount"}
-                          {billingSummary.membership?.memberCode ? ` (${billingSummary.membership.memberCode})` : ""}
-                        </span>
-                        <span className="bill-row-value" style={{ color: "#0f766e", fontWeight: 700 }}>
-                          - {formatPriceFromBranch(billingSummary.membershipDiscountAmount, selectedBranch)}
-                        </span>
-                      </div>
-                    )}
+                    {billingSummary.membershipDiscountAmount > 0 && (() => {
+                      const memObj = billingSummary.membership || {};
+                      const allowSave = Number(memObj.allowanceSavings || 0);
+                      const planSave = Number(memObj.orderDiscount ?? memObj.discountamount ?? 0);
+                      return (
+                        <>
+                          <div className="bill-row bill-discount-row">
+                            <span className="bill-row-label" style={{ color: "#0f766e", fontWeight: 600 }}>
+                              {translations.membershipdiscount || "Membership Discount"}
+                              {memObj.memberCode ? ` (${memObj.memberCode})` : ""}
+                            </span>
+                            <span className="bill-row-value" style={{ color: "#0f766e", fontWeight: 700 }}>
+                              - {formatPriceFromBranch(billingSummary.membershipDiscountAmount, selectedBranch)}
+                            </span>
+                          </div>
+                          {allowSave > 0 && planSave > 0 && (
+                            <div className="bill-row" style={{ fontSize: "0.75rem", color: "#64748b", marginTop: -4 }}>
+                              <span className="bill-row-label">
+                                Free Items {formatPriceFromBranch(allowSave, selectedBranch)} · Plan {formatPriceFromBranch(planSave, selectedBranch)}
+                              </span>
+                            </div>
+                          )}
+                          {billingSummary.discountAmount > 0 && (
+                            <div className="bill-row" style={{ fontSize: "0.82rem", color: "#64748b" }}>
+                              <span className="bill-row-label">
+                                {translations.aftermembership || "After Membership"}
+                              </span>
+                              <span className="bill-row-value">
+                                {formatPriceFromBranch(billingSummary.remainingAfterMembership, selectedBranch)}
+                              </span>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
 
                     {/* Coupon Discount */}
-                    {billingSummary.discountAmount > 0 && (
-                      <div className="bill-row bill-discount-row">
-                        <span className="bill-row-label">
-                          {translations.discount}
-                          {billingSummary.coupon?.couponcode ? ` (${billingSummary.coupon.couponcode})` : ""}
-                        </span>
+                    {billingSummary.discountAmount > 0 && (() => {
+                      const cp = billingSummary.coupon;
+                      const cpLabel = cp?.couponcode
+                        ? String(cp.discounttype || "").toLowerCase() === "percentage" && Number(cp.discountvalue) > 0
+                          ? ` (${cp.couponcode} · ${cp.discountvalue}%)`
+                          : ` (${cp.couponcode})`
+                        : "";
+                      return (
+                        <div className="bill-row bill-discount-row">
+                          <span className="bill-row-label">
+                            {translations.discount}
+                            {cpLabel}
+                          </span>
+                          <span className="bill-row-value">
+                            - {formatPriceFromBranch(billingSummary.discountAmount, selectedBranch)}
+                          </span>
+                        </div>
+                      );
+                    })()}
+
+                    {(billingSummary.membershipDiscountAmount > 0 || billingSummary.discountAmount > 0) && (
+                      <div className="bill-row" style={{ fontSize: "0.84rem", fontWeight: 600, color: "#475569" }}>
+                        <span className="bill-row-label">{translations.netsubtotal || "Net Subtotal"}</span>
                         <span className="bill-row-value">
-                          - {formatPriceFromBranch(billingSummary.discountAmount, selectedBranch)}
+                          {formatPriceFromBranch(billingSummary.netSubtotal, selectedBranch)}
                         </span>
                       </div>
                     )}

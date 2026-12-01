@@ -128,14 +128,15 @@ export const computeCartBilling = (
     ? Number(activeMemberObj.membershipDiscountAmount ?? activeMemberObj.membership?.discountamount ?? 0)
     : 0;
   const membershipDiscountAmount = roundToDec(Math.min(subtotal, Math.max(0, rawMemberDiscount)));
+  const remainingAfterMembership = roundToDec(Math.max(0, subtotal - membershipDiscountAmount));
   const allowCouponStacking = Boolean(activeMemberObj?.allowCouponStacking ?? activeMemberObj?.benefits?.allowCouponStacking);
   const couponBlockedByMembership = Boolean(membershipDiscountAmount > 0 && !allowCouponStacking);
 
   const rawCouponDiscount =
-    appliedCoupon && !couponBlockedByMembership
-      ? computeCouponDiscount(appliedCoupon, subtotal, decimalPlaces)
+    appliedCoupon && !couponBlockedByMembership && remainingAfterMembership > 0
+      ? computeCouponDiscount(appliedCoupon, remainingAfterMembership, decimalPlaces)
       : 0;
-  const discountAmount = roundToDec(Math.min(Math.max(0, subtotal - membershipDiscountAmount), rawCouponDiscount));
+  const discountAmount = roundToDec(Math.min(remainingAfterMembership, rawCouponDiscount));
   const totalDiscountAmount = roundToDec(Math.min(subtotal, membershipDiscountAmount + discountAmount));
 
   const netSubtotal = roundToDec(Math.max(0, subtotal - totalDiscountAmount));
@@ -147,7 +148,14 @@ export const computeCartBilling = (
           discountamount: discountAmount,
         }
       : null;
-  const membershipSnapshot = activeMemberObj?.membership || (activeMemberObj?.memberCode ? activeMemberObj : null);
+  const baseMembership = activeMemberObj?.membership || (activeMemberObj?.memberCode ? activeMemberObj : null);
+  const membershipSnapshot = baseMembership
+    ? {
+        ...baseMembership,
+        allowanceSavings: Number(activeMemberObj?.allowanceSavings ?? baseMembership.allowanceSavings ?? 0),
+        orderDiscount: Number(activeMemberObj?.orderDiscount ?? baseMembership.discountamount ?? 0),
+      }
+    : null;
 
   // STAGE 2: Priority Charges & BEFORE TAX Charges (percentage computed against netSubtotal)
   const { activeCharges, isSpecialDay } = resolveActiveCharges(payload);
@@ -390,6 +398,7 @@ export const computeCartBilling = (
     subtotal,
     discountAmount,
     membershipDiscountAmount,
+    remainingAfterMembership,
     couponBlockedByMembership,
     netSubtotal,
     coupon: couponSnapshot,
