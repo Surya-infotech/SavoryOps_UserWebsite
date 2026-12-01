@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
+import { formatPhoneNumberIntl, parsePhoneNumber } from "react-phone-number-input";
 
 const escapeHtml = (value) =>
   String(value ?? "")
@@ -7,6 +8,35 @@ const escapeHtml = (value) =>
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+
+/**
+ * Formats stored raw or E.164 phone numbers into readable international spacing
+ * (e.g. "917621908664" -> "+91 76219 08664") when valid.
+ */
+const formatPhoneDisplay = (value) => {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "-";
+  const normalized = raw.replace(/[^\d+]/g, "");
+  if (!normalized) return raw;
+
+  const candidates = normalized.startsWith("+")
+    ? [normalized]
+    : [`+${normalized}`, normalized];
+
+  for (const candidate of candidates) {
+    const parsed = parsePhoneNumber(candidate);
+    if (parsed && parsed.isValid()) {
+      return parsed.formatInternational();
+    }
+  }
+
+  if (normalized.startsWith("+")) {
+    const formatted = formatPhoneNumberIntl(normalized);
+    if (formatted) return formatted;
+  }
+
+  return raw;
+};
 
 const formatDateLabel = (value, includeTime = false) => {
   if (!value) return "-";
@@ -440,27 +470,27 @@ export const generateMembershipInvoicePdf = async ({
   const taxRowsHtml =
     taxList.length > 0
       ? taxList
-          .map((t) => {
-            const rateStr =
-              String(t.taxtype || "").toLowerCase() === "percentage"
-                ? `${Number(t.price || 0)}%`
-                : formatAmt(t.price || 0, membership);
-            const amtForLine =
-              String(t.taxcomputation || "").toLowerCase() === "inclusive"
-                ? String(t.taxtype || "").toLowerCase() === "percentage"
-                  ? (subtotalAmt * Number(t.price || 0)) / (100 + Number(t.price || 0))
-                  : Math.min(subtotalAmt, Number(t.price || 0))
-                : String(t.taxtype || "").toLowerCase() === "percentage"
-                  ? (subtotalAmt * Number(t.price || 0)) / 100
-                  : Number(t.price || 0);
-            return `
+        .map((t) => {
+          const rateStr =
+            String(t.taxtype || "").toLowerCase() === "percentage"
+              ? `${Number(t.price || 0)}%`
+              : formatAmt(t.price || 0, membership);
+          const amtForLine =
+            String(t.taxcomputation || "").toLowerCase() === "inclusive"
+              ? String(t.taxtype || "").toLowerCase() === "percentage"
+                ? (subtotalAmt * Number(t.price || 0)) / (100 + Number(t.price || 0))
+                : Math.min(subtotalAmt, Number(t.price || 0))
+              : String(t.taxtype || "").toLowerCase() === "percentage"
+                ? (subtotalAmt * Number(t.price || 0)) / 100
+                : Number(t.price || 0);
+          return `
               <div class="mem-sum-row mem-sum-sub">
                 <span>${escapeHtml(t.taxname || `Tax #${t.taxid}`)} (${escapeHtml(rateStr)})</span>
                 <span>${escapeHtml(formatAmt(amtForLine, membership))}</span>
               </div>
             `;
-          })
-          .join("")
+        })
+        .join("")
       : "";
 
   const allowances = Array.isArray(snap.itemAllowances) ? snap.itemAllowances : [];
@@ -494,8 +524,8 @@ export const generateMembershipInvoicePdf = async ({
           <div class="mem-invoice-no">${escapeHtml(invoiceNo)}</div>
           <div class="mem-invoice-date">Issued: ${escapeHtml(paidDate)}</div>
           <span class="mem-status-pill ${statusPillClass}">${escapeHtml(
-            isRefunded ? "Refunded" : memberStatusRaw
-          )}</span>
+    isRefunded ? "Refunded" : memberStatusRaw
+  )}</span>
         </div>
       </div>
 
@@ -508,7 +538,7 @@ export const generateMembershipInvoicePdf = async ({
           </div>
           <div class="mem-info-row">
             <span class="mem-info-label">Phone</span>
-            <span class="mem-info-value">${escapeHtml(membership.customerphone || "-")}</span>
+            <span class="mem-info-value">${escapeHtml(formatPhoneDisplay(membership.customerphone))}</span>
           </div>
           ${membership.customeremail ? `
             <div class="mem-info-row">
@@ -586,8 +616,8 @@ export const generateMembershipInvoicePdf = async ({
         </thead>
         <tbody>
           ${lineItems
-            .map(
-              (item) => `
+      .map(
+        (item) => `
             <tr>
               <td>
                 <strong>${escapeHtml(item.title)}</strong>
@@ -597,24 +627,22 @@ export const generateMembershipInvoicePdf = async ({
               <td class="mem-num-col">${escapeHtml(formatAmt(item.total, membership))}</td>
             </tr>
           `
-            )
-            .join("")}
+      )
+      .join("")}
         </tbody>
       </table>
 
       <div class="mem-bottom-grid">
         <div class="mem-perks-card">
           <h3 class="mem-card-title">Included Plan Benefits</h3>
-          ${
-            allPerks.length > 0
-              ? `<ul class="mem-perks-list">${allPerks.map((text) => `<li>${escapeHtml(text)}</li>`).join("")}</ul>`
-              : `<p style="margin: 0; font-size: 11px; color: #64748b;">Standard membership perks applied.</p>`
-          }
-          ${
-            Array.isArray(snap.ordertypes) && snap.ordertypes.length > 0
-              ? `<p style="margin: 8px 0 0; font-size: 10.5px; color: #475569;"><strong>Valid Order Types:</strong> ${escapeHtml(snap.ordertypes.join(", "))}</p>`
-              : ""
-          }
+          ${allPerks.length > 0
+      ? `<ul class="mem-perks-list">${allPerks.map((text) => `<li>${escapeHtml(text)}</li>`).join("")}</ul>`
+      : `<p style="margin: 0; font-size: 11px; color: #64748b;">Standard membership perks applied.</p>`
+    }
+          ${Array.isArray(snap.ordertypes) && snap.ordertypes.length > 0
+      ? `<p style="margin: 8px 0 0; font-size: 10.5px; color: #475569;"><strong>Valid Order Types:</strong> ${escapeHtml(snap.ordertypes.join(", "))}</p>`
+      : ""
+    }
         </div>
 
         <div class="mem-summary-card">
@@ -677,12 +705,12 @@ export const generateMembershipInvoicePdf = async ({
       await Promise.all(
         images.map((img) => {
           if (img.complete) {
-            return typeof img.decode === "function" ? img.decode().catch(() => {}) : Promise.resolve();
+            return typeof img.decode === "function" ? img.decode().catch(() => { }) : Promise.resolve();
           }
           return new Promise((resolve) => {
             img.onload = () => {
               if (typeof img.decode === "function") {
-                img.decode().catch(() => {}).then(resolve);
+                img.decode().catch(() => { }).then(resolve);
               } else {
                 resolve();
               }
