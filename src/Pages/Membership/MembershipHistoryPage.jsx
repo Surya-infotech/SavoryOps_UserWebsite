@@ -167,24 +167,31 @@ const MembershipHistoryPage = () => {
 
   const filteredMemberships = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    return memberships.filter((m) => {
-      if (statusFilter !== "all" && String(m.status || "").toLowerCase() !== statusFilter) {
-        return false;
-      }
-      if (branchFilter !== "all" && String(m.branchid ?? "") !== branchFilter) {
-        return false;
-      }
-      if (!q) return true;
-      const planName = String(m.planname || m.planSnapshot?.planname || "").toLowerCase();
-      const code = String(m.memberCode || "").toLowerCase();
-      const bName = String(m.branchname || branchMap[Number(m.branchid)] || "").toLowerCase();
-      const hasInvoiceMatch = (Array.isArray(m.paymentHistory) ? m.paymentHistory : []).some(
-        (p) =>
-          String(p.invoiceNo || "").toLowerCase().includes(q) ||
-          String(p.transactionRef || "").toLowerCase().includes(q)
-      );
-      return planName.includes(q) || code.includes(q) || bName.includes(q) || hasInvoiceMatch;
-    });
+    return memberships
+      .filter((m) => {
+        if (statusFilter !== "all" && String(m.status || "").toLowerCase() !== statusFilter) {
+          return false;
+        }
+        if (branchFilter !== "all" && String(m.branchid ?? "") !== branchFilter) {
+          return false;
+        }
+        if (!q) return true;
+        const planName = String(m.planname || m.planSnapshot?.planname || "").toLowerCase();
+        const code = String(m.memberCode || "").toLowerCase();
+        const bName = String(m.branchname || branchMap[Number(m.branchid)] || "").toLowerCase();
+        const hasInvoiceMatch = (Array.isArray(m.paymentHistory) ? m.paymentHistory : []).some(
+          (p) =>
+            String(p.invoiceNo || "").toLowerCase().includes(q) ||
+            String(p.transactionRef || "").toLowerCase().includes(q)
+        );
+        return planName.includes(q) || code.includes(q) || bName.includes(q) || hasInvoiceMatch;
+      })
+      .sort((a, b) => {
+        const timeA = new Date(a.createdAt || a.startedAt || a.updatedAt || 0).getTime();
+        const timeB = new Date(b.createdAt || b.startedAt || b.updatedAt || 0).getTime();
+        if (timeB !== timeA) return timeB - timeA;
+        return Number(b.membershipid || 0) - Number(a.membershipid || 0);
+      });
   }, [memberships, statusFilter, branchFilter, searchTerm, branchMap]);
 
   const openDetails = (membership) => {
@@ -481,8 +488,8 @@ const MembershipHistoryPage = () => {
           snap.planLevel === "branch"
             ? (Array.isArray(snap.eligibleBranches) && snap.eligibleBranches.length > 0
               ? snap.eligibleBranches
-                  .map((b) => b.branchname || branchMap[Number(b.branchid)] || `#${b.branchid}`)
-                  .filter(Boolean)
+                .map((b) => b.branchname || branchMap[Number(b.branchid)] || `#${b.branchid}`)
+                .filter(Boolean)
               : Array.isArray(snap.branchids) && snap.branchids.length > 0
                 ? snap.branchids.map((id) => branchMap[Number(id)] || `#${id}`).filter(Boolean)
                 : ["-"])
