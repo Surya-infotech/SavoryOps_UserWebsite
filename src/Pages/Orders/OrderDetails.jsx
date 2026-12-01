@@ -413,7 +413,18 @@ const OrderDetails = ({ orderId, onBack }) => {
         });
 
         const serverDiscountAmt = Number(data.discountAmount ?? data.coupon?.discountamount ?? 0);
-        const netEffectiveSubtotal = Math.max(0, effectiveSubtotal - serverDiscountAmt);
+        const serverMembershipObj = data.membership || null;
+        const serverMembershipDiscountAmt =
+          Number(
+            data.membershipDiscountAmount ??
+            ((Number(serverMembershipObj?.discountamount || 0) +
+              Number(serverMembershipObj?.allowanceSavings || 0)) ||
+              0)
+          ) || 0;
+        const netEffectiveSubtotal = Math.max(
+          0,
+          effectiveSubtotal - serverDiscountAmt - serverMembershipDiscountAmt
+        );
 
         const rawAdditionalCharges = (data.additionalCharges || []).map((c) => {
           const chg = c.toObject ? c.toObject() : { ...c };
@@ -1439,22 +1450,109 @@ const OrderDetails = ({ orderId, onBack }) => {
                   </span>
                 </div>
 
-                {/* Coupon Discount */}
-                {Number(order.discountAmount ?? order.coupon?.discountamount ?? 0) > 0 && (
-                  <div className="bill-row discount-row">
-                    <span className="label">
-                      <span>{translations.discount}</span>
-                      {order.coupon?.couponcode && (
-                        <span className="rate-badge" style={{ marginLeft: "6px", fontWeight: 700 }}>
-                          ({order.coupon.couponcode})
-                        </span>
+                {/* Membership & Coupon Discounts (parity with Owner Panel) */}
+                {(() => {
+                  const orderMembership = order?.membership || null;
+                  const orderMembershipDiscountAmount =
+                    Number(
+                      order?.membershipDiscountAmount ??
+                      ((Number(orderMembership?.discountamount || 0) +
+                        Number(orderMembership?.allowanceSavings || 0)) ||
+                        0)
+                    ) || 0;
+                  const orderDiscountAmount =
+                    Number(order?.discountAmount ?? order?.coupon?.discountamount ?? 0) || 0;
+                  const allowSave = Number(orderMembership?.allowanceSavings || 0);
+                  const planSave = Number(orderMembership?.discountamount || 0);
+                  const afterMember = Math.max(
+                    0,
+                    (Number(order?.subtotalprice) || 0) - orderMembershipDiscountAmount
+                  );
+                  const netSubtotalVal = Math.max(
+                    0,
+                    (Number(order?.subtotalprice) || 0) -
+                    orderMembershipDiscountAmount -
+                    orderDiscountAmount
+                  );
+                  const showMembershipRow =
+                    orderMembershipDiscountAmount > 0 ||
+                    Number(orderMembership?.freeDeliverySaved || 0) > 0;
+
+                  return (
+                    <>
+                      {showMembershipRow && (
+                        <>
+                          <div className="bill-row discount-row">
+                            <span className="label">
+                              <span>{translations.membershipdiscount || "Membership"}</span>
+                              {orderMembership?.memberCode && (
+                                <span className="rate-badge" style={{ marginLeft: "6px", fontWeight: 700 }}>
+                                  ({orderMembership.badgeText || "VIP"} · {orderMembership.memberCode})
+                                </span>
+                              )}
+                            </span>
+                            <span className="value">
+                              {orderMembershipDiscountAmount > 0
+                                ? `- ${formatOrderPrice(orderMembershipDiscountAmount, order)}`
+                                : translations.freedelivery || "Free Delivery"}
+                            </span>
+                          </div>
+                          {allowSave > 0 && planSave > 0 && (
+                            <div
+                              className="bill-row"
+                              style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "-4px" }}
+                            >
+                              <span className="label">
+                                {translations.freeitems || "Free Items"}{" "}
+                                {formatOrderPrice(allowSave, order)} ·{" "}
+                                {translations.plan || "Plan"} {formatOrderPrice(planSave, order)}
+                              </span>
+                            </div>
+                          )}
+                          {orderMembershipDiscountAmount > 0 && orderDiscountAmount > 0 && (
+                            <div className="bill-row" style={{ fontSize: "0.82rem", color: "#64748b" }}>
+                              <span className="label">
+                                {translations.aftermembership || "After Membership"}
+                              </span>
+                              <span className="value">{formatOrderPrice(afterMember, order)}</span>
+                            </div>
+                          )}
+                        </>
                       )}
-                    </span>
-                    <span className="value">
-                      - {formatOrderPrice(order.discountAmount ?? order.coupon?.discountamount ?? 0, order)}
-                    </span>
-                  </div>
-                )}
+
+                      {orderDiscountAmount > 0 && (
+                        <div className="bill-row discount-row">
+                          <span className="label">
+                            <span>{translations.discount}</span>
+                            {order.coupon?.couponcode && (
+                              <span className="rate-badge" style={{ marginLeft: "6px", fontWeight: 700 }}>
+                                ({order.coupon.couponcode}
+                                {String(order.coupon.discounttype || "").toLowerCase() === "percentage" &&
+                                  Number(order.coupon.discountvalue) > 0
+                                  ? ` · ${order.coupon.discountvalue}%`
+                                  : ""}
+                                )
+                              </span>
+                            )}
+                          </span>
+                          <span className="value">
+                            - {formatOrderPrice(orderDiscountAmount, order)}
+                          </span>
+                        </div>
+                      )}
+
+                      {(orderMembershipDiscountAmount > 0 || orderDiscountAmount > 0) && (
+                        <div
+                          className="bill-row"
+                          style={{ fontSize: "0.84rem", fontWeight: 600, color: "#475569" }}
+                        >
+                          <span className="label">{translations.netsubtotal || "Net Subtotal"}</span>
+                          <span className="value">{formatOrderPrice(netSubtotalVal, order)}</span>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
 
                 {/* Before-Tax Additional Charges */}
                 {beforeTaxCharges.map((chg, idx) => {

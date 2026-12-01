@@ -957,14 +957,71 @@ const generateInvoiceBodyHTML = (
   }
 
   // Before-tax charges
-  // Coupon Discount Row (Pre-Tax)
-  const discountAmount = Number(orderData?.discountAmount ?? orderData?.coupon?.discountamount ?? 0);
-  const discountCodeLabel = orderData?.coupon?.couponcode ? ` (${escapeHtml(orderData.coupon.couponcode)})` : "";
+  // Membership & Coupon Discount Rows (Pre-Tax, matching Owner Panel)
+  const memberObj = orderData?.membership || null;
+  const memberAllowanceSave = Number(memberObj?.allowanceSavings || 0);
+  const memberPlanSave = Number(memberObj?.discountamount || 0);
+  const memberDiscountVal = Number(
+    orderData?.membershipDiscountAmount ??
+    ((memberPlanSave + memberAllowanceSave) || 0)
+  ) || 0;
+  const memberCodeLabel = memberObj?.memberCode
+    ? ` (${escapeHtml(memberObj.badgeText || memberObj.planName || memberObj.planname || "VIP")} · ${escapeHtml(memberObj.memberCode)})`
+    : memberObj?.planName || memberObj?.planname
+      ? ` (${escapeHtml(memberObj.planName || memberObj.planname)})`
+      : "";
+  const membershipBreakdownSub = memberAllowanceSave > 0 && memberPlanSave > 0
+    ? `
+      <div class="summary-row" style="font-size: 0.85em; color: #64748b;">
+        <span>${escapeHtml(getTranslation("freeitems") || "Free Items")} ${formatPrice(memberAllowanceSave)} · ${escapeHtml(getTranslation("plan") || "Plan")} ${formatPrice(memberPlanSave)}</span>
+        <span></span>
+      </div>
+    `
+    : "";
+  const showMembershipRow = memberDiscountVal > 0 || Number(memberObj?.freeDeliverySaved || 0) > 0;
+  const membershipRow = showMembershipRow
+    ? `
+      <div class="summary-row" style="color: #028802; font-weight: 600;">
+        <span>${escapeHtml(getTranslation("membershipdiscount") || "Membership")}${memberCodeLabel}</span>
+        <span>${memberDiscountVal > 0 ? `- ${formatPrice(memberDiscountVal)}` : escapeHtml(getTranslation("freedelivery") || "Free Delivery")}</span>
+      </div>
+      ${membershipBreakdownSub}
+    `
+    : "";
+
+  const discountAmount = Number(orderData?.discountAmount ?? orderData?.coupon?.discountamount ?? 0) || 0;
+  const invoiceSubtotalNum = Number(orderData?.subtotalprice ?? 0) || 0;
+  const afterMembershipVal = Math.max(0, invoiceSubtotalNum - memberDiscountVal);
+  const afterMembershipRow = memberDiscountVal > 0 && discountAmount > 0
+    ? `
+      <div class="summary-row" style="font-size: 0.9em; color: #64748b;">
+        <span>${escapeHtml(getTranslation("aftermembership") || "After Membership")}</span>
+        <span>${formatPrice(afterMembershipVal)}</span>
+      </div>
+    `
+    : "";
+
+  const discountCodeLabel = orderData?.coupon?.couponcode
+    ? ` (${escapeHtml(orderData.coupon.couponcode)}${String(orderData.coupon.discounttype || "").toLowerCase() === "percentage" &&
+      Number(orderData.coupon.discountvalue) > 0
+      ? ` · ${orderData.coupon.discountvalue}%`
+      : ""
+    })`
+    : "";
   const discountRow = discountAmount > 0
     ? `
       <div class="summary-row" style="color: #059669; font-weight: 600;">
         <span>${escapeHtml(getTranslation("discount"))}${discountCodeLabel}</span>
         <span>- ${formatPrice(discountAmount)}</span>
+      </div>
+    `
+    : "";
+
+  const netSubtotalRow = (memberDiscountVal > 0 || discountAmount > 0)
+    ? `
+      <div class="summary-row" style="font-weight: 600;">
+        <span>${escapeHtml(getTranslation("netsubtotal") || "Net Subtotal")}</span>
+        <span>${formatPrice(Math.max(0, afterMembershipVal - discountAmount))}</span>
       </div>
     `
     : "";
@@ -1257,7 +1314,10 @@ const generateInvoiceBodyHTML = (
           <span>${escapeHtml(getTranslation("subtotal"))}</span>
           <span>${formatPrice(orderData.subtotalprice)}</span>
         </div>
+        ${membershipRow}
+        ${afterMembershipRow}
         ${discountRow}
+        ${netSubtotalRow}
         ${beforeTaxRows}
         ${taxesRows}
         ${afterTaxRows}
