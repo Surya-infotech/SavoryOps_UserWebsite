@@ -269,7 +269,7 @@ const MembershipHistoryPage = () => {
                 <SearchIcon className="search-icon" />
                 <input
                   type="text"
-                  placeholder="Search code, plan, invoice..."
+                  placeholder="Search code, plan..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
