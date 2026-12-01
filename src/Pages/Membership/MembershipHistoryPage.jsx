@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
@@ -413,7 +412,7 @@ const MembershipHistoryPage = () => {
                     <div className="membership-tile-meta-row">
                       <span className="payment-badge-pill">
                         <PaymentsOutlinedIcon fontSize="inherit" />
-                        <span>Paid: {formatAmt(totalPaid, m)}</span>
+                        <span>{formatAmt(totalPaid, m)}</span>
                       </span>
 
                       <div className="membership-date-pill">
@@ -431,9 +430,6 @@ const MembershipHistoryPage = () => {
                       <span className="total-val">
                         {isPaidPlan ? formatAmt(snap.price || 0, m) : "Free"}
                       </span>
-                      {isPaidPlan && (
-                        <span className="total-cycle">/ {formatCycleLabel(snap.billingCycle)}</span>
-                      )}
                     </div>
 
                     <div className="footer-actions-group">
@@ -441,6 +437,8 @@ const MembershipHistoryPage = () => {
                         <button
                           type="button"
                           className="receipt-download-btn"
+                          title="Download Invoice"
+                          aria-label="Download Invoice"
                           onClick={async (e) => {
                             e.stopPropagation();
                             try {
@@ -456,13 +454,9 @@ const MembershipHistoryPage = () => {
                             }
                           }}
                         >
-                          <DownloadIcon style={{ fontSize: 15 }} />
-                          <span>PDF</span>
+                          <DownloadIcon style={{ fontSize: 18 }} />
                         </button>
                       )}
-                      <div className="membership-action-circle" title="View Full Details">
-                        <ArrowForwardIcon className="arrow-icon" fontSize="small" />
-                      </div>
                     </div>
                   </div>
                 </div>

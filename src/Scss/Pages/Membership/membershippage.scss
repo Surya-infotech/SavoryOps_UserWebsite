@@ -2221,13 +2221,11 @@
     background: transparent;
     color: #028802;
     border-radius: 8px;
-    padding: 4px 10px;
+    padding: 6px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.78rem;
-    font-weight: 700;
+    justify-content: center;
     transition: all 0.2s ease;
 
     &:hover {
