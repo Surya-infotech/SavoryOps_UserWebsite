@@ -373,8 +373,6 @@ const MembershipHistoryPage = () => {
                             <ContentCopyIcon style={{ fontSize: 13 }} />
                           </button>
                         </div>
-
-                        <span className="membership-type-chip">{getPlanTypeLabel(snap.planType)}</span>
                       </div>
 
                       <span className={`history-status-pill status-${String(m.status || "").toLowerCase()}`}>
