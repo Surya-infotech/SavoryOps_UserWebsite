@@ -504,12 +504,6 @@ const MembershipHistoryPage = () => {
             : benefits.discountType === "fixed"
               ? formatAmt(0, m)
               : "0%";
-        const currencyDisplay = [
-          snap.currency ? `${snap.currency}${snap.currencysymbol ? ` (${snap.currencysymbol})` : ""}` : snap.currencysymbol || "",
-          snap.country || "",
-        ]
-          .filter(Boolean)
-          .join(" · ");
         const totalPaid = getMembershipTotalPaid(m);
 
         return (
@@ -647,12 +641,6 @@ const MembershipHistoryPage = () => {
                       <h4>Membership Plan Details</h4>
                       <div className="history-details-grid">
                         <div className="history-detail-cell">
-                          <span className="detail-k">Scope</span>
-                          <span className="detail-v">
-                            {snap.planLevel === "branch" ? "Branch Level" : "Business Level"}
-                          </span>
-                        </div>
-                        <div className="history-detail-cell">
                           <span className="detail-k">Eligible Branches</span>
                           <span className="detail-v">{eligibleBranchesDisplay}</span>
                         </div>
@@ -661,10 +649,6 @@ const MembershipHistoryPage = () => {
                           <span className="detail-v">
                             {Number(snap.durationDays || 0) > 0 ? `${snap.durationDays} Days` : "Unlimited / Lifetime"}
                           </span>
-                        </div>
-                        <div className="history-detail-cell">
-                          <span className="detail-k">Currency</span>
-                          <span className="detail-v">{currencyDisplay || "-"}</span>
                         </div>
                         {isPaidPlan ? (
                           <div className="history-detail-cell">
