@@ -496,21 +496,21 @@ export const generateMembershipInvoicePdf = async ({
           <div class="mem-header-titles">
             <h1>Membership Invoice</h1>
             <h2>${escapeHtml(resolvedBizName)}</h2>
-            ${resolvedBranchName ? `<p>Branch: ${escapeHtml(resolvedBranchName)}</p>` : ""}
+            ${resolvedBranchName ? `<p>${escapeHtml(resolvedBranchName)}</p>` : ""}
           </div>
         </div>
         <div class="mem-header-right">
           <div class="mem-invoice-no">${escapeHtml(invoiceNo)}</div>
           <div class="mem-invoice-date">Issued: ${escapeHtml(paidDate)}</div>
           <span class="mem-status-pill ${statusPillClass}">${escapeHtml(
-            isRefunded ? "Refunded" : `${paymentStatusRaw} · ${memberStatusRaw}`
+            isRefunded ? "Refunded" : memberStatusRaw
           )}</span>
         </div>
       </div>
 
       <div class="mem-grid-two">
         <div class="mem-card">
-          <h3 class="mem-card-title">Billed To (Member)</h3>
+          <h3 class="mem-card-title">Billed To</h3>
           <div class="mem-info-row">
             <span class="mem-info-label">Customer Name</span>
             <span class="mem-info-value">${escapeHtml(membership.customername || "-")}</span>
@@ -571,10 +571,6 @@ export const generateMembershipInvoicePdf = async ({
       </div>
 
       <div class="mem-txn-bar">
-        <div class="mem-txn-item">
-          <span>Invoice No</span>
-          <span>${escapeHtml(invoiceNo)}</span>
-        </div>
         <div class="mem-txn-item">
           <span>Transaction Ref</span>
           <span>${escapeHtml(txRef)}</span>
