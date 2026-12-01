@@ -3,6 +3,79 @@ import { formatAllowancePeriod } from "./membershipService.js";
 import { generateMembershipInvoicePdf } from "./membershipInvoiceGenerator.js";
 
 /**
+ * Rounds currency values identically to server resolveMemberTaxBreakdown (2 decimals).
+ */
+const roundMoney = (val) => Math.round((Number(val || 0) + Number.EPSILON) * 100) / 100;
+
+/**
+ * Computes live membership checkout pricing + tax breakdown matching server resolveMemberTaxBreakdown.
+ */
+export const computePlanCheckoutBreakdown = (plan, { hasPriorMembership = false } = {}) => {
+  const planPrice = Math.max(0, roundMoney(plan?.price || 0));
+  const rawSignupFee = Math.max(0, roundMoney(plan?.signupFee || 0));
+  const signupFeeWaived = Boolean(hasPriorMembership && rawSignupFee > 0);
+  const signupFee = hasPriorMembership ? 0 : rawSignupFee;
+  const baseAmount = roundMoney(planPrice + signupFee);
+
+  const rawTaxes = Array.isArray(plan?.taxes) ? plan.taxes : [];
+  const taxDetails = rawTaxes.map((tax) => {
+    const taxtype = String(tax?.taxtype || "percentage").toLowerCase() === "fixed" ? "fixed" : "percentage";
+    const taxcomputation = String(tax?.taxcomputation || "exclusive").toLowerCase() === "inclusive"
+      ? "inclusive"
+      : "exclusive";
+    const price = Math.max(0, Number(tax?.price || 0));
+
+    let calculatedAmount = 0;
+    if (baseAmount > 0 && price > 0) {
+      if (taxcomputation === "inclusive") {
+        calculatedAmount =
+          taxtype === "percentage"
+            ? roundMoney((baseAmount * price) / (100 + price))
+            : roundMoney(Math.min(baseAmount, price));
+      } else {
+        calculatedAmount =
+          taxtype === "percentage"
+            ? roundMoney((baseAmount * price) / 100)
+            : roundMoney(price);
+      }
+    }
+
+    return {
+      taxid: Number(tax?.taxid),
+      taxname: tax?.taxname || "Tax",
+      taxtype,
+      taxcomputation,
+      price,
+      calculatedAmount,
+    };
+  });
+
+  const exclusiveTaxes = taxDetails.filter((t) => t.taxcomputation !== "inclusive");
+  const inclusiveTaxes = taxDetails.filter((t) => t.taxcomputation === "inclusive");
+  const exclusiveTaxAmount = roundMoney(
+    exclusiveTaxes.reduce((sum, t) => sum + Number(t.calculatedAmount || 0), 0)
+  );
+  const inclusiveTaxAmount = roundMoney(
+    inclusiveTaxes.reduce((sum, t) => sum + Number(t.calculatedAmount || 0), 0)
+  );
+  const totalPayable = roundMoney(baseAmount + exclusiveTaxAmount);
+
+  return {
+    planPrice,
+    rawSignupFee,
+    signupFee,
+    signupFeeWaived,
+    baseAmount,
+    taxDetails,
+    exclusiveTaxes,
+    inclusiveTaxes,
+    exclusiveTaxAmount,
+    inclusiveTaxAmount,
+    totalPayable,
+  };
+};
+
+/**
  * Resolves membership accent colors, keeping default teal aligned with the green website theme.
  */
 export const resolvePlanAccent = (color, fallback = "#028802") => {

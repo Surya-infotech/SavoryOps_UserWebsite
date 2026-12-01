@@ -728,6 +728,17 @@
       margin-top: -0.35rem;
     }
 
+    .plan-tax-hint {
+      font-size: 0.74rem;
+      color: #64748b;
+      margin-top: -0.25rem;
+
+      &.is-exclusive {
+        color: #475569;
+        font-weight: 500;
+      }
+    }
+
     .plan-specs-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -1234,6 +1245,61 @@
     margin: 0 0 1rem;
     color: #475569;
     font-size: 0.9rem;
+  }
+
+  .modal-checkout-breakdown {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.86rem;
+      color: #334155;
+      font-weight: 500;
+
+      &.is-muted {
+        color: #64748b;
+        font-size: 0.8rem;
+      }
+
+      &.is-subtotal {
+        padding-top: 0.4rem;
+        margin-top: 0.15rem;
+        border-top: 1px dashed #cbd5e1;
+        font-weight: 600;
+        color: #1e293b;
+      }
+
+      &.is-tax {
+        font-size: 0.82rem;
+        color: #475569;
+      }
+
+      &.is-total {
+        padding-top: 0.5rem;
+        margin-top: 0.2rem;
+        border-top: 1px solid #cbd5e1;
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: #028802;
+      }
+    }
+
+    .breakdown-inclusive-note {
+      margin-top: 0.25rem;
+      font-size: 0.73rem;
+      line-height: 1.35;
+      color: #64748b;
+    }
   }
 
   .modal-queue-notice {

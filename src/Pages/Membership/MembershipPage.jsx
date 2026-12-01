@@ -33,6 +33,7 @@ import {
 } from "../../utils/membershipService.js";
 import {
   buildPlanPerks,
+  computePlanCheckoutBreakdown,
   createMembershipAmountFormatter,
   formatCycleLabel,
   getPlanTypeLabel,
@@ -780,6 +781,20 @@ const MembershipPage = () => {
                         + {formatAmt(plan.signupFee, plan)} one-time signup fee
                       </div>
                     )}
+                    {isPaid && Array.isArray(plan.taxes) && plan.taxes.length > 0 && (() => {
+                      const cardBreak = computePlanCheckoutBreakdown(plan, { hasPriorMembership });
+                      if (cardBreak.exclusiveTaxes.length > 0) {
+                        return (
+                          <div className="plan-tax-hint is-exclusive">
+                            + {formatAmt(cardBreak.exclusiveTaxAmount, plan)} tax ({cardBreak.exclusiveTaxes.map((t) => `${t.taxname} ${t.taxtype === "fixed" ? formatAmt(t.price, plan) : `${t.price}%`}`).join(", ")})
+                          </div>
+                        );
+                      }
+                      if (cardBreak.inclusiveTaxes.length > 0) {
+                        return <div className="plan-tax-hint">Incl. taxes</div>;
+                      }
+                      return null;
+                    })()}
 
                     <div className="plan-specs-card">
                       <div className="plan-spec-row">
@@ -922,6 +937,20 @@ const MembershipPage = () => {
                         + {formatAmt(detailPlan.signupFee, detailPlan)} signup fee
                       </div>
                     )}
+                    {isPaid && Array.isArray(detailPlan.taxes) && detailPlan.taxes.length > 0 && (() => {
+                      const detailBreak = computePlanCheckoutBreakdown(detailPlan, { hasPriorMembership });
+                      if (detailBreak.exclusiveTaxes.length > 0) {
+                        return (
+                          <div className="detail-signup-note">
+                            + {formatAmt(detailBreak.exclusiveTaxAmount, detailPlan)} tax · Total {formatAmt(detailBreak.totalPayable, detailPlan)}
+                          </div>
+                        );
+                      }
+                      if (detailBreak.inclusiveTaxes.length > 0) {
+                        return <div className="detail-signup-note">Incl. taxes</div>;
+                      }
+                      return null;
+                    })()}
                   </div>
                 </div>
 
@@ -1039,13 +1068,15 @@ const MembershipPage = () => {
       {/* Payment Gateway Checkout Modal */}
       {checkoutPlan && (() => {
         const checkoutActionState = getPlanActionState(checkoutPlan);
+        const breakdown = computePlanCheckoutBreakdown(checkoutPlan, { hasPriorMembership });
+        const formattedTotalPayable = formatAmt(breakdown.totalPayable, checkoutPlan);
         const payCtaLabel = processingPayment
           ? "Processing..."
           : checkoutActionState.mode === "queue"
-            ? "Pay & Schedule"
+            ? `Pay ${formattedTotalPayable} & Schedule`
             : checkoutActionState.mode === "renew"
-              ? "Pay & Renew Early"
-              : "Pay & Activate";
+              ? `Pay ${formattedTotalPayable} & Renew Early`
+              : `Pay ${formattedTotalPayable} & Activate`;
 
         return (
           <div className="membership-checkout-modal-backdrop" onClick={() => !processingPayment && setCheckoutPlan(null)}>
@@ -1066,12 +1097,58 @@ const MembershipPage = () => {
                   <CloseIcon fontSize="small" />
                 </button>
               </div>
-              <p className="modal-plan-summary">
-                Plan: <strong>{checkoutPlan.planname}</strong> ({formatAmt(checkoutPlan.price, checkoutPlan)} / {formatCycleLabel(checkoutPlan.billingCycle)})
-                {!hasPriorMembership && Number(checkoutPlan.signupFee || 0) > 0 && (
-                  <span> + {formatAmt(checkoutPlan.signupFee, checkoutPlan)} signup fee</span>
+              <div className="modal-checkout-breakdown">
+                <div className="breakdown-row">
+                  <span>
+                    {checkoutPlan.planname} ({formatCycleLabel(checkoutPlan.billingCycle)})
+                  </span>
+                  <span>{formatAmt(breakdown.planPrice, checkoutPlan)}</span>
+                </div>
+                {breakdown.signupFee > 0 && (
+                  <div className="breakdown-row">
+                    <span>One-Time Signup Fee</span>
+                    <span>+ {formatAmt(breakdown.signupFee, checkoutPlan)}</span>
+                  </div>
                 )}
-              </p>
+                {breakdown.signupFeeWaived && (
+                  <div className="breakdown-row is-muted">
+                    <span>One-Time Signup Fee (Waived)</span>
+                    <span>{formatAmt(0, checkoutPlan)}</span>
+                  </div>
+                )}
+                {breakdown.exclusiveTaxes.length > 0 && (
+                  <>
+                    <div className="breakdown-row is-subtotal">
+                      <span>Subtotal</span>
+                      <span>{formatAmt(breakdown.baseAmount, checkoutPlan)}</span>
+                    </div>
+                    {breakdown.exclusiveTaxes.map((tx, idx) => (
+                      <div key={tx.taxid || idx} className="breakdown-row is-tax">
+                        <span>
+                          {tx.taxname} ({tx.taxtype === "fixed" ? formatAmt(tx.price, checkoutPlan) : `${tx.price}%`})
+                        </span>
+                        <span>+ {formatAmt(tx.calculatedAmount, checkoutPlan)}</span>
+                      </div>
+                    ))}
+                  </>
+                )}
+                <div className="breakdown-row is-total">
+                  <span>Total Payable</span>
+                  <span>{formattedTotalPayable}</span>
+                </div>
+                {breakdown.inclusiveTaxes.length > 0 && (
+                  <div className="breakdown-inclusive-note">
+                    Includes inclusive tax
+                    {breakdown.inclusiveTaxes.length > 1 ? "es" : ""}:{" "}
+                    {breakdown.inclusiveTaxes
+                      .map(
+                        (tx) =>
+                          `${tx.taxname} (${tx.taxtype === "fixed" ? formatAmt(tx.price, checkoutPlan) : `${tx.price}%`} · ${formatAmt(tx.calculatedAmount, checkoutPlan)})`
+                      )
+                      .join(", ")}
+                  </div>
+                )}
+              </div>
 
               {checkoutActionState.helperText && (
                 <div className="modal-queue-notice">
