@@ -33,15 +33,6 @@ import "../../Scss/Pages/Membership/membershippage.scss";
 
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 
-const STATUS_TABS = [
-  { key: "all", label: "All" },
-  { key: "active", label: "Active" },
-  { key: "scheduled", label: "Scheduled" },
-  { key: "paused", label: "Paused" },
-  { key: "expired", label: "Expired" },
-  { key: "cancelled", label: "Cancelled" },
-];
-
 const DETAIL_TABS = [
   { key: "overview", label: "Overview & Pass" },
   { key: "redemptions", label: "Order Savings Log" },
@@ -81,7 +72,6 @@ const MembershipHistoryPage = () => {
   const [branchMap, setBranchMap] = useState({});
   const [currencyMeta, setCurrencyMeta] = useState(null);
 
-  const [statusFilter, setStatusFilter] = useState("all");
   const [branchFilter, setBranchFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMembership, setSelectedMembership] = useState(null);
@@ -165,9 +155,6 @@ const MembershipHistoryPage = () => {
     const q = searchTerm.trim().toLowerCase();
     return memberships
       .filter((m) => {
-        if (statusFilter !== "all" && String(m.status || "").toLowerCase() !== statusFilter) {
-          return false;
-        }
         if (branchFilter !== "all" && String(m.branchid ?? "") !== branchFilter) {
           return false;
         }
@@ -188,7 +175,7 @@ const MembershipHistoryPage = () => {
         if (timeB !== timeA) return timeB - timeA;
         return Number(b.membershipid || 0) - Number(a.membershipid || 0);
       });
-  }, [memberships, statusFilter, branchFilter, searchTerm, branchMap]);
+  }, [memberships, branchFilter, searchTerm, branchMap]);
 
   const openDetails = (membership) => {
     setDetailTab("overview");
@@ -224,30 +211,9 @@ const MembershipHistoryPage = () => {
       />
 
       <div className="membership-container">
-        {/* Status, Branch & Search Controls */}
+        {/* Branch & Search Controls */}
         {memberships.length > 0 && (
           <div className="history-toolbar">
-            <div className="history-filter-tabs">
-              {STATUS_TABS.map((tab) => {
-                const count =
-                  tab.key === "all"
-                    ? memberships.length
-                    : memberships.filter((m) => String(m.status || "").toLowerCase() === tab.key).length;
-                if (tab.key !== "all" && count === 0) return null;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    className={`history-filter-tab ${statusFilter === tab.key ? "is-active" : ""}`}
-                    onClick={() => setStatusFilter(tab.key)}
-                  >
-                    <span>{tab.label}</span>
-                    <span className="tab-count">{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-
             <div className="history-toolbar-right">
               {branchOptions.length > 1 && (
                 <select
@@ -347,7 +313,6 @@ const MembershipHistoryPage = () => {
               className="empty-add-btn"
               onClick={() => {
                 setSearchTerm("");
-                setStatusFilter("all");
                 setBranchFilter("all");
               }}
             >
