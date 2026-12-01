@@ -477,14 +477,16 @@ const MembershipHistoryPage = () => {
         const birthdayPerk = String(benefits.birthdayPerkText || "").trim();
         const allowStacking = Boolean(benefits.allowCouponStacking);
         const orderTypes = Array.isArray(snap.ordertypes) ? snap.ordertypes.filter(Boolean) : [];
-        const eligibleBranchesDisplay =
+        const eligibleBranchesList =
           snap.planLevel === "branch"
             ? (Array.isArray(snap.eligibleBranches) && snap.eligibleBranches.length > 0
-              ? snap.eligibleBranches.map((b) => b.branchname || branchMap[Number(b.branchid)] || `#${b.branchid}`).filter(Boolean).join(", ")
+              ? snap.eligibleBranches
+                  .map((b) => b.branchname || branchMap[Number(b.branchid)] || `#${b.branchid}`)
+                  .filter(Boolean)
               : Array.isArray(snap.branchids) && snap.branchids.length > 0
-                ? snap.branchids.map((id) => branchMap[Number(id)] || `#${id}`).join(", ")
-                : "-")
-            : "All Branches";
+                ? snap.branchids.map((id) => branchMap[Number(id)] || `#${id}`).filter(Boolean)
+                : ["-"])
+            : ["All Branches"];
         const discountDisplay =
           Number(benefits.discountValue || 0) > 0
             ? benefits.discountType === "fixed"
@@ -614,10 +616,6 @@ const MembershipHistoryPage = () => {
                       <h4>Membership Plan Details</h4>
                       <div className="history-details-grid">
                         <div className="history-detail-cell">
-                          <span className="detail-k">Eligible Branches</span>
-                          <span className="detail-v">{eligibleBranchesDisplay}</span>
-                        </div>
-                        <div className="history-detail-cell">
                           <span className="detail-k">Duration</span>
                           <span className="detail-v">
                             {Number(snap.durationDays || 0) > 0 ? `${snap.durationDays} Days` : "Unlimited / Lifetime"}
@@ -684,6 +682,22 @@ const MembershipHistoryPage = () => {
                           <span className="detail-k">Promo Coupons</span>
                           <span className="detail-v">{allowStacking ? "Allowed" : "Not Allowed"}</span>
                         </div>
+                      </div>
+                    </div>
+
+                    <div className="history-sub-section">
+                      <h4>
+                        Eligible Branches
+                        {snap.planLevel === "branch" && eligibleBranchesList.length > 0 && eligibleBranchesList[0] !== "-"
+                          ? ` (${eligibleBranchesList.length})`
+                          : ""}
+                      </h4>
+                      <div className="plan-ordertype-chips">
+                        {eligibleBranchesList.map((branchLabel, idx) => (
+                          <span key={`${branchLabel}_${idx}`} className="plan-ordertype-chip">
+                            {branchLabel}
+                          </span>
+                        ))}
                       </div>
                     </div>
 
