@@ -359,6 +359,22 @@ const OrderList = ({ onSelectOrder }) => {
                     <span className="total-val">
                       {formatOrderPrice(order.totalprice, order)}
                     </span>
+                    {(() => {
+                      const memObj = order?.membership || null;
+                      const explicitMem = Number(order?.membershipDiscountAmount || 0) || 0;
+                      const memDisc = explicitMem > 0
+                        ? explicitMem
+                        : ((Number(memObj?.discountamount || 0) + Number(memObj?.allowanceSavings || 0)) || 0);
+                      const freeDeliv = memObj?.freeDeliveryApplied ? Number(memObj?.freeDeliverySaved || 0) : 0;
+                      const totalMemberSaved = memDisc + freeDeliv;
+                      if (totalMemberSaved <= 0 && !memObj?.memberCode) return null;
+                      return (
+                        <div style={{ fontSize: '0.72rem', color: '#0d9488', fontWeight: 600, marginTop: '2px' }}>
+                          {memObj?.badgeText || "VIP"}
+                          {totalMemberSaved > 0 ? ` · ${translations.saved || "Saved"} ${formatOrderPrice(totalMemberSaved, order)}` : ` · ${translations.freedelivery || "Free Delivery"}`}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="order-action-circle" title={translations.viewdetails}>
