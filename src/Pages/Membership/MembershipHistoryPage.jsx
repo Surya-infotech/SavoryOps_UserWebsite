@@ -480,10 +480,10 @@ const MembershipHistoryPage = () => {
         const eligibleBranchesDisplay =
           snap.planLevel === "branch"
             ? (Array.isArray(snap.eligibleBranches) && snap.eligibleBranches.length > 0
-                ? snap.eligibleBranches.map((b) => b.branchname || branchMap[Number(b.branchid)] || `#${b.branchid}`).filter(Boolean).join(", ")
-                : Array.isArray(snap.branchids) && snap.branchids.length > 0
-                  ? snap.branchids.map((id) => branchMap[Number(id)] || `#${id}`).join(", ")
-                  : "-")
+              ? snap.eligibleBranches.map((b) => b.branchname || branchMap[Number(b.branchid)] || `#${b.branchid}`).filter(Boolean).join(", ")
+              : Array.isArray(snap.branchids) && snap.branchids.length > 0
+                ? snap.branchids.map((id) => branchMap[Number(id)] || `#${id}`).join(", ")
+                : "-")
             : "All Branches";
         const discountDisplay =
           Number(benefits.discountValue || 0) > 0
