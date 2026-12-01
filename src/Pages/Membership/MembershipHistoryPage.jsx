@@ -104,7 +104,7 @@ const MembershipHistoryPage = () => {
     setLoading(true);
     try {
       const [plansRes, myRes] = await Promise.all([
-        fetchWebsiteMembershipPlans({ subdomain }),
+        fetchWebsiteMembershipPlans({ subdomain, branchId, allCurrencies: true }),
         fetchWebsiteMembershipHistory({ customerId, branchId, subdomain }),
       ]);
       if (plansRes?.currencyMeta) {
@@ -420,6 +420,22 @@ const MembershipHistoryPage = () => {
                         </span>
                       </div>
                     </div>
+
+                    {m.isCurrencyCompatible === false && m.currency && (
+                      <div
+                        style={{
+                          marginTop: 8,
+                          padding: "4px 10px",
+                          borderRadius: 8,
+                          backgroundColor: "rgba(245, 158, 11, 0.12)",
+                          color: "#b45309",
+                          fontSize: 11.5,
+                          fontWeight: 600,
+                        }}
+                      >
+                        Valid at {String(m.currency).toUpperCase()} branches only
+                      </div>
+                    )}
                   </div>
 
                   {/* 5. Footer: Plan Price, Receipt PDF & Circular Arrow */}

@@ -114,11 +114,15 @@ const computeExtendedDateLabel = (baseIso, durationDays, settings = null) => {
 };
 
 const getPlanBranchSummary = (plan, { compact = false } = {}) => {
-  if (plan?.planLevel === "business") return "All Branches";
   const branchNames = Array.isArray(plan?.eligibleBranches)
     ? plan.eligibleBranches.map((b) => b.branchname).filter(Boolean)
     : [];
-  if (branchNames.length === 0) return "All Branches";
+  const currLabel = plan?.currency ? `All ${String(plan.currency).toUpperCase()} Branches` : "All Branches";
+  if (plan?.planLevel === "business") {
+    if (compact) return currLabel;
+    return branchNames.length > 0 ? branchNames.join(", ") : currLabel;
+  }
+  if (branchNames.length === 0) return currLabel;
   if (compact && branchNames.length > 1) return `${branchNames.length} Branches`;
   return branchNames.join(", ");
 };
@@ -189,7 +193,8 @@ const MembershipPage = () => {
     if (!subdomain) return;
     setLoading(true);
     try {
-      const plansRes = await fetchWebsiteMembershipPlans({ subdomain });
+      const activeBranchKey = selectedBranch?._id || selectedBranch?.branchid || null;
+      const plansRes = await fetchWebsiteMembershipPlans({ subdomain, branchId: activeBranchKey });
 
       setPlans(Array.isArray(plansRes?.plans) ? plansRes.plans : []);
       if (plansRes?.currencyMeta) setCurrencyMeta(plansRes.currencyMeta);
@@ -704,7 +709,9 @@ const MembershipPage = () => {
             </div>
             <h2 className="empty-title">No membership plans found</h2>
             <p className="empty-subtitle">
-              Check back later for new membership plans or browse our latest menu and offers.
+              {selectedBranch?.currency
+                ? `No membership plans are currently available for ${selectedBranch.branchname || "this branch"} (${String(selectedBranch.currency).toUpperCase()}). Switch branches or check back later.`
+                : "Check back later for new membership plans or browse our latest menu and offers."}
             </p>
             <button
               type="button"

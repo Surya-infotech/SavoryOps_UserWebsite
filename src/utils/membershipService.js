@@ -118,9 +118,13 @@ const buildHeaders = (subdomain) => ({
   ...(subdomain ? { "x-subdomain": subdomain } : {}),
 });
 
-export const fetchWebsiteMembershipPlans = async ({ subdomain = "" } = {}) => {
+export const fetchWebsiteMembershipPlans = async ({ subdomain = "", branchId = null, allCurrencies = false } = {}) => {
   if (!adminPanelBackendPath || !subdomain) return { enabled: false, plans: [] };
-  const url = `${adminPanelBackendPath}/Website/Membership/GetPlans`;
+  const params = new URLSearchParams();
+  if (branchId) params.set("branchId", String(branchId));
+  if (allCurrencies) params.set("allCurrencies", "1");
+  const qs = params.toString();
+  const url = `${adminPanelBackendPath}/Website/Membership/GetPlans${qs ? `?${qs}` : ""}`;
   const res = await fetch(url, { method: "GET", headers: buildHeaders(subdomain) });
   const data = await res.json().catch(() => ({}));
   return res.ok ? data : { enabled: false, plans: [], message: data?.message };
