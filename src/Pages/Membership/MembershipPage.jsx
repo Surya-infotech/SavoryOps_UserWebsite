@@ -288,7 +288,7 @@ const MembershipPage = () => {
           const data = await res.json().catch(() => ({}));
           if (res.ok && data?.membership) {
             if (data.membership.status === "scheduled") {
-              const planLabel = data.membership.planSnapshot?.planname || "Your new plan";
+              const planLabel = data.membership.planname || data.membership.planSnapshot?.planname || "Your new plan";
               const startsOn = formatReadableDate(data.membership.startDate);
               showSnackbar(
                 `${planLabel} scheduled! It will start automatically on ${startsOn}.`,
@@ -458,7 +458,7 @@ const MembershipPage = () => {
               if (verifyRes.ok && verifyData?.membership) {
                 setCheckoutPlan(null);
                 if (verifyData.membership.status === "scheduled") {
-                  const planLabel = verifyData.membership.planSnapshot?.planname || "Your new plan";
+                  const planLabel = verifyData.membership.planname || verifyData.membership.planSnapshot?.planname || "Your new plan";
                   const startsOn = formatReadableDate(verifyData.membership.startDate);
                   showSnackbar(
                     `${planLabel} scheduled! It will start automatically on ${startsOn}.`,
@@ -566,7 +566,7 @@ const MembershipPage = () => {
           };
         }
         if (scheduledMembership) {
-          const queuedName = scheduledMembership.planSnapshot?.planname || "another plan";
+          const queuedName = scheduledMembership.planname || scheduledMembership.planSnapshot?.planname || "another plan";
           const startsOn = formatReadableDate(scheduledMembership.startDate);
           return {
             mode: "blocked_queued",
@@ -580,7 +580,7 @@ const MembershipPage = () => {
           };
         }
 
-        const currentName = activeMembership.planSnapshot?.planname || "your current plan";
+        const currentName = activeMembership.planname || activeMembership.planSnapshot?.planname || "your current plan";
         const startsOn = formatReadableDate(activeMembership.endDate);
         return {
           mode: "queue",
@@ -663,7 +663,7 @@ const MembershipPage = () => {
               <div className="status-banner-copy">
                 {activeMembership && (
                   <p className="status-banner-title">
-                    Active Plan: <strong>{activeMembership.planSnapshot?.planname || "Membership"}</strong>
+                    Active Plan: <strong>{activeMembership.planname || activeMembership.planSnapshot?.planname || "Membership"}</strong>
                     <span className="status-banner-meta">
                       {activeMembership.endDate
                         ? ` · Valid until ${formatReadableDate(activeMembership.endDate)}`
@@ -673,7 +673,7 @@ const MembershipPage = () => {
                 )}
                 {scheduledMembership ? (
                   <p className="status-banner-sub">
-                    Queued Next: <strong>{scheduledMembership.planSnapshot?.planname || "New Plan"}</strong> — starts automatically on{" "}
+                    Queued Next: <strong>{scheduledMembership.planname || scheduledMembership.planSnapshot?.planname || "New Plan"}</strong> — starts automatically on{" "}
                     <strong>{formatReadableDate(scheduledMembership.startDate)}</strong>.
                   </p>
                 ) : activeMembership?.endDate ? (

@@ -176,7 +176,7 @@ const MembershipHistoryPage = () => {
         return false;
       }
       if (!q) return true;
-      const planName = String(m.planSnapshot?.planname || "").toLowerCase();
+      const planName = String(m.planname || m.planSnapshot?.planname || "").toLowerCase();
       const code = String(m.memberCode || "").toLowerCase();
       const bName = String(m.branchname || branchMap[Number(m.branchid)] || "").toLowerCase();
       const hasInvoiceMatch = (Array.isArray(m.paymentHistory) ? m.paymentHistory : []).some(
@@ -337,7 +337,7 @@ const MembershipHistoryPage = () => {
         ) : (
           <div className="memberships-history-grid">
             {filteredMemberships.map((m) => {
-              const snap = m.planSnapshot || {};
+              const snap = m.planname ? m : (m.planSnapshot || m);
               const accent = resolvePlanAccent(snap.badgeColor);
               const isPaidPlan =
                 snap.planType === "paid" && Number(snap.price || 0) + Number(snap.signupFee || 0) > 0;
@@ -470,7 +470,7 @@ const MembershipHistoryPage = () => {
       {/* Level 2: Full Purchased Details Modal */}
       {selectedMembership && (() => {
         const m = selectedMembership;
-        const snap = m.planSnapshot || {};
+        const snap = m.planname ? m : (m.planSnapshot || m);
         const accent = resolvePlanAccent(snap.badgeColor);
         const isPaidPlan =
           snap.planType === "paid" && Number(snap.price || 0) + Number(snap.signupFee || 0) > 0;

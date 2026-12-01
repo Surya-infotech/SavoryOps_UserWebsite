@@ -152,7 +152,7 @@ export const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
 export const downloadMembershipReceiptPdf = ({ membership, paymentRow, businessName, formatAmt }) => {
   if (!membership || !paymentRow) return;
   const doc = new jsPDF();
-  const snap = membership.planSnapshot || {};
+  const planName = membership.planname || membership.planSnapshot?.planname || "-";
   doc.setFontSize(18);
   doc.text(businessName || membership.businessname || "SavoryOps Membership", 18, 22);
   doc.setFontSize(11);
@@ -161,7 +161,7 @@ export const downloadMembershipReceiptPdf = ({ membership, paymentRow, businessN
   doc.text(`Invoice No: ${paymentRow.invoiceNo || paymentRow.transactionRef || "-"}`, 18, 44);
   doc.text(`Member Name: ${membership.customername || "-"}`, 18, 52);
   doc.text(`Member Code: ${membership.memberCode || "-"}`, 18, 60);
-  doc.text(`Plan: ${snap.planname || "-"}`, 18, 68);
+  doc.text(`Plan: ${planName}`, 18, 68);
   doc.text(`Date: ${paymentRow.paidAt ? new Date(paymentRow.paidAt).toLocaleString() : "-"}`, 18, 76);
   doc.text(`Method: ${paymentRow.paymentMethod || paymentRow.provider || "Online"}`, 18, 84);
   doc.text(`Subtotal: ${formatAmt(paymentRow.amount || 0, membership)}`, 18, 94);
