@@ -532,9 +532,6 @@ const MembershipHistoryPage = () => {
                   <div>
                     <h3>{snap.planname || "Membership Plan"}</h3>
                     {snap.tagline && <p className="detail-modal-tagline">{snap.tagline}</p>}
-                    <div className="history-code-inline" style={{ marginTop: 6 }}>
-                      {renderMemberCodeBadge(m.memberCode)}
-                    </div>
                   </div>
                   <div className="detail-modal-price-box">
                     <span className="price">{isPaidPlan ? formatAmt(snap.price || 0, m) : "Free"}</span>
