@@ -36,6 +36,7 @@ const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 const STATUS_TABS = [
   { key: "all", label: "All" },
   { key: "active", label: "Active" },
+  { key: "scheduled", label: "Scheduled" },
   { key: "paused", label: "Paused" },
   { key: "expired", label: "Expired" },
   { key: "cancelled", label: "Cancelled" },
@@ -63,7 +64,8 @@ const formatDateValue = (value, includeTime = false) => {
   if (!value) return "-";
   const dt = new Date(value);
   if (Number.isNaN(dt.getTime())) return String(value);
-  return includeTime ? dt.toLocaleString() : dt.toLocaleDateString();
+  const datePart = dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  return includeTime ? `${datePart}, ${dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : datePart;
 };
 
 const getMembershipTotalPaid = (m) =>
