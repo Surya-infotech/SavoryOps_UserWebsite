@@ -7,10 +7,10 @@ import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DownloadIcon from "@mui/icons-material/Download";
-import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
@@ -342,8 +342,7 @@ const MembershipHistoryPage = () => {
               const paymentRows = Array.isArray(m.paymentHistory) ? m.paymentHistory : [];
               const latestPayment = paymentRows.length > 0 ? paymentRows[paymentRows.length - 1] : null;
               const totalPaid = getMembershipTotalPaid(m);
-              const branchLabel =
-                m.branchname || (m.branchid != null ? branchMap[Number(m.branchid)] : "") || "All Branches";
+              const businessLabel = m.businessname || business?.businessname || "-";
 
               return (
                 <div
@@ -382,7 +381,7 @@ const MembershipHistoryPage = () => {
                       </span>
                     </div>
 
-                    {/* 2. Plan & Branch Identity */}
+                    {/* 2. Plan & Business Identity */}
                     <div className="membership-brand-row">
                       <div className="membership-avatar-box">
                         <WorkspacePremiumIcon />
@@ -391,11 +390,9 @@ const MembershipHistoryPage = () => {
                         <h4 className="membership-plan-title" title={snap.planname || "Membership Plan"}>
                           {snap.planname || "Membership Plan"}
                         </h4>
-                        <div className="membership-branch-subline" title={`${branchLabel} · ${formatChannelLabel(m.enrollmentChannel)}`}>
-                          <LocationOnOutlinedIcon className="branch-pin-icon" />
-                          <span>
-                            {branchLabel} · {formatChannelLabel(m.enrollmentChannel)}
-                          </span>
+                        <div className="membership-branch-subline" title={businessLabel}>
+                          <StorefrontOutlinedIcon className="branch-pin-icon" />
+                          <span>{businessLabel}</span>
                         </div>
                       </div>
                     </div>
