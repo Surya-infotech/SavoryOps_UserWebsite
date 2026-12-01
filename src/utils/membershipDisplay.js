@@ -159,7 +159,6 @@ export const downloadMembershipReceiptPdf = async ({
   if (!membership || !paymentRow) return;
   const snap = membership.planname ? membership : (membership.planSnapshot || membership);
   const planTypeLabel = getPlanTypeLabel(snap.planType);
-  const cycleLabel = formatCycleLabel(snap.billingCycle);
   const perks = buildPlanPerks(snap, (v) => formatAmt(v, membership), { compact: false });
 
   await generateMembershipInvoicePdf({
@@ -169,7 +168,6 @@ export const downloadMembershipReceiptPdf = async ({
     businessLogoUrl,
     formatAmt,
     planTypeLabel,
-    cycleLabel,
     perks,
     allowancePeriodFormatter: formatAllowancePeriod,
   });

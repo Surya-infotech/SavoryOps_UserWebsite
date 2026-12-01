@@ -383,7 +383,6 @@ export const generateMembershipInvoicePdf = async ({
   businessLogoUrl = "",
   formatAmt,
   planTypeLabel = "Membership",
-  cycleLabel = "Monthly",
   perks = [],
   allowancePeriodFormatter = (p) => String(p || "Monthly"),
 }) => {
@@ -397,7 +396,6 @@ export const generateMembershipInvoicePdf = async ({
   const paidDate = formatDateLabel(paymentRow.paidAt, true);
   const validFrom = formatDateLabel(membership.startDate);
   const validUntil = membership.endDate ? formatDateLabel(membership.endDate) : "Lifetime";
-  const durationLabel = Number(snap.durationDays || 0) > 0 ? `${snap.durationDays} Days` : "Lifetime";
 
   const paymentStatusRaw = String(paymentRow.paymentStatus || "Paid");
   const isRefunded = paymentStatusRaw.toLowerCase() === "refunded";
@@ -428,8 +426,8 @@ export const generateMembershipInvoicePdf = async ({
 
   const lineItems = [
     {
-      title: `${snap.planname || "Membership Plan"} (${cycleLabel})`,
-      subtitle: `${planTypeLabel} · Validity: ${durationLabel} (${validFrom} to ${validUntil})`,
+      title: snap.planname || "Membership Plan",
+      subtitle: "",
       qty: 1,
       unitPrice: includesSignupFee ? planPrice : subtotalAmt,
       total: includesSignupFee ? planPrice : subtotalAmt,
@@ -546,8 +544,8 @@ export const generateMembershipInvoicePdf = async ({
                 <span class="mem-info-value">${escapeHtml(snap.planname || "-")}</span>
               </div>
               <div class="mem-info-row">
-                <span class="mem-info-label">Tier / Cycle</span>
-                <span class="mem-info-value">${escapeHtml(planTypeLabel)} · ${escapeHtml(cycleLabel)}</span>
+                <span class="mem-info-label">Tier</span>
+                <span class="mem-info-value">${escapeHtml(planTypeLabel)}</span>
               </div>
               <div class="mem-info-row">
                 <span class="mem-info-label">Valid From</span>
@@ -611,7 +609,7 @@ export const generateMembershipInvoicePdf = async ({
             <tr>
               <td>
                 <strong>${escapeHtml(item.title)}</strong>
-                <div class="mem-item-sub">${escapeHtml(item.subtitle)}</div>
+                ${item.subtitle ? `<div class="mem-item-sub">${escapeHtml(item.subtitle)}</div>` : ""}
               </td>
               <td style="text-align: center;">${item.qty}</td>
               <td class="mem-num-col">${escapeHtml(formatAmt(item.unitPrice, membership))}</td>
