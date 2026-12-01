@@ -406,8 +406,7 @@ const MembershipHistoryPage = () => {
                         {m.memberOrdersCount || 0} {Number(m.memberOrdersCount || 0) === 1 ? "order" : "orders"}
                       </span>
                       <span className="summary-preview-text">
-                        Saved {formatAmt(m.totalSavedAmount || 0, m)} · {paymentRows.length}{" "}
-                        {paymentRows.length === 1 ? "payment" : "payments"}
+                        Saved {formatAmt(m.totalSavedAmount || 0, m)}
                       </span>
                     </div>
 
