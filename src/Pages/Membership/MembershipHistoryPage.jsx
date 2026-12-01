@@ -400,17 +400,7 @@ const MembershipHistoryPage = () => {
                       </div>
                     </div>
 
-                    {/* 3. Usage & Savings Summary Preview */}
-                    <div className="membership-summary-preview">
-                      <span className="summary-count-badge">
-                        {m.memberOrdersCount || 0} {Number(m.memberOrdersCount || 0) === 1 ? "order" : "orders"}
-                      </span>
-                      <span className="summary-preview-text">
-                        Saved {formatAmt(m.totalSavedAmount || 0, m)}
-                      </span>
-                    </div>
-
-                    {/* 4. Payment & Validity Row */}
+                    {/* 3. Payment & Validity Row */}
                     <div className="membership-tile-meta-row">
                       <span className="payment-badge-pill">
                         <PaymentsOutlinedIcon fontSize="inherit" />
@@ -717,9 +707,7 @@ const MembershipHistoryPage = () => {
                           {allowances.map((a, idx) => (
                             <span key={`${a.itemid}_${idx}`} className="detail-allowance-pill">
                               {a.itemname || `Item #${a.itemid}`} ·{" "}
-                              {a.remainingQty != null
-                                ? `${a.remainingQty}/${a.maxQtyPerPeriod} left (${formatAllowancePeriod(a.period)})`
-                                : `${a.maxQtyPerPeriod || 1}/${formatAllowancePeriod(a.period)}`}
+                              {`${Number(a.usedQty ?? 0)}/${Number(a.maxQtyPerPeriod || 1)} (${formatAllowancePeriod(a.period)})`}
                             </span>
                           ))}
                         </div>
