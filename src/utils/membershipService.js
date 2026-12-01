@@ -100,16 +100,13 @@ export const fetchWebsiteMembershipPlans = async ({ subdomain = "" } = {}) => {
   return res.ok ? data : { enabled: false, plans: [], message: data?.message };
 };
 
-const fetchWebsiteMembershipRecords = async (
-  endpoint,
-  { customerId = "", branchId = null, subdomain = "" } = {}
-) => {
+export const fetchWebsiteMembershipHistory = async ({ customerId = "", branchId = null, subdomain = "" } = {}) => {
   if (!adminPanelBackendPath || !subdomain) return { enabled: false, activeMembership: null, memberships: [] };
   const params = new URLSearchParams();
   if (branchId) params.set("branchId", String(branchId));
   const path = customerId
-    ? `${adminPanelBackendPath}/Website/Membership/${endpoint}/${encodeURIComponent(customerId)}`
-    : `${adminPanelBackendPath}/Website/Membership/${endpoint}`;
+    ? `${adminPanelBackendPath}/Website/Membership/MembershipHistory/${encodeURIComponent(customerId)}`
+    : `${adminPanelBackendPath}/Website/Membership/MembershipHistory`;
   const res = await fetch(`${path}${params.toString() ? `?${params.toString()}` : ""}`, {
     method: "GET",
     headers: buildHeaders(subdomain),
@@ -117,12 +114,6 @@ const fetchWebsiteMembershipRecords = async (
   const data = await res.json().catch(() => ({}));
   return res.ok ? data : { enabled: false, activeMembership: null, memberships: [] };
 };
-
-export const fetchWebsiteMyMembership = (opts = {}) =>
-  fetchWebsiteMembershipRecords("MyMembership", opts);
-
-export const fetchWebsiteMembershipHistory = (opts = {}) =>
-  fetchWebsiteMembershipRecords("MembershipHistory", opts);
 
 export const validateWebsiteMembershipForCart = async ({
   branchId,

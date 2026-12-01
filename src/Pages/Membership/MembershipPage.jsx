@@ -6,7 +6,6 @@ import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CheckIcon from "@mui/icons-material/Check";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
-import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import DiamondIcon from "@mui/icons-material/Diamond";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
@@ -26,7 +25,6 @@ import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintena
 import { getActiveBranch } from "../../utils/formatCurrency.js";
 import {
   fetchWebsiteMembershipPlans,
-  fetchWebsiteMyMembership,
   fetchWebsitePaymentGateways,
   formatAllowancePeriod,
   saveAppliedWebsiteMembership,
@@ -93,10 +91,7 @@ const PlanBadgeIcon = ({ icon = "crown" }) => {
   return <IconComp style={{ fontSize: 14 }} />;
 };
 
-const getPlanCtaLabel = ({ isCurrent, isPaid }) => {
-  if (isCurrent) return isPaid ? "Renew Now" : "Active Plan";
-  return isPaid ? "Join Now" : "Claim Tier / Activate";
-};
+const getPlanCtaLabel = ({ isPaid }) => (isPaid ? "Join Now" : "Claim Tier / Activate");
 
 const getPlanBranchSummary = (plan, { compact = false } = {}) => {
   if (plan?.planLevel === "business") return "All Branches";
@@ -150,7 +145,6 @@ const MembershipPage = () => {
   const [loading, setLoading] = useState(true);
   const [plans, setPlans] = useState([]);
   const [currencyMeta, setCurrencyMeta] = useState(null);
-  const [activeMembership, setActiveMembership] = useState(null);
   const [gatewaysInfo, setGatewaysInfo] = useState({ onlineEnabled: false, gateways: [] });
 
   const [detailPlan, setDetailPlan] = useState(null);
@@ -160,8 +154,7 @@ const MembershipPage = () => {
 
   const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : "";
   const subdomain = getWebsiteSubdomain();
-  const membershipBranchId = selectedBranch?.branchid ?? selectedBranch?._id ?? null;
-  const branchId = membershipBranchId || currencyMeta?.branchId || "";
+  const branchId = selectedBranch?.branchid ?? selectedBranch?._id ?? currencyMeta?.branchId ?? "";
 
   const formatAmt = useMemo(
     () => createMembershipAmountFormatter(currencyMeta, selectedBranch),
@@ -172,25 +165,10 @@ const MembershipPage = () => {
     if (!subdomain) return;
     setLoading(true);
     try {
-      const [plansRes, myRes] = await Promise.all([
-        fetchWebsiteMembershipPlans({ subdomain }),
-        customerId
-          ? fetchWebsiteMyMembership({
-            customerId,
-            branchId: membershipBranchId,
-            subdomain,
-          })
-          : Promise.resolve({ enabled: true, activeMembership: null, memberships: [] }),
-      ]);
+      const plansRes = await fetchWebsiteMembershipPlans({ subdomain });
 
       setPlans(Array.isArray(plansRes?.plans) ? plansRes.plans : []);
       if (plansRes?.currencyMeta) setCurrencyMeta(plansRes.currencyMeta);
-
-      const current = myRes?.activeMembership || null;
-      setActiveMembership(current);
-      if (current?.status === "active") {
-        saveAppliedWebsiteMembership(current);
-      }
 
       const resolvedBranchId = selectedBranch?._id || selectedBranch?.branchid || plansRes?.currencyMeta?.branchId;
       if (resolvedBranchId) {
@@ -206,7 +184,7 @@ const MembershipPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [subdomain, selectedBranch, membershipBranchId, customerId]);
+  }, [subdomain, selectedBranch]);
 
   useEffect(() => {
     document.title = `${translations.membership || "Membership"} | ${business?.businessname || "SavoryOps"}`;
@@ -259,7 +237,6 @@ const MembershipPage = () => {
           });
           const data = await res.json().catch(() => ({}));
           if (res.ok && data?.membership) {
-            setActiveMembership(data.membership);
             saveAppliedWebsiteMembership(data.membership);
             showSnackbar("Membership activated! Welcome to VIP perks.", "success");
           } else {
@@ -319,7 +296,6 @@ const MembershipPage = () => {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.membership) {
-        setActiveMembership(data.membership);
         saveAppliedWebsiteMembership(data.membership);
         showSnackbar(data.message || "Membership activated!", "success");
         loadMembershipData();
@@ -337,11 +313,6 @@ const MembershipPage = () => {
     if (!checkoutPlan || !selectedProvider) return;
     setProcessingPayment(true);
     try {
-      const isRenewal = Boolean(
-        activeMembership &&
-        Number(activeMembership.planid) === Number(checkoutPlan.planid)
-      );
-
       const sessionRes = await fetch(`${adminPanelBackendPath}/Website/Membership/CreatePaymentSession`, {
         method: "POST",
         headers: {
@@ -354,8 +325,6 @@ const MembershipPage = () => {
           planId: checkoutPlan.planid,
           branchId,
           provider: selectedProvider,
-          isRenewal,
-          membershipId: activeMembership?.membershipid ?? null,
           idempotencyKey: `web_mem_${customerId}_${checkoutPlan.planid}_${Date.now()}`,
         }),
       });
@@ -413,7 +382,6 @@ const MembershipPage = () => {
               });
               const verifyData = await verifyRes.json().catch(() => ({}));
               if (verifyRes.ok && verifyData?.membership) {
-                setActiveMembership(verifyData.membership);
                 saveAppliedWebsiteMembership(verifyData.membership);
                 setCheckoutPlan(null);
                 showSnackbar("Membership activated!", "success");
@@ -491,112 +459,6 @@ const MembershipPage = () => {
         ) : null}
       </div>
       <div className="membership-container">
-
-        {/* Active Digital Member Card */}
-        {activeMembership && (
-          <div className="membership-card-grid">
-            <div
-              className="digital-member-card"
-              style={{
-                background: `linear-gradient(135deg, ${resolvePlanAccent(activeMembership.planSnapshot?.badgeColor, "#026b02")} 0%, #0f172a 100%)`,
-              }}
-            >
-              <div className="digital-card-top">
-                <div>
-                  <span className="digital-card-badge">
-                    <CardMembershipIcon style={{ fontSize: 14 }} />
-                    {activeMembership.planSnapshot?.badgeText || "VIP"} · {String(activeMembership.status || "active").toUpperCase()}
-                  </span>
-                  <h2 className="digital-card-title">
-                    {activeMembership.planSnapshot?.planname || "Membership"}
-                  </h2>
-                  <p className="digital-card-subtitle">
-                    {activeMembership.customername} · Valid{" "}
-                    {activeMembership.endDate
-                      ? `until ${new Date(activeMembership.endDate).toLocaleDateString()}`
-                      : "Lifetime"}
-                  </p>
-                </div>
-
-                {activeMembership.qrCodeDataUrl && (
-                  <div className="digital-card-qr" title={activeMembership.memberCode}>
-                    <img src={activeMembership.qrCodeDataUrl} alt={activeMembership.memberCode} />
-                  </div>
-                )}
-              </div>
-
-              <div className="digital-card-code-row">
-                <span className="digital-card-code-label">MEMBER CODE</span>
-                <span className="digital-card-code">{activeMembership.memberCode}</span>
-                <button
-                  type="button"
-                  className="digital-card-copy-btn"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(activeMembership.memberCode);
-                    showSnackbar("Member code copied!", "success");
-                  }}
-                >
-                  <ContentCopyIcon style={{ fontSize: 14 }} /> Copy
-                </button>
-              </div>
-
-              <div className="digital-card-stats">
-                <div className="stat-box">
-                  <span>Total Saved</span>
-                  <strong>{formatAmt(activeMembership.totalSavedAmount || 0)}</strong>
-                </div>
-                <div className="stat-box">
-                  <span>Member Orders</span>
-                  <strong>{activeMembership.memberOrdersCount || 0}</strong>
-                </div>
-              </div>
-            </div>
-
-            <div className="member-side-panel">
-              <h3 className="side-panel-title">Active Perks & Allowances</h3>
-
-              {Array.isArray(activeMembership.remainingAllowances) && activeMembership.remainingAllowances.length > 0 ? (
-                activeMembership.remainingAllowances.map((a) => {
-                  const pct = Math.min(100, Math.round((a.remainingQty / Math.max(1, a.maxQtyPerPeriod)) * 100));
-                  return (
-                    <div key={`${a.itemid}_${a.period}`} className="allowance-item">
-                      <div className="allowance-head">
-                        <span>{a.itemname || `Item #${a.itemid}`}</span>
-                        <span>
-                          {a.remainingQty}/{a.maxQtyPerPeriod} left ({formatAllowancePeriod(a.period)})
-                        </span>
-                      </div>
-                      <div className="allowance-bar">
-                        <div style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="side-panel-desc">
-                  {Number(activeMembership.planSnapshot?.benefits?.discountValue || 0) > 0
-                    ? `Enjoy ${activeMembership.planSnapshot?.benefits?.discountType === "fixed"
-                      ? formatAmt(activeMembership.planSnapshot?.benefits?.discountValue || 0)
-                      : `${activeMembership.planSnapshot?.benefits?.discountValue}%`
-                    } off eligible orders.`
-                    : "Enjoy member rewards on every visit."}
-                </p>
-              )}
-
-              {activeMembership.planSnapshot?.benefits?.freeDelivery && (
-                <div className="allowance-item">
-                  <strong>Free Delivery Included</strong>
-                  <div className="allowance-sub">
-                    {Number(activeMembership.planSnapshot.benefits.freeDeliveryMinOrder || 0) > 0
-                      ? `On orders above ${formatAmt(activeMembership.planSnapshot.benefits.freeDeliveryMinOrder)}`
-                      : "Applies automatically on all eligible delivery orders."}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
         {loading ? (
           <div className="plans-grid">
             {[1, 2, 3].map((k) => (
@@ -624,7 +486,6 @@ const MembershipPage = () => {
         ) : (
           <div className="plans-grid">
             {plans.map((plan) => {
-              const isCurrent = Number(activeMembership?.planid) === Number(plan.planid) && activeMembership?.status === "active";
               const isPaid = plan.planType === "paid" && Number(plan.price || 0) + Number(plan.signupFee || 0) > 0;
               const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
               const accentColor = resolvePlanAccent(plan.badgeColor);
@@ -639,7 +500,7 @@ const MembershipPage = () => {
               const allowStacking = Boolean(plan.benefits?.allowCouponStacking);
 
               return (
-                <div key={plan.planid} className={`plan-card ${isCurrent ? "is-current" : ""}`}>
+                <div key={plan.planid} className="plan-card">
                   <div
                     className="plan-card-accent-bar"
                     style={{ background: `linear-gradient(90deg, ${accentColor} 0%, #22c55e 100%)` }}
@@ -652,7 +513,6 @@ const MembershipPage = () => {
                       </span>
                       <div className="plan-top-chips">
                         <span className="plan-type-chip">{getPlanTypeLabel(plan.planType)}</span>
-                        {isCurrent && <span className="plan-current-chip">Active</span>}
                       </div>
                     </div>
 
@@ -669,7 +529,7 @@ const MembershipPage = () => {
                       <span className="price">{isPaid ? formatAmt(plan.price, plan) : "Free"}</span>
                       {isPaid && <span className="cycle">/ {formatCycleLabel(plan.billingCycle)}</span>}
                     </div>
-                    {Number(plan.signupFee || 0) > 0 && !isCurrent && (
+                    {Number(plan.signupFee || 0) > 0 && (
                       <div className="plan-signup-fee">
                         + {formatAmt(plan.signupFee, plan)} one-time signup fee
                       </div>
@@ -735,7 +595,7 @@ const MembershipPage = () => {
                           disabled={processingPayment}
                           onClick={() => handleJoinOrRenewClick(plan)}
                         >
-                          {getPlanCtaLabel({ isCurrent, isPaid })}
+                          {getPlanCtaLabel({ isPaid })}
                         </button>
                       ) : (
                         <div className="plan-counter-notice">
@@ -753,7 +613,6 @@ const MembershipPage = () => {
 
       {/* Full Plan Details Modal */}
       {detailPlan && (() => {
-        const isCurrent = Number(activeMembership?.planid) === Number(detailPlan.planid) && activeMembership?.status === "active";
         const isPaid = detailPlan.planType === "paid" && Number(detailPlan.price || 0) + Number(detailPlan.signupFee || 0) > 0;
         const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
         const accentColor = resolvePlanAccent(detailPlan.badgeColor);
@@ -785,7 +644,6 @@ const MembershipPage = () => {
                       {detailPlan.badgeText || "VIP"}
                     </span>
                     <span className="plan-type-chip">{getPlanTypeLabel(detailPlan.planType)}</span>
-                    {isCurrent && <span className="plan-current-chip">Active</span>}
                   </div>
                   <button
                     type="button"
@@ -804,7 +662,7 @@ const MembershipPage = () => {
                   <div className="detail-modal-price-box">
                     <span className="price">{isPaid ? formatAmt(detailPlan.price, detailPlan) : "Free"}</span>
                     {isPaid && <span className="cycle">/ {formatCycleLabel(detailPlan.billingCycle)}</span>}
-                    {Number(detailPlan.signupFee || 0) > 0 && !isCurrent && (
+                    {Number(detailPlan.signupFee || 0) > 0 && (
                       <div className="detail-signup-note">
                         + {formatAmt(detailPlan.signupFee, detailPlan)} signup fee
                       </div>
@@ -909,7 +767,7 @@ const MembershipPage = () => {
                         handleJoinOrRenewClick(target);
                       }}
                     >
-                      {getPlanCtaLabel({ isCurrent, isPaid })}
+                      {getPlanCtaLabel({ isPaid })}
                     </button>
                   ) : (
                     <div className="plan-counter-notice">
