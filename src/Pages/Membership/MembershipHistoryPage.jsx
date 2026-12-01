@@ -4,7 +4,6 @@ import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
-import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DownloadIcon from "@mui/icons-material/Download";
@@ -24,7 +23,6 @@ import {
   formatAllowancePeriod,
 } from "../../utils/membershipService.js";
 import {
-  buildPlanPerks,
   createMembershipAmountFormatter,
   downloadMembershipReceiptPdf,
   formatCycleLabel,
@@ -478,14 +476,42 @@ const MembershipHistoryPage = () => {
         const accent = resolvePlanAccent(snap.badgeColor);
         const isPaidPlan =
           snap.planType === "paid" && Number(snap.price || 0) + Number(snap.signupFee || 0) > 0;
-        const perks = buildPlanPerks(snap, (v) => formatAmt(v, m), { compact: false });
+        const benefits = snap.benefits || {};
         const paymentRows = Array.isArray(m.paymentHistory) ? [...m.paymentHistory].reverse() : [];
         const redemptionRows = Array.isArray(m.redemptionLogs) ? [...m.redemptionLogs].reverse() : [];
-        const allowances = Array.isArray(m.remainingAllowances) ? m.remainingAllowances : [];
-        const birthdayPerk = String(snap.benefits?.birthdayPerkText || "").trim();
-        const allowStacking = Boolean(snap.benefits?.allowCouponStacking);
+        const allowances =
+          Array.isArray(m.remainingAllowances) && m.remainingAllowances.length > 0
+            ? m.remainingAllowances
+            : Array.isArray(snap.itemAllowances)
+              ? snap.itemAllowances
+              : [];
+        const birthdayPerk = String(benefits.birthdayPerkText || "").trim();
+        const allowStacking = Boolean(benefits.allowCouponStacking);
+        const orderTypes = Array.isArray(snap.ordertypes) ? snap.ordertypes.filter(Boolean) : [];
         const branchLabel =
           m.branchname || (m.branchid != null ? branchMap[Number(m.branchid)] : "") || "All Branches";
+        const eligibleBranchesDisplay =
+          snap.planLevel === "branch"
+            ? (Array.isArray(snap.eligibleBranches) && snap.eligibleBranches.length > 0
+                ? snap.eligibleBranches.map((b) => b.branchname || branchMap[Number(b.branchid)] || `#${b.branchid}`).filter(Boolean).join(", ")
+                : Array.isArray(snap.branchids) && snap.branchids.length > 0
+                  ? snap.branchids.map((id) => branchMap[Number(id)] || `#${id}`).join(", ")
+                  : "-")
+            : "All Branches";
+        const discountDisplay =
+          Number(benefits.discountValue || 0) > 0
+            ? benefits.discountType === "fixed"
+              ? formatAmt(benefits.discountValue || 0, m)
+              : `${Number(benefits.discountValue || 0)}%`
+            : benefits.discountType === "fixed"
+              ? formatAmt(0, m)
+              : "0%";
+        const currencyDisplay = [
+          snap.currency ? `${snap.currency}${snap.currencysymbol ? ` (${snap.currencysymbol})` : ""}` : snap.currencysymbol || "",
+          snap.country || "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
         const totalPaid = getMembershipTotalPaid(m);
 
         return (
@@ -515,6 +541,7 @@ const MembershipHistoryPage = () => {
                 <div className="detail-modal-title-row">
                   <div>
                     <h3>{snap.planname || "Membership Plan"}</h3>
+                    {snap.tagline && <p className="detail-modal-tagline">{snap.tagline}</p>}
                     <div className="history-code-inline" style={{ marginTop: 6 }}>
                       <span className="member-code-chip">{m.memberCode}</span>
                       <button
@@ -574,10 +601,12 @@ const MembershipHistoryPage = () => {
 
                     <div className="history-details-grid">
                       <div className="history-detail-cell">
-                        <span className="detail-k">Business & Branch</span>
-                        <span className="detail-v">
-                          {[m.businessname, branchLabel].filter(Boolean).join(" · ")}
-                        </span>
+                        <span className="detail-k">Business Name</span>
+                        <span className="detail-v">{m.businessname || "-"}</span>
+                      </div>
+                      <div className="history-detail-cell">
+                        <span className="detail-k">Enrolled Branch</span>
+                        <span className="detail-v">{branchLabel}</span>
                       </div>
                       <div className="history-detail-cell">
                         <span className="detail-k">Start Date</span>
@@ -600,10 +629,8 @@ const MembershipHistoryPage = () => {
                         </span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Orders / Coupons</span>
-                        <span className="detail-v">
-                          {m.memberOrdersCount || 0} orders · {allowStacking ? "Stackable" : "Not Stackable"}
-                        </span>
+                        <span className="detail-k">Orders Placed</span>
+                        <span className="detail-v">{m.memberOrdersCount || 0}</span>
                       </div>
                       {m.pausedAt && (
                         <div className="history-detail-cell">
@@ -622,37 +649,138 @@ const MembershipHistoryPage = () => {
                       )}
                     </div>
 
-                    {(perks.length > 0 || allowances.length > 0 || birthdayPerk) && (
+                    <div className="history-sub-section">
+                      <h4>Membership Plan Details</h4>
+                      <div className="history-details-grid">
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Scope</span>
+                          <span className="detail-v">
+                            {snap.planLevel === "branch" ? "Branch Level" : "Business Level"}
+                          </span>
+                        </div>
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Eligible Branches</span>
+                          <span className="detail-v">{eligibleBranchesDisplay}</span>
+                        </div>
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Duration</span>
+                          <span className="detail-v">
+                            {Number(snap.durationDays || 0) > 0 ? `${snap.durationDays} Days` : "Unlimited / Lifetime"}
+                          </span>
+                        </div>
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Currency</span>
+                          <span className="detail-v">{currencyDisplay || "-"}</span>
+                        </div>
+                        {isPaidPlan ? (
+                          <div className="history-detail-cell">
+                            <span className="detail-k">One-Time Signup Fee</span>
+                            <span className="detail-v">
+                              {Number(snap.signupFee || 0) > 0 ? formatAmt(snap.signupFee, m) : "-"}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="history-detail-cell">
+                            <span className="detail-k">Lookback Window</span>
+                            <span className="detail-v">
+                              {Number(snap.lookbackDays || 0) > 0 ? `${snap.lookbackDays} Days` : "Lifetime"}
+                            </span>
+                          </div>
+                        )}
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Order Discount</span>
+                          <span className="detail-v highlight-green">{discountDisplay}</span>
+                        </div>
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Max Discount</span>
+                          <span className="detail-v">
+                            {Number(benefits.maxDiscountAmount || 0) > 0
+                              ? formatAmt(benefits.maxDiscountAmount, m)
+                              : "Unlimited"}
+                          </span>
+                        </div>
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Minimum Order Amount</span>
+                          <span className="detail-v">
+                            {Number(benefits.minOrderAmount || 0) > 0
+                              ? formatAmt(benefits.minOrderAmount, m)
+                              : "-"}
+                          </span>
+                        </div>
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Monthly Discount Limit</span>
+                          <span className="detail-v">
+                            {Number(benefits.monthlyDiscountLimit || 0) > 0
+                              ? formatAmt(benefits.monthlyDiscountLimit, m)
+                              : "Unlimited"}
+                          </span>
+                        </div>
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Free Delivery Benefit</span>
+                          <span className="detail-v">
+                            {benefits.freeDelivery
+                              ? Number(benefits.freeDeliveryMinOrder || 0) > 0
+                                ? `Yes (Min ${formatAmt(benefits.freeDeliveryMinOrder, m)})`
+                                : "Yes"
+                              : "No"}
+                          </span>
+                        </div>
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Priority Reservation</span>
+                          <span className="detail-v">{benefits.priorityReservation ? "Yes" : "No"}</span>
+                        </div>
+                        <div className="history-detail-cell">
+                          <span className="detail-k">Promo Coupons</span>
+                          <span className="detail-v">{allowStacking ? "Allowed" : "Not Allowed"}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {orderTypes.length > 0 && (
                       <div className="history-sub-section">
-                        <h4>Included Plan Benefits & Allowances</h4>
-                        {perks.length > 0 && (
-                          <ul className="history-perks-list">
-                            {perks.map((perk) => (
-                              <li key={perk.key}>
-                                <span className="perk-check-icon">
-                                  <CheckIcon fontSize="inherit" />
-                                </span>
-                                <span>{perk.text}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                        {allowances.length > 0 && (
-                          <div className="detail-allowance-pills">
-                            {allowances.map((a, idx) => (
-                              <span key={`${a.itemid}_${idx}`} className="detail-allowance-pill">
-                                {a.itemname || `Item #${a.itemid}`} · {a.remainingQty}/{a.maxQtyPerPeriod} left (
-                                {formatAllowancePeriod(a.period)})
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        {birthdayPerk && (
-                          <div className="detail-birthday-box">
-                            <CakeOutlinedIcon className="birthday-icon" />
-                            <span>{birthdayPerk}</span>
-                          </div>
-                        )}
+                        <h4>Valid Order Types</h4>
+                        <div className="plan-ordertype-chips">
+                          {orderTypes.map((ot) => (
+                            <span key={ot} className="plan-ordertype-chip">
+                              {ot}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {allowances.length > 0 && (
+                      <div className="history-sub-section">
+                        <h4>Free Item Allowances ({allowances.length})</h4>
+                        <div className="detail-allowance-pills">
+                          {allowances.map((a, idx) => (
+                            <span key={`${a.itemid}_${idx}`} className="detail-allowance-pill">
+                              {a.itemname || `Item #${a.itemid}`} ·{" "}
+                              {a.remainingQty != null
+                                ? `${a.remainingQty}/${a.maxQtyPerPeriod} left (${formatAllowancePeriod(a.period)})`
+                                : `${a.maxQtyPerPeriod || 1}/${formatAllowancePeriod(a.period)}`}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {birthdayPerk && (
+                      <div className="history-sub-section">
+                        <h4>Birthday Perk</h4>
+                        <div className="detail-birthday-box">
+                          <CakeOutlinedIcon className="birthday-icon" />
+                          <span>{birthdayPerk}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {snap.termsAndConditions && (
+                      <div className="history-sub-section">
+                        <h4>Terms & Conditions</h4>
+                        <div className="plan-terms-box">
+                          <p>{snap.termsAndConditions}</p>
+                        </div>
                       </div>
                     )}
                   </>

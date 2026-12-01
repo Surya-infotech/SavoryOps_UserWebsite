@@ -457,39 +457,6 @@
     margin-bottom: 0.4rem;
   }
 
-  .plan-ordertype-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-
-  .plan-ordertype-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.22rem 0.55rem;
-    border-radius: 6px;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    color: #166534;
-    font-size: 0.74rem;
-    font-weight: 600;
-  }
-
-  .plan-terms-box {
-    padding: 0.75rem 0.9rem;
-    border-radius: 10px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-
-    p {
-      margin: 0;
-      font-size: 0.8rem;
-      color: #475569;
-      line-height: 1.5;
-      white-space: pre-line;
-    }
-  }
-
   .plan-cta-btn {
     width: 100%;
     min-height: 44px;
@@ -941,6 +908,14 @@
   .detail-modal-section {
     display: flex;
     flex-direction: column;
+    gap: 0.45rem;
+
+    h4 {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
   }
 
   .detail-allowance-pills {
@@ -1033,6 +1008,42 @@
       &:hover {
         background: linear-gradient(135deg, #029902 0%, #027a02 100%);
       }
+    }
+  }
+}
+
+.membership-page-wrapper,
+.membership-detail-modal {
+  .plan-ordertype-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .plan-ordertype-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.55rem;
+    border-radius: 6px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .plan-terms-box {
+    padding: 0.75rem 0.9rem;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+
+    p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #475569;
+      line-height: 1.5;
+      white-space: pre-line;
     }
   }
 }
