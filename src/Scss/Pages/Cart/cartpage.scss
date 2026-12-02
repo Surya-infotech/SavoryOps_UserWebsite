@@ -150,7 +150,7 @@
 /* Header Grid Row: Order Type Badges on Left & Bill Details Heading on Right in ONE Row */
 .cart-header-grid-row {
   display: grid;
-  grid-template-columns: 1fr 390px;
+  grid-template-columns: 1fr 420px;
   gap: 2rem;
   align-items: center;
   margin-bottom: 0.85rem;
@@ -204,7 +204,7 @@
 /* Two-column layout grid: Item Card and Billing Card Start from the Exact Same Line */
 .cart-layout-grid {
   display: grid;
-  grid-template-columns: 1fr 390px;
+  grid-template-columns: 1fr 420px;
   gap: 2rem;
   align-items: start;
 

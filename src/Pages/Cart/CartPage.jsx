@@ -1275,15 +1275,15 @@ const CartPage = () => {
                         <>
                           <div className="bill-row bill-discount-row">
                             <span className="bill-row-label">
-                              <span>{translations.membershipdiscount || "Membership Discount"}</span>
+                              <span>{translations.membership || "Membership"}</span>
                               {memObj.memberCode && <span>({memObj.memberCode})</span>}
                             </span>
                             <span className="bill-row-value">
                               - {formatPriceFromBranch(billingSummary.membershipDiscountAmount, selectedBranch)}
                             </span>
                           </div>
-                          {allowSave > 0 && planSave > 0 && (
-                            <div className="bill-row" style={{ fontSize: "0.75rem", color: "#64748b", marginTop: -4 }}>
+                          {currentOrderNo && allowSave > 0 && planSave > 0 && (
+                            <div className="bill-row" style={{ fontSize: "0.75rem", color: "#64748b", marginTop: -2 }}>
                               <span className="bill-row-label">
                                 Free Items {formatPriceFromBranch(allowSave, selectedBranch)} · Plan {formatPriceFromBranch(planSave, selectedBranch)}
                               </span>
@@ -1377,7 +1377,7 @@ const CartPage = () => {
                     })}
 
                     {/* Total Tax Summary Line */}
-                    {billingSummary.taxRows.length > 0 && (
+                    {billingSummary.taxRows.length > 1 && (
                       <div className="bill-row bill-total-tax-row">
                         <span className="bill-row-label bill-total-tax-label">
                           {translations.totaltax}

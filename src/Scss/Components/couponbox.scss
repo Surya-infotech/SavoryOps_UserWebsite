@@ -1,16 +1,16 @@
 /* Reusable Coupon & Membership Perk Box (UserWebsite) */
 
 .website-membership-box {
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.6rem;
 
   .applied-membership-card {
     background: #f0fdf4;
     border: 1px solid #86efac;
     border-radius: 14px;
-    padding: 0.8rem 0.95rem;
+    padding: 0.62rem 0.78rem;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.45rem;
   }
 
   .applied-membership-header {
@@ -127,10 +127,10 @@
     background: #ffffff;
     border: 1px solid #dcfce7;
     border-radius: 10px;
-    padding: 0.48rem 0.65rem;
+    padding: 0.36rem 0.55rem;
     display: flex;
     flex-direction: column;
-    gap: 0.32rem;
+    gap: 0.22rem;
   }
 
   .membership-breakdown-row {
@@ -252,13 +252,13 @@
 }
 
 .website-coupon-box {
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 
   .coupon-entry-card {
     background: #f8fafc;
     border: 1px dashed #cbd5e1;
     border-radius: 14px;
-    padding: 0.85rem 0.95rem;
+    padding: 0.62rem 0.78rem;
   }
 
   .coupon-entry-header {
@@ -266,7 +266,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.45rem;
 
     .coupon-header-label {
       display: inline-flex;
@@ -316,7 +316,7 @@
     .coupon-code-input {
       flex: 1;
       min-width: 0;
-      height: 38px;
+      height: 34px;
       padding: 0 0.75rem;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
@@ -343,7 +343,7 @@
     }
 
     .apply-coupon-btn {
-      height: 38px;
+      height: 34px;
       padding: 0 1rem;
       border-radius: 10px;
       border: none;
@@ -380,11 +380,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.65rem;
     background: #f0fdf4;
     border: 1px solid #86efac;
     border-radius: 14px;
-    padding: 0.8rem 0.95rem;
+    padding: 0.62rem 0.78rem;
 
     .applied-coupon-left {
       display: flex;
