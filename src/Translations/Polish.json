@@ -627,5 +627,16 @@
   "orderplacedshort": "Złożone",
   "orderreceivedpreparing": "Twoje zamówienie zostało przyjęte i jest przygotowywane ze świeżych składników.",
   "membership": "Członkostwo",
-  "membershipunavailable": "Członkostwo nie jest włączone dla tej restauracji."
+  "membershipunavailable": "Członkostwo nie jest włączone dla tej restauracji.",
+  "couponnotneededzerototal": "Pozycje są już w 100% pokryte przez członkostwo — kupon nie jest potrzebny.",
+  "couponblockedbymembership": "Kupony nie łączą się z aktywnym członkostwem. Usuń członkostwo, aby użyć kuponu.",
+  "paused": "Wstrzymano",
+  "couponpausednotstackable": "Wstrzymano — aktywne członkostwo nie łączy się z kuponami",
+  "couponremovedzerototal": "Usunięto kupon — Twoje członkostwo pokrywa już 100% pozycji",
+  "aftermembership": "Po członkostwie",
+  "netsubtotal": "Suma częściowa netto",
+  "freedelivery": "Darmowa dostawa",
+  "freeitems": "Darmowe pozycje",
+  "plan": "Plan",
+  "saved": "Zaoszczędzono"
 }

@@ -627,5 +627,16 @@
   "orderplacedshort": "تم تقديمه",
   "orderreceivedpreparing": "تم استلام طلبك ويتم تحضيره بمكونات طازجة.",
   "membership": "العضوية",
-  "membershipunavailable": "العضوية غير مفعلة لهذا المطعم."
+  "membershipunavailable": "العضوية غير مفعلة لهذا المطعم.",
+  "couponnotneededzerototal": "العناصر مغطاة بنسبة 100% بالعضوية بالفعل — لا حاجة لقسيمة.",
+  "couponblockedbymembership": "لا يمكن دمج القسائم مع العضوية النشطة. أزل العضوية لاستخدام القسيمة.",
+  "paused": "متوقف مؤقتاً",
+  "couponpausednotstackable": "متوقف مؤقتاً — العضوية النشطة لا تدعم الدمج مع القسائم",
+  "couponremovedzerototal": "تمت إزالة القسيمة — عضويتك تغطي 100% من العناصر بالفعل",
+  "aftermembership": "بعد العضوية",
+  "netsubtotal": "صافي المجموع الفرعي",
+  "freedelivery": "توصيل مجاني",
+  "freeitems": "عناصر مجانية",
+  "plan": "الخطة",
+  "saved": "تم توفير"
 }

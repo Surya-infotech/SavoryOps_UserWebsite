@@ -627,5 +627,16 @@
   "orderplacedshort": "Verildi",
   "orderreceivedpreparing": "Siparişiniz alındı ve taze malzemelerle hazırlanıyor.",
   "membership": "Üyelik",
-  "membershipunavailable": "Bu restoran için üyelik etkinleştirilmemiş."
+  "membershipunavailable": "Bu restoran için üyelik etkinleştirilmemiş.",
+  "couponnotneededzerototal": "Ürünler zaten %100 üyelik kapsamında — kupon gerekmiyor.",
+  "couponblockedbymembership": "Kuponlar aktif üyelikle birleştirilemez. Kupon uygulamak için üyeliği kaldırın.",
+  "paused": "Duraklatıldı",
+  "couponpausednotstackable": "Duraklatıldı — aktif üyelik kuponlarla birleştirilemez",
+  "couponremovedzerototal": "Kupon kaldırıldı — üyeliğiniz ürünlerin %100'ünü zaten karşılıyor",
+  "aftermembership": "Üyelik Sonrası",
+  "netsubtotal": "Net Ara Toplam",
+  "freedelivery": "Ücretsiz Teslimat",
+  "freeitems": "Ücretsiz Ürünler",
+  "plan": "Plan",
+  "saved": "Tasarruf"
 }

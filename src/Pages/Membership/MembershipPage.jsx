@@ -226,7 +226,7 @@ const MembershipPage = () => {
   }, [subdomain, selectedBranch, customerId]);
 
   useEffect(() => {
-    document.title = `${translations.membership || "Membership"} | ${business?.businessname || "SavoryOps"}`;
+    document.title = `${translations.membership} | ${business?.businessname || "SavoryOps"}`;
   }, [translations, business]);
 
   useEffect(() => {
@@ -257,7 +257,7 @@ const MembershipPage = () => {
 
     const handleReturn = async () => {
       if (paymentStatus === "cancel") {
-        showSnackbar(translations.paymentcancelled || "Membership payment was cancelled.", "warning");
+        showSnackbar(translations.paymentcancelled, "warning");
         navigate("/membership", { replace: true });
         return;
       }
@@ -606,14 +606,14 @@ const MembershipPage = () => {
   if (!membershipEnabled && !loading) {
     return (
       <div className={`membership-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
-        <Breadcrumbs items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]} />
+        <Breadcrumbs items={[{ label: translations.home, path: "/" }, { label: translations.membership }]} />
         <div className="membership-container">
           <div className="membership-empty-state">
             <div className="empty-icon-wrap">
               <CardMembershipIcon className="empty-icon" />
             </div>
             <h2 className="empty-title">
-              {translations.membershipunavailable || "Membership program is currently unavailable"}
+              {translations.membershipunavailable}
             </h2>
             <p className="empty-subtitle">
               Check back later or explore our current menu and offers.
@@ -624,7 +624,7 @@ const MembershipPage = () => {
               onClick={() => navigate("/menu")}
             >
               <RestaurantMenuIcon fontSize="small" />
-              <span>{translations.exploremenu || "Explore Menu"}</span>
+              <span>{translations.exploremenu}</span>
             </button>
           </div>
         </div>
@@ -635,7 +635,7 @@ const MembershipPage = () => {
   return (
     <div className={`membership-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
       <Breadcrumbs
-        items={[{ label: translations.home || "Home", path: "/" }, { label: translations.membership || "Membership" }]}
+        items={[{ label: translations.home, path: "/" }, { label: translations.membership }]}
       />
       <div className="membership-container">
         {!loading && (activeMembership || scheduledMembership) && (
@@ -705,7 +705,7 @@ const MembershipPage = () => {
               onClick={() => navigate("/menu")}
             >
               <RestaurantMenuIcon fontSize="small" />
-              <span>{translations.exploremenu || "Explore Menu"}</span>
+              <span>{translations.exploremenu}</span>
             </button>
           </div>
         ) : (

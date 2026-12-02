@@ -206,7 +206,7 @@ const MembershipHistoryPage = () => {
     <div className={`membership-page-wrapper membership-history-page ${isRtl ? "is-rtl" : ""}`}>
       <Breadcrumbs
         items={[
-          { label: translations.home || "Home", path: "/" },
+          { label: translations.home, path: "/" },
           { label: "My Memberships" },
         ]}
       />

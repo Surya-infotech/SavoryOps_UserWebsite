@@ -151,10 +151,8 @@ const CouponBox = ({
   const handleApplyCode = async (codeToApply) => {
     if (isEntryDisabled) {
       const msg = isZeroRemaining
-        ? translations.couponnotneededzerototal ||
-        "Items are already 100% covered by membership — no coupon needed."
-        : translations.couponblockedbymembership ||
-        "Coupons cannot be stacked with active Membership. Remove Membership to apply a coupon.";
+        ? translations.couponnotneededzerototal
+        : translations.couponblockedbymembership;
       setCouponError(msg);
       if (typeof showSnackbar === "function") {
         showSnackbar(msg, "info", 3000);
@@ -254,14 +252,13 @@ const CouponBox = ({
                 </span>
                 {isBlockedByMembership && (
                   <span className="paused-coupon-tag">
-                    {translations.paused || "Paused"}
+                    {translations.paused}
                   </span>
                 )}
               </div>
               <span className="applied-coupon-savings">
                 {isBlockedByMembership ? (
-                  translations.couponpausednotstackable ||
-                  "Paused — active Membership cannot stack with coupons"
+                  translations.couponpausednotstackable
                 ) : (
                   <>
                     {translations.yousaved}{" "}
@@ -330,13 +327,11 @@ const CouponBox = ({
 
           {isZeroRemaining ? (
             <p className="coupon-zero-note">
-              {translations.couponnotneededzerototal ||
-                "Items are already 100% covered by Membership — no coupon needed."}
+              {translations.couponnotneededzerototal}
             </p>
           ) : isBlockedByMembership ? (
             <p className="coupon-blocked-note">
-              {translations.couponblockedbymembership ||
-                "Coupons cannot be stacked with active Membership. Remove Membership to apply a coupon."}
+              {translations.couponblockedbymembership}
             </p>
           ) : (
             couponError && <p className="coupon-error-text">{couponError}</p>

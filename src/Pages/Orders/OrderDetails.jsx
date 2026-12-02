@@ -1484,7 +1484,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                         <>
                           <div className="bill-row discount-row">
                             <span className="label">
-                              <span>{translations.membershipdiscount || "Membership"}</span>
+                              <span>{translations.membership}</span>
                               {orderMembership?.memberCode && (
                                 <span className="rate-badge" style={{ marginLeft: "6px", fontWeight: 700 }}>
                                   ({orderMembership.badgeText || "VIP"} · {orderMembership.memberCode})
@@ -1494,7 +1494,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                             <span className="value">
                               {orderMembershipDiscountAmount > 0
                                 ? `- ${formatOrderPrice(orderMembershipDiscountAmount, order)}`
-                                : translations.freedelivery || "Free Delivery"}
+                                : translations.freedelivery}
                             </span>
                           </div>
                           {allowSave > 0 && planSave > 0 && (
@@ -1503,16 +1503,16 @@ const OrderDetails = ({ orderId, onBack }) => {
                               style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "-4px" }}
                             >
                               <span className="label">
-                                {translations.freeitems || "Free Items"}{" "}
+                                {translations.freeitems}{" "}
                                 {formatOrderPrice(allowSave, order)} ·{" "}
-                                {translations.plan || "Plan"} {formatOrderPrice(planSave, order)}
+                                {translations.plan} {formatOrderPrice(planSave, order)}
                               </span>
                             </div>
                           )}
                           {orderMembershipDiscountAmount > 0 && orderDiscountAmount > 0 && (
                             <div className="bill-row" style={{ fontSize: "0.82rem", color: "#64748b" }}>
                               <span className="label">
-                                {translations.aftermembership || "After Membership"}
+                                {translations.aftermembership}
                               </span>
                               <span className="value">{formatOrderPrice(afterMember, order)}</span>
                             </div>
@@ -1546,7 +1546,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                           className="bill-row"
                           style={{ fontSize: "0.84rem", fontWeight: 600, color: "#475569" }}
                         >
-                          <span className="label">{translations.netsubtotal || "Net Subtotal"}</span>
+                          <span className="label">{translations.netsubtotal}</span>
                           <span className="value">{formatOrderPrice(netSubtotalVal, order)}</span>
                         </div>
                       )}

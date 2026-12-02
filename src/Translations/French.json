@@ -627,5 +627,16 @@
   "orderplacedshort": "Passée",
   "orderreceivedpreparing": "Votre commande a été reçue et est en cours de préparation avec des ingrédients frais.",
   "membership": "Abonnement",
-  "membershipunavailable": "L'abonnement n'est pas activé pour ce restaurant."
+  "membershipunavailable": "L'abonnement n'est pas activé pour ce restaurant.",
+  "couponnotneededzerototal": "Les articles sont déjà couverts à 100 % par l'abonnement — aucun code promo nécessaire.",
+  "couponblockedbymembership": "Les codes promo ne sont pas cumulables avec un abonnement actif. Retirez l'abonnement pour utiliser un code promo.",
+  "paused": "En pause",
+  "couponpausednotstackable": "En pause — l'abonnement actif n'est pas cumulable avec les codes promo",
+  "couponremovedzerototal": "Code promo retiré — votre abonnement couvre déjà 100 % des articles",
+  "aftermembership": "Après abonnement",
+  "netsubtotal": "Sous-total net",
+  "freedelivery": "Livraison gratuite",
+  "freeitems": "Articles offerts",
+  "plan": "Formule",
+  "saved": "Économisé"
 }

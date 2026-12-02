@@ -627,5 +627,16 @@
   "orderplacedshort": "Geplaatst",
   "orderreceivedpreparing": "Uw bestelling is ontvangen en wordt bereid met verse ingrediënten.",
   "membership": "Lidmaatschap",
-  "membershipunavailable": "Lidmaatschap is niet ingeschakeld voor dit restaurant."
+  "membershipunavailable": "Lidmaatschap is niet ingeschakeld voor dit restaurant.",
+  "couponnotneededzerototal": "Artikelen zijn al 100% gedekt door het lidmaatschap — geen kortingscode nodig.",
+  "couponblockedbymembership": "Kortingscodes kunnen niet worden gecombineerd met een actief lidmaatschap. Verwijder het lidmaatschap om een kortingscode toe te passen.",
+  "paused": "Gepauzeerd",
+  "couponpausednotstackable": "Gepauzeerd — actief lidmaatschap kan niet worden gecombineerd met kortingscodes",
+  "couponremovedzerototal": "Kortingscode verwijderd — uw lidmaatschap dekt al 100% van de artikelen",
+  "aftermembership": "Na lidmaatschap",
+  "netsubtotal": "Netto subtotaal",
+  "freedelivery": "Gratis bezorging",
+  "freeitems": "Gratis artikelen",
+  "plan": "Abonnement",
+  "saved": "Bespaard"
 }

@@ -627,5 +627,16 @@
   "orderplacedshort": "Aufgegeben",
   "orderreceivedpreparing": "Ihre Bestellung ist eingegangen und wird mit frischen Zutaten zubereitet.",
   "membership": "Mitgliedschaft",
-  "membershipunavailable": "Mitgliedschaft ist für dieses Restaurant nicht aktiviert."
+  "membershipunavailable": "Mitgliedschaft ist für dieses Restaurant nicht aktiviert.",
+  "couponnotneededzerototal": "Artikel sind bereits zu 100 % durch die Mitgliedschaft abgedeckt — kein Gutschein nötig.",
+  "couponblockedbymembership": "Gutscheine können nicht mit einer aktiven Mitgliedschaft kombiniert werden. Entfernen Sie die Mitgliedschaft, um einen Gutschein anzuwenden.",
+  "paused": "Pausiert",
+  "couponpausednotstackable": "Pausiert — aktive Mitgliedschaft ist nicht mit Gutscheinen kombinierbar",
+  "couponremovedzerototal": "Gutschein entfernt — Ihre Mitgliedschaft deckt bereits 100 % der Artikel ab",
+  "aftermembership": "Nach Mitgliedschaft",
+  "netsubtotal": "Netto-Zwischensumme",
+  "freedelivery": "Kostenlose Lieferung",
+  "freeitems": "Gratisartikel",
+  "plan": "Tarif",
+  "saved": "Gespart"
 }

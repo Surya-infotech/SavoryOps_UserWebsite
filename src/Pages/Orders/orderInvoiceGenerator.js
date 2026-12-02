@@ -973,7 +973,7 @@ const generateInvoiceBodyHTML = (
   const membershipBreakdownSub = memberAllowanceSave > 0 && memberPlanSave > 0
     ? `
       <div class="summary-row" style="font-size: 0.85em; color: #64748b;">
-        <span>${escapeHtml(getTranslation("freeitems") || "Free Items")} ${formatPrice(memberAllowanceSave)} · ${escapeHtml(getTranslation("plan") || "Plan")} ${formatPrice(memberPlanSave)}</span>
+        <span>${escapeHtml(getTranslation("freeitems"))} ${formatPrice(memberAllowanceSave)} · ${escapeHtml(getTranslation("plan"))} ${formatPrice(memberPlanSave)}</span>
         <span></span>
       </div>
     `
@@ -982,8 +982,8 @@ const generateInvoiceBodyHTML = (
   const membershipRow = showMembershipRow
     ? `
       <div class="summary-row" style="color: #028802; font-weight: 600;">
-        <span>${escapeHtml(getTranslation("membershipdiscount") || "Membership")}${memberCodeLabel}</span>
-        <span>${memberDiscountVal > 0 ? `- ${formatPrice(memberDiscountVal)}` : escapeHtml(getTranslation("freedelivery") || "Free Delivery")}</span>
+        <span>${escapeHtml(getTranslation("membership"))}${memberCodeLabel}</span>
+        <span>${memberDiscountVal > 0 ? `- ${formatPrice(memberDiscountVal)}` : escapeHtml(getTranslation("freedelivery"))}</span>
       </div>
       ${membershipBreakdownSub}
     `
@@ -995,7 +995,7 @@ const generateInvoiceBodyHTML = (
   const afterMembershipRow = memberDiscountVal > 0 && discountAmount > 0
     ? `
       <div class="summary-row" style="font-size: 0.9em; color: #64748b;">
-        <span>${escapeHtml(getTranslation("aftermembership") || "After Membership")}</span>
+        <span>${escapeHtml(getTranslation("aftermembership"))}</span>
         <span>${formatPrice(afterMembershipVal)}</span>
       </div>
     `
@@ -1020,7 +1020,7 @@ const generateInvoiceBodyHTML = (
   const netSubtotalRow = (memberDiscountVal > 0 || discountAmount > 0)
     ? `
       <div class="summary-row" style="font-weight: 600;">
-        <span>${escapeHtml(getTranslation("netsubtotal") || "Net Subtotal")}</span>
+        <span>${escapeHtml(getTranslation("netsubtotal"))}</span>
         <span>${formatPrice(Math.max(0, afterMembershipVal - discountAmount))}</span>
       </div>
     `

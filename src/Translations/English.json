@@ -627,5 +627,16 @@
   "orderplacedshort": "Placed",
   "orderreceivedpreparing": "Your order has been received and is being prepared with fresh ingredients.",
   "membership": "Membership",
-  "membershipunavailable": "Membership is not enabled for this restaurant."
+  "membershipunavailable": "Membership is not enabled for this restaurant.",
+  "couponnotneededzerototal": "Items are already 100% covered by Membership — no coupon needed.",
+  "couponblockedbymembership": "Coupons cannot be stacked with active Membership. Remove Membership to apply a coupon.",
+  "paused": "Paused",
+  "couponpausednotstackable": "Paused — active Membership cannot stack with coupons",
+  "couponremovedzerototal": "Coupon removed — your membership already covers 100% of items",
+  "aftermembership": "After Membership",
+  "netsubtotal": "Net Subtotal",
+  "freedelivery": "Free Delivery",
+  "freeitems": "Free Items",
+  "plan": "Plan",
+  "saved": "Saved"
 }

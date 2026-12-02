@@ -633,8 +633,7 @@ const CheckoutPage = () => {
     if (billingSummary.subtotal > 0 && billingSummary.remainingAfterMembership <= 0) {
       clearAppliedCoupon();
       showSnackbar(
-        translations.couponremovedzerototal ||
-          "Coupon removed — your membership already covers 100% of items",
+        translations.couponremovedzerototal,
         "info",
         3500
       );
@@ -1479,7 +1478,7 @@ const CheckoutPage = () => {
                     <>
                       <div className="bill-row bill-discount-row">
                         <span className="bill-row-label">
-                          <span>{translations.membership || "Membership"}</span>
+                          <span>{translations.membership}</span>
                           {memObj.memberCode && <span>({memObj.memberCode})</span>}
                         </span>
                         <span className="bill-row-value">
@@ -1489,14 +1488,14 @@ const CheckoutPage = () => {
                       {isUpdatingExistingOrder && allowSave > 0 && planSave > 0 && (
                         <div className="bill-row" style={{ fontSize: "0.75rem", color: "#64748b", marginTop: -2 }}>
                           <span className="bill-row-label">
-                            Free Items {formatPriceFromBranch(allowSave, selectedBranch)} · Plan {formatPriceFromBranch(planSave, selectedBranch)}
+                            {translations.freeitems} {formatPriceFromBranch(allowSave, selectedBranch)} · {translations.plan} {formatPriceFromBranch(planSave, selectedBranch)}
                           </span>
                         </div>
                       )}
                       {billingSummary.discountAmount > 0 && (
                         <div className="bill-row" style={{ fontSize: "0.82rem", color: "#64748b" }}>
                           <span className="bill-row-label">
-                            {translations.aftermembership || "After Membership"}
+                            {translations.aftermembership}
                           </span>
                           <span className="bill-row-value">
                             {formatPriceFromBranch(billingSummary.remainingAfterMembership, selectedBranch)}
@@ -1530,7 +1529,7 @@ const CheckoutPage = () => {
 
                 {(billingSummary.membershipDiscountAmount > 0 || billingSummary.discountAmount > 0) && (
                   <div className="bill-row" style={{ fontSize: "0.84rem", fontWeight: 600, color: "#475569" }}>
-                    <span className="bill-row-label">{translations.netsubtotal || "Net Subtotal"}</span>
+                    <span className="bill-row-label">{translations.netsubtotal}</span>
                     <span className="bill-row-value">
                       {formatPriceFromBranch(billingSummary.netSubtotal, selectedBranch)}
                     </span>

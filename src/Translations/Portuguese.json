@@ -627,5 +627,16 @@
   "orderplacedshort": "Efetuado",
   "orderreceivedpreparing": "O seu pedido foi recebido e está a ser preparado com ingredientes frescos.",
   "membership": "Adesão",
-  "membershipunavailable": "A adesão não está ativa para este restaurante."
+  "membershipunavailable": "A adesão não está ativa para este restaurante.",
+  "couponnotneededzerototal": "Os artigos já estão 100% cobertos pela adesão — não é necessário cupão.",
+  "couponblockedbymembership": "Os cupões não são acumuláveis com a adesão ativa. Remova a adesão para aplicar um cupão.",
+  "paused": "Em pausa",
+  "couponpausednotstackable": "Em pausa — a adesão ativa não acumula com cupões",
+  "couponremovedzerototal": "Cupão removido — a sua adesão já cobre 100% dos artigos",
+  "aftermembership": "Após adesão",
+  "netsubtotal": "Subtotal líquido",
+  "freedelivery": "Entrega gratuita",
+  "freeitems": "Artigos grátis",
+  "plan": "Plano",
+  "saved": "Poupado"
 }

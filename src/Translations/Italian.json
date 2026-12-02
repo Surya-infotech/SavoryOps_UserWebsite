@@ -627,5 +627,16 @@
   "orderplacedshort": "Effettuato",
   "orderreceivedpreparing": "Il tuo ordine è stato ricevuto e viene preparato con ingredienti freschi.",
   "membership": "Abbonamento",
-  "membershipunavailable": "L'abbonamento non è attivo per questo ristorante."
+  "membershipunavailable": "L'abbonamento non è attivo per questo ristorante.",
+  "couponnotneededzerototal": "Gli articoli sono già coperti al 100% dall'abbonamento — nessun coupon necessario.",
+  "couponblockedbymembership": "I coupon non sono cumulabili con l'abbonamento attivo. Rimuovi l'abbonamento per applicare un coupon.",
+  "paused": "In pausa",
+  "couponpausednotstackable": "In pausa — l'abbonamento attivo non è cumulabile con i coupon",
+  "couponremovedzerototal": "Coupon rimosso — il tuo abbonamento copre già il 100% degli articoli",
+  "aftermembership": "Dopo abbonamento",
+  "netsubtotal": "Subtotale netto",
+  "freedelivery": "Consegna gratuita",
+  "freeitems": "Articoli omaggio",
+  "plan": "Piano",
+  "saved": "Risparmiato"
 }

@@ -627,5 +627,16 @@
   "orderplacedshort": "ثبت شد",
   "orderreceivedpreparing": "سفارش شما دریافت شد و در حال آماده‌سازی با مواد تازه است.",
   "membership": "عضویت",
-  "membershipunavailable": "عضویت برای این رستوران فعال نیست."
+  "membershipunavailable": "عضویت برای این رستوران فعال نیست.",
+  "couponnotneededzerototal": "اقلام سفارش صددرصد توسط عضویت پوشش داده شده‌اند — نیازی به کد تخفیف نیست.",
+  "couponblockedbymembership": "کد تخفیف با عضویت فعال قابل ترکیب نیست. برای استفاده از کد تخفیف، عضویت را حذف کنید.",
+  "paused": "متوقف شده",
+  "couponpausednotstackable": "متوقف شده — عضویت فعال با کد تخفیف قابل ترکیب نیست",
+  "couponremovedzerototal": "کد تخفیف حذف شد — عضویت شما صددرصد اقلام را پوشش می‌دهد",
+  "aftermembership": "پس از تخفیف عضویت",
+  "netsubtotal": "جمع جزء خالص",
+  "freedelivery": "ارسال رایگان",
+  "freeitems": "اقلام رایگان",
+  "plan": "طرح",
+  "saved": "صرفه‌جویی"
 }

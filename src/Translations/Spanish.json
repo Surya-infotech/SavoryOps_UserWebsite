@@ -627,5 +627,16 @@
   "orderplacedshort": "Realizado",
   "orderreceivedpreparing": "Su pedido ha sido recibido y se está preparando con ingredientes frescos.",
   "membership": "Membresía",
-  "membershipunavailable": "La membresía no está habilitada para este restaurante."
+  "membershipunavailable": "La membresía no está habilitada para este restaurante.",
+  "couponnotneededzerototal": "Los artículos ya están cubiertos al 100 % por la membresía — no necesitas cupón.",
+  "couponblockedbymembership": "Los cupones no son acumulables con la membresía activa. Quita la membresía para aplicar un cupón.",
+  "paused": "En pausa",
+  "couponpausednotstackable": "En pausa — la membresía activa no se acumula con cupones",
+  "couponremovedzerototal": "Cupón eliminado — tu membresía ya cubre el 100 % de los artículos",
+  "aftermembership": "Después de membresía",
+  "netsubtotal": "Subtotal neto",
+  "freedelivery": "Envío gratis",
+  "freeitems": "Artículos gratis",
+  "plan": "Plan",
+  "saved": "Ahorrado"
 }

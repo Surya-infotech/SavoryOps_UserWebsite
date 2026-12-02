@@ -627,5 +627,16 @@
   "orderplacedshort": "Plasată",
   "orderreceivedpreparing": "Comanda dvs. a fost primită și este pregătită cu ingrediente proaspete.",
   "membership": "Abonament",
-  "membershipunavailable": "Abonamentul nu este activ pentru acest restaurant."
+  "membershipunavailable": "Abonamentul nu este activ pentru acest restaurant.",
+  "couponnotneededzerototal": "Produsele sunt deja acoperite 100% de abonament — nu este necesar niciun cupon.",
+  "couponblockedbymembership": "Cupoanele nu pot fi cumulate cu un abonament activ. Elimină abonamentul pentru a aplica un cupon.",
+  "paused": "În pauză",
+  "couponpausednotstackable": "În pauză — abonamentul activ nu se cumulează cu cupoane",
+  "couponremovedzerototal": "Cupon eliminat — abonamentul tău acoperă deja 100% din produse",
+  "aftermembership": "După abonament",
+  "netsubtotal": "Subtotal net",
+  "freedelivery": "Livrare gratuită",
+  "freeitems": "Produse gratuite",
+  "plan": "Plan",
+  "saved": "Economisit"
 }

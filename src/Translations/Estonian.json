@@ -627,5 +627,16 @@
   "orderplacedshort": "Esitatud",
   "orderreceivedpreparing": "Teie tellimus on vastu võetud ja seda valmistatakse värsketest koostisosadest.",
   "membership": "Liikmelisus",
-  "membershipunavailable": "Liikmelisus pole selles restoranis lubatud."
+  "membershipunavailable": "Liikmelisus pole selles restoranis lubatud.",
+  "couponnotneededzerototal": "Tooted on juba 100% liikmelisusega kaetud — kupongi pole vaja.",
+  "couponblockedbymembership": "Kuponge ei saa kombineerida aktiivse liikmelisusega. Kupongi kasutamiseks eemaldage liikmelisus.",
+  "paused": "Peatatud",
+  "couponpausednotstackable": "Peatatud — aktiivset liikmelisust ei saa kupongidega kombineerida",
+  "couponremovedzerototal": "Kupong eemaldati — teie liikmelisus katab juba 100% toodetest",
+  "aftermembership": "Pärast liikmelisust",
+  "netsubtotal": "Neto vahesumma",
+  "freedelivery": "Tasuta tarne",
+  "freeitems": "Tasuta tooted",
+  "plan": "Pakett",
+  "saved": "Säästetud"
 }

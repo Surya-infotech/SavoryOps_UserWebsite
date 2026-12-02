@@ -627,5 +627,16 @@
   "orderplacedshort": "Realizado",
   "orderreceivedpreparing": "Seu pedido foi recebido e está sendo preparado com ingredientes frescos.",
   "membership": "Assinatura",
-  "membershipunavailable": "A assinatura não está ativa para este restaurante."
+  "membershipunavailable": "A assinatura não está ativa para este restaurante.",
+  "couponnotneededzerototal": "Os itens já estão 100% cobertos pela assinatura — nenhum cupom necessário.",
+  "couponblockedbymembership": "Cupons não podem ser combinados com a assinatura ativa. Remova a assinatura para aplicar um cupom.",
+  "paused": "Pausado",
+  "couponpausednotstackable": "Pausado — assinatura ativa não acumula com cupons",
+  "couponremovedzerototal": "Cupom removido — sua assinatura já cobre 100% dos itens",
+  "aftermembership": "Após assinatura",
+  "netsubtotal": "Subtotal líquido",
+  "freedelivery": "Entrega grátis",
+  "freeitems": "Itens grátis",
+  "plan": "Plano",
+  "saved": "Economizado"
 }

@@ -627,5 +627,16 @@
   "orderplacedshort": "已下单",
   "orderreceivedpreparing": "您的订单已收到，正在使用新鲜食材精心制作。",
   "membership": "会员资格",
-  "membershipunavailable": "该餐厅尚未启用会员功能。"
+  "membershipunavailable": "该餐厅尚未启用会员功能。",
+  "couponnotneededzerototal": "会员资格已全额覆盖所有商品 — 无需使用优惠券。",
+  "couponblockedbymembership": "优惠券无法与有效会员叠加使用。请移除会员后再使用优惠券。",
+  "paused": "已暂停",
+  "couponpausednotstackable": "已暂停 — 当前会员不支持与优惠券叠加",
+  "couponremovedzerototal": "已移除优惠券 — 您的会员已全额覆盖所有商品",
+  "aftermembership": "会员折后",
+  "netsubtotal": "净小计",
+  "freedelivery": "免配送费",
+  "freeitems": "免费商品",
+  "plan": "方案",
+  "saved": "已省"
 }

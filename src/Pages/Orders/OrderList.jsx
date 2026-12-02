@@ -371,7 +371,7 @@ const OrderList = ({ onSelectOrder }) => {
                       return (
                         <div style={{ fontSize: '0.72rem', color: '#0d9488', fontWeight: 600, marginTop: '2px' }}>
                           {memObj?.badgeText || "VIP"}
-                          {totalMemberSaved > 0 ? ` · ${translations.saved || "Saved"} ${formatOrderPrice(totalMemberSaved, order)}` : ` · ${translations.freedelivery || "Free Delivery"}`}
+                          {totalMemberSaved > 0 ? ` · ${translations.saved} ${formatOrderPrice(totalMemberSaved, order)}` : ` · ${translations.freedelivery}`}
                         </div>
                       );
                     })()}

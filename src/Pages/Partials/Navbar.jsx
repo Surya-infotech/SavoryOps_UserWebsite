@@ -1162,7 +1162,7 @@ const Navbar = () => {
     { label: translations.offers, path: "/offers", badge: translations.hot, icon: <LocalOfferIcon fontSize="inherit" /> },
     { label: translations.booktable, path: "/reservation", icon: <TableRestaurantIcon fontSize="inherit" /> },
     ...(membershipEnabled
-      ? [{ label: translations.membership || "Membership", path: "/membership", badge: "VIP", icon: <CardMembershipIcon fontSize="inherit" /> }]
+      ? [{ label: translations.membership, path: "/membership", badge: "VIP", icon: <CardMembershipIcon fontSize="inherit" /> }]
       : []),
   ];
 
