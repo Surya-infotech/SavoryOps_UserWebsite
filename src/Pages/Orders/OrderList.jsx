@@ -342,12 +342,13 @@ const OrderList = ({ onSelectOrder }) => {
                     <div className="order-date-pill">
                       <CalendarMonthOutlinedIcon fontSize="inherit" />
                       <span>
-                        {formatOrderDateTime(
-                          order.createdAt,
-                          dateFormat,
-                          timeFormat,
-                          timeZone
-                        )}
+                        {order.createdAtDateTimeFormatted ||
+                          formatOrderDateTime(
+                            order.createdAt,
+                            order.dateTimeSettings?.dateformat || dateFormat,
+                            order.dateTimeSettings?.timeformat || timeFormat,
+                            order.dateTimeSettings?.timezone || timeZone
+                          )}
                       </span>
                     </div>
                   </div>

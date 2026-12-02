@@ -133,12 +133,13 @@ const ReservationStatusHistoryModal = ({
                       <div className="timeline-timestamp">
                         <AccessTimeIcon fontSize="inherit" />
                         <span>
-                          {formatReservationDateTime(
-                            log.updatedAt,
-                            dateFormat,
-                            timeFormat,
-                            timeZone
-                          )}
+                          {log.updatedAtDateTimeFormatted ||
+                            formatReservationDateTime(
+                              log.updatedAt,
+                              reservation?.dateTimeSettings?.dateformat || dateFormat,
+                              reservation?.dateTimeSettings?.timeformat || timeFormat,
+                              reservation?.dateTimeSettings?.timezone || timeZone
+                            )}
                         </span>
                       </div>
                     </div>

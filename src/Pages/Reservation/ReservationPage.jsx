@@ -107,7 +107,14 @@ const ReservationPage = () => {
       }
 
       if (response.ok) {
-        setReservations(Array.isArray(data) ? data : []);
+        const list = Array.isArray(data) ? data : [];
+        setReservations(list);
+        const dtSettings = list[0]?.dateTimeSettings;
+        if (dtSettings) {
+          if (dtSettings.dateformat) setDateFormat(dtSettings.dateformat);
+          if (dtSettings.timeformat) setTimeFormat(dtSettings.timeformat);
+          if (dtSettings.timezone) setTimeZone(dtSettings.timezone);
+        }
       } else {
         setReservations([]);
       }

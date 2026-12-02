@@ -152,7 +152,7 @@ export const formatTimeAgo = (dateStr, fallbackFormatted = "") => {
     if (diffHour < 24) return `${diffHour}h ago`;
     if (diffDay === 1) return "Yesterday";
     if (diffDay < 7) return `${diffDay}d ago`;
-    return date.toLocaleDateString();
+    return fallbackFormatted || date.toLocaleDateString();
   } catch {
     return fallbackFormatted || "";
   }

@@ -1264,7 +1264,7 @@ const generateInvoiceBodyHTML = (
           </div>
           <div class="info-item">
             <span class="info-label">${escapeHtml(getTranslation("orderdate"))}:</span>
-            <span class="info-value">${formatOrderDateTime(orderData.createdAt, dateFormat, timeFormat, timeZone)}</span>
+            <span class="info-value">${escapeHtml(orderData.createdAtDateTimeFormatted || formatOrderDateTime(orderData.createdAt, dateFormat, timeFormat, timeZone))}</span>
           </div>
           <div class="info-item">
             <span class="info-label">${escapeHtml(getTranslation("payment"))}:</span>

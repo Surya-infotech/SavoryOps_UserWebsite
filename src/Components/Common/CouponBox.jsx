@@ -498,7 +498,7 @@ const CouponBox = ({
                               <div className="coupon-ticket-footer">
                                 <ScheduleOutlinedIcon className="coupon-expiry-icon" />
                                 <span>
-                                  {translations.validuntil}: {String(c.endDate).slice(0, 10)}
+                                  {translations.validuntil}: {c.endDateFormatted || String(c.endDate).slice(0, 10)}
                                 </span>
                               </div>
                             )}

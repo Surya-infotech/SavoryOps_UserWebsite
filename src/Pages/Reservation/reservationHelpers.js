@@ -98,9 +98,14 @@ export const getReservationStatusConfig = (status, translations = {}) => {
   }
 };
 
+const normalizeDateFormatTokens = (fmt) => {
+  if (!fmt || typeof fmt !== "string") return "DD/MM/YYYY";
+  return fmt.trim().replace(/yyyy/g, "YYYY").replace(/yy/g, "YY").replace(/dd/g, "DD") || "DD/MM/YYYY";
+};
+
 export const formatReservationDate = (dateStr, customDateFormat, customTimeZone) => {
   if (!dateStr) return "";
-  const targetFormat = customDateFormat || getStoredDateFormat();
+  const targetFormat = normalizeDateFormatTokens(customDateFormat || getStoredDateFormat());
   const targetTz = customTimeZone || getStoredTimeZone();
 
   try {
@@ -205,7 +210,7 @@ export const formatReservationDateTime = (
   customTimeZone
 ) => {
   if (!dateString) return "";
-  const dFormat = customDateFormat || getStoredDateFormat();
+  const dFormat = normalizeDateFormatTokens(customDateFormat || getStoredDateFormat());
   const tFormat = customTimeFormat || getStoredTimeFormat();
   const tz = customTimeZone || getStoredTimeZone();
   const combined = `${dFormat} ${tFormat}`;

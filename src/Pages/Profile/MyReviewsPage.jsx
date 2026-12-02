@@ -256,12 +256,13 @@ const MyReviewsPage = () => {
                     <div className="review-date-pill">
                       <CalendarMonthOutlinedIcon />
                       <span>
-                        {formatOrderDateTime(
-                          rev.createdAt,
-                          dateFormat,
-                          timeFormat,
-                          timeZone
-                        )}
+                        {rev.createdAtDateTimeFormatted ||
+                          formatOrderDateTime(
+                            rev.createdAt,
+                            rev.dateTimeSettings?.dateformat || dateFormat,
+                            rev.dateTimeSettings?.timeformat || timeFormat,
+                            rev.dateTimeSettings?.timezone || timeZone
+                          )}
                       </span>
                     </div>
                   </div>

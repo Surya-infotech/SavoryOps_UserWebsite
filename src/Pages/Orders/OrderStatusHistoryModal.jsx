@@ -102,12 +102,13 @@ const OrderStatusHistoryModal = ({
                       <div className="timeline-timestamp">
                         <AccessTimeIcon fontSize="inherit" />
                         <span>
-                          {formatOrderDateTime(
-                            log.updatedAt,
-                            dateFormat,
-                            timeFormat,
-                            timeZone
-                          )}
+                          {log.updatedAtDateTimeFormatted ||
+                            formatOrderDateTime(
+                              log.updatedAt,
+                              order?.dateTimeSettings?.dateformat || dateFormat,
+                              order?.dateTimeSettings?.timeformat || timeFormat,
+                              order?.dateTimeSettings?.timezone || timeZone
+                            )}
                         </span>
                       </div>
                     </div>

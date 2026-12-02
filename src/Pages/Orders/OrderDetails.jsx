@@ -206,10 +206,13 @@ const OrderDetails = ({ orderId, onBack }) => {
   const [isDeletingReview, setIsDeletingReview] = useState(false);
   const [isWaiterModalOpen, setIsWaiterModalOpen] = useState(false);
 
-  // Settings from localStorage (parity with SettingsPage)
-  const dateFormat = localStorage.getItem("DateFormat") || "DD/MM/YYYY";
-  const timeFormat = localStorage.getItem("TimeFormat") || "hh:mm A";
-  const timeZone = localStorage.getItem("TimeZone") || "Asia/Kolkata";
+  // Settings resolved from backend customer DB DateTime settings with localStorage fallback
+  const storedDateFormat = localStorage.getItem("DateFormat") || "DD/MM/YYYY";
+  const storedTimeFormat = localStorage.getItem("TimeFormat") || "hh:mm A";
+  const storedTimeZone = localStorage.getItem("TimeZone") || "Asia/Kolkata";
+  const dateFormat = order?.dateTimeSettings?.dateformat || storedDateFormat;
+  const timeFormat = order?.dateTimeSettings?.timeformat || storedTimeFormat;
+  const timeZone = order?.dateTimeSettings?.timezone || storedTimeZone;
 
   const handleDeleteReview = async () => {
     if (!order?.review?._id) return;
@@ -408,6 +411,7 @@ const OrderDetails = ({ orderId, onBack }) => {
             cancelreason: cancelReason,
             cancelledby: cancelledBy,
             cancelledat: cancelledAt,
+            cancelledAtDateTimeFormatted: item.cancelledAtDateTimeFormatted || "",
             appliedTaxes: (!isOrderCancelled && !isOrderPaid && cancelled) ? [] : item.appliedTaxes || item.taxes || [],
           };
         });
@@ -937,12 +941,13 @@ const OrderDetails = ({ orderId, onBack }) => {
               <div className="overview-header-date">
                 <CalendarMonthOutlinedIcon fontSize="small" />
                 <span>
-                  {formatOrderDateTime(
-                    order.createdAt,
-                    dateFormat,
-                    timeFormat,
-                    timeZone
-                  )}
+                  {order.createdAtDateTimeFormatted ||
+                    formatOrderDateTime(
+                      order.createdAt,
+                      dateFormat,
+                      timeFormat,
+                      timeZone
+                    )}
                 </span>
               </div>
             </div>
@@ -1158,12 +1163,13 @@ const OrderDetails = ({ orderId, onBack }) => {
                                 {translations.cancelledtime}:
                               </span>
                               <span className="cancellation-meta-value">
-                                {formatOrderDateTime(
-                                  order.cancelledat,
-                                  dateFormat,
-                                  timeFormat,
-                                  timeZone
-                                )}
+                                {order.cancelledAtDateTimeFormatted ||
+                                  formatOrderDateTime(
+                                    order.cancelledat,
+                                    dateFormat,
+                                    timeFormat,
+                                    timeZone
+                                  )}
                               </span>
                             </div>
                           )}
@@ -1391,12 +1397,13 @@ const OrderDetails = ({ orderId, onBack }) => {
                                       :
                                     </span>
                                     <span className="cancellation-meta-value">
-                                      {formatOrderDateTime(
-                                        product.cancelledat,
-                                        dateFormat,
-                                        timeFormat,
-                                        timeZone
-                                      )}
+                                      {product.cancelledAtDateTimeFormatted ||
+                                        formatOrderDateTime(
+                                          product.cancelledat,
+                                          dateFormat,
+                                          timeFormat,
+                                          timeZone
+                                        )}
                                     </span>
                                   </div>
                                 )}
@@ -1830,12 +1837,13 @@ const OrderDetails = ({ orderId, onBack }) => {
                     <div className="review-footer-date">
                       <AccessTimeIcon fontSize="inherit" />
                       <span>
-                        {formatOrderDateTime(
-                          order.review.updatedAt,
-                          dateFormat,
-                          timeFormat,
-                          timeZone
-                        )}
+                        {order.review.updatedAtDateTimeFormatted ||
+                          formatOrderDateTime(
+                            order.review.updatedAt,
+                            dateFormat,
+                            timeFormat,
+                            timeZone
+                          )}
                       </span>
                     </div>
                   </div>

@@ -205,7 +205,12 @@ const ReservationList = ({
                       </div>
                       <div className="reservation-schedule-texts schedule-texts">
                         <span className="reservation-schedule-value value">
-                          {formatReservationDate(res.reservationdate, dateFormat, timeZone)}
+                          {res.reservationdateFormatted ||
+                            formatReservationDate(
+                              res.reservationdate,
+                              res.dateTimeSettings?.dateformat || dateFormat,
+                              res.timezone || timeZone
+                            )}
                         </span>
                       </div>
                     </div>
@@ -216,7 +221,12 @@ const ReservationList = ({
                       </div>
                       <div className="reservation-schedule-texts schedule-texts">
                         <span className="reservation-schedule-value value">
-                          {formatReservationTime(res.reservationtime, timeFormat, timeZone)}
+                          {res.reservationtimeFormatted ||
+                            formatReservationTime(
+                              res.reservationtime,
+                              res.dateTimeSettings?.timeformat || timeFormat,
+                              res.timezone || timeZone
+                            )}
                         </span>
                       </div>
                     </div>

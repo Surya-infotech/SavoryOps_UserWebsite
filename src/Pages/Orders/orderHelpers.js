@@ -124,7 +124,12 @@ export const formatOrderDateTime = (
   timeZone = "Asia/Kolkata"
 ) => {
   if (!dateString) return "";
-  const combinedFormat = `${dateFormat} ${timeFormat}`;
+  const normalizedDateFormat = String(dateFormat || "DD/MM/YYYY")
+    .trim()
+    .replace(/yyyy/g, "YYYY")
+    .replace(/yy/g, "YY")
+    .replace(/dd/g, "DD");
+  const combinedFormat = `${normalizedDateFormat} ${timeFormat}`;
   try {
     return moment.tz(dateString, timeZone).format(combinedFormat);
   } catch {

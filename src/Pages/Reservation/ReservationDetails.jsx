@@ -128,9 +128,11 @@ const ReservationDetails = ({
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
 
-  const activeDateFormat = dateFormat || getStoredDateFormat();
-  const activeTimeFormat = timeFormat || getStoredTimeFormat();
-  const activeTimeZone = timeZone || reservation?.timezone || getStoredTimeZone();
+  const dtSettings = reservation?.dateTimeSettings;
+  const activeDateFormat = dtSettings?.dateformat || dateFormat || getStoredDateFormat();
+  const activeTimeFormat = dtSettings?.timeformat || timeFormat || getStoredTimeFormat();
+  const activeTimeZone = dtSettings?.timezone || timeZone || reservation?.timezone || getStoredTimeZone();
+  const bookingSlotTimeZone = reservation?.timezone || activeTimeZone;
 
   // Fetch full details
   const fetchDetails = useCallback(async () => {
@@ -298,22 +300,23 @@ const ReservationDetails = ({
     reservation?.status &&
     ["pending", "confirmed"].includes(statusNorm);
 
-  const overviewDateTime = reservation.createdAt
-    ? formatReservationDateTime(
-      reservation.createdAt,
-      activeDateFormat,
-      activeTimeFormat,
-      activeTimeZone
-    )
-    : `${formatReservationDate(
-      reservation.reservationdate,
-      activeDateFormat,
-      activeTimeZone
-    )} ${formatReservationTime(
-      reservation.reservationtime,
-      activeTimeFormat,
-      activeTimeZone
-    )}`;
+  const overviewDateTime = reservation.createdAtDateTimeFormatted
+    || (reservation.createdAt
+      ? formatReservationDateTime(
+        reservation.createdAt,
+        activeDateFormat,
+        activeTimeFormat,
+        activeTimeZone
+      )
+      : `${reservation.reservationdateFormatted || formatReservationDate(
+        reservation.reservationdate,
+        activeDateFormat,
+        bookingSlotTimeZone
+      )} ${reservation.reservationtimeFormatted || formatReservationTime(
+        reservation.reservationtime,
+        activeTimeFormat,
+        bookingSlotTimeZone
+      )}`);
 
   return (
     <div
@@ -498,11 +501,12 @@ const ReservationDetails = ({
                   </div>
                   <div className="tile-text">
                     <span>
-                      {formatReservationDate(
-                        reservation.reservationdate,
-                        activeDateFormat,
-                        activeTimeZone
-                      )}
+                      {reservation.reservationdateFormatted ||
+                        formatReservationDate(
+                          reservation.reservationdate,
+                          activeDateFormat,
+                          bookingSlotTimeZone
+                        )}
                     </span>
                   </div>
                 </div>
@@ -514,11 +518,12 @@ const ReservationDetails = ({
                   </div>
                   <div className="tile-text">
                     <span>
-                      {formatReservationTime(
-                        reservation.reservationtime,
-                        activeTimeFormat,
-                        activeTimeZone
-                      )}
+                      {reservation.reservationtimeFormatted ||
+                        formatReservationTime(
+                          reservation.reservationtime,
+                          activeTimeFormat,
+                          bookingSlotTimeZone
+                        )}
                     </span>
                   </div>
                 </div>
