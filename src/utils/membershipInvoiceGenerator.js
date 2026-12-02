@@ -420,8 +420,8 @@ export const generateMembershipInvoicePdf = async ({
     "-";
   const validUntil = membership.endDate
     ? membership.endDateFormatted ||
-      formatMembershipDateValue(membership.endDate, membership.dateTimeSettings, false) ||
-      "-"
+    formatMembershipDateValue(membership.endDate, membership.dateTimeSettings, false) ||
+    "-"
     : "Lifetime";
 
   const paymentStatusRaw = String(paymentRow.paymentStatus || "Paid");
@@ -459,25 +459,24 @@ export const generateMembershipInvoicePdf = async ({
     });
   }
 
-  // Tax details breakdown
+  // Exclusive tax details breakdown (inclusive taxes remain embedded in subtotal)
   const taxList = Array.isArray(snap.taxes) ? snap.taxes : [];
+  const exclusiveTaxList = taxList.filter(
+    (t) => String(t?.taxcomputation || "exclusive").toLowerCase() !== "inclusive"
+  );
   const totalTaxAmt = Number(paymentRow.taxAmount || 0);
   const taxRowsHtml =
-    taxList.length > 0
-      ? taxList
+    exclusiveTaxList.length > 0
+      ? exclusiveTaxList
         .map((t) => {
           const rateStr =
             String(t.taxtype || "").toLowerCase() === "percentage"
               ? `${Number(t.price || 0)}%`
               : formatAmt(t.price || 0, membership);
           const amtForLine =
-            String(t.taxcomputation || "").toLowerCase() === "inclusive"
-              ? String(t.taxtype || "").toLowerCase() === "percentage"
-                ? (subtotalAmt * Number(t.price || 0)) / (100 + Number(t.price || 0))
-                : Math.min(subtotalAmt, Number(t.price || 0))
-              : String(t.taxtype || "").toLowerCase() === "percentage"
-                ? (subtotalAmt * Number(t.price || 0)) / 100
-                : Number(t.price || 0);
+            String(t.taxtype || "").toLowerCase() === "percentage"
+              ? (subtotalAmt * Number(t.price || 0)) / 100
+              : Number(t.price || 0);
           return `
               <div class="mem-sum-row mem-sum-sub">
                 <span>${escapeHtml(t.taxname || `Tax #${t.taxid}`)} (${escapeHtml(rateStr)})</span>
