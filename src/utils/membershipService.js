@@ -43,18 +43,6 @@ export const formatAllowancePeriod = (period) => {
   return map[key] || String(period || "Monthly").replace(/_/g, " ");
 };
 
-export const getAppliedWebsiteMembership = () => {
-  try {
-    if (typeof localStorage === "undefined") return null;
-    const raw = localStorage.getItem(APPLIED_MEMBERSHIP_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && (parsed.memberCode || parsed.membership?.memberCode) ? parsed : null;
-  } catch {
-    return null;
-  }
-};
-
 export const saveAppliedWebsiteMembership = (membershipData) => {
   try {
     if (typeof localStorage === "undefined") return false;
