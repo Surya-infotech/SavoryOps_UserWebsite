@@ -447,9 +447,21 @@ const CartPage = () => {
     cartSubdomain,
   ]);
 
-  // Re-validate applied coupon whenever subtotal, branch, or order type changes
+  // Re-validate applied coupon whenever subtotal, remaining payable amount, branch, or order type changes
   useEffect(() => {
     if (!appliedCoupon?.couponcode || currentOrderNo || !cartItems.length || !activeBranchIdForCoupon) {
+      return;
+    }
+    if (billingSummary.subtotal > 0 && billingSummary.remainingAfterMembership <= 0) {
+      clearAppliedCoupon();
+      if (typeof showSnackbar === "function") {
+        showSnackbar(
+          translations.couponremovedzerototal ||
+            "Coupon removed — your membership already covers 100% of items",
+          "info",
+          3500
+        );
+      }
       return;
     }
     let cancelled = false;
@@ -487,9 +499,10 @@ const CartPage = () => {
     cartCustomerId,
     selectedOrderType,
     billingSummary.subtotal,
+    billingSummary.remainingAfterMembership,
     cartSubdomain,
     showSnackbar,
-    translations.couponremoved,
+    translations,
   ]);
 
   const modalAvailableAddons = useMemo(() => {
@@ -1246,6 +1259,7 @@ const CartPage = () => {
                         selectedBranch={selectedBranch}
                         orderType={effectiveOrderType}
                         subtotal={billingSummary.subtotal}
+                        remainingSubtotal={billingSummary.remainingAfterMembership}
                         subdomain={cartSubdomain}
                         couponEnabled={couponEnabled}
                         appliedCoupon={appliedCoupon}

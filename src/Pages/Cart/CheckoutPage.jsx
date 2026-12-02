@@ -630,6 +630,16 @@ const CheckoutPage = () => {
     if (!appliedCoupon?.couponcode || isUpdatingExistingOrder || !cartItems.length || !checkoutBranchId) {
       return;
     }
+    if (billingSummary.subtotal > 0 && billingSummary.remainingAfterMembership <= 0) {
+      clearAppliedCoupon();
+      showSnackbar(
+        translations.couponremovedzerototal ||
+          "Coupon removed — your membership already covers 100% of items",
+        "info",
+        3500
+      );
+      return;
+    }
     let cancelled = false;
     validateCouponCode({
       branchId: checkoutBranchId,
@@ -660,9 +670,10 @@ const CheckoutPage = () => {
     checkoutCustomerId,
     resolvedOrderTypeName,
     billingSummary.subtotal,
+    billingSummary.remainingAfterMembership,
     checkoutSubdomain,
     showSnackbar,
-    translations.couponremoved,
+    translations,
   ]);
 
   const totalQuantity = useMemo(() => {
@@ -1436,6 +1447,7 @@ const CheckoutPage = () => {
                     selectedBranch={selectedBranch}
                     orderType={resolvedOrderTypeName}
                     subtotal={billingSummary.subtotal}
+                    remainingSubtotal={billingSummary.remainingAfterMembership}
                     subdomain={checkoutSubdomain}
                     couponEnabled={couponEnabled}
                     appliedCoupon={appliedCoupon}

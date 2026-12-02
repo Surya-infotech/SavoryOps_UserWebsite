@@ -142,7 +142,11 @@ export const computeCartBilling = (
   const netSubtotal = roundToDec(Math.max(0, subtotal - totalDiscountAmount));
   const discountFactor = subtotal > 0 ? netSubtotal / subtotal : 1;
   const couponSnapshot =
-    appliedCoupon && appliedCoupon.couponcode && !couponBlockedByMembership
+    appliedCoupon &&
+    appliedCoupon.couponcode &&
+    !couponBlockedByMembership &&
+    remainingAfterMembership > 0 &&
+    discountAmount > 0
       ? {
           ...appliedCoupon,
           discountamount: discountAmount,

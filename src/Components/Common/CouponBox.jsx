@@ -20,6 +20,7 @@ const CouponBox = ({
   selectedBranch = null,
   orderType = "",
   subtotal = 0,
+  remainingSubtotal = null,
   subdomain = "",
   couponEnabled = false,
   appliedCoupon = null,
@@ -72,10 +73,19 @@ const CouponBox = ({
     return () => window.removeEventListener("keydown", handleEsc);
   }, [isModalOpen]);
 
+  const effectiveCouponBase = useMemo(() => {
+    if (remainingSubtotal !== null && remainingSubtotal !== undefined) {
+      return Math.max(0, Number(remainingSubtotal) || 0);
+    }
+    return Math.max(0, Number(subtotal) || 0);
+  }, [remainingSubtotal, subtotal]);
+
+  const isZeroRemaining = Number(subtotal || 0) > 0 && effectiveCouponBase <= 0;
+
   const estimateCouponSavings = useCallback(
     (c) => {
       if (!c) return 0;
-      const sub = Number(subtotal || 0);
+      const sub = effectiveCouponBase;
       if (sub <= 0) return 0;
       const val = Number(c.discountvalue || 0);
       if (String(c.discounttype || "").toLowerCase() === "percentage") {
@@ -85,7 +95,7 @@ const CouponBox = ({
       }
       return Math.min(sub, val);
     },
-    [subtotal]
+    [effectiveCouponBase]
   );
 
   const bestCouponCode = useMemo(() => {
@@ -131,9 +141,19 @@ const CouponBox = ({
     }
   };
 
-  if (!couponEnabled) return null;
+  if (!couponEnabled || isZeroRemaining) return null;
 
   const handleApplyCode = async (codeToApply) => {
+    if (isZeroRemaining) {
+      const msg =
+        translations.couponnotneededzerototal ||
+        "Items are already 100% covered by membership — no coupon needed.";
+      setCouponError(msg);
+      if (typeof showSnackbar === "function") {
+        showSnackbar(msg, "info", 3000);
+      }
+      return;
+    }
     const cleanCode = String(codeToApply ?? couponInput ?? "").trim().toUpperCase();
     if (!cleanCode) {
       setCouponError(translations.entercouponcode);
