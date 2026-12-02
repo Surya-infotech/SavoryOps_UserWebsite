@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Спасибо, что стали участником",
   "computerbasedmembershipinvoice": "Это электронный счёт за членство, не требующий физической подписи.",
   "onetimemembershipsignupfee": "Разовый взнос за оформление членства",
-  "initialenrollmentactivation": "Первичная регистрация и активация карты"
+  "initialenrollmentactivation": "Первичная регистрация и активация карты",
+  "status": "Статус"
 }

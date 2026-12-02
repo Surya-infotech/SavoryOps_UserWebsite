@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Îți mulțumim că ai devenit membru al",
   "computerbasedmembershipinvoice": "Aceasta este o factură de abonament generată electronic și nu necesită semnătură.",
   "onetimemembershipsignupfee": "Taxă unică de înscriere abonament",
-  "initialenrollmentactivation": "Înscriere inițială și activare card de membru"
+  "initialenrollmentactivation": "Înscriere inițială și activare card de membru",
+  "status": "Stare"
 }

@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "شكراً لانضمامك عضواً في",
   "computerbasedmembershipinvoice": "هذه فاتورة عضوية إلكترونية ولا تتطلب توقيعاً خطياً.",
   "onetimemembershipsignupfee": "رسوم تسجيل العضوية لمرة واحدة",
-  "initialenrollmentactivation": "التسجيل الأولي وتفعيل بطاقة العضوية"
+  "initialenrollmentactivation": "التسجيل الأولي وتفعيل بطاقة العضوية",
+  "status": "الحالة"
 }

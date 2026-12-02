@@ -449,15 +449,15 @@ export const generateMembershipInvoicePdf = async ({
 
   const lineItems = [
     {
-      title: snap.planname || "Membership Plan",
+      title: snap.planname || translations.membership,
       subtitle: "",
       total: includesSignupFee ? planPrice : subtotalAmt,
     },
   ];
   if (includesSignupFee) {
     lineItems.push({
-      title: "One-Time Membership Signup Fee",
-      subtitle: "Initial enrollment & member pass activation",
+      title: translations.onetimemembershipsignupfee,
+      subtitle: translations.initialenrollmentactivation,
       total: signupFee,
     });
   }
@@ -482,7 +482,7 @@ export const generateMembershipInvoicePdf = async ({
               : Number(t.price || 0);
           return `
               <div class="mem-sum-row mem-sum-sub">
-                <span>${escapeHtml(t.taxname || `Tax #${t.taxid}`)} (${escapeHtml(rateStr)})</span>
+                <span>${escapeHtml(t.taxname || `${translations.tax} #${t.taxid}`)} (${escapeHtml(rateStr)})</span>
                 <span>${escapeHtml(formatAmt(amtForLine, membership))}</span>
               </div>
             `;
@@ -493,17 +493,17 @@ export const generateMembershipInvoicePdf = async ({
   const allowances = Array.isArray(snap.itemAllowances) ? snap.itemAllowances : [];
   const allowanceBullets = allowances.map(
     (a) =>
-      `Free ${a.itemname || `Item #${a.itemid}`} (${a.maxQtyPerPeriod || 1}/${allowancePeriodFormatter(a.period)})`
+      `${translations.free} ${a.itemname || `${translations.item} #${a.itemid}`} (${a.maxQtyPerPeriod || 1}/${resolveAllowancePeriod(a.period)})`
   );
   const allPerks = [
     ...perks.filter((p) => !String(p.key || "").startsWith("allowance-")).map((p) => p.text),
     ...allowanceBullets,
   ];
   if (snap.benefits?.birthdayPerkText) {
-    allPerks.push(`Birthday Perk: ${snap.benefits.birthdayPerkText}`);
+    allPerks.push(`${translations.birthdayperk}: ${snap.benefits.birthdayPerkText}`);
   }
 
-  const resolvedBizName = businessName || membership.businessname || "SavoryOps";
+  const resolvedBizName = businessName || membership.businessname || translations.businessname;
   const resolvedBranchName = membership.branchname || "";
 
   const html = `
@@ -512,71 +512,71 @@ export const generateMembershipInvoicePdf = async ({
         <div class="mem-header-left">
           ${logoSrc ? `<img class="mem-logo" src="${escapeHtml(logoSrc)}" alt="Logo" />` : ""}
           <div class="mem-header-titles">
-            <h1>Membership Invoice</h1>
+            <h1>${escapeHtml(translations.membershipinvoice)}</h1>
             <h2>${escapeHtml(resolvedBizName)}</h2>
             ${resolvedBranchName ? `<p>${escapeHtml(resolvedBranchName)}</p>` : ""}
           </div>
         </div>
         <div class="mem-header-right">
           <div class="mem-invoice-no">${escapeHtml(invoiceNo)}</div>
-          <div class="mem-invoice-date">Issued: ${escapeHtml(paidDate)}</div>
+          <div class="mem-invoice-date">${escapeHtml(translations.issued)}: ${escapeHtml(paidDate)}</div>
           <span class="mem-status-pill ${statusPillClass}">${escapeHtml(
-    isRefunded ? "Refunded" : memberStatusRaw
+    isRefunded ? translations.Refunded : memberStatusRaw
   )}</span>
         </div>
       </div>
 
       <div class="mem-grid-two">
         <div class="mem-card">
-          <h3 class="mem-card-title">Billed To</h3>
+          <h3 class="mem-card-title">${escapeHtml(translations.billedto)}</h3>
           <div class="mem-info-row">
-            <span class="mem-info-label">Customer Name</span>
+            <span class="mem-info-label">${escapeHtml(translations.customername)}</span>
             <span class="mem-info-value">${escapeHtml(membership.customername || "-")}</span>
           </div>
           <div class="mem-info-row">
-            <span class="mem-info-label">Phone</span>
+            <span class="mem-info-label">${escapeHtml(translations.phone)}</span>
             <span class="mem-info-value">${escapeHtml(formatPhoneDisplay(membership.customerphone))}</span>
           </div>
           ${membership.customeremail ? `
             <div class="mem-info-row">
-              <span class="mem-info-label">Email</span>
+              <span class="mem-info-label">${escapeHtml(translations.customeremail)}</span>
               <span class="mem-info-value">${escapeHtml(membership.customeremail)}</span>
             </div>
           ` : ""}
           <div class="mem-info-row">
-            <span class="mem-info-label">Member Code</span>
+            <span class="mem-info-label">${escapeHtml(translations.membercode)}</span>
             <span class="mem-info-value">${escapeHtml(membership.memberCode || "-")}</span>
           </div>
           <div class="mem-info-row">
-            <span class="mem-info-label">Channel</span>
-            <span class="mem-info-value">${escapeHtml(String(membership.enrollmentChannel || "website").replace(/_/g, " ").toUpperCase())}</span>
+            <span class="mem-info-label">${escapeHtml(translations.channel)}</span>
+            <span class="mem-info-value">${escapeHtml(String(membership.enrollmentChannel || translations.website).replace(/_/g, " ").toUpperCase())}</span>
           </div>
         </div>
 
         <div class="mem-card">
-          <h3 class="mem-card-title">Membership Pass Details</h3>
+          <h3 class="mem-card-title">${escapeHtml(translations.membershippassdetails)}</h3>
           <div class="mem-pass-card-inner">
             <div class="mem-pass-rows">
               <div class="mem-info-row">
-                <span class="mem-info-label">Plan</span>
+                <span class="mem-info-label">${escapeHtml(translations.plan)}</span>
                 <span class="mem-info-value">${escapeHtml(snap.planname || "-")}</span>
               </div>
               <div class="mem-info-row">
-                <span class="mem-info-label">Tier</span>
-                <span class="mem-info-value">${escapeHtml(planTypeLabel)}</span>
+                <span class="mem-info-label">${escapeHtml(translations.tier)}</span>
+                <span class="mem-info-value">${escapeHtml(resolvedPlanTypeLabel)}</span>
               </div>
               <div class="mem-info-row">
-                <span class="mem-info-label">Valid From</span>
+                <span class="mem-info-label">${escapeHtml(translations.validfrom)}</span>
                 <span class="mem-info-value">${escapeHtml(validFrom)}</span>
               </div>
               <div class="mem-info-row">
-                <span class="mem-info-label">Valid Until</span>
+                <span class="mem-info-label">${escapeHtml(translations.validuntil)}</span>
                 <span class="mem-info-value">${escapeHtml(validUntil)}</span>
               </div>
             </div>
             ${membership.qrCodeDataUrl ? `
               <div class="mem-qr-box">
-                <img src="${escapeHtml(membership.qrCodeDataUrl)}" alt="Member QR" />
+                <img src="${escapeHtml(membership.qrCodeDataUrl)}" alt="${escapeHtml(translations.memberpassqr)}" />
                 <div class="mem-qr-code-text">${escapeHtml(membership.memberCode || "")}</div>
               </div>
             ` : ""}
@@ -586,19 +586,19 @@ export const generateMembershipInvoicePdf = async ({
 
       <div class="mem-txn-bar">
         <div class="mem-txn-item">
-          <span>Transaction Ref</span>
+          <span>${escapeHtml(translations.transactionref)}</span>
           <span>${escapeHtml(txRef)}</span>
         </div>
         <div class="mem-txn-item">
-          <span>Payment Method</span>
+          <span>${escapeHtml(translations.paymentmethod)}</span>
           <span>${escapeHtml(methodDisplay)}</span>
         </div>
         <div class="mem-txn-item">
-          <span>Paid At</span>
+          <span>${escapeHtml(translations.paidat)}</span>
           <span>${escapeHtml(paidDate)}</span>
         </div>
         <div class="mem-txn-item">
-          <span>Payment Status</span>
+          <span>${escapeHtml(translations.paymentstatus)}</span>
           <span>${escapeHtml(paymentStatusRaw)}</span>
         </div>
       </div>
@@ -606,8 +606,8 @@ export const generateMembershipInvoicePdf = async ({
       <table class="mem-table">
         <thead>
           <tr>
-            <th>Description</th>
-            <th class="mem-num-col" style="width: 120px;">Amount</th>
+            <th>${escapeHtml(translations.description)}</th>
+            <th class="mem-num-col" style="width: 120px;">${escapeHtml(translations.amount)}</th>
           </tr>
         </thead>
         <tbody>
@@ -629,38 +629,38 @@ export const generateMembershipInvoicePdf = async ({
 
       <div class="mem-bottom-grid">
         <div class="mem-perks-card">
-          <h3 class="mem-card-title">Included Plan Benefits</h3>
+          <h3 class="mem-card-title">${escapeHtml(translations.includedplanbenefits)}</h3>
           ${allPerks.length > 0
       ? `<ul class="mem-perks-list">${allPerks.map((text) => `<li>${escapeHtml(text)}</li>`).join("")}</ul>`
-      : `<p style="margin: 0; font-size: 11px; color: #64748b;">Standard membership perks applied.</p>`
+      : `<p style="margin: 0; font-size: 11px; color: #64748b;">${escapeHtml(translations.standardperksapplied)}</p>`
     }
           ${Array.isArray(snap.ordertypes) && snap.ordertypes.length > 0
-      ? `<p style="margin: 8px 0 0; font-size: 10.5px; color: #475569;"><strong>Valid Order Types:</strong> ${escapeHtml(snap.ordertypes.join(", "))}</p>`
+      ? `<p style="margin: 8px 0 0; font-size: 10.5px; color: #475569;"><strong>${escapeHtml(translations.validordertypes)}:</strong> ${escapeHtml(snap.ordertypes.join(", "))}</p>`
       : ""
     }
         </div>
 
         <div class="mem-summary-card">
-          <h3 class="mem-card-title">Payment Summary</h3>
+          <h3 class="mem-card-title">${escapeHtml(translations.paymentsummary)}</h3>
           <div class="mem-sum-row">
-            <span>Subtotal</span>
+            <span>${escapeHtml(translations.subtotal)}</span>
             <strong>${escapeHtml(formatAmt(subtotalAmt, membership))}</strong>
           </div>
           ${taxRowsHtml}
           <div class="mem-sum-row">
-            <span>Total Tax</span>
+            <span>${escapeHtml(translations.totaltax)}</span>
             <strong>${escapeHtml(formatAmt(totalTaxAmt, membership))}</strong>
           </div>
           <div class="mem-sum-row mem-sum-total">
-            <span>Total Paid</span>
+            <span>${escapeHtml(translations.totalpaid)}</span>
             <span>${escapeHtml(formatAmt(paymentRow.totalAmount || 0, membership))}</span>
           </div>
         </div>
       </div>
 
       <div class="mem-footer">
-        <strong>Thank you for becoming a member of ${escapeHtml(resolvedBizName)}!</strong>
-        <span>This is a computer-generated membership invoice and does not require a physical signature.</span>
+        <strong>${escapeHtml(translations.thankyoubecomingmember)} ${escapeHtml(resolvedBizName)}!</strong>
+        <span>${escapeHtml(translations.computerbasedmembershipinvoice)}</span>
       </div>
     </div>
   `;

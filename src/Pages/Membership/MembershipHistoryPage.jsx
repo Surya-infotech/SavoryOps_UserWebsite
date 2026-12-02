@@ -35,18 +35,18 @@ import "../../Scss/Pages/Membership/membershippage.scss";
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 
 const DETAIL_TABS = [
-  { key: "overview", label: "Overview & Pass" },
-  { key: "redemptions", label: "Order Savings Log" },
+  { key: "overview", labelKey: "overviewandpass" },
+  { key: "redemptions", labelKey: "ordersavingslog" },
 ];
 
-const formatChannelLabel = (channel) => {
+const formatChannelLabel = (channel, translations = {}) => {
   const map = {
-    website: "Website",
-    user_app: "Mobile App",
-    pos: "POS Counter",
-    employee_app: "Staff App",
-    owner_panel: "Owner Panel",
-    auto_tier: "Auto Tier",
+    website: translations.website,
+    user_app: translations.mobileapp,
+    pos: translations.poscounter,
+    employee_app: translations.staffapp,
+    owner_panel: translations.ownerpanel,
+    auto_tier: translations.autotier,
   };
   const key = String(channel || "").trim().toLowerCase();
   return map[key] || (channel ? String(channel) : "-");
@@ -119,15 +119,15 @@ const MembershipHistoryPage = () => {
       setMemberships(list);
     } catch (err) {
       console.error("Failed loading membership history:", err);
-      showSnackbar("Unable to load membership history.", "error");
+      showSnackbar(translations.unabletoloadmembershiphistory, "error");
     } finally {
       setLoading(false);
     }
-  }, [subdomain, customerId, branchId, showSnackbar]);
+  }, [subdomain, customerId, branchId, showSnackbar, translations]);
 
   useEffect(() => {
-    document.title = `My Memberships | ${business?.businessname || "SavoryOps"}`;
-  }, [business]);
+    document.title = `${translations.mymemberships} | ${business?.businessname || translations.businessname}`;
+  }, [business, translations]);
 
   useEffect(() => {
     const handleBranch = (e) => {
@@ -138,19 +138,22 @@ const MembershipHistoryPage = () => {
   }, []);
 
   useEffect(() => {
-    loadHistory();
+    const t = setTimeout(() => {
+      loadHistory();
+    }, 0);
+    return () => clearTimeout(t);
   }, [loadHistory]);
 
   const branchOptions = useMemo(() => {
     const map = new Map();
     memberships.forEach((m) => {
       if (m.branchid != null) {
-        const label = m.branchname || branchMap[Number(m.branchid)] || `Branch #${m.branchid}`;
+        const label = m.branchname || branchMap[Number(m.branchid)] || `${translations.branch} #${m.branchid}`;
         map.set(String(m.branchid), label);
       }
     });
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
-  }, [memberships, branchMap]);
+  }, [memberships, branchMap, translations]);
 
   const filteredMemberships = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -190,11 +193,11 @@ const MembershipHistoryPage = () => {
       <button
         type="button"
         className="code-copy-icon-btn"
-        title="Copy member code"
+        title={translations.copymembercode}
         onClick={(e) => {
           e.stopPropagation();
           navigator.clipboard?.writeText(code);
-          showSnackbar("Member code copied!", "success");
+          showSnackbar(translations.membercodecopied, "success");
         }}
       >
         <ContentCopyIcon style={{ fontSize: 13 }} />
@@ -207,7 +210,7 @@ const MembershipHistoryPage = () => {
       <Breadcrumbs
         items={[
           { label: translations.home, path: "/" },
-          { label: "My Memberships" },
+          { label: translations.mymemberships },
         ]}
       />
 
@@ -221,9 +224,9 @@ const MembershipHistoryPage = () => {
                   className="history-branch-select"
                   value={branchFilter}
                   onChange={(e) => setBranchFilter(e.target.value)}
-                  aria-label="Filter by branch"
+                  aria-label={translations.branch}
                 >
-                  <option value="all">All Branches</option>
+                  <option value="all">{translations.allbranches}</option>
                   {branchOptions.map((b) => (
                     <option key={b.id} value={b.id}>
                       {b.name}
@@ -236,7 +239,7 @@ const MembershipHistoryPage = () => {
                 <SearchIcon className="search-icon" />
                 <input
                   type="text"
-                  placeholder="Search code, plan..."
+                  placeholder={translations.searchmembershipplaceholder}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -245,7 +248,7 @@ const MembershipHistoryPage = () => {
                     type="button"
                     className="search-clear-btn"
                     onClick={() => setSearchTerm("")}
-                    aria-label="Clear search"
+                    aria-label={translations.clearsearch}
                   >
                     <CloseIcon fontSize="small" />
                   </button>
@@ -287,9 +290,9 @@ const MembershipHistoryPage = () => {
             <div className="empty-icon-wrap">
               <CardMembershipIcon className="empty-icon" />
             </div>
-            <h2 className="empty-title">No memberships found</h2>
+            <h2 className="empty-title">{translations.nomembershipsfound}</h2>
             <p className="empty-subtitle">
-              You have not enrolled in or purchased a membership plan at this restaurant yet.
+              {translations.nomembershipsyetdesc}
             </p>
             <button
               type="button"
@@ -297,7 +300,7 @@ const MembershipHistoryPage = () => {
               onClick={() => navigate("/membership")}
             >
               <CardMembershipIcon fontSize="small" />
-              <span>Browse Membership Plans</span>
+              <span>{translations.browsemembershipplans}</span>
             </button>
           </div>
         ) : filteredMemberships.length === 0 ? (
@@ -305,9 +308,9 @@ const MembershipHistoryPage = () => {
             <div className="empty-icon-wrap">
               <SearchOffIcon className="empty-icon" />
             </div>
-            <h2 className="empty-title">No matching memberships</h2>
+            <h2 className="empty-title">{translations.nomatchingmemberships}</h2>
             <p className="empty-subtitle">
-              Try adjusting your search or filter criteria.
+              {translations.tryadjustingmembershipfilters}
             </p>
             <button
               type="button"
@@ -318,7 +321,7 @@ const MembershipHistoryPage = () => {
               }}
             >
               <CloseIcon fontSize="small" />
-              <span>Clear Filters</span>
+              <span>{translations.clearfilters}</span>
             </button>
           </div>
         ) : (
@@ -359,8 +362,8 @@ const MembershipHistoryPage = () => {
                         <MembershipPlanIcon icon={snap.icon || m.icon || "crown"} />
                       </div>
                       <div className="membership-meta-col">
-                        <h4 className="membership-plan-title" title={snap.planname || "Membership Plan"}>
-                          {snap.planname || "Membership Plan"}
+                        <h4 className="membership-plan-title" title={snap.planname || translations.membership}>
+                          {snap.planname || translations.membership}
                         </h4>
                         <div className="membership-branch-subline" title={businessLabel}>
                           <StorefrontOutlinedIcon className="branch-pin-icon" />
@@ -382,7 +385,7 @@ const MembershipHistoryPage = () => {
                           {m.startDateFormatted || formatDateValue(m.startDate, false, m.dateTimeSettings)} →{" "}
                           {m.endDate
                             ? m.endDateFormatted || formatDateValue(m.endDate, false, m.dateTimeSettings)
-                            : "Lifetime"}
+                            : translations.lifetime}
                         </span>
                       </div>
                     </div>
@@ -399,7 +402,7 @@ const MembershipHistoryPage = () => {
                           fontWeight: 600,
                         }}
                       >
-                        Valid at {String(m.currency).toUpperCase()} branches only
+                        {translations.validatbranchesonlyprefix} {String(m.currency).toUpperCase()} {translations.branchesonly}
                       </div>
                     )}
                   </div>
@@ -408,7 +411,7 @@ const MembershipHistoryPage = () => {
                   <div className="membership-tile-footer">
                     <div className="membership-amount-display">
                       <span className="total-val">
-                        {isPaidPlan ? formatAmt(snap.price || 0, m) : "Free"}
+                        {isPaidPlan ? formatAmt(snap.price || 0, m) : translations.free}
                       </span>
                     </div>
 
@@ -417,8 +420,8 @@ const MembershipHistoryPage = () => {
                         <button
                           type="button"
                           className="receipt-download-btn"
-                          title="Download Invoice"
-                          aria-label="Download Invoice"
+                          title={translations.generatepdfinvoice}
+                          aria-label={translations.generatepdfinvoice}
                           onClick={async (e) => {
                             e.stopPropagation();
                             try {
@@ -428,9 +431,10 @@ const MembershipHistoryPage = () => {
                                 businessName: business?.businessname,
                                 businessLogoUrl: business?.imageUrl || m.businessImageUrl || "",
                                 formatAmt,
+                                translations,
                               });
                             } catch {
-                              showSnackbar("Unable to generate invoice PDF.", "error");
+                              showSnackbar(translations.unabletogenerateinvoicepdf, "error");
                             }
                           }}
                         >
@@ -475,7 +479,7 @@ const MembershipHistoryPage = () => {
               : Array.isArray(snap.branchids) && snap.branchids.length > 0
                 ? snap.branchids.map((id) => branchMap[Number(id)] || `#${id}`).filter(Boolean)
                 : ["-"])
-            : ["All Branches"];
+            : [translations.allbranches];
         const discountDisplay =
           Number(benefits.discountValue || 0) > 0
             ? benefits.discountType === "fixed"
@@ -496,7 +500,7 @@ const MembershipHistoryPage = () => {
                       <MembershipPlanIcon icon={snap.icon || m.icon || "crown"} style={{ fontSize: 14 }} />
                       {snap.badgeText || "VIP"}
                     </span>
-                    <span className="plan-type-chip">{getPlanTypeLabel(snap.planType)}</span>
+                    <span className="plan-type-chip">{getPlanTypeLabel(snap.planType, translations)}</span>
                     <span className={`history-status-pill status-${String(m.status || "").toLowerCase()}`}>
                       {String(m.status || "active").replace(/_/g, " ").toUpperCase()}
                     </span>
@@ -512,15 +516,15 @@ const MembershipHistoryPage = () => {
 
                 <div className="detail-modal-title-row">
                   <div>
-                    <h3>{snap.planname || "Membership Plan"}</h3>
+                    <h3>{snap.planname || translations.membership}</h3>
                     {snap.tagline && <p className="detail-modal-tagline">{snap.tagline}</p>}
                   </div>
                   <div className="detail-modal-price-box">
-                    <span className="price">{isPaidPlan ? formatAmt(snap.price || 0, m) : "Free"}</span>
-                    {isPaidPlan && <span className="cycle">/ {formatCycleLabel(snap.billingCycle)}</span>}
+                    <span className="price">{isPaidPlan ? formatAmt(snap.price || 0, m) : translations.free}</span>
+                    {isPaidPlan && <span className="cycle">/ {formatCycleLabel(snap.billingCycle, translations)}</span>}
                     {Number(snap.signupFee || 0) > 0 && (
                       <div className="detail-signup-note">
-                        + {formatAmt(snap.signupFee, m)} signup fee
+                        + {formatAmt(snap.signupFee, m)} {translations.signupfee}
                       </div>
                     )}
                   </div>
@@ -538,7 +542,7 @@ const MembershipHistoryPage = () => {
                         className={`history-modal-tab ${detailTab === t.key ? "is-active" : ""}`}
                         onClick={() => setDetailTab(t.key)}
                       >
-                        {t.label}
+                        {translations[t.labelKey]}
                         {countSuffix}
                       </button>
                     );
@@ -552,52 +556,52 @@ const MembershipHistoryPage = () => {
                         <img src={m.qrCodeDataUrl} alt={m.memberCode} />
                         <div>
                           <div className="qr-title-row">
-                            <strong>Member Pass QR</strong>
+                            <strong>{translations.memberpassqr}</strong>
                             {renderMemberCodeBadge(m.memberCode)}
                           </div>
-                          <p>Present this code at {m.businessname || "the restaurant"} counter to verify perks.</p>
+                          <p>{translations.presentcodeat} {m.businessname || translations.therestaurant} {translations.countertoverifyperks}</p>
                         </div>
                       </div>
                     )}
 
                     <div className="history-details-grid">
                       <div className="history-detail-cell">
-                        <span className="detail-k">Business Name</span>
+                        <span className="detail-k">{translations.businessname}</span>
                         <span className="detail-v">{m.businessname || "-"}</span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Start Date</span>
+                        <span className="detail-k">{translations.startdate}</span>
                         <span className="detail-v">
                           {m.startDateTimeFormatted || formatDateValue(m.startDate, true, m.dateTimeSettings)}
                         </span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Valid Until</span>
+                        <span className="detail-k">{translations.validuntil}</span>
                         <span className="detail-v">
                           {m.endDate
                             ? m.endDateTimeFormatted || formatDateValue(m.endDate, true, m.dateTimeSettings)
-                            : "Lifetime Validity"}
+                            : translations.lifetimevalidity}
                         </span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Total Saved</span>
+                        <span className="detail-k">{translations.totalsaved}</span>
                         <span className="detail-v highlight-green">
                           {formatAmt(m.totalSavedAmount || 0, m)}
                         </span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Orders Placed</span>
+                        <span className="detail-k">{translations.ordersplaced}</span>
                         <span className="detail-v">{m.memberOrdersCount || 0}</span>
                       </div>
                       <div className="history-detail-cell">
-                        <span className="detail-k">Total Paid</span>
+                        <span className="detail-k">{translations.totalpaid}</span>
                         <span className="detail-v highlight-green">
                           {formatAmt(totalPaid, m)}
                         </span>
                       </div>
                       {m.pausedAt && (
                         <div className="history-detail-cell">
-                          <span className="detail-k">Paused At</span>
+                          <span className="detail-k">{translations.pausedat}</span>
                           <span className="detail-v">
                             {m.pausedAtDateTimeFormatted || formatDateValue(m.pausedAt, true, m.dateTimeSettings)}
                           </span>
@@ -605,7 +609,7 @@ const MembershipHistoryPage = () => {
                       )}
                       {m.cancelledAt && (
                         <div className="history-detail-cell">
-                          <span className="detail-k">Cancelled At</span>
+                          <span className="detail-k">{translations.cancelledat}</span>
                           <span className="detail-v">
                             {m.cancelledAtDateTimeFormatted || formatDateValue(m.cancelledAt, true, m.dateTimeSettings)}
                             {m.cancelReason ? ` (${m.cancelReason})` : ""}
@@ -615,45 +619,45 @@ const MembershipHistoryPage = () => {
                     </div>
 
                     <div className="history-sub-section">
-                      <h4>Membership Plan Details</h4>
+                      <h4>{translations.membershipplandetails}</h4>
                       <div className="history-details-grid">
                         <div className="history-detail-cell">
-                          <span className="detail-k">Duration</span>
+                          <span className="detail-k">{translations.duration}</span>
                           <span className="detail-v">
-                            {Number(snap.durationDays || 0) > 0 ? `${snap.durationDays} Days` : "Unlimited / Lifetime"}
+                            {Number(snap.durationDays || 0) > 0 ? `${snap.durationDays} ${translations.days}` : translations.unlimitedlifetime}
                           </span>
                         </div>
                         {isPaidPlan ? (
                           <div className="history-detail-cell">
-                            <span className="detail-k">One-Time Signup Fee</span>
+                            <span className="detail-k">{translations.onetimesignupfee}</span>
                             <span className="detail-v">
                               {Number(snap.signupFee || 0) > 0 ? formatAmt(snap.signupFee, m) : "-"}
                             </span>
                           </div>
                         ) : (
                           <div className="history-detail-cell">
-                            <span className="detail-k">Lookback Window</span>
+                            <span className="detail-k">{translations.lookbackwindow}</span>
                             <span className="detail-v">
-                              {Number(snap.lookbackDays || 0) > 0 ? `${snap.lookbackDays} Days` : "Lifetime"}
+                              {Number(snap.lookbackDays || 0) > 0 ? `${snap.lookbackDays} ${translations.days}` : translations.lifetime}
                             </span>
                           </div>
                         )}
                         <div className="history-detail-cell">
-                          <span className="detail-k">Order Discount</span>
+                          <span className="detail-k">{translations.orderdiscount}</span>
                           <span className="detail-v highlight-green">{discountDisplay}</span>
                         </div>
                         {benefits.discountType !== "fixed" && (
                           <div className="history-detail-cell">
-                            <span className="detail-k">Max Discount</span>
+                            <span className="detail-k">{translations.maxdiscount}</span>
                             <span className="detail-v">
                               {Number(benefits.maxDiscountAmount || 0) > 0
                                 ? formatAmt(benefits.maxDiscountAmount, m)
-                                : "Unlimited"}
+                                : translations.unlimited}
                             </span>
                           </div>
                         )}
                         <div className="history-detail-cell">
-                          <span className="detail-k">Minimum Order Amount</span>
+                          <span className="detail-k">{translations.minorderamountlabel}</span>
                           <span className="detail-v">
                             {Number(benefits.minOrderAmount || 0) > 0
                               ? formatAmt(benefits.minOrderAmount, m)
@@ -661,37 +665,37 @@ const MembershipHistoryPage = () => {
                           </span>
                         </div>
                         <div className="history-detail-cell">
-                          <span className="detail-k">Monthly Discount Limit</span>
+                          <span className="detail-k">{translations.monthlydiscountlimit}</span>
                           <span className="detail-v">
                             {Number(benefits.monthlyDiscountLimit || 0) > 0
                               ? formatAmt(benefits.monthlyDiscountLimit, m)
-                              : "Unlimited"}
+                              : translations.unlimited}
                           </span>
                         </div>
                         <div className="history-detail-cell">
-                          <span className="detail-k">Free Delivery Benefit</span>
+                          <span className="detail-k">{translations.freedeliverybenefit}</span>
                           <span className="detail-v">
                             {benefits.freeDelivery
                               ? Number(benefits.freeDeliveryMinOrder || 0) > 0
-                                ? `Yes (Min ${formatAmt(benefits.freeDeliveryMinOrder, m)})`
-                                : "Yes"
-                              : "No"}
+                                ? `${translations.yes} (${translations.minprefix} ${formatAmt(benefits.freeDeliveryMinOrder, m)})`
+                                : translations.yes
+                              : translations.no}
                           </span>
                         </div>
                         <div className="history-detail-cell">
-                          <span className="detail-k">Priority Reservation</span>
-                          <span className="detail-v">{benefits.priorityReservation ? "Yes" : "No"}</span>
+                          <span className="detail-k">{translations.priorityreservation}</span>
+                          <span className="detail-v">{benefits.priorityReservation ? translations.yes : translations.no}</span>
                         </div>
                         <div className="history-detail-cell">
-                          <span className="detail-k">Promo Coupons</span>
-                          <span className="detail-v">{allowStacking ? "Allowed" : "Not Allowed"}</span>
+                          <span className="detail-k">{translations.promocouponslabel}</span>
+                          <span className="detail-v">{allowStacking ? translations.allowed : translations.notallowed}</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="history-sub-section">
                       <h4>
-                        Eligible Branches
+                        {translations.eligiblebranches}
                         {snap.planLevel === "branch" && eligibleBranchesList.length > 0 && eligibleBranchesList[0] !== "-"
                           ? ` (${eligibleBranchesList.length})`
                           : ""}
@@ -707,7 +711,7 @@ const MembershipHistoryPage = () => {
 
                     {orderTypes.length > 0 && (
                       <div className="history-sub-section">
-                        <h4>Valid Order Types</h4>
+                        <h4>{translations.validordertypes}</h4>
                         <div className="plan-ordertype-chips">
                           {orderTypes.map((ot) => (
                             <span key={ot} className="plan-ordertype-chip">
@@ -720,12 +724,12 @@ const MembershipHistoryPage = () => {
 
                     {allowances.length > 0 && (
                       <div className="history-sub-section">
-                        <h4>Free Item Allowances ({allowances.length})</h4>
+                        <h4>{translations.freeitemallowances} ({allowances.length})</h4>
                         <div className="detail-allowance-pills">
                           {allowances.map((a, idx) => (
                             <span key={`${a.itemid}_${idx}`} className="detail-allowance-pill">
-                              {a.itemname || `Item #${a.itemid}`} ·{" "}
-                              {`${Number(a.usedQty ?? 0)}/${Number(a.maxQtyPerPeriod || 1)} (${formatAllowancePeriod(a.period)})`}
+                              {a.itemname || `${translations.item} #${a.itemid}`} ·{" "}
+                              {`${Number(a.usedQty ?? 0)}/${Number(a.maxQtyPerPeriod || 1)} (${formatAllowancePeriod(a.period, translations)})`}
                             </span>
                           ))}
                         </div>
@@ -734,7 +738,7 @@ const MembershipHistoryPage = () => {
 
                     {birthdayPerk && (
                       <div className="history-sub-section">
-                        <h4>Birthday Perk</h4>
+                        <h4>{translations.birthdayperk}</h4>
                         <div className="detail-birthday-box">
                           <CakeOutlinedIcon className="birthday-icon" />
                           <span>{birthdayPerk}</span>
@@ -744,7 +748,7 @@ const MembershipHistoryPage = () => {
 
                     {snap.termsAndConditions && (
                       <div className="history-sub-section">
-                        <h4>Terms & Conditions</h4>
+                        <h4>{translations.termsandconditions}</h4>
                         <div className="plan-terms-box">
                           <p>{snap.termsAndConditions}</p>
                         </div>
@@ -760,9 +764,9 @@ const MembershipHistoryPage = () => {
                         <div className="empty-icon-wrap">
                           <ReceiptLongOutlinedIcon className="empty-icon" />
                         </div>
-                        <h4 className="empty-title">No Order Redemptions Recorded Yet</h4>
+                        <h4 className="empty-title">{translations.noorderredemptionsyet}</h4>
                         <p className="empty-subtitle">
-                          Savings and free item redemptions from your eligible orders will appear here.
+                          {translations.savingsappearhere}
                         </p>
                       </div>
                     ) : (
@@ -770,13 +774,13 @@ const MembershipHistoryPage = () => {
                         <table className="payment-history-table">
                           <thead>
                             <tr>
-                              <th>Order No</th>
-                              <th>Branch</th>
-                              <th>Date</th>
-                              <th>Channel</th>
-                              <th>Order Total</th>
-                              <th>Saved</th>
-                              <th>Status</th>
+                              <th>{translations.orderno}</th>
+                              <th>{translations.branch}</th>
+                              <th>{translations.date}</th>
+                              <th>{translations.channel}</th>
+                              <th>{translations.ordertotal}</th>
+                              <th>{translations.saved}</th>
+                              <th>{translations.status}</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -787,7 +791,7 @@ const MembershipHistoryPage = () => {
                                 Number(log.allowanceSavings || 0);
                               const logBranch =
                                 log.branchid != null
-                                  ? branchMap[Number(log.branchid)] || `Branch #${log.branchid}`
+                                  ? branchMap[Number(log.branchid)] || `${translations.branch} #${log.branchid}`
                                   : "-";
                               return (
                                 <tr key={`${log.orderId || log.redeemedAt || idx}`}>
@@ -799,12 +803,12 @@ const MembershipHistoryPage = () => {
                                     {log.redeemedAtDateTimeFormatted ||
                                       formatDateValue(log.redeemedAt, true, m.dateTimeSettings)}
                                   </td>
-                                  <td>{formatChannelLabel(log.channel)}</td>
+                                  <td>{formatChannelLabel(log.channel, translations)}</td>
                                   <td>{formatAmt(log.ordertotal || 0, m)}</td>
                                   <td className="cell-strong">{formatAmt(savedTotal, m)}</td>
                                   <td>
                                     <span className={`pay-status-badge status-${String(log.status || "redeemed").toLowerCase()}`}>
-                                      {log.status || "redeemed"}
+                                      {translations[String(log.status || "redeemed").toLowerCase()] || log.status || translations.redeemed}
                                     </span>
                                   </td>
                                 </tr>
@@ -823,7 +827,7 @@ const MembershipHistoryPage = () => {
                     className="detail-modal-secondary-btn"
                     onClick={() => setSelectedMembership(null)}
                   >
-                    Close
+                    {translations.close}
                   </button>
                   {paymentRows.length > 0 && (
                     <button
@@ -837,14 +841,15 @@ const MembershipHistoryPage = () => {
                             businessName: business?.businessname,
                             businessLogoUrl: business?.imageUrl || m.businessImageUrl || "",
                             formatAmt,
+                            translations,
                           });
                         } catch {
-                          showSnackbar("Unable to generate invoice PDF.", "error");
+                          showSnackbar(translations.unabletogenerateinvoicepdf, "error");
                         }
                       }}
                     >
                       <DownloadIcon style={{ fontSize: 18 }} />
-                      <span>Download Invoice</span>
+                      <span>{translations.generatepdfinvoice}</span>
                     </button>
                   )}
                 </div>

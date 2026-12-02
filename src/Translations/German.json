@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Vielen Dank für Ihre Mitgliedschaft bei",
   "computerbasedmembershipinvoice": "Dies ist eine maschinell erstellte Mitgliedschaftsrechnung und erfordert keine Unterschrift.",
   "onetimemembershipsignupfee": "Einmalige Mitgliedschafts-Anmeldegebühr",
-  "initialenrollmentactivation": "Erstanmeldung & Aktivierung des Mitgliedspasses"
+  "initialenrollmentactivation": "Erstanmeldung & Aktivierung des Mitgliedspasses",
+  "status": "Status"
 }

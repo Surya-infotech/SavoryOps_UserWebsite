@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Merci d'être devenu membre de",
   "computerbasedmembershipinvoice": "Ceci est une facture d'abonnement générée par ordinateur et ne nécessite pas de signature.",
   "onetimemembershipsignupfee": "Frais uniques d'inscription à l'abonnement",
-  "initialenrollmentactivation": "Inscription initiale et activation de la carte membre"
+  "initialenrollmentactivation": "Inscription initiale et activation de la carte membre",
+  "status": "Statut"
 }

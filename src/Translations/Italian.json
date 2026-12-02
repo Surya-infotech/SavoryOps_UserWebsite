@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Grazie per essere diventato membro di",
   "computerbasedmembershipinvoice": "Questa è una fattura di abbonamento generata elettronicamente e non richiede firma.",
   "onetimemembershipsignupfee": "Quota di iscrizione una tantum",
-  "initialenrollmentactivation": "Iscrizione iniziale e attivazione pass membro"
+  "initialenrollmentactivation": "Iscrizione iniziale e attivazione pass membro",
+  "status": "Stato"
 }

@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Bedankt dat u lid bent geworden van",
   "computerbasedmembershipinvoice": "Dit is een digitaal gegenereerde lidmaatschapsfactuur en vereist geen handtekening.",
   "onetimemembershipsignupfee": "Eenmalige lidmaatschapsaanmeldkosten",
-  "initialenrollmentactivation": "Initiële aanmelding & activatie ledenpas"
+  "initialenrollmentactivation": "Initiële aanmelding & activatie ledenpas",
+  "status": "Status"
 }

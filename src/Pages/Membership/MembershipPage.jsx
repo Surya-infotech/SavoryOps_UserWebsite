@@ -76,7 +76,8 @@ const PlanBadgeIcon = ({ icon = "crown" }) => (
   <MembershipPlanIcon icon={icon} style={{ fontSize: 14 }} />
 );
 
-const getPlanCtaLabel = ({ isPaid }) => (isPaid ? "Join Now" : "Claim Tier / Activate");
+const getPlanCtaLabel = ({ isPaid, translations = {} }) =>
+  isPaid ? translations.joinmembership : translations.joinforfree;
 
 const formatReadableDate = (value, settings = null) =>
   formatMembershipDateValue(value, settings, false);
@@ -96,17 +97,19 @@ const computeExtendedDateLabel = (baseIso, durationDays, settings = null) => {
   return formatReadableDate(new Date(baseMs + Number(durationDays) * 86400 * 1000).toISOString(), settings);
 };
 
-const getPlanBranchSummary = (plan, { compact = false } = {}) => {
+const getPlanBranchSummary = (plan, { compact = false, translations = {} } = {}) => {
   const branchNames = Array.isArray(plan?.eligibleBranches)
     ? plan.eligibleBranches.map((b) => b.branchname).filter(Boolean)
     : [];
-  const currLabel = plan?.currency ? `All ${String(plan.currency).toUpperCase()} Branches` : "All Branches";
+  const currLabel = plan?.currency
+    ? `${translations.all} ${String(plan.currency).toUpperCase()} ${translations.branches}`
+    : translations.allbranches;
   if (plan?.planLevel === "business") {
     if (compact) return currLabel;
     return branchNames.length > 0 ? branchNames.join(", ") : currLabel;
   }
   if (branchNames.length === 0) return currLabel;
-  if (compact && branchNames.length > 1) return `${branchNames.length} Branches`;
+  if (compact && branchNames.length > 1) return `${branchNames.length} ${translations.branches}`;
   return branchNames.join(", ");
 };
 
@@ -226,7 +229,7 @@ const MembershipPage = () => {
   }, [subdomain, selectedBranch, customerId]);
 
   useEffect(() => {
-    document.title = `${translations.membership} | ${business?.businessname || "SavoryOps"}`;
+    document.title = `${translations.membership} | ${business?.businessname || translations.businessname}`;
   }, [translations, business]);
 
   useEffect(() => {
@@ -281,21 +284,21 @@ const MembershipPage = () => {
           const data = await res.json().catch(() => ({}));
           if (res.ok && data?.membership) {
             if (data.membership.status === "scheduled") {
-              const planLabel = data.membership.planname || data.membership.planSnapshot?.planname || "Your new plan";
+              const planLabel = data.membership.planname || data.membership.planSnapshot?.planname || translations.yournewplan;
               const startsOn = getFormattedMemberDate(data.membership, "startDate");
               showSnackbar(
-                `${planLabel} scheduled! It will start automatically on ${startsOn}.`,
+                `${planLabel} ${translations.scheduledwillstarton} ${startsOn}.`,
                 "success"
               );
             } else {
               saveAppliedWebsiteMembership(data.membership);
-              showSnackbar("Membership activated! Welcome to VIP perks.", "success");
+              showSnackbar(translations.membershipactivatedwelcome, "success");
             }
           } else {
-            showSnackbar(data?.message || "Payment verification failed.", "error");
+            showSnackbar(data?.message || translations.paymentfailed, "error");
           }
         } catch {
-          showSnackbar("Unable to verify payment right now.", "error");
+          showSnackbar(translations.unabletoverifypayment, "error");
         } finally {
           setProcessingPayment(false);
           navigate("/membership", { replace: true });
@@ -358,19 +361,19 @@ const MembershipPage = () => {
         if (data.membership.status === "scheduled") {
           showSnackbar(
             data.message ||
-            `Scheduled! Your new plan will start automatically on ${getFormattedMemberDate(data.membership, "startDate")}.`,
+            `${translations.scheduledplanstartsmsg} ${getFormattedMemberDate(data.membership, "startDate")}.`,
             "success"
           );
         } else {
           saveAppliedWebsiteMembership(data.membership);
-          showSnackbar(data.message || "Membership activated!", "success");
+          showSnackbar(data.message || translations.membershipactivated, "success");
         }
         loadMembershipData();
       } else {
-        showSnackbar(data?.message || "Unable to activate tier.", "error");
+        showSnackbar(data?.message || translations.unabletoactivatetier, "error");
       }
     } catch {
-      showSnackbar("Server error activating membership.", "error");
+      showSnackbar(translations.servererroractivatingmembership, "error");
     } finally {
       setProcessingPayment(false);
     }
@@ -398,7 +401,7 @@ const MembershipPage = () => {
 
       const sessionData = await sessionRes.json().catch(() => ({}));
       if (!sessionRes.ok) {
-        showSnackbar(sessionData?.message || "Unable to start payment session.", "error");
+        showSnackbar(sessionData?.message || translations.unabletostartpaymentsession, "error");
         setProcessingPayment(false);
         return;
       }
@@ -422,15 +425,15 @@ const MembershipPage = () => {
       if (provider === "razorpay" && session?.providerOrderId) {
         const ok = await loadRazorpayScript();
         if (!ok) {
-          showSnackbar("Unable to load Razorpay Checkout.", "error");
+          showSnackbar(translations.unabletoloadrazorpay, "error");
           setProcessingPayment(false);
           return;
         }
         const rzp = new window.Razorpay({
           key: session.publicKey,
           order_id: session.providerOrderId,
-          name: business?.businessname || "SavoryOps",
-          description: `${checkoutPlan.planname} Membership`,
+          name: business?.businessname || translations.businessname,
+          description: `${checkoutPlan.planname} ${translations.membership}`,
           theme: { color: resolvePlanAccent(checkoutPlan.badgeColor) },
           handler: async (response) => {
             try {
@@ -451,22 +454,22 @@ const MembershipPage = () => {
               if (verifyRes.ok && verifyData?.membership) {
                 setCheckoutPlan(null);
                 if (verifyData.membership.status === "scheduled") {
-                  const planLabel = verifyData.membership.planname || verifyData.membership.planSnapshot?.planname || "Your new plan";
+                  const planLabel = verifyData.membership.planname || verifyData.membership.planSnapshot?.planname || translations.yournewplan;
                   const startsOn = getFormattedMemberDate(verifyData.membership, "startDate");
                   showSnackbar(
-                    `${planLabel} scheduled! It will start automatically on ${startsOn}.`,
+                    `${planLabel} ${translations.scheduledwillstarton} ${startsOn}.`,
                     "success"
                   );
                 } else {
                   saveAppliedWebsiteMembership(verifyData.membership);
-                  showSnackbar("Membership activated!", "success");
+                  showSnackbar(translations.membershipactivated, "success");
                 }
                 loadMembershipData();
               } else {
-                showSnackbar(verifyData?.message || "Payment verification failed.", "error");
+                showSnackbar(verifyData?.message || translations.paymentfailed, "error");
               }
             } catch {
-              showSnackbar("Payment verification failed.", "error");
+              showSnackbar(translations.paymentfailed, "error");
             } finally {
               setProcessingPayment(false);
             }
@@ -479,10 +482,10 @@ const MembershipPage = () => {
         return;
       }
 
-      showSnackbar("Unsupported gateway session returned.", "error");
+      showSnackbar(translations.unsupportedgatewaysession, "error");
       setProcessingPayment(false);
     } catch {
-      showSnackbar("Payment initialization failed.", "error");
+      showSnackbar(translations.paymentinitfailed, "error");
       setProcessingPayment(false);
     }
   };
@@ -503,12 +506,12 @@ const MembershipPage = () => {
         return {
           mode: "already_queued",
           disabled: true,
-          chipText: "Upcoming",
+          chipText: translations.upcoming,
           chipClass: "plan-upcoming-chip",
-          ctaLabel: startsOn ? `Scheduled • Starts ${startsOn}` : "Scheduled Next",
+          ctaLabel: startsOn ? `${translations.scheduledstarts} ${startsOn}` : translations.schedulednext,
           helperText: startsOn
-            ? `Starts automatically on ${startsOn} when your current plan ends.`
-            : "Scheduled to start after your current plan ends.",
+            ? `${translations.startsautomaticallyonprefix} ${startsOn} ${translations.whencurrentplanends}`
+            : translations.scheduledaftercurrentends,
         };
       }
 
@@ -518,10 +521,10 @@ const MembershipPage = () => {
           return {
             mode: "current_lifetime",
             disabled: true,
-            chipText: "Current Plan",
+            chipText: translations.currentplan,
             chipClass: "plan-current-chip",
-            ctaLabel: "Current Plan • Lifetime",
-            helperText: "Your Lifetime membership is active.",
+            ctaLabel: translations.currentplanlifetime,
+            helperText: translations.lifetimemembershipactive,
           };
         }
         if (isPaid && durationDays > 0) {
@@ -533,21 +536,21 @@ const MembershipPage = () => {
           return {
             mode: "renew",
             disabled: false,
-            chipText: "Current Plan",
+            chipText: translations.currentplan,
             chipClass: "plan-current-chip",
-            ctaLabel: `Renew Early (+${durationDays} Days)`,
+            ctaLabel: `${translations.renewearly} (+${durationDays} ${translations.days})`,
             helperText: extendedUntil
-              ? `Extends your active plan from ${endsOn} to ${extendedUntil}.`
-              : `Extends your active plan beyond ${endsOn}.`,
+              ? `${translations.extendsactiveplanfrom} ${endsOn} ${translations.to} ${extendedUntil}.`
+              : `${translations.extendsactiveplanbeyond} ${endsOn}.`,
           };
         }
         return {
           mode: "current_active",
           disabled: true,
-          chipText: "Current Plan",
+          chipText: translations.currentplan,
           chipClass: "plan-current-chip",
-          ctaLabel: endsOn ? `Active until ${endsOn}` : "Current Plan",
-          helperText: endsOn ? `Active until ${endsOn}.` : "Currently active.",
+          ctaLabel: endsOn ? `${translations.activeuntil} ${endsOn}` : translations.currentplan,
+          helperText: endsOn ? `${translations.activeuntil} ${endsOn}.` : translations.currentlyactive,
         };
       }
 
@@ -558,36 +561,36 @@ const MembershipPage = () => {
             disabled: true,
             chipText: "",
             chipClass: "",
-            ctaLabel: "Lifetime Plan Active",
-            helperText: "You already have a Lifetime membership active.",
+            ctaLabel: translations.lifetimeplanactive,
+            helperText: translations.alreadylifetimeactive,
           };
         }
         if (scheduledMembership) {
-          const queuedName = scheduledMembership.planname || scheduledMembership.planSnapshot?.planname || "another plan";
+          const queuedName = scheduledMembership.planname || scheduledMembership.planSnapshot?.planname || translations.anotherplan;
           const startsOn = getFormattedMemberDate(scheduledMembership, "startDate");
           return {
             mode: "blocked_queued",
             disabled: true,
             chipText: "",
             chipClass: "",
-            ctaLabel: "Upcoming Plan Scheduled",
+            ctaLabel: translations.upcomingplanscheduled,
             helperText: startsOn
-              ? `${queuedName} is already queued for ${startsOn}.`
-              : `${queuedName} is already queued.`,
+              ? `${queuedName} ${translations.isalreadyqueuedfor} ${startsOn}.`
+              : `${queuedName} ${translations.isalreadyqueued}`,
           };
         }
 
-        const currentName = activeMembership.planname || activeMembership.planSnapshot?.planname || "your current plan";
+        const currentName = activeMembership.planname || activeMembership.planSnapshot?.planname || translations.yourcurrentplan;
         const startsOn = getFormattedMemberDate(activeMembership, "endDate");
         return {
           mode: "queue",
           disabled: false,
           chipText: "",
           chipClass: "",
-          ctaLabel: "Schedule Next Plan",
+          ctaLabel: translations.schedulenextplan,
           helperText: startsOn
-            ? `Your new plan will start automatically on ${startsOn} when your ${currentName} ends.`
-            : `Your new plan will start automatically when your ${currentName} ends.`,
+            ? `${translations.yournewplanwillstarton} ${startsOn} ${translations.whenyour} ${currentName} ${translations.ends}`
+            : `${translations.yournewplanwillstartauto} ${translations.whenyour} ${currentName} ${translations.ends}`,
         };
       }
 
@@ -596,11 +599,11 @@ const MembershipPage = () => {
         disabled: false,
         chipText: "",
         chipClass: "",
-        ctaLabel: getPlanCtaLabel({ isPaid }),
+        ctaLabel: getPlanCtaLabel({ isPaid, translations }),
         helperText: "",
       };
     },
-    [activeMembership, scheduledMembership]
+    [activeMembership, scheduledMembership, translations]
   );
 
   if (!membershipEnabled && !loading) {
@@ -616,7 +619,7 @@ const MembershipPage = () => {
               {translations.membershipunavailable}
             </h2>
             <p className="empty-subtitle">
-              Check back later or explore our current menu and offers.
+              {translations.membershipunavailablesubtitle}
             </p>
             <button
               type="button"
@@ -650,23 +653,23 @@ const MembershipPage = () => {
               <div className="status-banner-copy">
                 {activeMembership && (
                   <p className="status-banner-title">
-                    Active Plan: <strong>{activeMembership.planname || activeMembership.planSnapshot?.planname || "Membership"}</strong>
+                    {translations.activeplanlabel} <strong>{activeMembership.planname || activeMembership.planSnapshot?.planname || translations.membership}</strong>
                     <span className="status-banner-meta">
                       {activeMembership.endDate
-                        ? ` · Valid until ${getFormattedMemberDate(activeMembership, "endDate")}`
-                        : " · Lifetime"}
+                        ? ` · ${translations.validuntilprefix} ${getFormattedMemberDate(activeMembership, "endDate")}`
+                        : ` · ${translations.lifetime}`}
                     </span>
                   </p>
                 )}
                 {scheduledMembership ? (
                   <p className="status-banner-sub">
-                    Queued Next: <strong>{scheduledMembership.planname || scheduledMembership.planSnapshot?.planname || "New Plan"}</strong> — starts automatically on{" "}
+                    {translations.queuednext} <strong>{scheduledMembership.planname || scheduledMembership.planSnapshot?.planname || translations.yournewplan}</strong> — {translations.startsautomaticallyon}{" "}
                     <strong>{getFormattedMemberDate(scheduledMembership, "startDate")}</strong>.
                   </p>
                 ) : activeMembership?.endDate ? (
                   <p className="status-banner-sub">
-                    Selecting another plan will schedule it to start automatically on{" "}
-                    <strong>{getFormattedMemberDate(activeMembership, "endDate")}</strong> when your current plan ends.
+                    {translations.selectnextplanschedulestart}{" "}
+                    <strong>{getFormattedMemberDate(activeMembership, "endDate")}</strong> {translations.whencurrentplanends}
                   </p>
                 ) : null}
               </div>
@@ -676,7 +679,7 @@ const MembershipPage = () => {
               className="status-banner-link-btn"
               onClick={() => navigate("/membershiphistory")}
             >
-              <span>View Pass</span>
+              <span>{translations.viewpass}</span>
               <ArrowForwardIcon style={{ fontSize: 15 }} />
             </button>
           </div>
@@ -693,11 +696,11 @@ const MembershipPage = () => {
             <div className="empty-icon-wrap">
               <CardMembershipIcon className="empty-icon" />
             </div>
-            <h2 className="empty-title">No membership plans found</h2>
+            <h2 className="empty-title">{translations.nomembershipplansfound}</h2>
             <p className="empty-subtitle">
               {selectedBranch?.currency
-                ? `No membership plans are currently available for ${selectedBranch.branchname || "this branch"} (${String(selectedBranch.currency).toUpperCase()}). Switch branches or check back later.`
-                : "Check back later for new membership plans or browse our latest menu and offers."}
+                ? `${translations.noplansforbranch} ${selectedBranch.branchname || translations.thisbranch} (${String(selectedBranch.currency).toUpperCase()}). ${translations.switchbrancheschecklater}`
+                : translations.noplanssubtitle}
             </p>
             <button
               type="button"
@@ -714,14 +717,14 @@ const MembershipPage = () => {
               const isPaid = plan.planType === "paid" && Number(plan.price || 0) + Number(plan.signupFee || 0) > 0;
               const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
               const accentColor = resolvePlanAccent(plan.badgeColor);
-              const compactPerks = buildPlanPerks(plan, formatAmt, { compact: true });
+              const compactPerks = buildPlanPerks(plan, formatAmt, { compact: true, translations });
               const visiblePerks = compactPerks.slice(0, 3);
               const hiddenPerksCount = Math.max(0, compactPerks.length - visiblePerks.length);
               const durationText =
                 Number(plan.durationDays || 0) > 0
-                  ? `${plan.durationDays} Days`
-                  : "Lifetime";
-              const branchesLabel = getPlanBranchSummary(plan, { compact: true });
+                  ? `${plan.durationDays} ${translations.days}`
+                  : translations.lifetime;
+              const branchesLabel = getPlanBranchSummary(plan, { compact: true, translations });
               const allowStacking = Boolean(plan.benefits?.allowCouponStacking);
               const actionState = getPlanActionState(plan);
 
@@ -744,7 +747,7 @@ const MembershipPage = () => {
                         {actionState.chipText && (
                           <span className={actionState.chipClass}>{actionState.chipText}</span>
                         )}
-                        <span className="plan-type-chip">{getPlanTypeLabel(plan.planType)}</span>
+                        <span className="plan-type-chip">{getPlanTypeLabel(plan.planType, translations)}</span>
                       </div>
                     </div>
 
@@ -758,12 +761,12 @@ const MembershipPage = () => {
                     </div>
 
                     <div className="plan-price-row">
-                      <span className="price">{isPaid ? formatAmt(plan.price, plan) : "Free"}</span>
-                      {isPaid && <span className="cycle">/ {formatCycleLabel(plan.billingCycle)}</span>}
+                      <span className="price">{isPaid ? formatAmt(plan.price, plan) : translations.free}</span>
+                      {isPaid && <span className="cycle">/ {formatCycleLabel(plan.billingCycle, translations)}</span>}
                     </div>
                     {Number(plan.signupFee || 0) > 0 && (
                       <div className="plan-signup-fee">
-                        + {formatAmt(plan.signupFee, plan)} one-time signup fee
+                        + {formatAmt(plan.signupFee, plan)} {translations.onetimesignupfee}
                       </div>
                     )}
                     {isPaid && Array.isArray(plan.taxes) && plan.taxes.length > 0 && (() => {
@@ -771,12 +774,12 @@ const MembershipPage = () => {
                       if (cardBreak.exclusiveTaxes.length > 0) {
                         return (
                           <div className="plan-tax-hint is-exclusive">
-                            + {formatAmt(cardBreak.exclusiveTaxAmount, plan)} tax ({cardBreak.exclusiveTaxes.map((t) => `${t.taxname} ${t.taxtype === "fixed" ? formatAmt(t.price, plan) : `${t.price}%`}`).join(", ")})
+                            + {formatAmt(cardBreak.exclusiveTaxAmount, plan)} {translations.tax} ({cardBreak.exclusiveTaxes.map((t) => `${t.taxname} ${t.taxtype === "fixed" ? formatAmt(t.price, plan) : `${t.price}%`}`).join(", ")})
                           </div>
                         );
                       }
                       if (cardBreak.inclusiveTaxes.length > 0) {
-                        return <div className="plan-tax-hint">Incl. taxes</div>;
+                        return <div className="plan-tax-hint">{translations.incltaxes}</div>;
                       }
                       return null;
                     })()}
@@ -785,24 +788,24 @@ const MembershipPage = () => {
                       <div className="plan-spec-row">
                         <span className="plan-spec-label">
                           <ScheduleIcon className="plan-spec-icon" />
-                          <span>Validity</span>
+                          <span>{translations.validity}</span>
                         </span>
                         <span className="plan-spec-value">{durationText}</span>
                       </div>
                       <div className="plan-spec-row">
                         <span className="plan-spec-label">
                           <StorefrontIcon className="plan-spec-icon" />
-                          <span>Branches</span>
+                          <span>{translations.branches}</span>
                         </span>
                         <span className="plan-spec-value">{branchesLabel}</span>
                       </div>
                       <div className="plan-spec-row">
                         <span className="plan-spec-label">
                           <LocalOfferOutlinedIcon className="plan-spec-icon" />
-                          <span>Promo Coupons</span>
+                          <span>{translations.promocouponslabel}</span>
                         </span>
                         <span className={`plan-spec-badge ${allowStacking ? "is-allowed" : "is-restricted"}`}>
-                          {allowStacking ? "Allowed" : "Not Allowed"}
+                          {allowStacking ? translations.allowed : translations.notallowed}
                         </span>
                       </div>
                     </div>
@@ -828,8 +831,8 @@ const MembershipPage = () => {
                       >
                         <span>
                           {hiddenPerksCount > 0
-                            ? `View Full Details (+${hiddenPerksCount} more)`
-                            : "View Full Details"}
+                            ? `${translations.viewfulldetails} (+${hiddenPerksCount} ${translations.more})`
+                            : translations.viewfulldetails}
                         </span>
                         <ArrowForwardIcon style={{ fontSize: 15 }} />
                       </button>
@@ -850,7 +853,7 @@ const MembershipPage = () => {
                         </>
                       ) : (
                         <div className="plan-counter-notice">
-                          Enroll at Counter — Visit any branch to join this plan.
+                          {translations.enrollatcounterfull}
                         </div>
                       )}
                     </div>
@@ -868,18 +871,18 @@ const MembershipPage = () => {
         const canJoinPaid = !isPaid || gatewaysInfo.onlineEnabled;
         const accentColor = resolvePlanAccent(detailPlan.badgeColor);
         const detailActionState = getPlanActionState(detailPlan);
-        const allPerks = buildPlanPerks(detailPlan, formatAmt, { compact: false }).filter(
+        const allPerks = buildPlanPerks(detailPlan, formatAmt, { compact: false, translations }).filter(
           (perk) => !perk.key.startsWith("allowance-")
         );
         const allowances = Array.isArray(detailPlan.itemAllowances) ? detailPlan.itemAllowances : [];
         const orderTypes = Array.isArray(detailPlan.ordertypes) ? detailPlan.ordertypes.filter(Boolean) : [];
-        const branchesText = getPlanBranchSummary(detailPlan, { compact: false });
+        const branchesText = getPlanBranchSummary(detailPlan, { compact: false, translations });
         const allowStacking = Boolean(detailPlan.benefits?.allowCouponStacking);
         const birthdayPerk = String(detailPlan.benefits?.birthdayPerkText || "").trim();
         const durationText =
           Number(detailPlan.durationDays || 0) > 0
-            ? `${detailPlan.durationDays} Days Validity`
-            : "Lifetime Validity";
+            ? `${detailPlan.durationDays} ${translations.daysvalidity}`
+            : translations.lifetimevalidity;
 
         return (
           <div className="membership-checkout-modal-backdrop" onClick={() => setDetailPlan(null)}>
@@ -898,7 +901,7 @@ const MembershipPage = () => {
                     {detailActionState.chipText && (
                       <span className={detailActionState.chipClass}>{detailActionState.chipText}</span>
                     )}
-                    <span className="plan-type-chip">{getPlanTypeLabel(detailPlan.planType)}</span>
+                    <span className="plan-type-chip">{getPlanTypeLabel(detailPlan.planType, translations)}</span>
                   </div>
                   <button
                     type="button"
@@ -915,11 +918,11 @@ const MembershipPage = () => {
                     {detailPlan.tagline && <p className="detail-modal-tagline">{detailPlan.tagline}</p>}
                   </div>
                   <div className="detail-modal-price-box">
-                    <span className="price">{isPaid ? formatAmt(detailPlan.price, detailPlan) : "Free"}</span>
-                    {isPaid && <span className="cycle">/ {formatCycleLabel(detailPlan.billingCycle)}</span>}
+                    <span className="price">{isPaid ? formatAmt(detailPlan.price, detailPlan) : translations.free}</span>
+                    {isPaid && <span className="cycle">/ {formatCycleLabel(detailPlan.billingCycle, translations)}</span>}
                     {Number(detailPlan.signupFee || 0) > 0 && (
                       <div className="detail-signup-note">
-                        + {formatAmt(detailPlan.signupFee, detailPlan)} signup fee
+                        + {formatAmt(detailPlan.signupFee, detailPlan)} {translations.signupfee}
                       </div>
                     )}
                     {isPaid && Array.isArray(detailPlan.taxes) && detailPlan.taxes.length > 0 && (() => {
@@ -927,12 +930,12 @@ const MembershipPage = () => {
                       if (detailBreak.exclusiveTaxes.length > 0) {
                         return (
                           <div className="detail-signup-note">
-                            + {formatAmt(detailBreak.exclusiveTaxAmount, detailPlan)} tax · Total {formatAmt(detailBreak.totalPayable, detailPlan)}
+                            + {formatAmt(detailBreak.exclusiveTaxAmount, detailPlan)} {translations.tax} · {translations.total} {formatAmt(detailBreak.totalPayable, detailPlan)}
                           </div>
                         );
                       }
                       if (detailBreak.inclusiveTaxes.length > 0) {
-                        return <div className="detail-signup-note">Incl. taxes</div>;
+                        return <div className="detail-signup-note">{translations.incltaxes}</div>;
                       }
                       return null;
                     })()}
@@ -941,24 +944,24 @@ const MembershipPage = () => {
 
                 <div className="detail-specs-grid">
                   <div className="detail-spec-cell">
-                    <span className="detail-spec-label">Validity</span>
+                    <span className="detail-spec-label">{translations.validity}</span>
                     <span className="detail-spec-val">{durationText}</span>
                   </div>
                   <div className="detail-spec-cell">
-                    <span className="detail-spec-label">Promo Coupons</span>
+                    <span className="detail-spec-label">{translations.promocouponslabel}</span>
                     <span className={`plan-spec-badge ${allowStacking ? "is-allowed" : "is-restricted"}`}>
-                      {allowStacking ? "Allowed" : "Not Allowed"}
+                      {allowStacking ? translations.allowed : translations.notallowed}
                     </span>
                   </div>
                   <div className="detail-spec-cell is-full">
-                    <span className="detail-spec-label">Eligible Branches</span>
+                    <span className="detail-spec-label">{translations.eligiblebranches}</span>
                     <span className="detail-spec-val">{branchesText}</span>
                   </div>
                 </div>
 
                 {allPerks.length > 0 && (
                   <div className="detail-modal-section">
-                    <span className="plan-section-mini-label">Plan Benefits & Rules</span>
+                    <span className="plan-section-mini-label">{translations.planbenefitsrules}</span>
                     <ul className="plan-perks">
                       {allPerks.map((perk) => (
                         <li key={perk.key}>
@@ -974,11 +977,11 @@ const MembershipPage = () => {
 
                 {allowances.length > 0 && (
                   <div className="detail-modal-section">
-                    <span className="plan-section-mini-label">Free Item Allowances ({allowances.length})</span>
+                    <span className="plan-section-mini-label">{translations.freeitemallowances} ({allowances.length})</span>
                     <div className="detail-allowance-pills">
                       {allowances.map((a, idx) => (
                         <span key={`${a.itemid}_${idx}`} className="detail-allowance-pill">
-                          {a.itemname || `Item #${a.itemid}`} · {a.maxQtyPerPeriod || 1}/{formatAllowancePeriod(a.period)}
+                          {a.itemname || `${translations.item} #${a.itemid}`} · {a.maxQtyPerPeriod || 1}/{formatAllowancePeriod(a.period, translations)}
                         </span>
                       ))}
                     </div>
@@ -987,7 +990,7 @@ const MembershipPage = () => {
 
                 {birthdayPerk && (
                   <div className="detail-modal-section">
-                    <span className="plan-section-mini-label">Birthday Perk</span>
+                    <span className="plan-section-mini-label">{translations.birthdayperk}</span>
                     <div className="detail-birthday-box">
                       <CakeOutlinedIcon className="birthday-icon" />
                       <span>{birthdayPerk}</span>
@@ -997,7 +1000,7 @@ const MembershipPage = () => {
 
                 {orderTypes.length > 0 && (
                   <div className="detail-modal-section">
-                    <span className="plan-section-mini-label">Valid Order Types</span>
+                    <span className="plan-section-mini-label">{translations.validordertypes}</span>
                     <div className="plan-ordertype-chips">
                       {orderTypes.map((ot) => (
                         <span key={ot} className="plan-ordertype-chip">
@@ -1010,7 +1013,7 @@ const MembershipPage = () => {
 
                 {detailPlan.termsAndConditions && (
                   <div className="detail-modal-section">
-                    <span className="plan-section-mini-label">Terms & Conditions</span>
+                    <span className="plan-section-mini-label">{translations.termsandconditions}</span>
                     <div className="plan-terms-box">
                       <p>{detailPlan.termsAndConditions}</p>
                     </div>
@@ -1023,7 +1026,7 @@ const MembershipPage = () => {
                     className="detail-modal-secondary-btn"
                     onClick={() => setDetailPlan(null)}
                   >
-                    Close
+                    {translations.close}
                   </button>
                   {canJoinPaid ? (
                     <button
@@ -1040,7 +1043,7 @@ const MembershipPage = () => {
                     </button>
                   ) : (
                     <div className="plan-counter-notice">
-                      Enroll at Counter — Visit any branch to join.
+                      {translations.enrollatcountershort}
                     </div>
                   )}
                 </div>
@@ -1056,12 +1059,12 @@ const MembershipPage = () => {
         const breakdown = computePlanCheckoutBreakdown(checkoutPlan, { hasPriorMembership });
         const formattedTotalPayable = formatAmt(breakdown.totalPayable, checkoutPlan);
         const payCtaLabel = processingPayment
-          ? "Processing..."
+          ? translations.processingtext
           : checkoutActionState.mode === "queue"
-            ? `Pay ${formattedTotalPayable} & Schedule`
+            ? `${translations.pay} ${formattedTotalPayable} ${translations.andschedule}`
             : checkoutActionState.mode === "renew"
-              ? `Pay ${formattedTotalPayable} & Renew Early`
-              : `Pay ${formattedTotalPayable} & Activate`;
+              ? `${translations.pay} ${formattedTotalPayable} ${translations.andrenewearly}`
+              : `${translations.pay} ${formattedTotalPayable} ${translations.andactivate}`;
 
         return (
           <div className="membership-checkout-modal-backdrop" onClick={() => !processingPayment && setCheckoutPlan(null)}>
@@ -1069,10 +1072,10 @@ const MembershipPage = () => {
               <div className="modal-header-row">
                 <h3>
                   {checkoutActionState.mode === "queue"
-                    ? "Schedule Next Membership"
+                    ? translations.schedulenextmembership
                     : checkoutActionState.mode === "renew"
-                      ? "Renew Membership Early"
-                      : "Complete Membership Payment"}
+                      ? translations.renewmembershipearly
+                      : translations.completemembershippayment}
                 </h3>
                 <button
                   type="button"
@@ -1085,26 +1088,26 @@ const MembershipPage = () => {
               <div className="modal-checkout-breakdown">
                 <div className="breakdown-row">
                   <span>
-                    {checkoutPlan.planname} ({formatCycleLabel(checkoutPlan.billingCycle)})
+                    {checkoutPlan.planname} ({formatCycleLabel(checkoutPlan.billingCycle, translations)})
                   </span>
                   <span>{formatAmt(breakdown.planPrice, checkoutPlan)}</span>
                 </div>
                 {breakdown.signupFee > 0 && (
                   <div className="breakdown-row">
-                    <span>One-Time Signup Fee</span>
+                    <span>{translations.onetimesignupfeelabel}</span>
                     <span>+ {formatAmt(breakdown.signupFee, checkoutPlan)}</span>
                   </div>
                 )}
                 {breakdown.signupFeeWaived && (
                   <div className="breakdown-row is-muted">
-                    <span>One-Time Signup Fee (Waived)</span>
+                    <span>{translations.onetimesignupfeewaived}</span>
                     <span>{formatAmt(0, checkoutPlan)}</span>
                   </div>
                 )}
                 {breakdown.exclusiveTaxes.length > 0 && (
                   <>
                     <div className="breakdown-row is-subtotal">
-                      <span>Subtotal</span>
+                      <span>{translations.subtotal}</span>
                       <span>{formatAmt(breakdown.baseAmount, checkoutPlan)}</span>
                     </div>
                     {breakdown.exclusiveTaxes.map((tx, idx) => (
@@ -1118,7 +1121,7 @@ const MembershipPage = () => {
                   </>
                 )}
                 <div className="breakdown-row is-total">
-                  <span>Total Payable</span>
+                  <span>{translations.totalpayable}</span>
                   <span>{formattedTotalPayable}</span>
                 </div>
               </div>
@@ -1147,7 +1150,7 @@ const MembershipPage = () => {
                       <GatewayLogo id={gwId} />
                       <div className="gateway-info">
                         <span className="gateway-title">{translations[gwKey] || gwLabel}</span>
-                        <span className="gateway-subtitle">{translations[subtitleKey] || "Cards / Online Payment"}</span>
+                        <span className="gateway-subtitle">{translations[subtitleKey]}</span>
                       </div>
                       {isSelected && <CheckCircleIcon className="gateway-check-icon" />}
                     </button>

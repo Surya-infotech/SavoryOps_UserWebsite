@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "感谢成为以下门店的会员：",
   "computerbasedmembershipinvoice": "此为系统自动生成的会员发票，无需实体签名。",
   "onetimemembershipsignupfee": "一次性会员注册费",
-  "initialenrollmentactivation": "首次注册及会员卡激活"
+  "initialenrollmentactivation": "首次注册及会员卡激活",
+  "status": "状态"
 }

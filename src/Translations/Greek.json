@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Σας ευχαριστούμε που γίνατε μέλος του",
   "computerbasedmembershipinvoice": "Αυτό είναι ένα μηχανογραφημένο τιμολόγιο συνδρομής και δεν απαιτεί υπογραφή.",
   "onetimemembershipsignupfee": "Εφάπαξ τέλος εγγραφής συνδρομής",
-  "initialenrollmentactivation": "Αρχική εγγραφή & ενεργοποίηση κάρτας μέλους"
+  "initialenrollmentactivation": "Αρχική εγγραφή & ενεργοποίηση κάρτας μέλους",
+  "status": "Κατάσταση"
 }

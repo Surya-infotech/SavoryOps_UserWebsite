@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Thank you for becoming a member of",
   "computerbasedmembershipinvoice": "This is a computer-generated membership invoice and does not require a physical signature.",
   "onetimemembershipsignupfee": "One-Time Membership Signup Fee",
-  "initialenrollmentactivation": "Initial enrollment & member pass activation"
+  "initialenrollmentactivation": "Initial enrollment & member pass activation",
+  "status": "Status"
 }

@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "¡Gracias por hacerte miembro de",
   "computerbasedmembershipinvoice": "Esta es una factura de membresía generada por computadora y no requiere firma física.",
   "onetimemembershipsignupfee": "Tarifa Única de Inscripción de Membresía",
-  "initialenrollmentactivation": "Inscripción inicial y activación del pase"
+  "initialenrollmentactivation": "Inscripción inicial y activación del pase",
+  "status": "Estado"
 }

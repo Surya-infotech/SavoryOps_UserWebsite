@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Üyemiz olduğunuz için teşekkür ederiz:",
   "computerbasedmembershipinvoice": "Bu belge bilgisayar tarafından oluşturulmuş bir üyelik faturasıdır ve ıslak imza gerektirmez.",
   "onetimemembershipsignupfee": "Tek Seferlik Üyelik Kayıt Ücreti",
-  "initialenrollmentactivation": "İlk kayıt ve üye kartı aktivasyonu"
+  "initialenrollmentactivation": "İlk kayıt ve üye kartı aktivasyonu",
+  "status": "Durum"
 }

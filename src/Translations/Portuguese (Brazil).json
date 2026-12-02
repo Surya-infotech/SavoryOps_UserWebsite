@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Obrigado por se tornar membro de",
   "computerbasedmembershipinvoice": "Esta é uma fatura de assinatura gerada eletronicamente e não requer assinatura física.",
   "onetimemembershipsignupfee": "Taxa Única de Adesão à Assinatura",
-  "initialenrollmentactivation": "Inscrição inicial e ativação do cartão de membro"
+  "initialenrollmentactivation": "Inscrição inicial e ativação do cartão de membro",
+  "status": "Status"
 }

@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "از عضویت شما سپاسگزاریم در",
   "computerbasedmembershipinvoice": "این فاکتور عضویت به‌صورت سیستمی صادر شده و نیازی به امضای فیزیکی ندارد.",
   "onetimemembershipsignupfee": "هزینه ثبت‌نام یک‌باره عضویت",
-  "initialenrollmentactivation": "ثبت‌نام اولیه و فعال‌سازی کارت عضویت"
+  "initialenrollmentactivation": "ثبت‌نام اولیه و فعال‌سازی کارت عضویت",
+  "status": "وضعیت"
 }

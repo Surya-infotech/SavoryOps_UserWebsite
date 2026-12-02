@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Dziękujemy za dołączenie do",
   "computerbasedmembershipinvoice": "To jest faktura członkowska wygenerowana elektronicznie i nie wymaga podpisu.",
   "onetimemembershipsignupfee": "Jednorazowa opłata rejestracyjna",
-  "initialenrollmentactivation": "Pierwsza rejestracja i aktywacja karty członkowskiej"
+  "initialenrollmentactivation": "Pierwsza rejestracja i aktywacja karty członkowskiej",
+  "status": "Status"
 }

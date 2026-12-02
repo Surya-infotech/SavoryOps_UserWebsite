@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "Täname, et liitusite liikmeks:",
   "computerbasedmembershipinvoice": "See on arvutiga loodud liikmelisuse arve ega vaja füüsilist allkirja.",
   "onetimemembershipsignupfee": "Ühekordne liikmelisuse liitumistasu",
-  "initialenrollmentactivation": "Esmane registreerimine ja passi aktiveerimine"
+  "initialenrollmentactivation": "Esmane registreerimine ja passi aktiveerimine",
+  "status": "Olek"
 }

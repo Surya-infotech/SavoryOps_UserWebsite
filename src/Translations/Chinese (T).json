@@ -837,5 +837,6 @@
   "thankyoubecomingmember": "感謝成為以下餐廳的會員：",
   "computerbasedmembershipinvoice": "此為系統自動產生的會員發票，無需實體簽名。",
   "onetimemembershipsignupfee": "一次性會員註冊費",
-  "initialenrollmentactivation": "首次註冊及會員卡啟用"
+  "initialenrollmentactivation": "首次註冊及會員卡啟用",
+  "status": "狀態"
 }
