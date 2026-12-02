@@ -59,10 +59,20 @@ const CouponBox = ({
     }
   }, [couponEnabled, branchId, customerId, orderType, subtotal, subdomain]);
 
+  const effectiveCouponBase = useMemo(() => {
+    if (remainingSubtotal !== null && remainingSubtotal !== undefined) {
+      return Math.max(0, Number(remainingSubtotal) || 0);
+    }
+    return Math.max(0, Number(subtotal) || 0);
+  }, [remainingSubtotal, subtotal]);
+
+  const isZeroRemaining = Number(subtotal || 0) > 0 && effectiveCouponBase <= 0;
+
   const handleOpenModal = useCallback(() => {
+    if (isZeroRemaining) return;
     setIsModalOpen(true);
     loadCoupons();
-  }, [loadCoupons]);
+  }, [isZeroRemaining, loadCoupons]);
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -72,15 +82,6 @@ const CouponBox = ({
     window.addEventListener("keydown", handleEsc);
     return () => window.removeEventListener("keydown", handleEsc);
   }, [isModalOpen]);
-
-  const effectiveCouponBase = useMemo(() => {
-    if (remainingSubtotal !== null && remainingSubtotal !== undefined) {
-      return Math.max(0, Number(remainingSubtotal) || 0);
-    }
-    return Math.max(0, Number(subtotal) || 0);
-  }, [remainingSubtotal, subtotal]);
-
-  const isZeroRemaining = Number(subtotal || 0) > 0 && effectiveCouponBase <= 0;
 
   const estimateCouponSavings = useCallback(
     (c) => {
@@ -141,7 +142,7 @@ const CouponBox = ({
     }
   };
 
-  if (!couponEnabled || isZeroRemaining) return null;
+  if (!couponEnabled) return null;
 
   const handleApplyCode = async (codeToApply) => {
     if (isZeroRemaining) {
@@ -229,7 +230,7 @@ const CouponBox = ({
 
   return (
     <div className="website-coupon-box">
-      {appliedCoupon && appliedCoupon.couponcode ? (
+      {appliedCoupon && appliedCoupon.couponcode && !isZeroRemaining ? (
         <div className="applied-coupon-card">
           <div className="applied-coupon-left">
             <div className="applied-coupon-icon">
@@ -260,7 +261,7 @@ const CouponBox = ({
           </button>
         </div>
       ) : (
-        <div className="coupon-entry-card">
+        <div className={`coupon-entry-card ${isZeroRemaining ? "is-covered-zero" : ""}`.trim()}>
           <div className="coupon-entry-header">
             <div className="coupon-header-label">
               <LocalOfferOutlinedIcon className="coupon-label-icon" fontSize="small" />
@@ -270,7 +271,7 @@ const CouponBox = ({
               type="button"
               className="view-coupons-link-btn"
               onClick={handleOpenModal}
-              disabled={disabled}
+              disabled={disabled || isZeroRemaining}
             >
               <span>{translations.viewcoupons}</span>
               <ChevronRightIcon fontSize="small" />
@@ -282,7 +283,7 @@ const CouponBox = ({
               type="text"
               className="coupon-code-input"
               placeholder={translations.entercouponcode}
-              value={couponInput}
+              value={isZeroRemaining ? "" : couponInput}
               onChange={(e) => {
                 setCouponInput(e.target.value.toUpperCase());
                 if (couponError) setCouponError("");
@@ -293,19 +294,25 @@ const CouponBox = ({
                   handleApplyCode();
                 }
               }}
-              disabled={disabled || isApplying}
+              disabled={disabled || isApplying || isZeroRemaining}
             />
             <button
               type="button"
               className="apply-coupon-btn"
               onClick={() => handleApplyCode()}
-              disabled={disabled || isApplying || !couponInput.trim()}
+              disabled={disabled || isApplying || isZeroRemaining || !couponInput.trim()}
             >
               {isApplying ? <CircularProgress size={16} color="inherit" /> : translations.apply}
             </button>
           </div>
 
-          {couponError && <p className="coupon-error-text">{couponError}</p>}
+          {isZeroRemaining && (
+            <p className="coupon-zero-note">
+              {translations.couponnotneededzerototal ||
+                "Items are already 100% covered by Membership — no coupon needed."}
+            </p>
+          )}
+          {!isZeroRemaining && couponError && <p className="coupon-error-text">{couponError}</p>}
         </div>
       )}
 

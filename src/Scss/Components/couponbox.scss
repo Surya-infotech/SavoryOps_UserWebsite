@@ -259,6 +259,12 @@
     border: 1px dashed #cbd5e1;
     border-radius: 14px;
     padding: 0.62rem 0.78rem;
+
+    &.is-covered-zero {
+      .coupon-input-row {
+        opacity: 0.65;
+      }
+    }
   }
 
   .coupon-entry-header {
@@ -340,6 +346,12 @@
         border-color: #028802;
         box-shadow: 0 0 0 3px rgba(2, 136, 2, 0.12);
       }
+
+      &:disabled {
+        background: #f1f5f9;
+        color: #94a3b8;
+        cursor: not-allowed;
+      }
     }
 
     .apply-coupon-btn {
@@ -374,6 +386,13 @@
     font-size: 0.78rem;
     font-weight: 600;
     color: #dc2626;
+  }
+
+  .coupon-zero-note {
+    margin: 0.42rem 0 0;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #028802;
   }
 
   .applied-coupon-card {
