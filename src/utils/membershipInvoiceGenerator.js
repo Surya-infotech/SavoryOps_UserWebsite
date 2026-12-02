@@ -448,7 +448,6 @@ export const generateMembershipInvoicePdf = async ({
     {
       title: snap.planname || "Membership Plan",
       subtitle: "",
-      unitPrice: includesSignupFee ? planPrice : subtotalAmt,
       total: includesSignupFee ? planPrice : subtotalAmt,
     },
   ];
@@ -456,7 +455,6 @@ export const generateMembershipInvoicePdf = async ({
     lineItems.push({
       title: "One-Time Membership Signup Fee",
       subtitle: "Initial enrollment & member pass activation",
-      unitPrice: signupFee,
       total: signupFee,
     });
   }
@@ -607,8 +605,7 @@ export const generateMembershipInvoicePdf = async ({
         <thead>
           <tr>
             <th>Description</th>
-            <th class="mem-num-col" style="width: 110px;">Unit Price</th>
-            <th class="mem-num-col" style="width: 110px;">Amount</th>
+            <th class="mem-num-col" style="width: 120px;">Amount</th>
           </tr>
         </thead>
         <tbody>
@@ -620,7 +617,6 @@ export const generateMembershipInvoicePdf = async ({
                 <strong>${escapeHtml(item.title)}</strong>
                 ${item.subtitle ? `<div class="mem-item-sub">${escapeHtml(item.subtitle)}</div>` : ""}
               </td>
-              <td class="mem-num-col">${escapeHtml(formatAmt(item.unitPrice, membership))}</td>
               <td class="mem-num-col">${escapeHtml(formatAmt(item.total, membership))}</td>
             </tr>
           `
