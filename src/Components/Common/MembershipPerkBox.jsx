@@ -1,9 +1,13 @@
 import { Link } from "react-router-dom";
-import CardMembershipIcon from "@mui/icons-material/CardMembership";
-import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import CardGiftcardOutlinedIcon from "@mui/icons-material/CardGiftcardOutlined";
+import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
+import CloseIcon from "@mui/icons-material/Close";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import MembershipPlanIcon from "../../Pages/Membership/MembershipPlanIcon.jsx";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { formatAllowancePeriod } from "../../utils/membershipService.js";
+import "../../Scss/Components/couponbox.scss";
 
 const MembershipPerkBox = ({
   membershipEnabled,
@@ -20,150 +24,118 @@ const MembershipPerkBox = ({
 
   if (membershipState?.valid && membershipState?.membership && !optedOut) {
     const m = membershipState.membership;
-    const badgeColor = m.badgeColor || "#0d9488";
     const redeemed = Array.isArray(m.redeemedAllowances) ? m.redeemedAllowances : [];
-    const remaining = Array.isArray(membershipState.remainingAllowances) ? membershipState.remainingAllowances : [];
+    const remaining = Array.isArray(membershipState.remainingAllowances)
+      ? membershipState.remainingAllowances
+      : [];
+    const availableAllowances = remaining.filter(
+      (r) => r.remainingQty > 0 && !redeemed.some((x) => Number(x.itemid) === Number(r.itemid))
+    );
 
     return (
-      <div
-        style={{
-          border: `1.5px solid ${badgeColor}`,
-          background: "rgba(13, 148, 136, 0.07)",
-          borderRadius: 12,
-          padding: "10px 12px",
-          marginBottom: 12,
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                padding: "2px 8px",
-                borderRadius: 999,
-                fontSize: 11,
-                fontWeight: 700,
-                backgroundColor: badgeColor,
-                color: "#fff",
-              }}
-            >
-              <CardMembershipIcon style={{ fontSize: 13 }} />
-              {m.badgeText || "VIP"}
-            </span>
-            <strong style={{ fontSize: 13.5 }}>
-              {m.planname} ({m.memberCode})
-            </strong>
-          </div>
-          {onRemove && (
-            <button
-              type="button"
-              onClick={onRemove}
-              style={{
-                border: "none",
-                background: "transparent",
-                color: "#dc2626",
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Remove
-            </button>
-          )}
-        </div>
+      <div className="website-membership-box">
+        <div className="applied-membership-card">
+          <div className="applied-membership-header">
+            <div className="applied-membership-left">
+              <div className="applied-membership-icon">
+                <MembershipPlanIcon icon={m.icon || "crown"} fontSize="small" />
+              </div>
+              <div className="applied-membership-info">
+                <div className="applied-membership-title-row">
+                  <span className="applied-membership-name">{m.planname}</span>
+                  <span className="applied-membership-badge">{m.badgeText || "VIP"}</span>
+                  {m.memberCode && (
+                    <span className="applied-membership-code">{m.memberCode}</span>
+                  )}
+                </div>
+                <div className="applied-membership-savings">
+                  {membershipDiscountAmount > 0 ? (
+                    <span>
+                      You saved{" "}
+                      <strong>{formatPriceFromBranch(membershipDiscountAmount, selectedBranch)}</strong>{" "}
+                      with Membership
+                    </span>
+                  ) : (
+                    <span>Active membership perks applied</span>
+                  )}
+                  {membershipState.freeDeliveryApplied && (
+                    <span className="free-delivery-inline">
+                      · <LocalShippingOutlinedIcon style={{ fontSize: 14 }} /> Free Delivery
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
 
-        <div style={{ fontSize: 12.5, color: "#0f766e", marginTop: 6, fontWeight: 600 }}>
-          {membershipDiscountAmount > 0
-            ? `You save ${formatPriceFromBranch(membershipDiscountAmount, selectedBranch)} with Membership`
-            : "Active VIP perks applied"}
-          {membershipState.freeDeliveryApplied && (
-            <span style={{ marginLeft: 8, display: "inline-flex", alignItems: "center", gap: 3 }}>
-              · <LocalShippingOutlinedIcon style={{ fontSize: 14 }} /> Free Delivery
-            </span>
-          )}
-        </div>
-
-        {(redeemed.length > 0 || remaining.some((r) => r.remainingQty > 0)) && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-            {redeemed.map((r) => (
-              <span
-                key={`red_${r.itemid}`}
-                style={{
-                  fontSize: 11.5,
-                  padding: "2px 8px",
-                  borderRadius: 999,
-                  background: "#dcfce7",
-                  color: "#166534",
-                  fontWeight: 600,
-                }}
+            {onRemove && (
+              <button
+                type="button"
+                className="remove-membership-btn"
+                onClick={onRemove}
+                title="Remove membership perks from this order"
               >
-                ✓ Free {r.itemname || `Item #${r.itemid}`} ×{r.qty} (-{formatPriceFromBranch(r.savedAmount || 0, selectedBranch)})
-              </span>
-            ))}
-            {remaining
-              .filter((r) => r.remainingQty > 0 && !redeemed.some((x) => Number(x.itemid) === Number(r.itemid)))
-              .map((r) => (
-                <span
-                  key={`rem_${r.itemid}`}
-                  style={{
-                    fontSize: 11.5,
-                    padding: "2px 8px",
-                    borderRadius: 999,
-                    background: "#e0f2fe",
-                    color: "#075985",
-                    fontWeight: 600,
-                  }}
-                >
-                  🎁 Redeem {r.itemname} — {r.remainingQty}/{r.maxQtyPerPeriod} left ({formatAllowancePeriod(r.period)})
+                <CloseIcon fontSize="small" />
+                <span>Remove</span>
+              </button>
+            )}
+          </div>
+
+          {redeemed.length > 0 && (
+            <div className="membership-redeemed-list">
+              {redeemed.map((r) => (
+                <span key={`red_${r.itemid}`} className="membership-redeemed-pill">
+                  <CheckCircleOutlinedIcon style={{ fontSize: 13 }} />
+                  <span>
+                    Free {r.itemname || `Item #${r.itemid}`} ×{r.qty} (
+                    -{formatPriceFromBranch(r.savedAmount || 0, selectedBranch)})
+                  </span>
                 </span>
               ))}
-          </div>
-        )}
+            </div>
+          )}
 
-        {appliedCoupon && !membershipState.allowCouponStacking && membershipDiscountAmount > 0 && (
-          <div style={{ fontSize: 11.5, color: "#b45309", marginTop: 6 }}>
-            Coupon {appliedCoupon.couponcode} is paused because this membership cannot be used with promo coupons. Remove Membership to use coupon instead.
-          </div>
-        )}
+          {availableAllowances.length > 0 && (
+            <div className="membership-allowances-box">
+              <div className="membership-allowances-title">
+                <CardGiftcardOutlinedIcon style={{ fontSize: 14 }} />
+                <span>Available Free Items ({availableAllowances.length})</span>
+              </div>
+              <div className="membership-allowances-list">
+                {availableAllowances.map((r, idx) => (
+                  <div key={`rem_${r.itemid}_${idx}`} className="membership-allowance-row">
+                    <span className="allowance-item-name" title={r.itemname}>
+                      {r.itemname || `Item #${r.itemid}`}
+                    </span>
+                    <span className="allowance-item-quota">
+                      {r.remainingQty}/{r.maxQtyPerPeriod} left · {formatAllowancePeriod(r.period)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {appliedCoupon && !membershipState.allowCouponStacking && membershipDiscountAmount > 0 && (
+            <div className="membership-stack-warning">
+              Coupon <strong>{appliedCoupon.couponcode}</strong> is paused because this plan cannot stack with promo coupons. Remove Membership to use the coupon instead.
+            </div>
+          )}
+        </div>
       </div>
     );
   }
 
   if (membershipState?.valid && membershipState?.membership && optedOut) {
     return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          border: "1px dashed #0d9488",
-          borderRadius: 10,
-          padding: "8px 12px",
-          marginBottom: 12,
-          fontSize: 12.5,
-        }}
-      >
-        <span>Membership perks paused for this order</span>
-        {onReapply && (
-          <button
-            type="button"
-            onClick={onReapply}
-            style={{
-              border: "none",
-              background: "#0d9488",
-              color: "#fff",
-              borderRadius: 8,
-              padding: "4px 10px",
-              fontSize: 12,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            Apply {membershipState.membership.badgeText || "VIP"}
-          </button>
-        )}
+      <div className="website-membership-box">
+        <div className="membership-paused-card">
+          <span>Membership perks paused for this order</span>
+          {onReapply && (
+            <button type="button" className="reapply-membership-btn" onClick={onReapply}>
+              Apply {membershipState.membership.badgeText || "VIP"}
+            </button>
+          )}
+        </div>
       </div>
     );
   }
@@ -171,51 +143,28 @@ const MembershipPerkBox = ({
   if (showUpsell && membershipState?.upsellPlan) {
     const up = membershipState.upsellPlan;
     return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 10,
-          background: "linear-gradient(135deg, rgba(13, 148, 136, 0.12), rgba(20, 184, 166, 0.04))",
-          border: "1px solid rgba(13, 148, 136, 0.3)",
-          borderRadius: 12,
-          padding: "10px 12px",
-          marginBottom: 12,
-          fontSize: 12.5,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <AutoAwesomeOutlinedIcon style={{ color: "#0d9488", fontSize: 19 }} />
-          <span>
-            Join <strong>{up.planname}</strong> for{" "}
-            <strong>
-              {up.price > 0
-                ? `${formatPriceFromBranch(up.price, selectedBranch)}/${up.billingCycle}`
-                : "Free"}
-            </strong>{" "}
-            and save{" "}
-            <strong style={{ color: "#0f766e" }}>
-              {formatPriceFromBranch(up.estimatedSavings, selectedBranch)}
-            </strong>{" "}
-            on this order!
-          </span>
+      <div className="website-membership-box">
+        <div className="membership-upsell-card">
+          <div className="upsell-left">
+            <AutoAwesomeOutlinedIcon style={{ color: "#028802", fontSize: 19, flexShrink: 0 }} />
+            <span>
+              Join <strong>{up.planname}</strong> for{" "}
+              <strong>
+                {up.price > 0
+                  ? `${formatPriceFromBranch(up.price, selectedBranch)}/${up.billingCycle}`
+                  : "Free"}
+              </strong>{" "}
+              and save{" "}
+              <strong style={{ color: "#028802" }}>
+                {formatPriceFromBranch(up.estimatedSavings, selectedBranch)}
+              </strong>{" "}
+              on this order!
+            </span>
+          </div>
+          <Link to="/membership" className="upsell-join-btn">
+            Join
+          </Link>
         </div>
-        <Link
-          to="/membership"
-          style={{
-            whiteSpace: "nowrap",
-            background: "#0d9488",
-            color: "#fff",
-            textDecoration: "none",
-            padding: "5px 10px",
-            borderRadius: 8,
-            fontWeight: 700,
-            fontSize: 12,
-          }}
-        >
-          Join
-        </Link>
       </div>
     );
   }

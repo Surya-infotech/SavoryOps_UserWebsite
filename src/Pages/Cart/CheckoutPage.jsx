@@ -1464,11 +1464,11 @@ const CheckoutPage = () => {
                   return (
                     <>
                       <div className="bill-row bill-discount-row">
-                        <span className="bill-row-label" style={{ color: "#0f766e", fontWeight: 600 }}>
-                          {translations.membershipdiscount || "Membership Discount"}
-                          {memObj.memberCode ? ` (${memObj.memberCode})` : ""}
+                        <span className="bill-row-label">
+                          <span>{translations.membershipdiscount || "Membership Discount"}</span>
+                          {memObj.memberCode && <span>({memObj.memberCode})</span>}
                         </span>
-                        <span className="bill-row-value" style={{ color: "#0f766e", fontWeight: 700 }}>
+                        <span className="bill-row-value">
                           - {formatPriceFromBranch(billingSummary.membershipDiscountAmount, selectedBranch)}
                         </span>
                       </div>
