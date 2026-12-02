@@ -918,7 +918,7 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                     onClick={() => setIsOpen(false)}
                   >
                     <CardMembershipIcon fontSize="small" />
-                    <span>My Memberships</span>
+                    <span>{translations.mymemberships}</span>
                   </Link>
                 )}
 
@@ -1453,7 +1453,7 @@ const Navbar = () => {
                           onClick={() => setMobileMenuOpen(false)}
                         >
                           <CardMembershipIcon fontSize="small" />
-                          <span>My Memberships</span>
+                          <span>{translations.mymemberships}</span>
                         </Link>
                       )}
 

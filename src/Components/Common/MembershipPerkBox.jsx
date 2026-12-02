@@ -5,6 +5,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import MembershipPlanIcon from "../../Pages/Membership/MembershipPlanIcon.jsx";
+import { useLanguage } from "../../Context/useLanguage.js";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import "../../Scss/Components/couponbox.scss";
 
@@ -20,6 +21,7 @@ const MembershipPerkBox = ({
   onReapply,
   showUpsell = true,
 }) => {
+  const { translations = {} } = useLanguage();
   if (!membershipEnabled) return null;
 
   if (membershipState?.valid && membershipState?.membership && !optedOut) {
@@ -40,8 +42,8 @@ const MembershipPerkBox = ({
         : `${planDiscVal}%`;
     const planDiscountRowLabel =
       discType === "percentage" && planDiscVal > 0
-        ? `Plan Discount (${planDiscVal}%)`
-        : "Plan Order Discount";
+        ? `${translations.plandiscount} (${planDiscVal}%)`
+        : translations.planorderdiscount;
     const freeDeliverySaved = Number(membershipState.freeDeliverySaved || 0);
     const hasBreakdown =
       orderDiscApplied > 0 || redeemed.length > 0 || Boolean(membershipState.freeDeliveryApplied);
@@ -65,12 +67,12 @@ const MembershipPerkBox = ({
                 <div className="applied-membership-savings">
                   {membershipDiscountAmount > 0 ? (
                     <span>
-                      You saved{" "}
+                      {translations.yousaved}{" "}
                       <strong>{formatPriceFromBranch(membershipDiscountAmount, selectedBranch)}</strong>{" "}
-                      with Membership
+                      {translations.withmembership}
                     </span>
                   ) : (
-                    <span>Active membership perks applied</span>
+                    <span>{translations.activemembershipperksapplied}</span>
                   )}
                 </div>
               </div>
@@ -81,10 +83,10 @@ const MembershipPerkBox = ({
                 type="button"
                 className="remove-membership-btn"
                 onClick={onRemove}
-                title="Remove membership perks from this order"
+                title={translations.removemembershipperkstitle}
               >
                 <CloseIcon fontSize="small" />
-                <span>Remove</span>
+                <span>{translations.remove}</span>
               </button>
             )}
           </div>
@@ -108,7 +110,7 @@ const MembershipPerkBox = ({
                   <span className="breakdown-label">
                     <CheckCircleOutlinedIcon style={{ fontSize: 13 }} />
                     <span>
-                      Free {r.itemname || `Item #${r.itemid}`} ×{r.qty}
+                      {translations.free} {r.itemname || `${translations.item} #${r.itemid}`} ×{r.qty}
                     </span>
                   </span>
                   <span className="breakdown-amt">
@@ -121,12 +123,12 @@ const MembershipPerkBox = ({
                 <div className="membership-breakdown-row">
                   <span className="breakdown-label">
                     <LocalShippingOutlinedIcon style={{ fontSize: 13 }} />
-                    <span>Free Delivery</span>
+                    <span>{translations.freedelivery}</span>
                   </span>
                   <span className="breakdown-amt">
                     {freeDeliverySaved > 0
                       ? `-${formatPriceFromBranch(freeDeliverySaved, selectedBranch)}`
-                      : "Applied"}
+                      : translations.applied}
                   </span>
                 </div>
               )}
@@ -137,15 +139,15 @@ const MembershipPerkBox = ({
             <div className="membership-unlock-hint">
               <InfoOutlinedIcon style={{ fontSize: 14, flexShrink: 0 }} />
               <span>
-                Add <strong>{formatPriceFromBranch(shortfall, selectedBranch)}</strong> more to unlock{" "}
-                <strong>{discountLabel}</strong> plan discount
+                {translations.add} <strong>{formatPriceFromBranch(shortfall, selectedBranch)}</strong> {translations.moretounlock}{" "}
+                <strong>{discountLabel}</strong> {translations.plandiscountlabel}
               </span>
             </div>
           )}
 
           {appliedCoupon && !membershipState.allowCouponStacking && membershipDiscountAmount > 0 && (
             <div className="membership-stack-warning">
-              Coupon <strong>{appliedCoupon.couponcode}</strong> is paused because this plan cannot stack with promo coupons. Remove Membership to use the coupon instead.
+              {translations.coupon} <strong>{appliedCoupon.couponcode}</strong> {translations.couponpausednonstackabledetails}
             </div>
           )}
         </div>
@@ -157,10 +159,10 @@ const MembershipPerkBox = ({
     return (
       <div className="website-membership-box">
         <div className="membership-paused-card">
-          <span>Membership perks paused for this order</span>
+          <span>{translations.membershipperkspaused}</span>
           {onReapply && (
             <button type="button" className="reapply-membership-btn" onClick={onReapply}>
-              Apply {membershipState.membership.badgeText || "VIP"}
+              {translations.apply} {membershipState.membership.badgeText || "VIP"}
             </button>
           )}
         </div>
@@ -170,27 +172,29 @@ const MembershipPerkBox = ({
 
   if (showUpsell && membershipState?.upsellPlan) {
     const up = membershipState.upsellPlan;
+    const cycleKey = String(up.billingCycle || "").trim().toLowerCase();
+    const cycleLabel = translations[cycleKey] || up.billingCycle;
     return (
       <div className="website-membership-box">
         <div className="membership-upsell-card">
           <div className="upsell-left">
             <AutoAwesomeOutlinedIcon style={{ color: "#028802", fontSize: 19, flexShrink: 0 }} />
             <span>
-              Join <strong>{up.planname}</strong> for{" "}
+              {translations.join} <strong>{up.planname}</strong> {translations.forpreposition}{" "}
               <strong>
                 {up.price > 0
-                  ? `${formatPriceFromBranch(up.price, selectedBranch)}/${up.billingCycle}`
-                  : "Free"}
+                  ? `${formatPriceFromBranch(up.price, selectedBranch)}/${cycleLabel}`
+                  : translations.free}
               </strong>{" "}
-              and save{" "}
+              {translations.andsave}{" "}
               <strong style={{ color: "#028802" }}>
                 {formatPriceFromBranch(up.estimatedSavings, selectedBranch)}
               </strong>{" "}
-              on this order!
+              {translations.onthisorder}
             </span>
           </div>
           <Link to="/membership" className="upsell-join-btn">
-            Join
+            {translations.join}
           </Link>
         </div>
       </div>

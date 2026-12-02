@@ -32,15 +32,11 @@ export const formatMembershipDateValue = (value, settings = null, includeTime = 
   }
 };
 
-export const formatAllowancePeriod = (period) => {
-  const map = {
-    daily: "Daily",
-    weekly: "Weekly",
-    monthly: "Monthly",
-    per_visit: "Per Visit",
-  };
+export const formatAllowancePeriod = (period, translations = {}) => {
   const key = String(period || "monthly").trim().toLowerCase();
-  return map[key] || String(period || "Monthly").replace(/_/g, " ");
+  if (key === "per_visit") return translations.pervisit;
+  if (translations[key]) return translations[key];
+  return String(period || "").replace(/_/g, " ");
 };
 
 export const saveAppliedWebsiteMembership = (membershipData) => {

@@ -399,14 +399,17 @@ export const generateMembershipInvoicePdf = async ({
   businessName,
   businessLogoUrl = "",
   formatAmt,
-  planTypeLabel = "Membership",
+  planTypeLabel,
   perks = [],
-  allowancePeriodFormatter = (p) => String(p || "Monthly"),
+  allowancePeriodFormatter,
+  translations = {},
 }) => {
   if (!membership || !paymentRow) return;
 
   const snap = membership.planname ? membership : (membership.planSnapshot || membership);
   const logoSrc = await loadImageAsBase64(businessLogoUrl || membership.businessImageUrl || "");
+  const resolvedPlanTypeLabel = planTypeLabel || translations.membership;
+  const resolveAllowancePeriod = allowancePeriodFormatter || ((p) => String(p || translations.monthly));
 
   const invoiceNo = paymentRow.invoiceNo || paymentRow.transactionRef || membership.memberCode || "MEM-INV";
   const txRef = paymentRow.transactionRef || "-";
@@ -422,9 +425,9 @@ export const generateMembershipInvoicePdf = async ({
     ? membership.endDateFormatted ||
     formatMembershipDateValue(membership.endDate, membership.dateTimeSettings, false) ||
     "-"
-    : "Lifetime";
+    : translations.lifetime;
 
-  const paymentStatusRaw = String(paymentRow.paymentStatus || "Paid");
+  const paymentStatusRaw = String(paymentRow.paymentStatus || translations.paid);
   const isRefunded = paymentStatusRaw.toLowerCase() === "refunded";
   const memberStatusRaw = String(membership.status || "active").toUpperCase();
   const statusPillClass = isRefunded
@@ -434,8 +437,8 @@ export const generateMembershipInvoicePdf = async ({
       : "";
 
   const methodDisplay = paymentRow.provider
-    ? `${paymentRow.paymentMethod || "Online"} (${String(paymentRow.provider).toUpperCase()})`
-    : paymentRow.paymentMethod || "Online";
+    ? `${paymentRow.paymentMethod || translations.online} (${String(paymentRow.provider).toUpperCase()})`
+    : paymentRow.paymentMethod || translations.online;
 
   // Build itemized subtotal lines that match paymentRow.amount
   const subtotalAmt = Number(paymentRow.amount || 0);

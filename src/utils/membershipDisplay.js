@@ -89,24 +89,24 @@ export const resolvePlanAccent = (color, fallback = "#028802") => {
 /**
  * Capitalizes a membership billing cycle label (e.g. monthly -> Monthly).
  */
-export const formatCycleLabel = (cycle) => {
-  const value = String(cycle || "monthly").trim();
-  return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : "Monthly";
+export const formatCycleLabel = (cycle, translations = {}) => {
+  const key = String(cycle || "monthly").trim().toLowerCase();
+  return translations[key] || String(cycle || "").trim();
 };
 
 /**
  * Maps internal plan types to readable badge labels.
  */
-export const getPlanTypeLabel = (planType) => {
+export const getPlanTypeLabel = (planType, translations = {}) => {
   switch (planType) {
     case "paid":
-      return "Paid Subscription";
+      return translations.paidsubscription;
     case "tier_spend":
-      return "Spend Tier";
+      return translations.spendtier;
     case "tier_visits":
-      return "Visit Tier";
+      return translations.visittier;
     default:
-      return "Membership";
+      return translations.membership;
   }
 };
 
@@ -131,7 +131,7 @@ export const createMembershipAmountFormatter = (currencyMeta, selectedBranch) =>
 /**
  * Builds structured perk bullet items from a membership plan or planSnapshot object.
  */
-export const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
+export const buildPlanPerks = (plan, formatAmt, { compact = false, translations = {} } = {}) => {
   const perks = [];
   const benefits = plan?.benefits || {};
 
@@ -140,47 +140,47 @@ export const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
       key: "discount",
       text:
         benefits.discountType === "percentage"
-          ? `${benefits.discountValue}% discount on orders`
-          : `${formatAmt(benefits.discountValue, plan)} off orders`,
+          ? `${benefits.discountValue}% ${translations.discountonorders}`
+          : `${formatAmt(benefits.discountValue, plan)} ${translations.offorders}`,
     });
   }
 
   if (benefits.discountType !== "fixed" && Number(benefits.maxDiscountAmount || 0) > 0) {
     perks.push({
       key: "max-discount",
-      text: `Max discount per order: ${formatAmt(benefits.maxDiscountAmount, plan)}`,
+      text: `${translations.maxdiscountperorder} ${formatAmt(benefits.maxDiscountAmount, plan)}`,
     });
   }
 
   if (Number(benefits.minOrderAmount || 0) > 0) {
     perks.push({
       key: "min-order",
-      text: `Minimum order amount: ${formatAmt(benefits.minOrderAmount, plan)}`,
+      text: `${translations.minorderamountcolon} ${formatAmt(benefits.minOrderAmount, plan)}`,
     });
   }
 
   if (Number(benefits.monthlyDiscountLimit || 0) > 0) {
     perks.push({
       key: "monthly-cap",
-      text: `Monthly discount cap: ${formatAmt(benefits.monthlyDiscountLimit, plan)}`,
+      text: `${translations.monthlydiscountcap} ${formatAmt(benefits.monthlyDiscountLimit, plan)}`,
     });
   }
 
   if (benefits.freeDelivery) {
     perks.push({
       key: "free-delivery",
-      text: "Free Delivery on eligible orders",
+      text: translations.freedeliveryoneligible,
     });
     if (Number(benefits.freeDeliveryMinOrder || 0) > 0) {
       perks.push({
         key: "free-delivery-min",
-        text: `Free delivery minimum order: ${formatAmt(benefits.freeDeliveryMinOrder, plan)}`,
+        text: `${translations.freedeliveryminordercolon} ${formatAmt(benefits.freeDeliveryMinOrder, plan)}`,
       });
     }
   }
 
   if (benefits.priorityReservation) {
-    perks.push({ key: "priority-res", text: "Priority Table Reservation" });
+    perks.push({ key: "priority-res", text: translations.priorityreservation });
   }
 
   const allowances = Array.isArray(plan?.itemAllowances) ? plan.itemAllowances : [];
@@ -188,31 +188,35 @@ export const buildPlanPerks = (plan, formatAmt, { compact = false } = {}) => {
     if (allowances.length > 0) {
       perks.push({
         key: "allowance-summary",
-        text: `${allowances.length} Free Item Allowance${allowances.length > 1 ? "s" : ""} Included`,
+        text: `${allowances.length} ${allowances.length > 1 ? translations.freeitemallowancesincluded : translations.freeitemallowanceincluded}`,
       });
     }
   } else {
     allowances.forEach((a, idx) => {
       perks.push({
         key: `allowance-${a.itemid}_${idx}`,
-        text: `Free ${a.itemname || `Item #${a.itemid}`} (${a.maxQtyPerPeriod || 1}/${formatAllowancePeriod(a.period)})`,
+        text: `${translations.free} ${a.itemname || `${translations.item} #${a.itemid}`} (${a.maxQtyPerPeriod || 1}/${formatAllowancePeriod(a.period, translations)})`,
       });
     });
   }
 
   if (plan?.planType === "tier_spend") {
     const windowText =
-      Number(plan.lookbackDays || 0) > 0 ? ` within ${plan.lookbackDays} days` : " (lifetime)";
+      Number(plan.lookbackDays || 0) > 0
+        ? ` ${translations.withindays} ${plan.lookbackDays} ${translations.dayslower}`
+        : ` ${translations.lifetimeparen}`;
     perks.push({
       key: "tier-spend",
-      text: `Unlocks at ${formatAmt(plan.minSpend || 0, plan)} spend${windowText}`,
+      text: `${translations.unlocksattotalspend} ${formatAmt(plan.minSpend || 0, plan)} ${translations.spendlabel}${windowText}`,
     });
   } else if (plan?.planType === "tier_visits") {
     const windowText =
-      Number(plan.lookbackDays || 0) > 0 ? ` within ${plan.lookbackDays} days` : " (lifetime)";
+      Number(plan.lookbackDays || 0) > 0
+        ? ` ${translations.withindays} ${plan.lookbackDays} ${translations.dayslower}`
+        : ` ${translations.lifetimeparen}`;
     perks.push({
       key: "tier-visits",
-      text: `Unlocks after ${plan.minOrders || 0} completed visits${windowText}`,
+      text: `${translations.unlocksaftervisits} ${plan.minOrders || 0} ${translations.completedvisits}${windowText}`,
     });
   }
 
@@ -228,11 +232,12 @@ export const downloadMembershipReceiptPdf = async ({
   businessName,
   businessLogoUrl = "",
   formatAmt,
+  translations = {},
 }) => {
   if (!membership || !paymentRow) return;
   const snap = membership.planname ? membership : (membership.planSnapshot || membership);
-  const planTypeLabel = getPlanTypeLabel(snap.planType);
-  const perks = buildPlanPerks(snap, (v) => formatAmt(v, membership), { compact: false });
+  const planTypeLabel = getPlanTypeLabel(snap.planType, translations);
+  const perks = buildPlanPerks(snap, (v) => formatAmt(v, membership), { compact: false, translations });
 
   await generateMembershipInvoicePdf({
     membership,
@@ -242,6 +247,7 @@ export const downloadMembershipReceiptPdf = async ({
     formatAmt,
     planTypeLabel,
     perks,
-    allowancePeriodFormatter: formatAllowancePeriod,
+    allowancePeriodFormatter: (p) => formatAllowancePeriod(p, translations),
+    translations,
   });
 };
