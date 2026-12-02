@@ -1226,6 +1226,7 @@ const CartPage = () => {
                         membershipEnabled={membershipEnabled}
                         membershipState={membershipState}
                         membershipDiscountAmount={billingSummary.membershipDiscountAmount}
+                        subtotal={billingSummary.subtotal}
                         optedOut={membershipRemoved}
                         appliedCoupon={appliedCoupon}
                         selectedBranch={selectedBranch}

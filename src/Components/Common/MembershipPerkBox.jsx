@@ -1,8 +1,12 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import CardGiftcardOutlinedIcon from "@mui/icons-material/CardGiftcardOutlined";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import CloseIcon from "@mui/icons-material/Close";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import MembershipPlanIcon from "../../Pages/Membership/MembershipPlanIcon.jsx";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
@@ -13,6 +17,7 @@ const MembershipPerkBox = ({
   membershipEnabled,
   membershipState,
   membershipDiscountAmount = 0,
+  subtotal = 0,
   optedOut = false,
   appliedCoupon = null,
   selectedBranch = null,
@@ -20,17 +25,33 @@ const MembershipPerkBox = ({
   onReapply,
   showUpsell = true,
 }) => {
+  const [allowancesExpanded, setAllowancesExpanded] = useState(false);
+
   if (!membershipEnabled) return null;
 
   if (membershipState?.valid && membershipState?.membership && !optedOut) {
     const m = membershipState.membership;
+    const benefits = membershipState.benefits || {};
     const redeemed = Array.isArray(m.redeemedAllowances) ? m.redeemedAllowances : [];
     const remaining = Array.isArray(membershipState.remainingAllowances)
       ? membershipState.remainingAllowances
       : [];
-    const availableAllowances = remaining.filter(
-      (r) => r.remainingQty > 0 && !redeemed.some((x) => Number(x.itemid) === Number(r.itemid))
-    );
+    const availableAllowances = showUpsell
+      ? remaining.filter(
+        (r) => r.remainingQty > 0 && !redeemed.some((x) => Number(x.itemid) === Number(r.itemid))
+      )
+      : [];
+
+    const minOrder = Number(benefits.minOrderAmount || 0);
+    const currentSub = Number(subtotal || 0);
+    const planDiscVal = Number(benefits.discountValue || 0);
+    const orderDiscApplied = Number(membershipState.orderDiscount ?? m.discountamount ?? 0);
+    const shortfall = minOrder > 0 && currentSub > 0 && minOrder > currentSub ? minOrder - currentSub : 0;
+    const showUnlockHint = orderDiscApplied <= 0 && planDiscVal > 0 && shortfall > 0;
+    const discountLabel =
+      String(benefits.discountType || "").toLowerCase() === "fixed"
+        ? formatPriceFromBranch(planDiscVal, selectedBranch)
+        : `${planDiscVal}%`;
 
     return (
       <div className="website-membership-box">
@@ -94,24 +115,49 @@ const MembershipPerkBox = ({
             </div>
           )}
 
+          {showUnlockHint && (
+            <div className="membership-unlock-hint">
+              <InfoOutlinedIcon style={{ fontSize: 14, flexShrink: 0 }} />
+              <span>
+                Add <strong>{formatPriceFromBranch(shortfall, selectedBranch)}</strong> more to unlock{" "}
+                <strong>{discountLabel}</strong> plan discount
+              </span>
+            </div>
+          )}
+
           {availableAllowances.length > 0 && (
             <div className="membership-allowances-box">
-              <div className="membership-allowances-title">
-                <CardGiftcardOutlinedIcon style={{ fontSize: 14 }} />
-                <span>Available Free Items ({availableAllowances.length})</span>
-              </div>
-              <div className="membership-allowances-list">
-                {availableAllowances.map((r, idx) => (
-                  <div key={`rem_${r.itemid}_${idx}`} className="membership-allowance-row">
-                    <span className="allowance-item-name" title={r.itemname}>
-                      {r.itemname || `Item #${r.itemid}`}
-                    </span>
-                    <span className="allowance-item-quota">
-                      {r.remainingQty}/{r.maxQtyPerPeriod} left · {formatAllowancePeriod(r.period)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <button
+                type="button"
+                className="membership-allowances-toggle"
+                aria-expanded={allowancesExpanded}
+                onClick={() => setAllowancesExpanded((prev) => !prev)}
+              >
+                <span className="membership-allowances-title">
+                  <CardGiftcardOutlinedIcon style={{ fontSize: 14 }} />
+                  <span>Available Free Items ({availableAllowances.length})</span>
+                </span>
+                {allowancesExpanded ? (
+                  <ExpandLessIcon style={{ fontSize: 17, color: "#475569" }} />
+                ) : (
+                  <ExpandMoreIcon style={{ fontSize: 17, color: "#475569" }} />
+                )}
+              </button>
+
+              {allowancesExpanded && (
+                <div className="membership-allowances-list">
+                  {availableAllowances.map((r, idx) => (
+                    <div key={`rem_${r.itemid}_${idx}`} className="membership-allowance-row">
+                      <span className="allowance-item-name" title={r.itemname}>
+                        {r.itemname || `Item #${r.itemid}`}
+                      </span>
+                      <span className="allowance-item-quota">
+                        {r.remainingQty}/{r.maxQtyPerPeriod} left · {formatAllowancePeriod(r.period)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
