@@ -1,22 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import BoltIcon from "@mui/icons-material/Bolt";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
 import CheckIcon from "@mui/icons-material/Check";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
-import DiamondIcon from "@mui/icons-material/Diamond";
-import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
-import LoyaltyIcon from "@mui/icons-material/Loyalty";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import ScheduleIcon from "@mui/icons-material/Schedule";
-import StarIcon from "@mui/icons-material/Star";
 import StorefrontIcon from "@mui/icons-material/Storefront";
-import VerifiedIcon from "@mui/icons-material/Verified";
-import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import CloseIcon from "@mui/icons-material/Close";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
@@ -39,6 +32,7 @@ import {
   getPlanTypeLabel,
   resolvePlanAccent,
 } from "../../utils/membershipDisplay.js";
+import MembershipPlanIcon from "./MembershipPlanIcon.jsx";
 import "../../Scss/Pages/Membership/membershippage.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -78,21 +72,9 @@ const GATEWAY_SUBTITLE_KEYS = {
   paypal: "paypalandcards",
 };
 
-const PLAN_ICON_MAP = {
-  crown: WorkspacePremiumIcon,
-  card_membership: CardMembershipIcon,
-  star: StarIcon,
-  diamond: DiamondIcon,
-  verified: VerifiedIcon,
-  loyalty: LoyaltyIcon,
-  award: EmojiEventsIcon,
-  bolt: BoltIcon,
-};
-
-const PlanBadgeIcon = ({ icon = "crown" }) => {
-  const IconComp = PLAN_ICON_MAP[icon] || WorkspacePremiumIcon;
-  return <IconComp style={{ fontSize: 14 }} />;
-};
+const PlanBadgeIcon = ({ icon = "crown" }) => (
+  <MembershipPlanIcon icon={icon} style={{ fontSize: 14 }} />
+);
 
 const getPlanCtaLabel = ({ isPaid }) => (isPaid ? "Join Now" : "Claim Tier / Activate");
 
@@ -660,7 +642,10 @@ const MembershipPage = () => {
           <div className="membership-active-status-banner">
             <div className="status-banner-main">
               <div className="status-banner-icon">
-                <WorkspacePremiumIcon fontSize="small" />
+                <MembershipPlanIcon
+                  icon={activeMembership?.icon || scheduledMembership?.icon || "crown"}
+                  fontSize="small"
+                />
               </div>
               <div className="status-banner-copy">
                 {activeMembership && (

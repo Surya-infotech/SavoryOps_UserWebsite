@@ -11,7 +11,6 @@ import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
-import WorkspacePremiumIcon from "@mui/icons-material/WorkspacePremium";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
@@ -30,6 +29,7 @@ import {
   getPlanTypeLabel,
   resolvePlanAccent,
 } from "../../utils/membershipDisplay.js";
+import MembershipPlanIcon from "./MembershipPlanIcon.jsx";
 import "../../Scss/Pages/Membership/membershippage.scss";
 
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
@@ -356,7 +356,7 @@ const MembershipHistoryPage = () => {
                     {/* 2. Plan & Business Identity */}
                     <div className="membership-brand-row">
                       <div className="membership-avatar-box">
-                        <WorkspacePremiumIcon />
+                        <MembershipPlanIcon icon={snap.icon || m.icon || "crown"} />
                       </div>
                       <div className="membership-meta-col">
                         <h4 className="membership-plan-title" title={snap.planname || "Membership Plan"}>
@@ -493,6 +493,7 @@ const MembershipHistoryPage = () => {
                 <div className="modal-header-row">
                   <div className="detail-modal-badges">
                     <span className="plan-badge" style={{ background: accent }}>
+                      <MembershipPlanIcon icon={snap.icon || m.icon || "crown"} style={{ fontSize: 14 }} />
                       {snap.badgeText || "VIP"}
                     </span>
                     <span className="plan-type-chip">{getPlanTypeLabel(snap.planType)}</span>
