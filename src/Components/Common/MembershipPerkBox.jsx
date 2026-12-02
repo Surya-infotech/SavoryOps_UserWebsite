@@ -103,8 +103,8 @@ const MembershipPerkBox = ({
                 </div>
               )}
 
-              {redeemed.map((r) => (
-                <div key={`red_${r.itemid}`} className="membership-breakdown-row">
+              {redeemed.map((r, idx) => (
+                <div key={`red_${r.itemid}_${r.periodKey || idx}`} className="membership-breakdown-row">
                   <span className="breakdown-label">
                     <CheckCircleOutlinedIcon style={{ fontSize: 13 }} />
                     <span>
