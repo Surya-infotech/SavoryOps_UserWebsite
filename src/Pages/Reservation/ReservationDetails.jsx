@@ -524,7 +524,7 @@ const ReservationDetails = ({
                 </div>
 
                 {/* Seating Details */}
-                {reservation.reservationtype === "pickspot" ? (
+                {(reservation.areaname || reservation.tableno || (Array.isArray(reservation.assignedTables) && reservation.assignedTables.length > 0)) && (
                   <>
                     <div className="booking-tile">
                       <div className="tile-icon-wrap indigo">
@@ -535,23 +535,27 @@ const ReservationDetails = ({
                       </div>
                     </div>
 
-                    <div className="booking-tile">
-                      <div className="tile-icon-wrap green">
-                        <TableRestaurantIcon fontSize="small" />
-                      </div>
-                      <div className="tile-text">
-                        <span className="table-highlight">
-                          {reservation.tableno}
-                        </span>
-                        {reservation.capacity ? (
-                          <span className="cap-badge">
-                            {reservation.capacity} {translations.seats}
+                    {reservation.tableno && (
+                      <div className="booking-tile">
+                        <div className="tile-icon-wrap green">
+                          <TableRestaurantIcon fontSize="small" />
+                        </div>
+                        <div className="tile-text">
+                          <span className="table-highlight">
+                            {reservation.tableno}
                           </span>
-                        ) : null}
+                          {reservation.capacity ? (
+                            <span className="cap-badge">
+                              {reservation.capacity} {translations.seats}
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </>
-                ) : (
+                )}
+
+                {reservation.guest ? (
                   <div className="booking-tile">
                     <div className="tile-icon-wrap green">
                       <GroupsOutlinedIcon fontSize="small" />
@@ -563,7 +567,7 @@ const ReservationDetails = ({
                       </span>
                     </div>
                   </div>
-                )}
+                ) : null}
 
                 {/* Timezone */}
                 {reservation.timezone && (

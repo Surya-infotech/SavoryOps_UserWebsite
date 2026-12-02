@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import EventSeatIcon from "@mui/icons-material/EventSeat";
 import BoltIcon from "@mui/icons-material/Bolt";
@@ -15,6 +15,7 @@ import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { getActiveBranch } from "../../utils/formatCurrency.js";
 import { formatTime12h, getTodayDateInputString } from "./reservationHelpers.js";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
+import FloorPlanPicker from "./FloorPlanPicker.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import "../../Scss/Pages/Reservation/addreservationmodal.scss";
 
@@ -29,16 +30,18 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
   // Form State
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [reservationType, setReservationType] = useState("pickspot"); // "pickspot" | "quickseat"
-  const [selectedArea, setSelectedArea] = useState(null);
   const [selectedTable, setSelectedTable] = useState(null);
   const [selectedDate, setSelectedDate] = useState(getTodayDateInputString);
   const [selectedTime, setSelectedTime] = useState("19:00");
-  const [guestCount, setGuestCount] = useState("");
+  const [guestCount, setGuestCount] = useState("2");
   const [specialNotes, setSpecialNotes] = useState("");
 
   // Data State
   const [allBranches, setAllBranches] = useState([]);
+  const [floorAreas, setFloorAreas] = useState([]);
   const [allTables, setAllTables] = useState([]);
+  const [reservationSettings, setReservationSettings] = useState(null);
+  const [slotErrorMessage, setSlotErrorMessage] = useState("");
   const [branchTimezone, setBranchTimezone] = useState("");
   const [loadingBranches, setLoadingBranches] = useState(false);
   const [loadingTables, setLoadingTables] = useState(false);
@@ -47,20 +50,8 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
   // Field validation errors
   const [errors, setErrors] = useState({});
 
-  // Reset form when opening modal
-  useEffect(() => {
-    if (isOpen) {
-      setSelectedDate(getTodayDateInputString());
-      setSelectedTime("19:00");
-      setGuestCount("");
-      setSpecialNotes("");
-      setErrors({});
-      fetchBranches();
-    }
-  }, [isOpen]);
-
   // Fetch all reservation-enabled branches
-  const fetchBranches = async () => {
+  const fetchBranches = useCallback(async () => {
     setLoadingBranches(true);
     try {
       const response = await fetch(
@@ -120,7 +111,23 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
     } finally {
       setLoadingBranches(false);
     }
-  };
+  }, [business, showSnackbar, translations.somethingWentWrong]);
+
+  // Reset form when opening modal
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = setTimeout(() => {
+      setSelectedDate(getTodayDateInputString());
+      setSelectedTime("19:00");
+      setGuestCount("2");
+      setSpecialNotes("");
+      setSelectedTable(null);
+      setSlotErrorMessage("");
+      setErrors({});
+      fetchBranches();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [isOpen, fetchBranches]);
 
   // Filter available branches for display
   const availableBranches = useMemo(() => {
@@ -148,22 +155,8 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
   }, [availableBranches]);
 
   // When selected branch changes, load branch hours/timezone and tables
-  useEffect(() => {
-    if (selectedBranch?.branchid && selectedBranch?.ownerid) {
-      fetchBranchHours(selectedBranch.branchid, selectedBranch.ownerid);
-      if (reservationType === "pickspot") {
-        fetchTables(selectedBranch.branchid, selectedBranch.ownerid);
-      }
-    } else {
-      setBranchTimezone("");
-      setAllTables([]);
-      setSelectedArea(null);
-      setSelectedTable(null);
-    }
-  }, [selectedBranch, reservationType]);
-
   // Fetch branch working hours and timezone
-  const fetchBranchHours = async (branchId, ownerId) => {
+  const fetchBranchHours = useCallback(async (branchId, ownerId) => {
     setBranchTimezone("");
     try {
       const response = await fetch(
@@ -184,16 +177,21 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
     } catch (err) {
       console.error("Error fetching branch hours:", err);
     }
-  };
+  }, []);
 
-  // Fetch tables for branch
-  const fetchTables = async (branchId, ownerId) => {
+  // Fetch slot-aware floor availability for branch + date + time + guest count
+  const fetchFloorAvailability = useCallback(async (branchId, ownerId, dateStr, timeStr, guestsVal) => {
+    if (!branchId || !ownerId || !dateStr || !timeStr) return;
     setLoadingTables(true);
-    setSelectedArea(null);
-    setSelectedTable(null);
+    setSlotErrorMessage("");
     try {
+      const params = new URLSearchParams({
+        date: dateStr,
+        time: timeStr,
+        guests: String(Number(guestsVal) || 0),
+      });
       const response = await fetch(
-        `${adminPanelBackendPath}/Owner/ManageTable/GetTablereservationTable/${branchId}/${ownerId}`,
+        `${adminPanelBackendPath}/Owner/ManageTable/GetTablereservationTable/${branchId}/${ownerId}?${params.toString()}`,
         {
           method: "GET",
           headers: {
@@ -202,62 +200,79 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
           },
         }
       );
-      if (response.ok) {
-        const data = await response.json();
-        const tablesArray = Array.isArray(data) ? data : [];
-        setAllTables(tablesArray);
-
-        // Pre-select first area & table if available
-        const firstTable = tablesArray[0];
-        if (firstTable?.areaid && firstTable?.areaname) {
-          setSelectedArea({
-            areaid: firstTable.areaid,
-            areaname: firstTable.areaname,
-          });
-          setSelectedTable(firstTable);
+      const data = await response.json().catch(() => null);
+      if (response.ok && data) {
+        if (data.reservationSettings) {
+          setReservationSettings(data.reservationSettings);
+          if (data.reservationSettings.allowCustomerTablePick === false) {
+            setReservationType("quickseat");
+          }
         }
+        if (Array.isArray(data)) {
+          setAllTables(data);
+          setFloorAreas([]);
+        } else {
+          const nextTables = Array.isArray(data.tables) ? data.tables : [];
+          setAllTables(nextTables);
+          setFloorAreas(Array.isArray(data.areas) ? data.areas : []);
+          if (data.timezone) setBranchTimezone(data.timezone);
+          setSelectedTable((prev) => {
+            if (!prev) return null;
+            const refreshed = nextTables.find((t) => Number(t.tableid) === Number(prev.tableid));
+            return refreshed && refreshed.slotState === "available" ? refreshed : null;
+          });
+        }
+      } else {
+        setAllTables([]);
+        setFloorAreas([]);
+        setSelectedTable(null);
+        if (data?.reservationSettings) {
+          setReservationSettings(data.reservationSettings);
+          if (data.reservationSettings.allowCustomerTablePick === false) {
+            setReservationType("quickseat");
+          }
+        }
+        setSlotErrorMessage(data?.message || "");
       }
     } catch (err) {
-      console.error("Error fetching tables:", err);
+      console.error("Error fetching floor availability:", err);
       setAllTables([]);
+      setFloorAreas([]);
+      setSelectedTable(null);
     } finally {
       setLoadingTables(false);
     }
-  };
+  }, []);
 
-  // Unique areas from tables data
-  const areas = useMemo(() => {
-    const areaMap = new Map();
-    allTables.forEach((table) => {
-      if (table.areaid && table.areaname && !areaMap.has(table.areaid)) {
-        areaMap.set(table.areaid, {
-          areaid: table.areaid,
-          areaname: table.areaname,
-        });
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (selectedBranch?.branchid && selectedBranch?.ownerid) {
+        fetchBranchHours(selectedBranch.branchid, selectedBranch.ownerid);
+      } else {
+        setBranchTimezone("");
+        setAllTables([]);
+        setFloorAreas([]);
+        setSelectedTable(null);
+        setSlotErrorMessage("");
       }
-    });
-    return Array.from(areaMap.values());
-  }, [allTables]);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [selectedBranch, fetchBranchHours]);
 
-  // Tables filtered by selected area
-  const tablesInArea = useMemo(() => {
-    if (!selectedArea) return [];
-    return allTables.filter((t) => t.areaid === selectedArea.areaid);
-  }, [allTables, selectedArea]);
-
-  // Table options formatted for Dropdown
-  const tableOptions = useMemo(() => {
-    return tablesInArea.map((table) => ({
-      ...table,
-      displayLabel: `${table.tableno}${table.capacity
-        ? ` (${table.capacity} ${table.capacity === 1
-          ? translations.seat
-          : translations.seats
-        })`
-        : ""
-        }`,
-    }));
-  }, [tablesInArea, translations]);
+  useEffect(() => {
+    if (!isOpen || !selectedBranch?.branchid || !selectedBranch?.ownerid) return;
+    if (!selectedDate || !selectedTime) return;
+    const timer = setTimeout(() => {
+      fetchFloorAvailability(
+        selectedBranch.branchid,
+        selectedBranch.ownerid,
+        selectedDate,
+        selectedTime,
+        guestCount
+      );
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [isOpen, selectedBranch, selectedDate, selectedTime, guestCount, fetchFloorAvailability]);
 
   // Form Validation
   const validateForm = () => {
@@ -275,19 +290,12 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
       newErrors.time = translations.pleaseselecttime;
     }
 
-    if (reservationType === "pickspot") {
-      if (!selectedArea) {
-        newErrors.area = translations.pleaseselectareafirst;
-      }
-      if (!selectedTable) {
-        newErrors.table = translations.pleaseselecttable;
-      }
+    if (!guestCount || Number(guestCount) < 1) {
+      newErrors.guests = translations.pleaseenterguest;
     }
 
-    if (reservationType === "quickseat") {
-      if (!guestCount || Number(guestCount) < 1) {
-        newErrors.guests = translations.pleaseenterguest;
-      }
+    if (reservationType === "pickspot" && !selectedTable) {
+      newErrors.table = translations.pleaseselecttable;
     }
 
     setErrors(newErrors);
@@ -320,18 +328,17 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
         reservationdate: selectedDate, // YYYY-MM-DD
         reservationtime: formattedTime, // 07:30 PM
         timezone: branchTimezone || "UTC",
+        guest: parseInt(guestCount, 10),
         specialnotes: specialNotes.trim(),
-        ...(reservationType === "pickspot"
+        ...(reservationType === "pickspot" && selectedTable
           ? {
-            areaid: selectedArea.areaid,
-            areaname: selectedArea.areaname,
+            areaid: selectedTable.areaid,
+            areaname: selectedTable.areaname,
             tableid: selectedTable.tableid,
             tableno: selectedTable.tableno,
             capacity: selectedTable.capacity,
           }
-          : {
-            guest: parseInt(guestCount, 10),
-          }),
+          : {}),
       };
 
       const response = await fetch(
@@ -365,6 +372,16 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
           translations.somethingWentWrong,
           "error"
         );
+        if (response.status === 409 && selectedBranch?.branchid && selectedBranch?.ownerid) {
+          setSelectedTable(null);
+          fetchFloorAvailability(
+            selectedBranch.branchid,
+            selectedBranch.ownerid,
+            selectedDate,
+            selectedTime,
+            guestCount
+          );
+        }
       }
     } catch (err) {
       console.error("Error saving reservation:", err);
@@ -439,171 +456,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
               )}
             </div>
 
-            {/* 2. Reservation Type Selector (Pick Spot vs Quick Seat) */}
-            <div className="add-reservation-form-group form-group">
-              <label className="add-reservation-form-label form-label">
-                <span>{translations.reservationtype}</span>
-              </label>
-              <div className="add-reservation-type-container type-toggle-container">
-                <button
-                  type="button"
-                  className={`add-reservation-type-card type-toggle-card ${reservationType === "pickspot" ? "active" : ""
-                    }`}
-                  onClick={() => {
-                    setReservationType("pickspot");
-                    setErrors((prev) => ({ ...prev, area: null, table: null }));
-                  }}
-                >
-                  <div className="type-icon-circle">
-                    <EventSeatIcon />
-                  </div>
-                  <div className="type-text-meta">
-                    <span className="type-name">
-                      {translations.pickspot}
-                    </span>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  className={`add-reservation-type-card type-toggle-card ${reservationType === "quickseat" ? "active" : ""
-                    }`}
-                  onClick={() => {
-                    setReservationType("quickseat");
-                    setErrors((prev) => ({ ...prev, guests: null }));
-                  }}
-                >
-                  <div className="type-icon-circle quick">
-                    <BoltIcon />
-                  </div>
-                  <div className="type-text-meta">
-                    <span className="type-name">
-                      {translations.quickseat}
-                    </span>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            {/* 3. Seating Options: Pick Spot (Area & Table) vs Quick Seat (Guests) */}
-            {reservationType === "pickspot" ? (
-              <div className="add-reservation-pick-spot-fields pick-spot-fields">
-                {/* Area Selector */}
-                <div className="add-reservation-form-group form-group area-form-group">
-                  {loadingTables ? (
-                    <div className="field-loading-placeholder">
-                      <CircularProgress size={18} />
-                      <span>{translations.loadingareas}</span>
-                    </div>
-                  ) : areas.length === 0 ? (
-                    <div className="notice-chip">
-                      {translations.noareafound}
-                    </div>
-                  ) : (
-                    <Dropdown
-                      id="reservation-area-dropdown"
-                      label={translations.area}
-                      required={true}
-                      placeholder={translations.selectareaplaceholder}
-                      options={areas}
-                      labelKey="areaname"
-                      valueKey="areaid"
-                      selectedValue={selectedArea?.areaid || ""}
-                      onValueChange={(newAreaId) => {
-                        const chosen = areas.find(
-                          (a) => String(a.areaid) === String(newAreaId)
-                        );
-                        setSelectedArea(chosen || null);
-                        const tablesInNewArea = allTables.filter(
-                          (t) => String(t.areaid) === String(newAreaId)
-                        );
-                        setSelectedTable(tablesInNewArea[0] || null);
-                        setErrors((prev) => ({
-                          ...prev,
-                          area: null,
-                          table: null,
-                        }));
-                      }}
-                      showSearch={true}
-                    />
-                  )}
-                  {errors.area && (
-                    <span className="field-error-msg">{errors.area}</span>
-                  )}
-                </div>
-
-                {/* Table Selector */}
-                <div className="add-reservation-form-group form-group table-form-group">
-                  <Dropdown
-                    id="reservation-table-dropdown"
-                    label={translations.tablelabel}
-                    required={true}
-                    placeholder={
-                      !selectedArea
-                        ? (translations.pleaseselectareafirst)
-                        : tablesInArea.length === 0
-                          ? (translations.notablefound)
-                          : translations.selecttableplaceholder
-                    }
-                    options={tableOptions}
-                    labelKey="displayLabel"
-                    valueKey="tableid"
-                    selectedValue={selectedTable?.tableid || ""}
-                    onValueChange={(newTableId) => {
-                      const chosen = tablesInArea.find(
-                        (t) => String(t.tableid) === String(newTableId)
-                      );
-                      setSelectedTable(chosen || null);
-                      setErrors((prev) => ({ ...prev, table: null }));
-                    }}
-                    disabled={!selectedArea || tablesInArea.length === 0}
-                    showSearch={true}
-                  />
-                  {errors.table && (
-                    <span className="field-error-msg">{errors.table}</span>
-                  )}
-                </div>
-              </div>
-            ) : (
-              /* Quick Seat: Guest Input */
-              <div className="add-reservation-form-group form-group guest-form-group">
-                <label className="add-reservation-form-label form-label" htmlFor="reservation-guests-input">
-                  <GroupsOutlinedIcon fontSize="small" className="label-icon" />
-                  <span>{translations.guest}</span>
-                </label>
-                <input
-                  id="reservation-guests-input"
-                  type="number"
-                  className={`add-reservation-input form-input guest-input ${errors.guests ? "has-error" : ""}`}
-                  min="1"
-                  max="100"
-                  placeholder={
-                    translations.enterguestcount
-                  }
-                  value={guestCount}
-                  onKeyDown={(e) => {
-                    if (["e", "E", "+", "-", "."].includes(e.key)) {
-                      e.preventDefault();
-                    }
-                  }}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (val === "") {
-                      setGuestCount("");
-                    } else {
-                      const num = parseInt(val, 10);
-                      setGuestCount(isNaN(num) || num <= 0 ? "" : num);
-                    }
-                    setErrors((prev) => ({ ...prev, guests: null }));
-                  }}
-                />
-                {errors.guests && (
-                  <span className="field-error-msg error-message">{errors.guests}</span>
-                )}
-              </div>
-            )}
-
-            {/* 4. Date & Time Row */}
+            {/* 2. Date, Time & Guests Row */}
             <div className="add-reservation-form-grid-row form-grid-row">
               <div className="add-reservation-form-group form-group">
                 <label className="add-reservation-form-label form-label">
@@ -650,11 +503,117 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
               </div>
             </div>
 
+            {/* Guest Count (for both modes so floor plan matches seat capacity) */}
+            <div className="add-reservation-form-group form-group guest-form-group">
+              <label className="add-reservation-form-label form-label" htmlFor="reservation-guests-input">
+                <GroupsOutlinedIcon fontSize="small" className="label-icon" />
+                <span>{translations.guest}</span>
+              </label>
+              <input
+                id="reservation-guests-input"
+                type="number"
+                className={`add-reservation-input form-input guest-input ${errors.guests ? "has-error" : ""}`}
+                min="1"
+                max="100"
+                placeholder={translations.enterguestcount}
+                value={guestCount}
+                onKeyDown={(e) => {
+                  if (["e", "E", "+", "-", "."].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === "") {
+                    setGuestCount("");
+                  } else {
+                    const num = parseInt(val, 10);
+                    setGuestCount(isNaN(num) || num <= 0 ? "" : String(num));
+                  }
+                  setErrors((prev) => ({ ...prev, guests: null }));
+                }}
+              />
+              {errors.guests && (
+                <span className="field-error-msg error-message">{errors.guests}</span>
+              )}
+            </div>
+
             {/* Timezone Indicator */}
             {branchTimezone && (
               <div className="add-reservation-timezone-badge branch-timezone-badge">
                 <PublicIcon fontSize="inherit" />
                 <span>{branchTimezone}</span>
+              </div>
+            )}
+
+            {/* 3. Reservation Type Selector (Pick Spot Floor Plan vs Quick Seat) */}
+            {reservationSettings?.allowCustomerTablePick !== false && (
+              <div className="add-reservation-form-group form-group">
+                <label className="add-reservation-form-label form-label">
+                  <span>{translations.reservationtype}</span>
+                </label>
+                <div className="add-reservation-type-container type-toggle-container">
+                  <button
+                    type="button"
+                    className={`add-reservation-type-card type-toggle-card ${reservationType === "pickspot" ? "active" : ""}`}
+                    onClick={() => {
+                      setReservationType("pickspot");
+                      setErrors((prev) => ({ ...prev, table: null }));
+                    }}
+                  >
+                    <div className="type-icon-circle">
+                      <EventSeatIcon />
+                    </div>
+                    <div className="type-text-meta">
+                      <span className="type-name">{translations.pickspot}</span>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`add-reservation-type-card type-toggle-card ${reservationType === "quickseat" ? "active" : ""}`}
+                    onClick={() => {
+                      setReservationType("quickseat");
+                      setErrors((prev) => ({ ...prev, table: null }));
+                    }}
+                  >
+                    <div className="type-icon-circle quick">
+                      <BoltIcon />
+                    </div>
+                    <div className="type-text-meta">
+                      <span className="type-name">{translations.quickseat}</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* 4. Interactive Floor Plan Table Picker (when Pick Spot is selected) */}
+            {reservationType === "pickspot" && reservationSettings?.allowCustomerTablePick !== false && (
+              <div className="add-reservation-form-group form-group">
+                <label className="add-reservation-form-label form-label">
+                  <EventSeatIcon fontSize="small" className="label-icon" />
+                  <span>{translations.selecttablefloorplan || translations.tablelabel || "Select Your Table"}</span>
+                </label>
+                <FloorPlanPicker
+                  areas={floorAreas}
+                  tables={allTables}
+                  selectedTable={selectedTable}
+                  onSelectTable={(tbl) => {
+                    setSelectedTable(tbl);
+                    setErrors((prev) => ({ ...prev, table: null }));
+                  }}
+                  onSelectSuggestedTime={(time24h) => {
+                    setSelectedTime(time24h);
+                    setErrors((prev) => ({ ...prev, time: null }));
+                  }}
+                  loading={loadingTables}
+                  slotErrorMessage={slotErrorMessage}
+                  translations={translations}
+                />
+                {errors.table && (
+                  <span className="field-error-msg error-message">{errors.table}</span>
+                )}
               </div>
             )}
 

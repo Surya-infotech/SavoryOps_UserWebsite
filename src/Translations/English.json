@@ -838,5 +838,13 @@
   "computerbasedmembershipinvoice": "This is a computer-generated membership invoice and does not require a physical signature.",
   "onetimemembershipsignupfee": "One-Time Membership Signup Fee",
   "initialenrollmentactivation": "Initial enrollment & member pass activation",
-  "status": "Status"
+  "status": "Status",
+  "selecttablefloorplan": "Select Your Table from Floor Plan",
+  "loadingtables": "Loading floor plan...",
+  "selected": "Selected",
+  "reserved": "Reserved",
+  "reservedinwindow": "Reserved",
+  "occupied": "Occupied",
+  "smallcapacity": "Too Small",
+  "nearbyfreetimes": "Free times for this table:"
 }
