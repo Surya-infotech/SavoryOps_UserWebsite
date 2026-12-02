@@ -29,14 +29,22 @@ const MembershipPerkBox = ({
 
     const minOrder = Number(benefits.minOrderAmount || 0);
     const currentSub = Number(subtotal || 0);
-    const planDiscVal = Number(benefits.discountValue || 0);
+    const discType = String(benefits.discountType || m.discounttype || "").toLowerCase();
+    const planDiscVal = Number(benefits.discountValue ?? m.discountvalue ?? 0);
     const orderDiscApplied = Number(membershipState.orderDiscount ?? m.discountamount ?? 0);
     const shortfall = minOrder > 0 && currentSub > 0 && minOrder > currentSub ? minOrder - currentSub : 0;
     const showUnlockHint = orderDiscApplied <= 0 && planDiscVal > 0 && shortfall > 0;
     const discountLabel =
-      String(benefits.discountType || "").toLowerCase() === "fixed"
+      discType === "fixed"
         ? formatPriceFromBranch(planDiscVal, selectedBranch)
         : `${planDiscVal}%`;
+    const planDiscountRowLabel =
+      discType === "percentage" && planDiscVal > 0
+        ? `Plan Discount (${planDiscVal}%)`
+        : "Plan Order Discount";
+    const freeDeliverySaved = Number(membershipState.freeDeliverySaved || 0);
+    const hasBreakdown =
+      orderDiscApplied > 0 || redeemed.length > 0 || Boolean(membershipState.freeDeliveryApplied);
 
     return (
       <div className="website-membership-box">
@@ -64,11 +72,6 @@ const MembershipPerkBox = ({
                   ) : (
                     <span>Active membership perks applied</span>
                   )}
-                  {membershipState.freeDeliveryApplied && (
-                    <span className="free-delivery-inline">
-                      · <LocalShippingOutlinedIcon style={{ fontSize: 14 }} /> Free Delivery
-                    </span>
-                  )}
                 </div>
               </div>
             </div>
@@ -86,17 +89,47 @@ const MembershipPerkBox = ({
             )}
           </div>
 
-          {redeemed.length > 0 && (
-            <div className="membership-redeemed-list">
-              {redeemed.map((r) => (
-                <span key={`red_${r.itemid}`} className="membership-redeemed-pill">
-                  <CheckCircleOutlinedIcon style={{ fontSize: 13 }} />
-                  <span>
-                    Free {r.itemname || `Item #${r.itemid}`} ×{r.qty} (
-                    -{formatPriceFromBranch(r.savedAmount || 0, selectedBranch)})
+          {hasBreakdown && (
+            <div className="membership-savings-breakdown">
+              {orderDiscApplied > 0 && (
+                <div className="membership-breakdown-row">
+                  <span className="breakdown-label">
+                    <CheckCircleOutlinedIcon style={{ fontSize: 13 }} />
+                    <span>{planDiscountRowLabel}</span>
                   </span>
-                </span>
+                  <span className="breakdown-amt">
+                    -{formatPriceFromBranch(orderDiscApplied, selectedBranch)}
+                  </span>
+                </div>
+              )}
+
+              {redeemed.map((r) => (
+                <div key={`red_${r.itemid}`} className="membership-breakdown-row">
+                  <span className="breakdown-label">
+                    <CheckCircleOutlinedIcon style={{ fontSize: 13 }} />
+                    <span>
+                      Free {r.itemname || `Item #${r.itemid}`} ×{r.qty}
+                    </span>
+                  </span>
+                  <span className="breakdown-amt">
+                    -{formatPriceFromBranch(r.savedAmount || 0, selectedBranch)}
+                  </span>
+                </div>
               ))}
+
+              {membershipState.freeDeliveryApplied && (
+                <div className="membership-breakdown-row">
+                  <span className="breakdown-label">
+                    <LocalShippingOutlinedIcon style={{ fontSize: 13 }} />
+                    <span>Free Delivery</span>
+                  </span>
+                  <span className="breakdown-amt">
+                    {freeDeliverySaved > 0
+                      ? `-${formatPriceFromBranch(freeDeliverySaved, selectedBranch)}`
+                      : "Applied"}
+                  </span>
+                </div>
+              )}
             </div>
           )}
 

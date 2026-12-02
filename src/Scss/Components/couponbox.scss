@@ -123,23 +123,43 @@
     }
   }
 
-  .membership-redeemed-list {
+  .membership-savings-breakdown {
+    background: #ffffff;
+    border: 1px solid #dcfce7;
+    border-radius: 10px;
+    padding: 0.48rem 0.65rem;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
+    flex-direction: column;
+    gap: 0.32rem;
   }
 
-  .membership-redeemed-pill {
-    display: inline-flex;
+  .membership-breakdown-row {
+    display: flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 8px;
-    background: #dcfce7;
-    border: 1px solid #bbf7d0;
-    color: #166534;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.76rem;
+
+    .breakdown-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #166534;
+      font-weight: 600;
+      min-width: 0;
+
+      svg {
+        color: #028802;
+        flex-shrink: 0;
+      }
+    }
+
+    .breakdown-amt {
+      color: #028802;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
   }
 
   .membership-unlock-hint {
