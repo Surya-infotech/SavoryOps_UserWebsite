@@ -212,6 +212,7 @@ const ReservationPage = () => {
         <Suspense fallback={null}>
           <AddReservationModal
             isOpen={isAddModalOpen}
+            customerTimeZone={timeZone}
             onClose={() => setIsAddModalOpen(false)}
             onSuccess={() => {
               fetchReservations();

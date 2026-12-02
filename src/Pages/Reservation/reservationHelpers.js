@@ -249,7 +249,15 @@ export const formatTime12h = (timeStr) => {
   return timeStr;
 };
 
-export const getTodayDateInputString = () => {
+export const getTodayDateInputString = (customTimeZone) => {
+  const tz = customTimeZone || getStoredTimeZone();
+  try {
+    if (tz && moment.tz.zone(tz)) {
+      return moment().tz(tz).format("YYYY-MM-DD");
+    }
+  } catch {
+    // Fallback to device local calendar date
+  }
   const today = new Date();
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, "0");

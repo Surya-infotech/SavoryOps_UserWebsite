@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import EventSeatIcon from "@mui/icons-material/EventSeat";
 import BoltIcon from "@mui/icons-material/Bolt";
@@ -13,7 +13,7 @@ import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { getActiveBranch } from "../../utils/formatCurrency.js";
-import { formatTime12h, getTodayDateInputString } from "./reservationHelpers.js";
+import { formatTime12h, getStoredTimeZone, getTodayDateInputString } from "./reservationHelpers.js";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import FloorPlanPicker from "./FloorPlanPicker.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
@@ -21,20 +21,30 @@ import "../../Scss/Pages/Reservation/addreservationmodal.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
+const customerTokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
 
-const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
+const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = "" }) => {
   const { translations = {} } = useLanguage();
   const { showSnackbar } = useSnackbar();
   const { business } = useWebsiteStatus();
+
+  const initialCustomerTz = customerTimeZone || getStoredTimeZone();
 
   // Form State
   const [selectedBranch, setSelectedBranch] = useState(null);
   const [reservationType, setReservationType] = useState("pickspot"); // "pickspot" | "quickseat"
   const [selectedTable, setSelectedTable] = useState(null);
-  const [selectedDate, setSelectedDate] = useState(getTodayDateInputString);
+  const [customerTimezone, setCustomerTimezone] = useState(initialCustomerTz);
+  const [selectedDate, setSelectedDate] = useState(() => getTodayDateInputString(initialCustomerTz));
   const [selectedTime, setSelectedTime] = useState("19:00");
   const [guestCount, setGuestCount] = useState("2");
   const [specialNotes, setSpecialNotes] = useState("");
+  const userEditedDateRef = useRef(false);
+
+  const minDateStr = useMemo(
+    () => getTodayDateInputString(customerTimezone || customerTimeZone),
+    [customerTimezone, customerTimeZone]
+  );
 
   // Data State
   const [allBranches, setAllBranches] = useState([]);
@@ -113,11 +123,15 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
     }
   }, [business, showSnackbar, translations.somethingWentWrong]);
 
-  // Reset form when opening modal
+  // Reset form and resolve customer misc DateTime timezone when opening modal
   useEffect(() => {
     if (!isOpen) return;
+    let active = true;
+    const baseTz = customerTimeZone || getStoredTimeZone();
     const timer = setTimeout(() => {
-      setSelectedDate(getTodayDateInputString());
+      userEditedDateRef.current = false;
+      setCustomerTimezone(baseTz);
+      setSelectedDate(getTodayDateInputString(baseTz));
       setSelectedTime("19:00");
       setGuestCount("2");
       setSpecialNotes("");
@@ -126,8 +140,39 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
       setErrors({});
       fetchBranches();
     }, 0);
-    return () => clearTimeout(timer);
-  }, [isOpen, fetchBranches]);
+
+    const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
+    const token = typeof localStorage !== "undefined" ? localStorage.getItem(customerTokenName) : null;
+    if (customerId && token && adminPanelBackendPath) {
+      fetch(`${adminPanelBackendPath}/Website/Setting/GetDateTime/${customerId}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "x-user": "customer",
+          Authorization: `Bearer ${token}`,
+        },
+      })
+        .then((res) => (res.ok ? res.json().catch(() => null) : null))
+        .then((data) => {
+          if (!active || !data) return;
+          const loadedTz = data.timezone || data.timeZone;
+          if (loadedTz) {
+            setCustomerTimezone(loadedTz);
+            const nextTodayStr = getTodayDateInputString(loadedTz);
+            setSelectedDate((prev) => {
+              if (!userEditedDateRef.current) return nextTodayStr;
+              return prev && prev < nextTodayStr ? nextTodayStr : prev;
+            });
+          }
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [isOpen, fetchBranches, customerTimeZone]);
 
   // Filter available branches for display
   const availableBranches = useMemo(() => {
@@ -469,10 +514,12 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess }) => {
                 <input
                   type="date"
                   className={`add-reservation-input form-input ${errors.date ? "has-error" : ""}`}
-                  min={getTodayDateInputString()}
+                  min={minDateStr}
                   value={selectedDate}
                   onChange={(e) => {
-                    setSelectedDate(e.target.value);
+                    const nextVal = e.target.value;
+                    userEditedDateRef.current = true;
+                    setSelectedDate(nextVal && nextVal < minDateStr ? minDateStr : nextVal);
                     setErrors((prev) => ({ ...prev, date: null }));
                   }}
                   required
