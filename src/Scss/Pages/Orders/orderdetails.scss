@@ -72,7 +72,7 @@
   /* Header Grid: Synchronized top row across Left and Right Columns in ONE Row */
   .order-details-header-grid {
     display: grid;
-    grid-template-columns: 1fr 380px;
+    grid-template-columns: 1fr 430px;
     gap: 1.5rem;
     align-items: center;
 
@@ -118,7 +118,7 @@
   /* Grid Layout: Main Left Column & Side Right Column */
   .order-details-content-grid {
     display: grid;
-    grid-template-columns: 1fr 380px;
+    grid-template-columns: 1fr 430px;
     gap: 1.5rem;
     align-items: flex-start;
 
