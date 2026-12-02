@@ -395,6 +395,13 @@
     color: #028802;
   }
 
+  .coupon-blocked-note {
+    margin: 0.42rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #92400e;
+  }
+
   .applied-coupon-card {
     display: flex;
     align-items: center;
@@ -404,6 +411,68 @@
     border: 1px solid #86efac;
     border-radius: 14px;
     padding: 0.62rem 0.78rem;
+
+    &.is-paused {
+      background: #fffbeb;
+      border-color: #fde68a;
+
+      .applied-coupon-icon {
+        background: #d97706;
+      }
+
+      .applied-coupon-info {
+
+        .applied-coupon-code,
+        .applied-coupon-savings {
+          color: #92400e;
+        }
+
+        .applied-coupon-badge {
+          background: #fef3c7;
+          color: #92400e;
+        }
+
+        .paused-coupon-tag {
+          font-size: 0.68rem;
+          font-weight: 700;
+          padding: 1px 6px;
+          border-radius: 6px;
+          background: #d97706;
+          color: #ffffff;
+        }
+      }
+    }
+
+    &.is-paused {
+      background: #fffbeb;
+      border-color: #fde68a;
+
+      .applied-coupon-icon {
+        background: #d97706;
+      }
+
+      .applied-coupon-info {
+
+        .applied-coupon-code,
+        .applied-coupon-savings {
+          color: #92400e;
+        }
+
+        .applied-coupon-badge {
+          background: #fef3c7;
+          color: #92400e;
+        }
+
+        .paused-coupon-tag {
+          font-size: 0.68rem;
+          font-weight: 700;
+          padding: 1px 6px;
+          border-radius: 6px;
+          background: #d97706;
+          color: #ffffff;
+        }
+      }
+    }
 
     .applied-coupon-left {
       display: flex;

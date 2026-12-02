@@ -1260,6 +1260,7 @@ const CartPage = () => {
                         orderType={effectiveOrderType}
                         subtotal={billingSummary.subtotal}
                         remainingSubtotal={billingSummary.remainingAfterMembership}
+                        blockedByMembership={billingSummary.couponBlockedByMembership}
                         subdomain={cartSubdomain}
                         couponEnabled={couponEnabled}
                         appliedCoupon={appliedCoupon}

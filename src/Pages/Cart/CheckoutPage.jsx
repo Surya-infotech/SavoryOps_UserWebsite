@@ -1448,6 +1448,7 @@ const CheckoutPage = () => {
                     orderType={resolvedOrderTypeName}
                     subtotal={billingSummary.subtotal}
                     remainingSubtotal={billingSummary.remainingAfterMembership}
+                    blockedByMembership={billingSummary.couponBlockedByMembership}
                     subdomain={checkoutSubdomain}
                     couponEnabled={couponEnabled}
                     appliedCoupon={appliedCoupon}

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { createPortal } from "react-dom";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
+import PauseCircleOutlinedIcon from "@mui/icons-material/PauseCircleOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -21,6 +22,7 @@ const CouponBox = ({
   orderType = "",
   subtotal = 0,
   remainingSubtotal = null,
+  blockedByMembership = false,
   subdomain = "",
   couponEnabled = false,
   appliedCoupon = null,
@@ -67,12 +69,14 @@ const CouponBox = ({
   }, [remainingSubtotal, subtotal]);
 
   const isZeroRemaining = Number(subtotal || 0) > 0 && effectiveCouponBase <= 0;
+  const isBlockedByMembership = Boolean(blockedByMembership);
+  const isEntryDisabled = isZeroRemaining || isBlockedByMembership;
 
   const handleOpenModal = useCallback(() => {
-    if (isZeroRemaining) return;
+    if (isEntryDisabled) return;
     setIsModalOpen(true);
     loadCoupons();
-  }, [isZeroRemaining, loadCoupons]);
+  }, [isEntryDisabled, loadCoupons]);
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -145,10 +149,12 @@ const CouponBox = ({
   if (!couponEnabled) return null;
 
   const handleApplyCode = async (codeToApply) => {
-    if (isZeroRemaining) {
-      const msg =
-        translations.couponnotneededzerototal ||
-        "Items are already 100% covered by membership — no coupon needed.";
+    if (isEntryDisabled) {
+      const msg = isZeroRemaining
+        ? translations.couponnotneededzerototal ||
+        "Items are already 100% covered by membership — no coupon needed."
+        : translations.couponblockedbymembership ||
+        "Coupons cannot be stacked with active Membership. Remove Membership to apply a coupon.";
       setCouponError(msg);
       if (typeof showSnackbar === "function") {
         showSnackbar(msg, "info", 3000);
@@ -231,10 +237,14 @@ const CouponBox = ({
   return (
     <div className="website-coupon-box">
       {appliedCoupon && appliedCoupon.couponcode && !isZeroRemaining ? (
-        <div className="applied-coupon-card">
+        <div className={`applied-coupon-card ${isBlockedByMembership ? "is-paused" : ""}`.trim()}>
           <div className="applied-coupon-left">
             <div className="applied-coupon-icon">
-              <CheckCircleOutlinedIcon fontSize="small" />
+              {isBlockedByMembership ? (
+                <PauseCircleOutlinedIcon fontSize="small" />
+              ) : (
+                <CheckCircleOutlinedIcon fontSize="small" />
+              )}
             </div>
             <div className="applied-coupon-info">
               <div className="applied-coupon-title-row">
@@ -242,10 +252,22 @@ const CouponBox = ({
                 <span className="applied-coupon-badge">
                   {formatDiscountBadge(appliedCoupon)}
                 </span>
+                {isBlockedByMembership && (
+                  <span className="paused-coupon-tag">
+                    {translations.paused || "Paused"}
+                  </span>
+                )}
               </div>
               <span className="applied-coupon-savings">
-                {translations.yousaved}{" "}
-                <strong>{formatPriceFromBranch(discountAmount, selectedBranch)}</strong>
+                {isBlockedByMembership ? (
+                  translations.couponpausednotstackable ||
+                  "Paused — active Membership cannot stack with coupons"
+                ) : (
+                  <>
+                    {translations.yousaved}{" "}
+                    <strong>{formatPriceFromBranch(discountAmount, selectedBranch)}</strong>
+                  </>
+                )}
               </span>
             </div>
           </div>
@@ -261,7 +283,7 @@ const CouponBox = ({
           </button>
         </div>
       ) : (
-        <div className={`coupon-entry-card ${isZeroRemaining ? "is-covered-zero" : ""}`.trim()}>
+        <div className={`coupon-entry-card ${isEntryDisabled ? "is-covered-zero" : ""}`.trim()}>
           <div className="coupon-entry-header">
             <div className="coupon-header-label">
               <LocalOfferOutlinedIcon className="coupon-label-icon" fontSize="small" />
@@ -271,7 +293,7 @@ const CouponBox = ({
               type="button"
               className="view-coupons-link-btn"
               onClick={handleOpenModal}
-              disabled={disabled || isZeroRemaining}
+              disabled={disabled || isEntryDisabled}
             >
               <span>{translations.viewcoupons}</span>
               <ChevronRightIcon fontSize="small" />
@@ -283,7 +305,7 @@ const CouponBox = ({
               type="text"
               className="coupon-code-input"
               placeholder={translations.entercouponcode}
-              value={isZeroRemaining ? "" : couponInput}
+              value={isEntryDisabled ? "" : couponInput}
               onChange={(e) => {
                 setCouponInput(e.target.value.toUpperCase());
                 if (couponError) setCouponError("");
@@ -294,25 +316,31 @@ const CouponBox = ({
                   handleApplyCode();
                 }
               }}
-              disabled={disabled || isApplying || isZeroRemaining}
+              disabled={disabled || isApplying || isEntryDisabled}
             />
             <button
               type="button"
               className="apply-coupon-btn"
               onClick={() => handleApplyCode()}
-              disabled={disabled || isApplying || isZeroRemaining || !couponInput.trim()}
+              disabled={disabled || isApplying || isEntryDisabled || !couponInput.trim()}
             >
               {isApplying ? <CircularProgress size={16} color="inherit" /> : translations.apply}
             </button>
           </div>
 
-          {isZeroRemaining && (
+          {isZeroRemaining ? (
             <p className="coupon-zero-note">
               {translations.couponnotneededzerototal ||
                 "Items are already 100% covered by Membership — no coupon needed."}
             </p>
+          ) : isBlockedByMembership ? (
+            <p className="coupon-blocked-note">
+              {translations.couponblockedbymembership ||
+                "Coupons cannot be stacked with active Membership. Remove Membership to apply a coupon."}
+            </p>
+          ) : (
+            couponError && <p className="coupon-error-text">{couponError}</p>
           )}
-          {!isZeroRemaining && couponError && <p className="coupon-error-text">{couponError}</p>}
         </div>
       )}
 
