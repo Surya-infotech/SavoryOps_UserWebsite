@@ -7,6 +7,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DownloadIcon from "@mui/icons-material/Download";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
@@ -754,7 +755,15 @@ const MembershipHistoryPage = () => {
                 {detailTab === "redemptions" && (
                   <div className="history-sub-section" style={{ borderTop: "none", paddingTop: 0 }}>
                     {redemptionRows.length === 0 ? (
-                      <p className="history-empty-note">No order redemptions recorded yet.</p>
+                      <div className="history-modal-empty-state">
+                        <div className="empty-icon-wrap">
+                          <ReceiptLongOutlinedIcon className="empty-icon" />
+                        </div>
+                        <h4 className="empty-title">No Order Redemptions Recorded Yet</h4>
+                        <p className="empty-subtitle">
+                          Savings and free item redemptions from your eligible orders will appear here.
+                        </p>
+                      </div>
                     ) : (
                       <div className="history-table-scroll">
                         <table className="payment-history-table">
