@@ -452,6 +452,7 @@ const MembershipHistoryPage = () => {
         const accent = resolvePlanAccent(snap.badgeColor);
         const isPaidPlan =
           snap.planType === "paid" && Number(snap.price || 0) + Number(snap.signupFee || 0) > 0;
+        const totalPaid = getMembershipTotalPaid(m);
         const benefits = snap.benefits || {};
         const paymentRows = Array.isArray(m.paymentHistory) ? [...m.paymentHistory].reverse() : [];
         const redemptionRows = Array.isArray(m.redemptionLogs) ? [...m.redemptionLogs].reverse() : [];
@@ -585,6 +586,12 @@ const MembershipHistoryPage = () => {
                       <div className="history-detail-cell">
                         <span className="detail-k">Orders Placed</span>
                         <span className="detail-v">{m.memberOrdersCount || 0}</span>
+                      </div>
+                      <div className="history-detail-cell">
+                        <span className="detail-k">Total Paid</span>
+                        <span className="detail-v highlight-green">
+                          {formatAmt(totalPaid, m)}
+                        </span>
                       </div>
                       {m.pausedAt && (
                         <div className="history-detail-cell">
