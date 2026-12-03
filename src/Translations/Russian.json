@@ -840,5 +840,16 @@
   "reservedinwindow": "Забронировано",
   "occupied": "Занято",
   "smallcapacity": "Мало мест",
-  "nearbyfreetimes": "Свободное время для этого столика:"
+  "nearbyfreetimes": "Свободное время для этого столика:",
+  "priority": "Приоритет",
+  "member": "Участник",
+  "yesterday": "Вчера",
+  "minutesago": "{{count}} мин. назад",
+  "hoursago": "{{count}} ч. назад",
+  "daysago": "{{count}} дн. назад",
+  "areaprefix": "Зона",
+  "webreview": "Веб-отзыв",
+  "stardiningexperience": "Звездный ужин",
+  "management": "Руководство",
+  "thankyoufeedback": "Спасибо, {{name}}! Мы ценим ваш отзыв и с нетерпением ждем вас снова!"
 }

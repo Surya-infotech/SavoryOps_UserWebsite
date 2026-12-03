@@ -840,5 +840,16 @@
   "reservedinwindow": "Reserviert",
   "occupied": "Belegt",
   "smallcapacity": "Zu klein",
-  "nearbyfreetimes": "Freie Zeiten für diesen Tisch:"
+  "nearbyfreetimes": "Freie Zeiten für diesen Tisch:",
+  "priority": "Priorität",
+  "member": "Mitglied",
+  "yesterday": "Gestern",
+  "minutesago": "vor {{count}} Min.",
+  "hoursago": "vor {{count}} Std.",
+  "daysago": "vor {{count}} T.",
+  "areaprefix": "Bereich",
+  "webreview": "Web-Bewertung",
+  "stardiningexperience": "Sterne-Speiseerlebnis",
+  "management": "Leitung",
+  "thankyoufeedback": "Vielen Dank, {{name}}! Wir schätzen Ihr Feedback und freuen uns, Sie bald wieder begrüßen zu dürfen!"
 }

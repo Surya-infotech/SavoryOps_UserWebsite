@@ -840,5 +840,16 @@
   "reservedinwindow": "Gereserveerd",
   "occupied": "Bezet",
   "smallcapacity": "Te klein",
-  "nearbyfreetimes": "Beschikbare tijden voor deze tafel:"
+  "nearbyfreetimes": "Beschikbare tijden voor deze tafel:",
+  "priority": "Prioriteit",
+  "member": "Lid",
+  "yesterday": "Gisteren",
+  "minutesago": "{{count}}m geleden",
+  "hoursago": "{{count}}u geleden",
+  "daysago": "{{count}}d geleden",
+  "areaprefix": "Zone",
+  "webreview": "Webbeoordeling",
+  "stardiningexperience": "Sterren Eetervaring",
+  "management": "Management",
+  "thankyoufeedback": "Bedankt {{name}}! Wij waarderen uw feedback en kijken ernaar uit u snel weer te verwelkomen!"
 }

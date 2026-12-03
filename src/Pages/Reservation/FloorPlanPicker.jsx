@@ -51,7 +51,7 @@ const FloorPlanPicker = ({
     if (Array.isArray(areas) && areas.length > 0) {
       return areas.map((a) => ({
         areaid: Number(a.areaid),
-        areaname: a.areaname || `Area ${a.areaid}`,
+        areaname: a.areaname || `${translations.areaprefix} ${a.areaid}`,
         tables: Array.isArray(a.tables)
           ? a.tables
           : tables.filter((t) => Number(t.areaid) === Number(a.areaid)),
@@ -63,14 +63,14 @@ const FloorPlanPicker = ({
       if (!map.has(aId)) {
         map.set(aId, {
           areaid: aId,
-          areaname: t.areaname || "Main Area",
+          areaname: t.areaname || translations.mainarea,
           tables: [],
         });
       }
       map.get(aId).tables.push(t);
     });
     return Array.from(map.values());
-  }, [areas, tables]);
+  }, [areas, tables, translations]);
 
   const [manualAreaId, setManualAreaId] = useState(null);
   const [inspectedTableId, setInspectedTableId] = useState(null);
@@ -113,7 +113,7 @@ const FloorPlanPicker = ({
     return (
       <div className="field-loading-placeholder">
         <CircularProgress size={18} />
-        <span>{translations.loadingtables || "Loading floor plan..."}</span>
+        <span>{translations.loadingtables}</span>
       </div>
     );
   }
@@ -130,7 +130,7 @@ const FloorPlanPicker = ({
   if (!resolvedAreas.length) {
     return (
       <div className="notice-chip">
-        {translations.notablefound || "No tables available for this branch"}
+        {translations.notablefound}
       </div>
     );
   }
@@ -188,8 +188,8 @@ const FloorPlanPicker = ({
 
             const titleText =
               state === "reserved" && tbl.conflictingReservation?.slotLabel
-                ? `${tbl.tableno}: Reserved (${tbl.conflictingReservation.slotLabel})`
-                : `${tbl.tableno} (${tbl.capacity} ${translations.seats || "seats"})${
+                ? `${tbl.tableno}: ${translations.reserved} (${tbl.conflictingReservation.slotLabel})`
+                : `${tbl.tableno} (${tbl.capacity} ${translations.seats})${
                     tbl.slotReason ? ` — ${tbl.slotReason}` : ""
                   }`;
 
@@ -244,9 +244,9 @@ const FloorPlanPicker = ({
         <div className="floor-selected-banner">
           <CheckCircleIcon fontSize="small" />
           <span>
-            {translations.selected || "Selected"}:{" "}
+            {translations.selected}:{" "}
             <strong>{selectedTable.tableno}</strong> ({selectedTable.areaname} ·{" "}
-            {selectedTable.capacity} {translations.seats || "seats"})
+            {selectedTable.capacity} {translations.seats})
           </span>
         </div>
       )}
@@ -259,10 +259,9 @@ const FloorPlanPicker = ({
             <span>
               <strong>{inspectedTable.tableno}:</strong>{" "}
               {inspectedTable.conflictingReservation?.slotLabel
-                ? `${translations.reservedinwindow || "Reserved"} (${inspectedTable.conflictingReservation.slotLabel})`
+                ? `${translations.reservedinwindow} (${inspectedTable.conflictingReservation.slotLabel})`
                 : inspectedTable.slotReason ||
-                  translations.unavailable ||
-                  "Unavailable for this slot"}
+                  translations.unavailable}
             </span>
           </div>
           {Array.isArray(inspectedTable.nearbyFreeSlots) &&
@@ -271,7 +270,7 @@ const FloorPlanPicker = ({
               <div className="nearby-slots-row">
                 <span className="nearby-label">
                   <AccessTimeIcon style={{ fontSize: 14 }} />
-                  {translations.nearbyfreetimes || "Free times for this table:"}
+                  {translations.nearbyfreetimes}
                 </span>
                 <div className="nearby-chips">
                   {inspectedTable.nearbyFreeSlots.map((slot) => (
@@ -294,23 +293,23 @@ const FloorPlanPicker = ({
       <div className="floor-legend">
         <span className="legend-item">
           <span className="dot available" />
-          {translations.available || "Available"}
+          {translations.available}
         </span>
         <span className="legend-item">
           <span className="dot selected" />
-          {translations.selected || "Selected"}
+          {translations.selected}
         </span>
         <span className="legend-item">
           <span className="dot reserved" />
-          {translations.reserved || "Reserved"}
+          {translations.reserved}
         </span>
         <span className="legend-item">
           <span className="dot occupied" />
-          {translations.occupied || "Occupied"}
+          {translations.occupied}
         </span>
         <span className="legend-item">
           <span className="dot undersized" />
-          {translations.smallcapacity || "Too Small"}
+          {translations.smallcapacity}
         </span>
       </div>
     </div>

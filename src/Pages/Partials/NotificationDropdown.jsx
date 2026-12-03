@@ -267,7 +267,7 @@ const NotificationDropdown = ({ className = "" }) => {
                       {item.message && <p className="notif-item-msg">{item.message}</p>}
                       <div className="notif-meta-row">
                         <span className="notif-item-time">
-                          {formatTimeAgo(item.createdAt, item.createdAtFormatted)}
+                          {formatTimeAgo(item.createdAt, item.createdAtFormatted, translations)}
                         </span>
                       </div>
                     </div>

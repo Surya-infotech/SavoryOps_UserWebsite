@@ -840,5 +840,16 @@
   "reservedinwindow": "Reservada",
   "occupied": "Ocupada",
   "smallcapacity": "Muito pequena",
-  "nearbyfreetimes": "Horários disponíveis para esta mesa:"
+  "nearbyfreetimes": "Horários disponíveis para esta mesa:",
+  "priority": "Prioridade",
+  "member": "Membro",
+  "yesterday": "Ontem",
+  "minutesago": "há {{count}} min",
+  "hoursago": "há {{count}} h",
+  "daysago": "há {{count}} d",
+  "areaprefix": "Área",
+  "webreview": "Avaliação Web",
+  "stardiningexperience": "Experiência Gastronómica Estrelada",
+  "management": "Gerência",
+  "thankyoufeedback": "Obrigado, {{name}}! Valorizamos o seu feedback e esperamos recebê-lo novamente em breve!"
 }

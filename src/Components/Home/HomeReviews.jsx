@@ -253,7 +253,7 @@ const HomeReviews = ({ reviews = [] }) => {
       customerName: newName.trim(),
       avatarInitials: initials,
       avatarBg: "linear-gradient(135deg, #028802 0%, #69e869 100%)",
-      verifiedBadge: `${translations.verifieddiner} • Web Review`,
+      verifiedBadge: `${translations.verifieddiner} • ${translations.webreview}`,
       orderNo: `SO-${randomOrderNum}`,
       date: translations.justnow,
       diningType: newDiningType,
@@ -266,7 +266,7 @@ const HomeReviews = ({ reviews = [] }) => {
       branch: brandName,
       rating: newRating,
       sentiment: newRating >= 4 ? translations.exceptional : translations.goodexperience,
-      headline: `${newRating}-Star Dining Experience`,
+      headline: `${newRating}-${translations.stardiningexperience}`,
       review: newReviewText.trim(),
       dishOrdered: newDish.trim() || translations.artisanpizzas,
       helpfulCount: 1,
@@ -286,9 +286,9 @@ const HomeReviews = ({ reviews = [] }) => {
         },
       ],
       managerResponse: {
-        author: `${brandName} Management`,
+        author: `${brandName} ${translations.management}`,
         date: translations.justnow,
-        message: `Thank you ${newName.trim()}! We value your feedback and look forward to welcoming you back soon!`,
+        message: String(translations.thankyoufeedback).replace("{{name}}", newName.trim()),
       },
     };
 

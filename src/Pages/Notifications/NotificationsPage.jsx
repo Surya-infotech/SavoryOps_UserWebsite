@@ -195,7 +195,7 @@ const NotificationsPage = () => {
                         </span>
                       </div>
                       <span className="card-timestamp">
-                        {formatTimeAgo(item.createdAt, item.createdAtFormatted)}
+                        {formatTimeAgo(item.createdAt, item.createdAtFormatted, translations)}
                       </span>
                     </div>
 

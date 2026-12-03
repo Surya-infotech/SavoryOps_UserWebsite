@@ -189,7 +189,7 @@ const ReservationList = ({
                         }}
                       >
                         {(res.membershipVip || res.membership)?.badgeText || "VIP"}
-                        {(res.membershipVip || res.membership)?.priorityReservation ? " · Priority" : ""}
+                        {(res.membershipVip || res.membership)?.priorityReservation ? ` · ${translations.priority}` : ""}
                       </span>
                     )}
                   </div>

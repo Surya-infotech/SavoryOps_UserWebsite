@@ -840,5 +840,16 @@
   "reservedinwindow": "Κρατημένο",
   "occupied": "Κατειλημμένο",
   "smallcapacity": "Πολύ μικρό",
-  "nearbyfreetimes": "Διαθέσιμες ώρες για αυτό το τραπέζι:"
+  "nearbyfreetimes": "Διαθέσιμες ώρες για αυτό το τραπέζι:",
+  "priority": "Προτεραιότητα",
+  "member": "Μέλος",
+  "yesterday": "Χθες",
+  "minutesago": "πριν από {{count}} λ",
+  "hoursago": "πριν από {{count}} ώ",
+  "daysago": "πριν από {{count}} η",
+  "areaprefix": "Περιοχή",
+  "webreview": "Κριτική Ιστού",
+  "stardiningexperience": "Εμπειρία Δείπνου Αστέρων",
+  "management": "Διεύθυνση",
+  "thankyoufeedback": "Ευχαριστούμε {{name}}! Εκτιμούμε τα σχόλιά σας και ανυπομονούμε να σας καλωσορίσουμε ξανά σύντομα!"
 }

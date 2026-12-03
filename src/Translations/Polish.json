@@ -840,5 +840,16 @@
   "reservedinwindow": "Zarezerwowany",
   "occupied": "Zajęty",
   "smallcapacity": "Za mały",
-  "nearbyfreetimes": "Wolne godziny dla tego stolika:"
+  "nearbyfreetimes": "Wolne godziny dla tego stolika:",
+  "priority": "Priorytet",
+  "member": "Członek",
+  "yesterday": "Wczoraj",
+  "minutesago": "{{count}} min temu",
+  "hoursago": "{{count}} godz. temu",
+  "daysago": "{{count}} dn. temu",
+  "areaprefix": "Strefa",
+  "webreview": "Opinia z sieci",
+  "stardiningexperience": "Gwiazdkowe wrażenia kulinarne",
+  "management": "Zarząd",
+  "thankyoufeedback": "Dziękujemy {{name}}! Cenimy Twoją opinię i zapraszamy ponownie wkrótce!"
 }

@@ -840,5 +840,16 @@
   "reservedinwindow": "محجوز",
   "occupied": "مشغول",
   "smallcapacity": "صغير جداً",
-  "nearbyfreetimes": "الأوقات المتاحة لهذه الطاولة:"
+  "nearbyfreetimes": "الأوقات المتاحة لهذه الطاولة:",
+  "priority": "أولوية",
+  "member": "عضو",
+  "yesterday": "أمس",
+  "minutesago": "منذ {{count}} د",
+  "hoursago": "منذ {{count}} س",
+  "daysago": "منذ {{count}} ي",
+  "areaprefix": "منطقة",
+  "webreview": "تقييم الويب",
+  "stardiningexperience": "تجربة طعام نجوم",
+  "management": "الإدارة",
+  "thankyoufeedback": "شكراً لك {{name}}! نحن نقدر ملاحظاتك ونتطلع للترحيب بك مجدداً قريباً!"
 }

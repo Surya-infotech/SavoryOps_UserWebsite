@@ -840,5 +840,16 @@
   "reservedinwindow": "Reserved",
   "occupied": "Occupied",
   "smallcapacity": "Too Small",
-  "nearbyfreetimes": "Free times for this table:"
+  "nearbyfreetimes": "Free times for this table:",
+  "priority": "Priority",
+  "member": "Member",
+  "yesterday": "Yesterday",
+  "minutesago": "{{count}}m ago",
+  "hoursago": "{{count}}h ago",
+  "daysago": "{{count}}d ago",
+  "areaprefix": "Area",
+  "webreview": "Web Review",
+  "stardiningexperience": "Star Dining Experience",
+  "management": "Management",
+  "thankyoufeedback": "Thank you {{name}}! We value your feedback and look forward to welcoming you back soon!"
 }

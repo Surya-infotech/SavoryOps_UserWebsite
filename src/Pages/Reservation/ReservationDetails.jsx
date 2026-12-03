@@ -346,7 +346,7 @@ const ReservationDetails = ({
               }}
             >
               {(reservation.membershipVip || reservation.membership)?.badgeText || "VIP"} ·{" "}
-              {(reservation.membershipVip || reservation.membership)?.planname || "Member"}
+              {(reservation.membershipVip || reservation.membership)?.planname || translations.member}
             </span>
           )}
           <button

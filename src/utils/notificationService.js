@@ -133,7 +133,7 @@ const generateNotificationId = () => {
 /**
  * Format relative time (e.g. "Just now", "5m ago", "2h ago", "Yesterday")
  */
-export const formatTimeAgo = (dateStr, fallbackFormatted = "") => {
+export const formatTimeAgo = (dateStr, fallbackFormatted = "", translations = {}) => {
   if (!dateStr) return fallbackFormatted || "";
   try {
     const date = new Date(dateStr);
@@ -147,11 +147,23 @@ export const formatTimeAgo = (dateStr, fallbackFormatted = "") => {
     const diffHour = Math.floor(diffMin / 60);
     const diffDay = Math.floor(diffHour / 24);
 
-    if (diffMin < 1) return "Just now";
-    if (diffMin < 60) return `${diffMin}m ago`;
-    if (diffHour < 24) return `${diffHour}h ago`;
-    if (diffDay === 1) return "Yesterday";
-    if (diffDay < 7) return `${diffDay}d ago`;
+    if (diffMin < 1) return translations?.justnow || "Just now";
+    if (diffMin < 60) {
+      return translations?.minutesago
+        ? String(translations.minutesago).replace("{{count}}", String(diffMin))
+        : `${diffMin}m ago`;
+    }
+    if (diffHour < 24) {
+      return translations?.hoursago
+        ? String(translations.hoursago).replace("{{count}}", String(diffHour))
+        : `${diffHour}h ago`;
+    }
+    if (diffDay === 1) return translations?.yesterday || "Yesterday";
+    if (diffDay < 7) {
+      return translations?.daysago
+        ? String(translations.daysago).replace("{{count}}", String(diffDay))
+        : `${diffDay}d ago`;
+    }
     return fallbackFormatted || date.toLocaleDateString();
   } catch {
     return fallbackFormatted || "";

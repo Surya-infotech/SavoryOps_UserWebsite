@@ -840,5 +840,16 @@
   "reservedinwindow": "Reservada",
   "occupied": "Ocupada",
   "smallcapacity": "Muy pequeña",
-  "nearbyfreetimes": "Horarios disponibles para esta mesa:"
+  "nearbyfreetimes": "Horarios disponibles para esta mesa:",
+  "priority": "Prioridad",
+  "member": "Miembro",
+  "yesterday": "Ayer",
+  "minutesago": "hace {{count}} min",
+  "hoursago": "hace {{count}} h",
+  "daysago": "hace {{count}} d",
+  "areaprefix": "Área",
+  "webreview": "Reseña web",
+  "stardiningexperience": "Experiencia Gastronómica de Estrellas",
+  "management": "Gerencia",
+  "thankyoufeedback": "¡Gracias {{name}}! Valoramos tu opinión y esperamos volver a recibirte pronto."
 }

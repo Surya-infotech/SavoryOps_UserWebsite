@@ -840,5 +840,16 @@
   "reservedinwindow": "Rezervat",
   "occupied": "Ocupat",
   "smallcapacity": "Prea mic",
-  "nearbyfreetimes": "Ore libere pentru această masă:"
+  "nearbyfreetimes": "Ore libere pentru această masă:",
+  "priority": "Prioritate",
+  "member": "Membru",
+  "yesterday": "Ieri",
+  "minutesago": "acum {{count}} min",
+  "hoursago": "acum {{count}} ore",
+  "daysago": "acum {{count}} zile",
+  "areaprefix": "Zonă",
+  "webreview": "Recenzie Web",
+  "stardiningexperience": "Experiență culinară de stele",
+  "management": "Conducerea",
+  "thankyoufeedback": "Mulțumim, {{name}}! Apreciem feedbackul dvs. și abia așteptăm să vă revedem în curând!"
 }

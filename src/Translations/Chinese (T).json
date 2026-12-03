@@ -840,5 +840,16 @@
   "reservedinwindow": "已預訂",
   "occupied": "使用中",
   "smallcapacity": "容量不足",
-  "nearbyfreetimes": "此餐桌的空閒時段："
+  "nearbyfreetimes": "此餐桌的空閒時段：",
+  "priority": "優先",
+  "member": "會員",
+  "yesterday": "昨天",
+  "minutesago": "{{count}}分鐘前",
+  "hoursago": "{{count}}小時前",
+  "daysago": "{{count}}天前",
+  "areaprefix": "區域",
+  "webreview": "網頁評價",
+  "stardiningexperience": "星級用餐體驗",
+  "management": "管理團隊",
+  "thankyoufeedback": "感謝您 {{name}}！我們非常重視您的意見回饋，期待您的再次光臨！"
 }

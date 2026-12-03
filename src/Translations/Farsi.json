@@ -840,5 +840,16 @@
   "reservedinwindow": "رزرو شده",
   "occupied": "اشغال شده",
   "smallcapacity": "ظرفیت کم",
-  "nearbyfreetimes": "زمان‌های آزاد این میز:"
+  "nearbyfreetimes": "زمان‌های آزاد این میز:",
+  "priority": "اولویت",
+  "member": "عضو",
+  "yesterday": "دیروز",
+  "minutesago": "{{count}} دقیقه پیش",
+  "hoursago": "{{count}} ساعت پیش",
+  "daysago": "{{count}} روز پیش",
+  "areaprefix": "بخش",
+  "webreview": "نقد وب",
+  "stardiningexperience": "تجربه غذای ستاره‌دار",
+  "management": "مدیریت",
+  "thankyoufeedback": "ممنون {{name}}! ما قدردان بازخورد شما هستیم و مشتاقانه منتظر میزبانی دوباره شما هستیم!"
 }

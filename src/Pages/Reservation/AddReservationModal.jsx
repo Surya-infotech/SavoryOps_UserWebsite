@@ -640,7 +640,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
               <div className="add-reservation-form-group form-group">
                 <label className="add-reservation-form-label form-label">
                   <EventSeatIcon fontSize="small" className="label-icon" />
-                  <span>{translations.selecttablefloorplan || translations.tablelabel || "Select Your Table"}</span>
+                  <span>{translations.selecttablefloorplan}</span>
                 </label>
                 <FloorPlanPicker
                   areas={floorAreas}

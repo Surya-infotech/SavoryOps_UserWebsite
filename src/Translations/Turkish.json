@@ -840,5 +840,16 @@
   "reservedinwindow": "Rezerve",
   "occupied": "Dolu",
   "smallcapacity": "Çok Küçük",
-  "nearbyfreetimes": "Bu masa için uygun saatler:"
+  "nearbyfreetimes": "Bu masa için uygun saatler:",
+  "priority": "Öncelik",
+  "member": "Üye",
+  "yesterday": "Dün",
+  "minutesago": "{{count}} dk önce",
+  "hoursago": "{{count}} sa önce",
+  "daysago": "{{count}} gün önce",
+  "areaprefix": "Bölge",
+  "webreview": "Web Değerlendirmesi",
+  "stardiningexperience": "Yıldızlı Yemek Deneyimi",
+  "management": "Yönetim",
+  "thankyoufeedback": "Teşekkürler {{name}}! Geri bildiriminize değer veriyoruz ve sizi yakında tekrar ağırlamayı sabırsızlıkla bekliyoruz!"
 }

@@ -840,5 +840,16 @@
   "reservedinwindow": "Broneeritud",
   "occupied": "Hõivatud",
   "smallcapacity": "Liiga väike",
-  "nearbyfreetimes": "Selle laua vabad ajad:"
+  "nearbyfreetimes": "Selle laua vabad ajad:",
+  "priority": "Eelisjärjekord",
+  "member": "Liige",
+  "yesterday": "Eile",
+  "minutesago": "{{count}}m tagasi",
+  "hoursago": "{{count}}t tagasi",
+  "daysago": "{{count}}p tagasi",
+  "areaprefix": "Ala",
+  "webreview": "Veebiarvustus",
+  "stardiningexperience": "Tärni Einestamiskogemus",
+  "management": "Juhtkond",
+  "thankyoufeedback": "Aitäh {{name}}! Hindame teie tagasisidet ja ootame teid peagi tagasi!"
 }
