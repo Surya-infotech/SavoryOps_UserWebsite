@@ -17,6 +17,10 @@ import EventSeatIcon from "@mui/icons-material/EventSeat";
 import PersonOffOutlinedIcon from "@mui/icons-material/PersonOffOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import CloseIcon from "@mui/icons-material/Close";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
+import CircularProgress from "@mui/material/CircularProgress";
 
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
@@ -37,6 +41,7 @@ import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import "../../Scss/Pages/Reservation/reservationdetails.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
+const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 
 const StatusIcon = ({ iconType, fontSize = "inherit" }) => {
   switch (iconType) {
@@ -129,6 +134,12 @@ const ReservationDetails = ({
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
+  const [depositQuoteInfo, setDepositQuoteInfo] = useState(null);
+  const [depositGateways, setDepositGateways] = useState([]);
+  const [selectedDepositProvider, setSelectedDepositProvider] = useState("");
+  const [loadingDepositGateways, setLoadingDepositGateways] = useState(false);
+  const [isSubmittingDepositPayment, setIsSubmittingDepositPayment] = useState(false);
 
   const dtSettings = reservation?.dateTimeSettings;
   const activeDateFormat = dtSettings?.dateformat || dateFormat || getStoredDateFormat();
@@ -177,10 +188,166 @@ const ReservationDetails = ({
     }
   }, [reservationId, showSnackbar, translations]);
 
+  const loadPendingDepositOptions = useCallback(async (resObj) => {
+    if (!resObj?.ownerid || !resObj?.branchid) return;
+    setLoadingDepositGateways(true);
+    try {
+      const storedCustomerId =
+        typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
+      const quoteCustomerId = storedCustomerId || resObj.customerid || "";
+      const res = await fetch(
+        `${adminPanelBackendPath}/Website/Profile/DepositQuote${quoteCustomerId ? `/${quoteCustomerId}` : ""}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-user": "admin" },
+          body: JSON.stringify({
+            ownerid: resObj.ownerid,
+            branchid: resObj.branchid,
+            guestCount: Number(resObj.guest) || 1,
+            areaId: resObj.areaid || null,
+            reservationDate: resObj.reservationdate || "",
+            reservationTime: resObj.reservationtime || "",
+            timezone: resObj.timezone || "UTC",
+          }),
+        }
+      );
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      if (!data) {
+        setDepositQuoteInfo(null);
+        setDepositGateways([]);
+        setSelectedDepositProvider("");
+        return;
+      }
+      setDepositQuoteInfo(data.quote || null);
+      const gws = Array.isArray(data.gateways) ? data.gateways : [];
+      setDepositGateways(gws);
+      const preferredProvider = String(resObj.deposit?.paymentProvider || "").toLowerCase();
+      setSelectedDepositProvider((prev) => {
+        if (prev && gws.some((g) => g.id === prev)) return prev;
+        if (preferredProvider && gws.some((g) => g.id === preferredProvider)) return preferredProvider;
+        return gws[0]?.id || "";
+      });
+    } catch {
+      setDepositQuoteInfo(null);
+      setDepositGateways([]);
+      setSelectedDepositProvider("");
+    } finally {
+      setLoadingDepositGateways(false);
+    }
+  }, []);
+
+  const handleOpenDepositModal = () => {
+    setIsDepositModalOpen(true);
+    loadPendingDepositOptions(reservation);
+  };
+
+  const handleConfirmDepositPayment = async () => {
+    if (isSubmittingDepositPayment || !reservation?._id) return;
+    if (depositGateways.length === 0) {
+      showSnackbar(translations.nogatewayconfigured, "error");
+      return;
+    }
+    if (!selectedDepositProvider) {
+      showSnackbar(translations.selectpaymentmethod, "error");
+      return;
+    }
+
+    setIsSubmittingDepositPayment(true);
+    try {
+      const res = await fetch(
+        `${adminPanelBackendPath}/Website/Profile/RetryReservationDepositSession/${reservation._id}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-user": "admin" },
+          body: JSON.stringify({
+            provider: selectedDepositProvider,
+            channel: "website",
+            successUrl: `${window.location.origin}/reservation`,
+            cancelUrl: `${window.location.origin}/reservation`,
+          }),
+        }
+      );
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showSnackbar(d?.message || translations.unabletostartpaymentsession, "error");
+        setIsSubmittingDepositPayment(false);
+        return;
+      }
+      if (d?.provider === "razorpay" && d?.session?.providerOrderId) {
+        const loaded = await loadRazorpayCheckoutScript();
+        if (!loaded) {
+          showSnackbar(translations.unabletoloadrazorpay, "error");
+          setIsSubmittingDepositPayment(false);
+          return;
+        }
+        const rzp = new window.Razorpay({
+          key: d.session.publicKey,
+          order_id: d.session.providerOrderId,
+          currency: d.session.currency,
+          name: reservation.businessname || "SavoryOps",
+          description: `${translations.bookingdeposit} (${d.transactionRef})`,
+          handler: async (rzpResponse) => {
+            try {
+              const verifyRes = await fetch(
+                `${adminPanelBackendPath}/Website/Profile/VerifyReservationDepositPayment`,
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", "x-user": "admin" },
+                  body: JSON.stringify({
+                    ownerId: reservation.ownerid,
+                    transactionRef: d.transactionRef,
+                    verificationPayload: rzpResponse,
+                  }),
+                }
+              );
+              const verifyData = await verifyRes.json().catch(() => ({}));
+              if (verifyRes.ok) {
+                showSnackbar(translations.depositpaidbookingconfirmed, "success");
+                setIsDepositModalOpen(false);
+                await fetchDetails();
+                if (onReservationUpdated) onReservationUpdated();
+              } else {
+                showSnackbar(verifyData?.message || translations.unabletoverifypayment, "error");
+              }
+            } catch {
+              showSnackbar(translations.unabletoverifypayment, "error");
+            } finally {
+              setIsSubmittingDepositPayment(false);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              setIsSubmittingDepositPayment(false);
+              showSnackbar(translations.depositpaymentpendinghint, "warning");
+            },
+          },
+          theme: { color: "#028802" },
+        });
+        rzp.on("payment.failed", (failRes) => {
+          setIsSubmittingDepositPayment(false);
+          showSnackbar(failRes?.error?.description || translations.paymentfailed, "error");
+        });
+        rzp.open();
+        return;
+      }
+      const redirectTarget = d?.session?.checkoutUrl || d?.session?.approvalUrl || d?.session?.hostedCheckoutUrl;
+      if (redirectTarget) {
+        window.location.href = redirectTarget;
+        return;
+      }
+      showSnackbar(translations.unsupportedgatewaysession, "error");
+      setIsSubmittingDepositPayment(false);
+    } catch {
+      showSnackbar(translations.somethingWentWrong, "error");
+      setIsSubmittingDepositPayment(false);
+    }
+  };
+
   useEffect(() => {
     if (!reservationId) return;
     const timer = setTimeout(() => {
       setIsCancelModalOpen(false);
+      setIsDepositModalOpen(false);
       fetchDetails();
     }, 0);
     return () => clearTimeout(timer);
@@ -679,87 +846,9 @@ const ReservationDetails = ({
               type="button"
               className="cancel-reservation-btn"
               style={{ backgroundColor: "#028802", borderColor: "#028802", color: "#fff" }}
-              onClick={async () => {
-                try {
-                  const res = await fetch(
-                    `${adminPanelBackendPath}/Website/Profile/RetryReservationDepositSession/${reservation._id}`,
-                    {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json", "x-user": "admin" },
-                      body: JSON.stringify({
-                        channel: "website",
-                        successUrl: `${window.location.origin}/reservation`,
-                        cancelUrl: `${window.location.origin}/reservation`,
-                      }),
-                    }
-                  );
-                  const d = await res.json().catch(() => ({}));
-                  if (!res.ok) {
-                    showSnackbar(d?.message || translations.unabletostartpaymentsession, "error");
-                    return;
-                  }
-                  if (d?.provider === "razorpay" && d?.session?.providerOrderId) {
-                    const loaded = await loadRazorpayCheckoutScript();
-                    if (!loaded) {
-                      showSnackbar(translations.unabletoloadrazorpay, "error");
-                      return;
-                    }
-                    const rzp = new window.Razorpay({
-                      key: d.session.publicKey,
-                      order_id: d.session.providerOrderId,
-                      currency: d.session.currency,
-                      name: reservation.businessname || "SavoryOps",
-                      description: `${translations.bookingdeposit} (${d.transactionRef})`,
-                      handler: async (rzpResponse) => {
-                        try {
-                          const verifyRes = await fetch(
-                            `${adminPanelBackendPath}/Website/Profile/VerifyReservationDepositPayment`,
-                            {
-                              method: "POST",
-                              headers: { "Content-Type": "application/json", "x-user": "admin" },
-                              body: JSON.stringify({
-                                ownerId: reservation.ownerid,
-                                transactionRef: d.transactionRef,
-                                verificationPayload: rzpResponse,
-                              }),
-                            }
-                          );
-                          const verifyData = await verifyRes.json().catch(() => ({}));
-                          if (verifyRes.ok) {
-                            showSnackbar(translations.depositpaidbookingconfirmed, "success");
-                            await fetchDetails();
-                            if (onReservationUpdated) onReservationUpdated();
-                          } else {
-                            showSnackbar(verifyData?.message || translations.unabletoverifypayment, "error");
-                          }
-                        } catch {
-                          showSnackbar(translations.unabletoverifypayment, "error");
-                        }
-                      },
-                      modal: {
-                        ondismiss: () => {
-                          showSnackbar(translations.depositpaymentpendinghint, "warning");
-                        },
-                      },
-                      theme: { color: "#028802" },
-                    });
-                    rzp.on("payment.failed", (failRes) => {
-                      showSnackbar(failRes?.error?.description || translations.paymentfailed, "error");
-                    });
-                    rzp.open();
-                    return;
-                  }
-                  const redirectTarget = d?.session?.checkoutUrl || d?.session?.approvalUrl || d?.session?.hostedCheckoutUrl;
-                  if (redirectTarget) {
-                    window.location.href = redirectTarget;
-                  } else {
-                    showSnackbar(translations.unsupportedgatewaysession, "error");
-                  }
-                } catch {
-                  showSnackbar(translations.somethingWentWrong, "error");
-                }
-              }}
+              onClick={handleOpenDepositModal}
             >
+              <PaymentOutlinedIcon className="cancel-btn-icon" style={{ color: "#fff" }} />
               <span>
                 {`${translations.completedepositpayment} (${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)})`}
               </span>
@@ -805,6 +894,110 @@ const ReservationDetails = ({
         isCancelling={isCancelling}
         translations={translations}
       />
+
+      {/* Complete Deposit Payment Gateway Selector Modal */}
+      {isDepositModalOpen && (
+        <div
+          className="reservation-deposit-modal-overlay"
+          onClick={() => !isSubmittingDepositPayment && setIsDepositModalOpen(false)}
+        >
+          <div
+            className="reservation-deposit-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="deposit-modal-header">
+              <h3>{translations.completedepositpayment}</h3>
+              <button
+                type="button"
+                className="deposit-modal-close-btn"
+                aria-label={translations.close}
+                disabled={isSubmittingDepositPayment}
+                onClick={() => setIsDepositModalOpen(false)}
+              >
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+
+            <div className="deposit-modal-summary">
+              <div className="deposit-modal-amount-row">
+                <span>{translations.bookingdeposit}</span>
+                <strong>
+                  {`${depositQuoteInfo?.currencySymbol || reservation.deposit?.currency || ""} ${Number(reservation.deposit?.amount || 0).toFixed(depositQuoteInfo?.decimal ?? 2)}`}
+                </strong>
+              </div>
+              {depositQuoteInfo?.policyText && (
+                <p className="deposit-modal-policy">{depositQuoteInfo.policyText}</p>
+              )}
+            </div>
+
+            <div className="deposit-modal-gateways">
+              <span className="deposit-modal-gateways-label">
+                {translations.selectpaymentprovider}
+              </span>
+              {loadingDepositGateways ? (
+                <div className="deposit-modal-loading">
+                  <CircularProgress size={18} />
+                  <span>{translations.checkingdepositpolicy}</span>
+                </div>
+              ) : depositGateways.length === 0 ? (
+                <p className="deposit-modal-warning">
+                  {translations.nogatewayconfigured}
+                </p>
+              ) : (
+                <div className="deposit-modal-gateway-list">
+                  {depositGateways.map((gw) => {
+                    const isSelected = selectedDepositProvider === gw.id;
+                    return (
+                      <button
+                        key={gw.id}
+                        type="button"
+                        className={`deposit-modal-gateway-option ${isSelected ? "selected" : ""}`}
+                        onClick={() => setSelectedDepositProvider(gw.id)}
+                      >
+                        <span className="gateway-name">{translations[gw.id] || gw.name}</span>
+                        {isSelected && <CheckCircleIcon className="gateway-check-icon" fontSize="small" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="deposit-modal-footer">
+              <button
+                type="button"
+                className="deposit-modal-cancel-btn"
+                disabled={isSubmittingDepositPayment}
+                onClick={() => setIsDepositModalOpen(false)}
+              >
+                {translations.cancel}
+              </button>
+              <button
+                type="button"
+                className="deposit-modal-pay-btn"
+                disabled={
+                  isSubmittingDepositPayment ||
+                  loadingDepositGateways ||
+                  depositGateways.length === 0 ||
+                  !selectedDepositProvider
+                }
+                onClick={handleConfirmDepositPayment}
+              >
+                {isSubmittingDepositPayment ? (
+                  <>
+                    <CircularProgress size={16} color="inherit" />
+                    <span>{translations.processingpayment}</span>
+                  </>
+                ) : (
+                  <span>
+                    {`${translations.pay} ${depositQuoteInfo?.currencySymbol || reservation.deposit?.currency || ""} ${Number(reservation.deposit?.amount || 0).toFixed(depositQuoteInfo?.decimal ?? 2)} ${translations.andconfirm}`}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
