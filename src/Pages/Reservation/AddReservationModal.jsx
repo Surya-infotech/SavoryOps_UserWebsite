@@ -13,7 +13,12 @@ import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { getActiveBranch } from "../../utils/formatCurrency.js";
-import { formatTime12h, getStoredTimeZone, getTodayDateInputString } from "./reservationHelpers.js";
+import {
+  formatTime12h,
+  getStoredTimeZone,
+  getTodayDateInputString,
+  loadRazorpayCheckoutScript,
+} from "./reservationHelpers.js";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import FloorPlanPicker from "./FloorPlanPicker.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
@@ -22,26 +27,6 @@ import "../../Scss/Pages/Reservation/addreservationmodal.scss";
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 const customerTokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
-
-const loadRazorpayCheckoutScript = () =>
-  new Promise((resolve) => {
-    if (typeof window !== "undefined" && typeof window.Razorpay === "function") {
-      resolve(true);
-      return;
-    }
-    const existing = document.getElementById("razorpay-checkout-js");
-    if (existing) {
-      existing.addEventListener("load", () => resolve(typeof window.Razorpay === "function"), { once: true });
-      existing.addEventListener("error", () => resolve(false), { once: true });
-      return;
-    }
-    const script = document.createElement("script");
-    script.id = "razorpay-checkout-js";
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(typeof window.Razorpay === "function");
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
 
 const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = "" }) => {
   const { translations = {} } = useLanguage();
@@ -362,7 +347,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
         `${adminPanelBackendPath}/Website/Profile/DepositQuote${customerId ? `/${customerId}` : ""}`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-user": "customer" },
+          headers: { "Content-Type": "application/json", "x-user": "admin" },
           body: JSON.stringify({
             ownerid: selectedBranch.ownerid,
             branchid: selectedBranch.branchid,
@@ -376,7 +361,12 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
       )
         .then((res) => (res.ok ? res.json().catch(() => null) : null))
         .then((data) => {
-          if (cancelled || !data) return;
+          if (cancelled) return;
+          if (!data) {
+            setDepositQuote(null);
+            setAvailableGateways([]);
+            return;
+          }
           setDepositQuote(data.quote || null);
           const gws = Array.isArray(data.gateways) ? data.gateways : [];
           setAvailableGateways(gws);
@@ -442,12 +432,12 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
       const formattedTime = formatTime12h(selectedTime);
 
       if (depositQuote?.required && availableGateways.length === 0) {
-        showSnackbar(translations.nogatewayconfigured || "Online payment gateway is not configured for deposit checkout.", "error");
+        showSnackbar(translations.nogatewayconfigured, "error");
         setIsSubmitting(false);
         return;
       }
       if (depositQuote?.required && !selectedProvider) {
-        showSnackbar(translations.selectpaymentprovider || "Please select a payment method.", "error");
+        showSnackbar(translations.selectpaymentmethod, "error");
         setIsSubmitting(false);
         return;
       }
@@ -513,7 +503,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
         if (provider === "razorpay" && session.providerOrderId) {
           const loaded = await loadRazorpayCheckoutScript();
           if (!loaded) {
-            showSnackbar(translations.paymentfailed || "Unable to load Razorpay checkout.", "error");
+            showSnackbar(translations.unabletoloadrazorpay, "error");
             setIsSubmitting(false);
             return;
           }
@@ -522,7 +512,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
             order_id: session.providerOrderId,
             currency: session.currency,
             name: selectedBranch.businessname || business?.businessname || "SavoryOps",
-            description: `Table Reservation Deposit (${transactionRef})`,
+            description: `${translations.bookingdeposit} (${transactionRef})`,
             handler: async (rzpResponse) => {
               try {
                 setIsSubmitting(true);
@@ -541,16 +531,16 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
                 const verifyData = await verifyRes.json().catch(() => ({}));
                 if (verifyRes.ok) {
                   showSnackbar(
-                    translations.depositpaidbookingconfirmed || "Deposit paid and reservation confirmed!",
+                    translations.depositpaidbookingconfirmed,
                     "success"
                   );
                   if (onSuccess) onSuccess();
                   onClose();
                 } else {
-                  showSnackbar(verifyData?.message || translations.paymentfailed || "Payment verification failed.", "error");
+                  showSnackbar(verifyData?.message || translations.unabletoverifypayment, "error");
                 }
               } catch {
-                showSnackbar(translations.paymentfailed || "Payment verification failed.", "error");
+                showSnackbar(translations.unabletoverifypayment, "error");
               } finally {
                 setIsSubmitting(false);
               }
@@ -559,7 +549,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
               ondismiss: () => {
                 setIsSubmitting(false);
                 showSnackbar(
-                  translations.depositpaymentpendinghint || "Deposit payment cancelled. Complete it within the hold window before expiry.",
+                  translations.depositpaymentpendinghint,
                   "warning"
                 );
                 if (onSuccess) onSuccess();
@@ -569,12 +559,12 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
           });
           rzp.on("payment.failed", (failRes) => {
             setIsSubmitting(false);
-            showSnackbar(failRes?.error?.description || translations.paymentfailed || "Payment failed.", "error");
+            showSnackbar(failRes?.error?.description || translations.paymentfailed, "error");
           });
           rzp.open();
           return;
         }
-        showSnackbar(translations.paymentfailed || "Unsupported payment session.", "error");
+        showSnackbar(translations.unsupportedgatewaysession, "error");
         setIsSubmitting(false);
         return;
       }
@@ -857,41 +847,48 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
               />
             </div>
 
-            {/* 6. Deposit Quote & Payment Banner (Phase 2) */}
+            {/* 6. Deposit Quote & Payment Banner */}
             {(loadingQuote || depositQuote?.required || depositQuote?.waivedByMembership) && (
               <div className={`reservation-deposit-quote-box ${depositQuote?.waivedByMembership ? "is-waived" : ""}`}>
                 {loadingQuote ? (
                   <div className="deposit-quote-loading">
                     <CircularProgress size={16} />
-                    <span>{translations.checkingdepositpolicy || "Checking deposit policy..."}</span>
+                    <span>{translations.checkingdepositpolicy}</span>
                   </div>
                 ) : depositQuote?.waivedByMembership ? (
                   <div className="deposit-quote-waived">
-                    <strong>{translations.vipdepositwaived || "VIP Deposit Waived"}</strong>
+                    <strong>{translations.vipdepositwaived}</strong>
                     <p>{depositQuote.policyText}</p>
                   </div>
                 ) : depositQuote?.required ? (
                   <>
                     <div className="deposit-quote-head">
-                      <span>{translations.bookingdepositrequired || "Advance Booking Deposit Required"}</span>
+                      <span>{translations.bookingdepositrequired}</span>
                       <strong>
                         {depositQuote.currencySymbol}{Number(depositQuote.amount || 0).toFixed(depositQuote.decimal ?? 2)}
                       </strong>
                     </div>
-                    <p className="deposit-quote-policy">{depositQuote.policyText}</p>
-                    {availableGateways.length > 0 && (
-                      <div className="deposit-gateway-pills">
-                        {availableGateways.map((gw) => (
-                          <button
-                            key={gw.id}
-                            type="button"
-                            className={`deposit-gw-pill ${selectedProvider === gw.id ? "active" : ""}`}
-                            onClick={() => setSelectedProvider(gw.id)}
-                          >
-                            {gw.name}
-                          </button>
-                        ))}
+                    {depositQuote.policyText && (
+                      <p className="deposit-quote-policy">{depositQuote.policyText}</p>
+                    )}
+                    {availableGateways.length > 0 ? (
+                      <div className="deposit-gateway-section">
+                        <span className="deposit-gateway-label">{translations.selectpaymentprovider}</span>
+                        <div className="deposit-gateway-pills">
+                          {availableGateways.map((gw) => (
+                            <button
+                              key={gw.id}
+                              type="button"
+                              className={`deposit-gw-pill ${selectedProvider === gw.id ? "active" : ""}`}
+                              onClick={() => setSelectedProvider(gw.id)}
+                            >
+                              {gw.name}
+                            </button>
+                          ))}
+                        </div>
                       </div>
+                    ) : (
+                      <p className="deposit-gateway-warning">{translations.nogatewayconfigured}</p>
                     )}
                   </>
                 ) : null}
@@ -923,7 +920,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
                 </>
               ) : depositQuote?.required ? (
                 <span>
-                  {`Pay ${depositQuote.currencySymbol}${Number(depositQuote.amount || 0).toFixed(depositQuote.decimal ?? 2)} & Confirm`}
+                  {`${translations.pay} ${depositQuote.currencySymbol}${Number(depositQuote.amount || 0).toFixed(depositQuote.decimal ?? 2)} ${translations.andconfirm}`}
                 </span>
               ) : (
                 <span>

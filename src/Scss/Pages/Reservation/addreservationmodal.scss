@@ -469,6 +469,26 @@
     line-height: 1.45;
   }
 
+  .deposit-gateway-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .deposit-gateway-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+
+  .deposit-gateway-warning {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #b45309;
+  }
+
   .deposit-gateway-pills {
     display: flex;
     flex-wrap: wrap;

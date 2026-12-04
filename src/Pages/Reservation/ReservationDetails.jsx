@@ -22,6 +22,8 @@ import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import {
   getReservationStatusConfig,
+  getDepositStatusLabel,
+  loadRazorpayCheckoutScript,
   formatReservationDate,
   formatReservationTime,
   formatReservationDateTime,
@@ -176,10 +178,12 @@ const ReservationDetails = ({
   }, [reservationId, showSnackbar, translations]);
 
   useEffect(() => {
-    if (reservationId) {
+    if (!reservationId) return;
+    const timer = setTimeout(() => {
       setIsCancelModalOpen(false);
       fetchDetails();
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [reservationId, fetchDetails]);
 
   // Handle Cancel Reservation
@@ -418,7 +422,7 @@ const ReservationDetails = ({
                   }}
                 >
                   <span>
-                    {`Deposit: ${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)} · ${String(reservation.deposit.status || "not_required").replace(/_/g, " ").toUpperCase()}`}
+                    {`${translations.bookingdeposit}: ${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)} · ${getDepositStatusLabel(reservation.deposit.status, translations)}`}
                   </span>
                 </span>
               )}
@@ -691,14 +695,65 @@ const ReservationDetails = ({
                   );
                   const d = await res.json().catch(() => ({}));
                   if (!res.ok) {
-                    showSnackbar(d?.message || translations.paymentfailed || "Unable to initiate payment.", "error");
+                    showSnackbar(d?.message || translations.unabletostartpaymentsession, "error");
+                    return;
+                  }
+                  if (d?.provider === "razorpay" && d?.session?.providerOrderId) {
+                    const loaded = await loadRazorpayCheckoutScript();
+                    if (!loaded) {
+                      showSnackbar(translations.unabletoloadrazorpay, "error");
+                      return;
+                    }
+                    const rzp = new window.Razorpay({
+                      key: d.session.publicKey,
+                      order_id: d.session.providerOrderId,
+                      currency: d.session.currency,
+                      name: reservation.businessname || "SavoryOps",
+                      description: `${translations.bookingdeposit} (${d.transactionRef})`,
+                      handler: async (rzpResponse) => {
+                        try {
+                          const verifyRes = await fetch(
+                            `${adminPanelBackendPath}/Website/Profile/VerifyReservationDepositPayment`,
+                            {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json", "x-user": "admin" },
+                              body: JSON.stringify({
+                                ownerId: reservation.ownerid,
+                                transactionRef: d.transactionRef,
+                                verificationPayload: rzpResponse,
+                              }),
+                            }
+                          );
+                          const verifyData = await verifyRes.json().catch(() => ({}));
+                          if (verifyRes.ok) {
+                            showSnackbar(translations.depositpaidbookingconfirmed, "success");
+                            await fetchDetails();
+                            if (onReservationUpdated) onReservationUpdated();
+                          } else {
+                            showSnackbar(verifyData?.message || translations.unabletoverifypayment, "error");
+                          }
+                        } catch {
+                          showSnackbar(translations.unabletoverifypayment, "error");
+                        }
+                      },
+                      modal: {
+                        ondismiss: () => {
+                          showSnackbar(translations.depositpaymentpendinghint, "warning");
+                        },
+                      },
+                      theme: { color: "#028802" },
+                    });
+                    rzp.on("payment.failed", (failRes) => {
+                      showSnackbar(failRes?.error?.description || translations.paymentfailed, "error");
+                    });
+                    rzp.open();
                     return;
                   }
                   const redirectTarget = d?.session?.checkoutUrl || d?.session?.approvalUrl || d?.session?.hostedCheckoutUrl;
                   if (redirectTarget) {
                     window.location.href = redirectTarget;
                   } else {
-                    showSnackbar(translations.paymentfailed || "Checkout link unavailable.", "error");
+                    showSnackbar(translations.unsupportedgatewaysession, "error");
                   }
                 } catch {
                   showSnackbar(translations.somethingWentWrong, "error");
@@ -706,7 +761,7 @@ const ReservationDetails = ({
               }}
             >
               <span>
-                {`Complete Deposit Payment (${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)})`}
+                {`${translations.completedepositpayment} (${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)})`}
               </span>
             </button>
           </div>

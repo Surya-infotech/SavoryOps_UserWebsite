@@ -127,10 +127,13 @@ const ReservationPage = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
-    fetchReservations();
+    const timer = setTimeout(() => {
+      fetchReservations();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchReservations]);
 
   useEffect(() => {
@@ -148,7 +151,7 @@ const ReservationPage = () => {
     };
 
     if (paymentStatus === "cancel") {
-      showSnackbar(translations.depositpaymentcancelled || "Deposit payment was cancelled.", "warning");
+      showSnackbar(translations.depositpaymentcancelled, "warning");
       cleanParams();
       return;
     }
@@ -167,16 +170,16 @@ const ReservationPage = () => {
         .then(({ ok, d }) => {
           if (ok) {
             showSnackbar(
-              d?.message || translations.depositpaidbookingconfirmed || "Deposit paid and reservation confirmed!",
+              d?.message || translations.depositpaidbookingconfirmed,
               "success"
             );
             fetchReservations();
           } else {
-            showSnackbar(d?.message || translations.paymentfailed || "Deposit payment verification failed.", "error");
+            showSnackbar(d?.message || translations.unabletoverifypayment, "error");
           }
         })
         .catch(() => {
-          showSnackbar(translations.paymentfailed || "Deposit payment verification failed.", "error");
+          showSnackbar(translations.unabletoverifypayment, "error");
         })
         .finally(cleanParams);
     }
