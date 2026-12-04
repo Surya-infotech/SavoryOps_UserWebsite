@@ -386,10 +386,21 @@ const ReservationDetails = ({
       }
 
       if (response.ok) {
-        showSnackbar(
-          translations.reservationcancelled,
-          "success"
-        );
+        if (resData?.refundFailed) {
+          showSnackbar(
+            resData.refundError || resData.message || translations.reservationcancelled,
+            "warning"
+          );
+        } else {
+          const refundedAmt = Number(resData?.cancellationRefund?.refundAmount || 0);
+          const cur = resData?.cancellationRefund?.currency || reservation?.deposit?.currency || "";
+          showSnackbar(
+            refundedAmt > 0
+              ? `${translations.reservationcancelled} (${translations.refund || "Refund"}: ${cur} ${refundedAmt.toFixed(2)})`
+              : translations.reservationcancelled,
+            "success"
+          );
+        }
         setIsCancelModalOpen(false);
         await fetchDetails();
         if (onReservationUpdated) onReservationUpdated();
@@ -469,7 +480,7 @@ const ReservationDetails = ({
 
   const isCancellable =
     reservation?.status &&
-    ["pending", "confirmed"].includes(statusNorm);
+    ["pending", "pendingpayment", "confirmed"].includes(statusNorm);
 
   const overviewDateTime = reservation.createdAtDateTimeFormatted
     || (reservation.createdAt
@@ -577,19 +588,27 @@ const ReservationDetails = ({
                   style={{
                     backgroundColor: reservation.deposit.status === "paid" || reservation.deposit.status === "applied_to_bill"
                       ? "#d1fae5"
-                      : reservation.deposit.status === "pending_payment"
-                        ? "#ffedd5"
-                        : "#f1f5f9",
+                      : reservation.deposit.status === "refunded" || reservation.deposit.status === "partially_refunded"
+                        ? "#e0e7ff"
+                        : reservation.deposit.status === "forfeited"
+                          ? "#fee2e2"
+                          : reservation.deposit.status === "pending_payment"
+                            ? "#ffedd5"
+                            : "#f1f5f9",
                     color: reservation.deposit.status === "paid" || reservation.deposit.status === "applied_to_bill"
                       ? "#065f46"
-                      : reservation.deposit.status === "pending_payment"
-                        ? "#c2410c"
-                        : "#475569",
+                      : reservation.deposit.status === "refunded" || reservation.deposit.status === "partially_refunded"
+                        ? "#3730a3"
+                        : reservation.deposit.status === "forfeited"
+                          ? "#991b1b"
+                          : reservation.deposit.status === "pending_payment"
+                            ? "#c2410c"
+                            : "#475569",
                     borderColor: "#cbd5e1",
                   }}
                 >
                   <span>
-                    {`${translations.bookingdeposit}: ${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)} · ${getDepositStatusLabel(reservation.deposit.status, translations)}`}
+                    {`${translations.bookingdeposit}: ${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)} · ${getDepositStatusLabel(reservation.deposit.status, translations)}${Number(reservation.deposit.refundedAmount) > 0 ? ` (${reservation.deposit.currency || ""} ${Number(reservation.deposit.refundedAmount).toFixed(2)})` : ""}`}
                   </span>
                 </span>
               )}
@@ -891,6 +910,7 @@ const ReservationDetails = ({
         onClose={() => setIsCancelModalOpen(false)}
         onConfirm={handleCancelReservation}
         reservationNo={reservation.reservationid}
+        refundPreview={reservation.cancellationRefundPreview || null}
         isCancelling={isCancelling}
         translations={translations}
       />
