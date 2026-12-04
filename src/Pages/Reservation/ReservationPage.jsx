@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, lazy, Suspense, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
+import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import {
   getStoredDateFormat,
@@ -21,10 +22,12 @@ const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 
 const ReservationPage = () => {
   const { reservationId: paramReservationId } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { translations = {}, isRtl } = useLanguage();
+  const { showSnackbar } = useSnackbar();
   const { business } = useWebsiteStatus();
+  const handledPaymentReturnRef = useRef("");
   const businessDisplayName = business?.businessname || "";
 
   // Selected reservation id from param or query param
@@ -129,6 +132,55 @@ const ReservationPage = () => {
   useEffect(() => {
     fetchReservations();
   }, [fetchReservations]);
+
+  useEffect(() => {
+    const paymentStatus = searchParams.get("payment_status");
+    const txn = searchParams.get("txn");
+    if (!paymentStatus || !txn) return;
+    const key = `${paymentStatus}:${txn}`;
+    if (handledPaymentReturnRef.current === key) return;
+    handledPaymentReturnRef.current = key;
+
+    const cleanParams = () => {
+      const next = new URLSearchParams(searchParams);
+      ["payment_status", "provider", "txn", "session_id", "token", "PayerID"].forEach((k) => next.delete(k));
+      setSearchParams(next, { replace: true });
+    };
+
+    if (paymentStatus === "cancel") {
+      showSnackbar(translations.depositpaymentcancelled || "Deposit payment was cancelled.", "warning");
+      cleanParams();
+      return;
+    }
+
+    if (paymentStatus === "success") {
+      fetch(`${adminPanelBackendPath}/Website/Profile/VerifyReservationDepositPayment`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-user": "admin" },
+        body: JSON.stringify({
+          transactionRef: txn,
+          sessionId: searchParams.get("session_id") || "",
+          token: searchParams.get("token") || "",
+        }),
+      })
+        .then((res) => res.json().then((d) => ({ ok: res.ok, d })).catch(() => ({ ok: false, d: {} })))
+        .then(({ ok, d }) => {
+          if (ok) {
+            showSnackbar(
+              d?.message || translations.depositpaidbookingconfirmed || "Deposit paid and reservation confirmed!",
+              "success"
+            );
+            fetchReservations();
+          } else {
+            showSnackbar(d?.message || translations.paymentfailed || "Deposit payment verification failed.", "error");
+          }
+        })
+        .catch(() => {
+          showSnackbar(translations.paymentfailed || "Deposit payment verification failed.", "error");
+        })
+        .finally(cleanParams);
+    }
+  }, [searchParams, setSearchParams, showSnackbar, fetchReservations, translations]);
 
   const handleSelectReservation = (reservation) => {
     setSelectedReservation(reservation);

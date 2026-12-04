@@ -23,6 +23,26 @@ const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 const customerTokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
 
+const loadRazorpayCheckoutScript = () =>
+  new Promise((resolve) => {
+    if (typeof window !== "undefined" && typeof window.Razorpay === "function") {
+      resolve(true);
+      return;
+    }
+    const existing = document.getElementById("razorpay-checkout-js");
+    if (existing) {
+      existing.addEventListener("load", () => resolve(typeof window.Razorpay === "function"), { once: true });
+      existing.addEventListener("error", () => resolve(false), { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.id = "razorpay-checkout-js";
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(typeof window.Razorpay === "function");
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+
 const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = "" }) => {
   const { translations = {} } = useLanguage();
   const { showSnackbar } = useSnackbar();
@@ -56,6 +76,10 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
   const [loadingBranches, setLoadingBranches] = useState(false);
   const [loadingTables, setLoadingTables] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [depositQuote, setDepositQuote] = useState(null);
+  const [loadingQuote, setLoadingQuote] = useState(false);
+  const [availableGateways, setAvailableGateways] = useState([]);
+  const [selectedProvider, setSelectedProvider] = useState("");
 
   // Field validation errors
   const [errors, setErrors] = useState({});
@@ -137,6 +161,9 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
       setSpecialNotes("");
       setSelectedTable(null);
       setSlotErrorMessage("");
+      setDepositQuote(null);
+      setAvailableGateways([]);
+      setSelectedProvider("");
       setErrors({});
       fetchBranches();
     }, 0);
@@ -165,7 +192,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
             });
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     return () => {
@@ -319,6 +346,58 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
     return () => clearTimeout(timer);
   }, [isOpen, selectedBranch, selectedDate, selectedTime, guestCount, fetchFloorAvailability]);
 
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      if (cancelled) return;
+      if (!isOpen || !selectedBranch?.branchid || !selectedBranch?.ownerid || !selectedDate || !selectedTime) {
+        setDepositQuote(null);
+        setAvailableGateways([]);
+        return;
+      }
+      const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
+      const formattedTime = formatTime12h(selectedTime);
+      setLoadingQuote(true);
+      fetch(
+        `${adminPanelBackendPath}/Website/Profile/DepositQuote${customerId ? `/${customerId}` : ""}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-user": "customer" },
+          body: JSON.stringify({
+            ownerid: selectedBranch.ownerid,
+            branchid: selectedBranch.branchid,
+            guestCount: parseInt(guestCount, 10) || 1,
+            areaId: reservationType === "pickspot" && selectedTable ? selectedTable.areaid : null,
+            reservationDate: selectedDate,
+            reservationTime: formattedTime,
+            timezone: branchTimezone || "UTC",
+          }),
+        }
+      )
+        .then((res) => (res.ok ? res.json().catch(() => null) : null))
+        .then((data) => {
+          if (cancelled || !data) return;
+          setDepositQuote(data.quote || null);
+          const gws = Array.isArray(data.gateways) ? data.gateways : [];
+          setAvailableGateways(gws);
+          setSelectedProvider((prev) => (prev && gws.some((g) => g.id === prev) ? prev : gws[0]?.id || ""));
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setDepositQuote(null);
+            setAvailableGateways([]);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingQuote(false);
+        });
+    }, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isOpen, selectedBranch, selectedDate, selectedTime, guestCount, reservationType, selectedTable, branchTimezone]);
+
   // Form Validation
   const validateForm = () => {
     const newErrors = {};
@@ -362,6 +441,17 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
     try {
       const formattedTime = formatTime12h(selectedTime);
 
+      if (depositQuote?.required && availableGateways.length === 0) {
+        showSnackbar(translations.nogatewayconfigured || "Online payment gateway is not configured for deposit checkout.", "error");
+        setIsSubmitting(false);
+        return;
+      }
+      if (depositQuote?.required && !selectedProvider) {
+        showSnackbar(translations.selectpaymentprovider || "Please select a payment method.", "error");
+        setIsSubmitting(false);
+        return;
+      }
+
       const reservationData = {
         businessid: selectedBranch.businessid || business?.businessid,
         businessname: selectedBranch.businessname || business?.businessname,
@@ -375,6 +465,12 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
         timezone: branchTimezone || "UTC",
         guest: parseInt(guestCount, 10),
         specialnotes: specialNotes.trim(),
+        channel: "website",
+        ...(depositQuote?.required && selectedProvider ? {
+          provider: selectedProvider,
+          successUrl: `${window.location.origin}/reservation`,
+          cancelUrl: `${window.location.origin}/reservation`,
+        } : {}),
         ...(reservationType === "pickspot" && selectedTable
           ? {
             areaid: selectedTable.areaid,
@@ -400,6 +496,85 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
 
       const result = await response.json().catch(() => null);
       if (HandleUnauthorized(result)) {
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (response.ok && result?.requiresDeposit && result?.session) {
+        const { transactionRef, provider, session } = result;
+        if (provider === "stripe" && session.checkoutUrl) {
+          window.location.href = session.checkoutUrl;
+          return;
+        }
+        if (provider === "paypal" && session.approvalUrl) {
+          window.location.href = session.approvalUrl;
+          return;
+        }
+        if (provider === "razorpay" && session.providerOrderId) {
+          const loaded = await loadRazorpayCheckoutScript();
+          if (!loaded) {
+            showSnackbar(translations.paymentfailed || "Unable to load Razorpay checkout.", "error");
+            setIsSubmitting(false);
+            return;
+          }
+          const rzp = new window.Razorpay({
+            key: session.publicKey,
+            order_id: session.providerOrderId,
+            currency: session.currency,
+            name: selectedBranch.businessname || business?.businessname || "SavoryOps",
+            description: `Table Reservation Deposit (${transactionRef})`,
+            handler: async (rzpResponse) => {
+              try {
+                setIsSubmitting(true);
+                const verifyRes = await fetch(
+                  `${adminPanelBackendPath}/Website/Profile/VerifyReservationDepositPayment`,
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-user": "admin" },
+                    body: JSON.stringify({
+                      ownerId: selectedBranch.ownerid,
+                      transactionRef,
+                      verificationPayload: rzpResponse,
+                    }),
+                  }
+                );
+                const verifyData = await verifyRes.json().catch(() => ({}));
+                if (verifyRes.ok) {
+                  showSnackbar(
+                    translations.depositpaidbookingconfirmed || "Deposit paid and reservation confirmed!",
+                    "success"
+                  );
+                  if (onSuccess) onSuccess();
+                  onClose();
+                } else {
+                  showSnackbar(verifyData?.message || translations.paymentfailed || "Payment verification failed.", "error");
+                }
+              } catch {
+                showSnackbar(translations.paymentfailed || "Payment verification failed.", "error");
+              } finally {
+                setIsSubmitting(false);
+              }
+            },
+            modal: {
+              ondismiss: () => {
+                setIsSubmitting(false);
+                showSnackbar(
+                  translations.depositpaymentpendinghint || "Deposit payment cancelled. Complete it within the hold window before expiry.",
+                  "warning"
+                );
+                if (onSuccess) onSuccess();
+              },
+            },
+            theme: { color: "#028802" },
+          });
+          rzp.on("payment.failed", (failRes) => {
+            setIsSubmitting(false);
+            showSnackbar(failRes?.error?.description || translations.paymentfailed || "Payment failed.", "error");
+          });
+          rzp.open();
+          return;
+        }
+        showSnackbar(translations.paymentfailed || "Unsupported payment session.", "error");
         setIsSubmitting(false);
         return;
       }
@@ -681,6 +856,47 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
                 maxLength={400}
               />
             </div>
+
+            {/* 6. Deposit Quote & Payment Banner (Phase 2) */}
+            {(loadingQuote || depositQuote?.required || depositQuote?.waivedByMembership) && (
+              <div className={`reservation-deposit-quote-box ${depositQuote?.waivedByMembership ? "is-waived" : ""}`}>
+                {loadingQuote ? (
+                  <div className="deposit-quote-loading">
+                    <CircularProgress size={16} />
+                    <span>{translations.checkingdepositpolicy || "Checking deposit policy..."}</span>
+                  </div>
+                ) : depositQuote?.waivedByMembership ? (
+                  <div className="deposit-quote-waived">
+                    <strong>{translations.vipdepositwaived || "VIP Deposit Waived"}</strong>
+                    <p>{depositQuote.policyText}</p>
+                  </div>
+                ) : depositQuote?.required ? (
+                  <>
+                    <div className="deposit-quote-head">
+                      <span>{translations.bookingdepositrequired || "Advance Booking Deposit Required"}</span>
+                      <strong>
+                        {depositQuote.currencySymbol}{Number(depositQuote.amount || 0).toFixed(depositQuote.decimal ?? 2)}
+                      </strong>
+                    </div>
+                    <p className="deposit-quote-policy">{depositQuote.policyText}</p>
+                    {availableGateways.length > 0 && (
+                      <div className="deposit-gateway-pills">
+                        {availableGateways.map((gw) => (
+                          <button
+                            key={gw.id}
+                            type="button"
+                            className={`deposit-gw-pill ${selectedProvider === gw.id ? "active" : ""}`}
+                            onClick={() => setSelectedProvider(gw.id)}
+                          >
+                            {gw.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : null}
+              </div>
+            )}
           </div>
 
           {/* Modal Footer */}
@@ -705,6 +921,10 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
                     {translations.savingreservation}
                   </span>
                 </>
+              ) : depositQuote?.required ? (
+                <span>
+                  {`Pay ${depositQuote.currencySymbol}${Number(depositQuote.amount || 0).toFixed(depositQuote.decimal ?? 2)} & Confirm`}
+                </span>
               ) : (
                 <span>
                   {translations.confirmbooking}

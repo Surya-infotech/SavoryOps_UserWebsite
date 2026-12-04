@@ -424,6 +424,77 @@
   }
 }
 
+.reservation-deposit-quote-box {
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  border: 1.5px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1e3a8a;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  &.is-waived {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+  }
+
+  .deposit-quote-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .deposit-quote-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    strong {
+      font-size: 1rem;
+    }
+  }
+
+  .deposit-quote-policy,
+  .deposit-quote-waived p {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .deposit-gateway-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+
+    .deposit-gw-pill {
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+
+      &.active {
+        border-color: #028802;
+        background: #028802;
+        color: #ffffff;
+      }
+    }
+  }
+}
+
 /* Interactive Floor Plan Picker (Website) */
 .website-floorplan-picker {
   display: flex;

@@ -399,6 +399,29 @@ const ReservationDetails = ({
                     : translations.pickspot}
                 </span>
               </span>
+
+              {reservation?.deposit?.required && (
+                <span
+                  className="payment-badge"
+                  style={{
+                    backgroundColor: reservation.deposit.status === "paid" || reservation.deposit.status === "applied_to_bill"
+                      ? "#d1fae5"
+                      : reservation.deposit.status === "pending_payment"
+                        ? "#ffedd5"
+                        : "#f1f5f9",
+                    color: reservation.deposit.status === "paid" || reservation.deposit.status === "applied_to_bill"
+                      ? "#065f46"
+                      : reservation.deposit.status === "pending_payment"
+                        ? "#c2410c"
+                        : "#475569",
+                    borderColor: "#cbd5e1",
+                  }}
+                >
+                  <span>
+                    {`Deposit: ${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)} · ${String(reservation.deposit.status || "not_required").replace(/_/g, " ").toUpperCase()}`}
+                  </span>
+                </span>
+              )}
             </div>
 
             <div className="overview-header-date">
@@ -642,6 +665,50 @@ const ReservationDetails = ({
                 {reasonText}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Pending Deposit Completion Row */}
+        {reservation?.deposit?.status === "pending_payment" && statusNorm !== "expired" && (
+          <div className="cancel-reservation-action-row" style={{ marginBottom: 12 }}>
+            <button
+              type="button"
+              className="cancel-reservation-btn"
+              style={{ backgroundColor: "#028802", borderColor: "#028802", color: "#fff" }}
+              onClick={async () => {
+                try {
+                  const res = await fetch(
+                    `${adminPanelBackendPath}/Website/Profile/RetryReservationDepositSession/${reservation._id}`,
+                    {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json", "x-user": "admin" },
+                      body: JSON.stringify({
+                        channel: "website",
+                        successUrl: `${window.location.origin}/reservation`,
+                        cancelUrl: `${window.location.origin}/reservation`,
+                      }),
+                    }
+                  );
+                  const d = await res.json().catch(() => ({}));
+                  if (!res.ok) {
+                    showSnackbar(d?.message || translations.paymentfailed || "Unable to initiate payment.", "error");
+                    return;
+                  }
+                  const redirectTarget = d?.session?.checkoutUrl || d?.session?.approvalUrl || d?.session?.hostedCheckoutUrl;
+                  if (redirectTarget) {
+                    window.location.href = redirectTarget;
+                  } else {
+                    showSnackbar(translations.paymentfailed || "Checkout link unavailable.", "error");
+                  }
+                } catch {
+                  showSnackbar(translations.somethingWentWrong, "error");
+                }
+              }}
+            >
+              <span>
+                {`Complete Deposit Payment (${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)})`}
+              </span>
+            </button>
           </div>
         )}
 

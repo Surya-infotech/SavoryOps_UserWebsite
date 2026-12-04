@@ -41,6 +41,24 @@ export const getReservationStatusConfig = (status, translations = {}) => {
         dotColor: "#f59e0b",
         iconType: "schedule",
       };
+    case "pendingpayment":
+      return {
+        label: translations.pendingpayment || "Pending Payment",
+        color: "#ea580c",
+        bgColor: "#ffedd5",
+        borderColor: "#fed7aa",
+        dotColor: "#f97316",
+        iconType: "schedule",
+      };
+    case "expired":
+      return {
+        label: translations.expired || "Expired",
+        color: "#6b7280",
+        bgColor: "#f3f4f6",
+        borderColor: "#e5e7eb",
+        dotColor: "#9ca3af",
+        iconType: "cancel",
+      };
     case "confirmed":
       return {
         label: translations.confirmed,
