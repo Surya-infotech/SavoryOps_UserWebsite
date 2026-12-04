@@ -869,5 +869,8 @@
   "partiallyrefunded": "Partially Refunded",
   "forfeited": "Forfeited",
   "waived": "Waived",
-  "notrequired": "Not Required"
+  "notrequired": "Not Required",
+  "refund": "Refund",
+  "depositrefundeligible": "Refund Eligible",
+  "depositforfeitednotice": "Outside refund window: your booking deposit will be forfeited."
 }

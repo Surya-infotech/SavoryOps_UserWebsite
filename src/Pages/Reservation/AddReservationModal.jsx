@@ -553,6 +553,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
                   "warning"
                 );
                 if (onSuccess) onSuccess();
+                onClose();
               },
             },
             theme: { color: "#028802" },

@@ -859,7 +859,7 @@ const ReservationDetails = ({
         )}
 
         {/* Pending Deposit Completion Row */}
-        {reservation?.deposit?.status === "pending_payment" && statusNorm !== "expired" && (
+        {reservation?.deposit?.status === "pending_payment" && !["cancelled", "canceled", "rejected", "expired", "completed", "noshow"].includes(statusNorm) && (
           <div className="cancel-reservation-action-row" style={{ marginBottom: 12 }}>
             <button
               type="button"
