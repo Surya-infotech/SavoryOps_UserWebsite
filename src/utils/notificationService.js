@@ -147,22 +147,22 @@ export const formatTimeAgo = (dateStr, fallbackFormatted = "", translations = {}
     const diffHour = Math.floor(diffMin / 60);
     const diffDay = Math.floor(diffHour / 24);
 
-    if (diffMin < 1) return translations?.justnow || "Just now";
+    if (diffMin < 1) return translations?.justnow;
     if (diffMin < 60) {
       return translations?.minutesago
         ? String(translations.minutesago).replace("{{count}}", String(diffMin))
-        : `${diffMin}m ago`;
+        : "";
     }
     if (diffHour < 24) {
       return translations?.hoursago
         ? String(translations.hoursago).replace("{{count}}", String(diffHour))
-        : `${diffHour}h ago`;
+        : "";
     }
-    if (diffDay === 1) return translations?.yesterday || "Yesterday";
+    if (diffDay === 1) return translations?.yesterday;
     if (diffDay < 7) {
       return translations?.daysago
         ? String(translations.daysago).replace("{{count}}", String(diffDay))
-        : `${diffDay}d ago`;
+        : "";
     }
     return fallbackFormatted || date.toLocaleDateString();
   } catch {

@@ -664,7 +664,7 @@ const generateInvoiceBodyHTML = (
     orderData?.logourl ||
     "";
   const invoiceLogoHtml = resolvedLogoUrl
-    ? `<img class="logo" src="${escapeHtml(resolvedLogoUrl)}" alt="Logo" onerror="this.style.display='none'" />`
+    ? `<img class="logo" src="${escapeHtml(resolvedLogoUrl)}" alt="${escapeHtml(orderData.businessname || "")}" onerror="this.style.display='none'" />`
     : "";
 
   const rawCustomerEmail = orderData?.customerEmail ?? orderData?.customer?.email ?? "";

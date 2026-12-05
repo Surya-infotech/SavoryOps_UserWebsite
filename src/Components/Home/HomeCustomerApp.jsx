@@ -135,7 +135,7 @@ const HomeCustomerApp = () => {
             <div className="app-preview-frame">
               <img
                 src="/customer-app-preview.jpg"
-                alt="SavoryOps Customer Mobile App"
+                alt={translations.customerapptitle}
                 className="app-preview-screen-img"
               />
             </div>

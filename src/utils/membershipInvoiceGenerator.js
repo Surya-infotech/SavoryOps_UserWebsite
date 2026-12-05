@@ -510,7 +510,7 @@ export const generateMembershipInvoicePdf = async ({
     <div class="mem-invoice-wrapper">
       <div class="mem-invoice-header">
         <div class="mem-header-left">
-          ${logoSrc ? `<img class="mem-logo" src="${escapeHtml(logoSrc)}" alt="Logo" />` : ""}
+          ${logoSrc ? `<img class="mem-logo" src="${escapeHtml(logoSrc)}" alt="${escapeHtml(resolvedBizName)}" />` : ""}
           <div class="mem-header-titles">
             <h1>${escapeHtml(translations.membershipinvoice)}</h1>
             <h2>${escapeHtml(resolvedBizName)}</h2>
