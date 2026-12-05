@@ -17,8 +17,8 @@ import {
   formatTime12h,
   getStoredTimeZone,
   getTodayDateInputString,
-  loadRazorpayCheckoutScript,
 } from "./reservationHelpers.js";
+import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import FloorPlanPicker from "./FloorPlanPicker.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";

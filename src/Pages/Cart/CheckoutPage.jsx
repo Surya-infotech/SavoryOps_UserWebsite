@@ -47,33 +47,13 @@ import {
 import { computeCartBilling } from "../../utils/billingCalculator.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
 import { clearSelectedTable } from "../../utils/qrTableService.js";
+import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import "../../Scss/Pages/Cart/checkoutpage.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 const customerTokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
-
-const loadRazorpayCheckoutScript = () =>
-  new Promise((resolve) => {
-    if (typeof window !== "undefined" && typeof window.Razorpay === "function") {
-      resolve(true);
-      return;
-    }
-    const existing = document.getElementById("razorpay-checkout-js");
-    if (existing) {
-      existing.addEventListener("load", () => resolve(typeof window.Razorpay === "function"));
-      existing.addEventListener("error", () => resolve(false));
-      return;
-    }
-    const script = document.createElement("script");
-    script.id = "razorpay-checkout-js";
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    script.onload = () => resolve(typeof window.Razorpay === "function");
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
 
 const ADDRESS_TYPES = [
   { id: "home", icon: HomeOutlinedIcon },

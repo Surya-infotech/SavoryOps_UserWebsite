@@ -869,5 +869,8 @@
   "partiallyrefunded": "部分退款",
   "forfeited": "已沒收",
   "waived": "已免除",
-  "notrequired": "無需支付"
+  "notrequired": "無需支付",
+  "refund": "退款",
+  "depositrefundeligible": "符合退款條件",
+  "depositforfeitednotice": "已超過退款期限：您的預訂訂金將被沒收。"
 }

@@ -869,5 +869,8 @@
   "partiallyrefunded": "Parzialmente rimborsato",
   "forfeited": "Trattenuto",
   "waived": "Esentato",
-  "notrequired": "Non richiesto"
+  "notrequired": "Non richiesto",
+  "refund": "Rimborso",
+  "depositrefundeligible": "Idoneo al rimborso",
+  "depositforfeitednotice": "Fuori dalla finestra di rimborso: il tuo deposito di prenotazione verrà trattenuto."
 }

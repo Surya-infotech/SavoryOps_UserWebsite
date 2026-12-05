@@ -869,5 +869,8 @@
   "partiallyrefunded": "Rambursat parțial",
   "forfeited": "Reținut",
   "waived": "Scutit",
-  "notrequired": "Nu este necesar"
+  "notrequired": "Nu este necesar",
+  "refund": "Rambursare",
+  "depositrefundeligible": "Eligibil pentru rambursare",
+  "depositforfeitednotice": "În afara ferestrei de rambursare: avansul rezervării va fi reținut."
 }

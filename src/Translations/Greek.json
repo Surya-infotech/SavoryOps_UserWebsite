@@ -869,5 +869,8 @@
   "partiallyrefunded": "Μερική Επιστροφή",
   "forfeited": "Καταπέσει",
   "waived": "Απαλλάχθηκε",
-  "notrequired": "Δεν απαιτείται"
+  "notrequired": "Δεν απαιτείται",
+  "refund": "Επιστροφή χρημάτων",
+  "depositrefundeligible": "Επιλέξιμο για επιστροφή",
+  "depositforfeitednotice": "Εκτός παραθύρου επιστροφής: η προκαταβολή της κράτησής σας θα παρακρατηθεί."
 }

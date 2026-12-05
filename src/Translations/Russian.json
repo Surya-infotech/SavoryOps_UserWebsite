@@ -869,5 +869,8 @@
   "partiallyrefunded": "Частично возвращено",
   "forfeited": "Удержано",
   "waived": "Освобождён",
-  "notrequired": "Не требуется"
+  "notrequired": "Не требуется",
+  "refund": "Возврат",
+  "depositrefundeligible": "Подлежит возврату",
+  "depositforfeitednotice": "Вне срока возврата: ваш депозит за бронирование будет удержан."
 }

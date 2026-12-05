@@ -32,30 +32,12 @@ import {
   getPlanTypeLabel,
   resolvePlanAccent,
 } from "../../utils/membershipDisplay.js";
+import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
 import MembershipPlanIcon from "./MembershipPlanIcon.jsx";
 import "../../Scss/Pages/Membership/membershippage.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
-
-const loadRazorpayScript = () =>
-  new Promise((resolve) => {
-    if (typeof window !== "undefined" && typeof window.Razorpay === "function") {
-      resolve(true);
-      return;
-    }
-    const existing = document.getElementById("razorpay-checkout-js");
-    if (existing) {
-      existing.addEventListener("load", () => resolve(typeof window.Razorpay === "function"), { once: true });
-      return;
-    }
-    const script = document.createElement("script");
-    script.id = "razorpay-checkout-js";
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(typeof window.Razorpay === "function");
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
 
 const GATEWAY_LOGO_PATHS = {
   razorpay:
@@ -423,7 +405,7 @@ const MembershipPage = () => {
         return;
       }
       if (provider === "razorpay" && session?.providerOrderId) {
-        const ok = await loadRazorpayScript();
+        const ok = await loadRazorpayCheckoutScript();
         if (!ok) {
           showSnackbar(translations.unabletoloadrazorpay, "error");
           setProcessingPayment(false);

@@ -869,5 +869,8 @@
   "partiallyrefunded": "بازپرداخت جزئی",
   "forfeited": "ضبط شده",
   "waived": "معاف",
-  "notrequired": "نیاز نیست"
+  "notrequired": "نیاز نیست",
+  "refund": "بازپرداخت",
+  "depositrefundeligible": "واجد شرایط بازپرداخت",
+  "depositforfeitednotice": "خارج از بازه بازپرداخت: بیعانه رزرو شما ضبط خواهد شد."
 }

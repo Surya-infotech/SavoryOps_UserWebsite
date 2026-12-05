@@ -869,5 +869,8 @@
   "partiallyrefunded": "استرداد جزئي",
   "forfeited": "مصادر",
   "waived": "معفى",
-  "notrequired": "غير مطلوب"
+  "notrequired": "غير مطلوب",
+  "refund": "استرداد",
+  "depositrefundeligible": "مؤهل للاسترداد",
+  "depositforfeitednotice": "خارج نافذة الاسترداد: سيتم مصادرة عربون الحجز الخاص بك."
 }

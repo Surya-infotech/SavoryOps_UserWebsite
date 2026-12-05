@@ -869,5 +869,8 @@
   "partiallyrefunded": "Gedeeltelijk terugbetaald",
   "forfeited": "Vervallen",
   "waived": "Vrijgesteld",
-  "notrequired": "Niet vereist"
+  "notrequired": "Niet vereist",
+  "refund": "Terugbetaling",
+  "depositrefundeligible": "Komt in aanmerking voor terugbetaling",
+  "depositforfeitednotice": "Buiten het terugbetalingsvenster: uw reserveringsaanbetaling vervalt."
 }

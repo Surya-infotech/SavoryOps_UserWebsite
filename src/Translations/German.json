@@ -869,5 +869,8 @@
   "partiallyrefunded": "Teilweise erstattet",
   "forfeited": "Verfallen",
   "waived": "Erlassen",
-  "notrequired": "Nicht erforderlich"
+  "notrequired": "Nicht erforderlich",
+  "refund": "Rückerstattung",
+  "depositrefundeligible": "Erstattungsfähig",
+  "depositforfeitednotice": "Außerhalb der Erstattungsfrist: Ihre Buchungsanzahlung verfällt."
 }

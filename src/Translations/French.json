@@ -869,5 +869,8 @@
   "partiallyrefunded": "Partiellement remboursé",
   "forfeited": "Confisqué",
   "waived": "Exonéré",
-  "notrequired": "Non requis"
+  "notrequired": "Non requis",
+  "refund": "Remboursement",
+  "depositrefundeligible": "Éligible au remboursement",
+  "depositforfeitednotice": "Hors délai de remboursement : votre acompte de réservation sera confisqué."
 }

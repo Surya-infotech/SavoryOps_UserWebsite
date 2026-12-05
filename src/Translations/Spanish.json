@@ -869,5 +869,8 @@
   "partiallyrefunded": "Reembolsado parcialmente",
   "forfeited": "Retenido",
   "waived": "Exonerado",
-  "notrequired": "No requerido"
+  "notrequired": "No requerido",
+  "refund": "Reembolso",
+  "depositrefundeligible": "Elegible para reembolso",
+  "depositforfeitednotice": "Fuera del plazo de reembolso: se retendrá el depósito de tu reserva."
 }

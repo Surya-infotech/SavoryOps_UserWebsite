@@ -27,7 +27,6 @@ import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import {
   getReservationStatusConfig,
   getDepositStatusLabel,
-  loadRazorpayCheckoutScript,
   formatReservationDate,
   formatReservationTime,
   formatReservationDateTime,
@@ -35,6 +34,7 @@ import {
   getStoredTimeFormat,
   getStoredTimeZone,
 } from "./reservationHelpers.js";
+import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
 import ReservationStatusHistoryModal from "./ReservationStatusHistoryModal.jsx";
 import ReservationCancelModal from "./ReservationCancelModal.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
@@ -396,7 +396,7 @@ const ReservationDetails = ({
           const cur = resData?.cancellationRefund?.currency || reservation?.deposit?.currency || "";
           showSnackbar(
             refundedAmt > 0
-              ? `${translations.reservationcancelled} (${translations.refund || "Refund"}: ${cur} ${refundedAmt.toFixed(2)})`
+              ? `${translations.reservationcancelled} (${translations.refund}: ${cur} ${refundedAmt.toFixed(2)})`
               : translations.reservationcancelled,
             "success"
           );

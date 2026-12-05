@@ -869,5 +869,8 @@
   "partiallyrefunded": "Kısmen İade Edildi",
   "forfeited": "İrad Edildi",
   "waived": "Muaf Tutuldu",
-  "notrequired": "Gerekli Değil"
+  "notrequired": "Gerekli Değil",
+  "refund": "İade",
+  "depositrefundeligible": "İadeye Uygun",
+  "depositforfeitednotice": "İade süresi dışında: rezervasyon depozitonuz irat kaydedilecektir."
 }

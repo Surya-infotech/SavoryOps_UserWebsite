@@ -869,5 +869,8 @@
   "partiallyrefunded": "Częściowo zwrócono",
   "forfeited": "Przepadła",
   "waived": "Zwolniona",
-  "notrequired": "Niewymagana"
+  "notrequired": "Niewymagana",
+  "refund": "Zwrot",
+  "depositrefundeligible": "Kwalifikuje się do zwrotu",
+  "depositforfeitednotice": "Poza oknem zwrotu: zaliczka za rezerwację przepadnie."
 }

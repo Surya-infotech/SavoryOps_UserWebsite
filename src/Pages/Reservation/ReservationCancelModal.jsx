@@ -85,8 +85,8 @@ const ReservationCancelDialog = ({
             >
               <strong>
                 {Number(refundPreview.policyRefundAmount) > 0
-                  ? `${translations.depositrefundeligible || "Refund Eligible"} (${refundPreview.policyRefundPercent}%): ${refundPreview.currency || ""} ${Number(refundPreview.policyRefundAmount).toFixed(2)}`
-                  : (translations.depositforfeitednotice || "Outside refund window: your booking deposit will be forfeited.")}
+                  ? `${translations.depositrefundeligible} (${refundPreview.policyRefundPercent}%): ${refundPreview.currency || ""} ${Number(refundPreview.policyRefundAmount).toFixed(2)}`
+                  : translations.depositforfeitednotice}
               </strong>
             </div>
           )}

@@ -869,5 +869,8 @@
   "partiallyrefunded": "Osaliselt tagastatud",
   "forfeited": "Loobutud",
   "waived": "Vabastatud",
-  "notrequired": "Pole nõutav"
+  "notrequired": "Pole nõutav",
+  "refund": "Tagasimakse",
+  "depositrefundeligible": "Tagasimaksele sobiv",
+  "depositforfeitednotice": "Väljaspool tagasimakse perioodi: teie broneeringu ettemaks loobutakse."
 }
