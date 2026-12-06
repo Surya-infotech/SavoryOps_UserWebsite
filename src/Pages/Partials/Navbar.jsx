@@ -788,7 +788,7 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
   const localAuth = useCustomerAuth();
   const auth = externalAuth || localAuth;
   const { customerDetails, isLoggedIn, handleSignOut, displayName, displaySubtitle, translations } = auth;
-  const { membershipEnabled } = useWebsiteStatus();
+  const { membershipEnabled, rewardsEnabled } = useWebsiteStatus();
 
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
