@@ -255,17 +255,18 @@
   }
 }
 
-/* --- Main Navigation Bar --- */
+/* --- Main Navigation Bar (Row 1: Brand + Search + Utilities) --- */
 .nav-main {
   position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
-  padding: 0.85rem clamp(1.25rem, 2.5vw, 2.5rem);
+  padding: 0.7rem clamp(1.25rem, 2.5vw, 2.5rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(0.65rem, 1.35vw, 1.5rem);
+  gap: clamp(0.75rem, 1.5vw, 1.75rem);
 }
 
 /* Brand */
@@ -275,6 +276,7 @@
   gap: 12px;
   text-decoration: none;
   flex-shrink: 0;
+  min-width: 0;
 }
 
 .nav-brand-link {
@@ -325,60 +327,85 @@
   white-space: nowrap;
 }
 
-/* Nav Links */
+/* Row 2: Dedicated Full-Width Storefront Navigation Strip */
+.nav-links-bar {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: rgba(248, 250, 252, 0.78);
+  border-top: 1px solid rgba(226, 232, 240, 0.75);
+  padding: 0.35rem clamp(1.25rem, 2.5vw, 2.5rem);
+}
+
 .nav-links-container {
   display: flex;
   align-items: center;
-  gap: clamp(0.2rem, 0.45vw, 0.5rem);
-  flex-shrink: 0;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(0.35rem, 0.75vw, 0.75rem);
+  width: 100%;
+  margin: 0 auto;
 }
 
 .nav-link-item {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0.5rem clamp(0.55rem, 0.8vw, 0.95rem);
-  font-size: clamp(0.86rem, 0.95vw, 0.9375rem);
+  gap: 7px;
+  padding: 0.44rem 0.9rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: #334155;
   text-decoration: none;
-  border-radius: 8px;
+  border-radius: 9999px;
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 0.2s ease;
 
+  .nav-link-icon {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1rem;
+    color: #64748b;
+    transition: color 0.2s ease;
+  }
+
   &:hover {
     color: #028802;
-    background-color: rgba(2, 136, 2, 0.06);
+    background-color: rgba(2, 136, 2, 0.08);
+
+    .nav-link-icon {
+      color: #028802;
+    }
   }
 
   &.active {
     color: #028802;
-    background-color: rgba(2, 136, 2, 0.1);
+    background-color: rgba(2, 136, 2, 0.11);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px rgba(2, 136, 2, 0.22);
 
-    &::after {
-      content: '';
-      position: absolute;
-      bottom: 0px;
-      left: 20%;
-      right: 20%;
-      height: 2.5px;
-      background: #028802;
-      border-radius: 4px;
+    .nav-link-icon {
+      color: #028802;
     }
   }
 }
 
 .nav-badge-pill {
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 1px 6px;
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 2px 7px;
   border-radius: 9999px;
   text-transform: uppercase;
   background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+
+  &.is-vip {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+  }
 }
 
 /* Search Bar & Autocomplete Dropdown */
@@ -386,9 +413,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 200px;
-  max-width: 260px;
-  min-width: 140px;
+  flex: 1 1 260px;
+  max-width: 440px;
+  min-width: 180px;
 }
 
 .nav-search-box {
@@ -2033,16 +2060,8 @@
 
 @media (max-width: 1180px) {
   .nav-search-wrapper {
-    max-width: 175px;
-    min-width: 120px;
-  }
-}
-
-@media (max-width: 1080px) {
-
-  .nav-search-wrapper,
-  .nav-search-box {
-    display: none;
+    max-width: 320px;
+    min-width: 160px;
   }
 }
 
@@ -2062,7 +2081,10 @@
     display: none !important;
   }
 
-  .nav-links-container {
+  .nav-links-bar,
+  .nav-links-container,
+  .nav-search-wrapper,
+  .nav-search-box {
     display: none;
   }
 

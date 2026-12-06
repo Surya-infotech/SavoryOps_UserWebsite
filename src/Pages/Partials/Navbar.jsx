@@ -1173,10 +1173,10 @@ const Navbar = () => {
 
   const navLinks = [
     { label: translations.menu, path: "/menu", icon: <RestaurantMenuIcon fontSize="inherit" /> },
-    { label: translations.offers, path: "/offers", badge: translations.hot, icon: <LocalOfferIcon fontSize="inherit" /> },
+    { label: translations.offers, path: "/offers", badge: translations.hot, badgeVariant: "hot", icon: <LocalOfferIcon fontSize="inherit" /> },
     { label: translations.booktable, path: "/reservation", icon: <TableRestaurantIcon fontSize="inherit" /> },
     ...(membershipEnabled
-      ? [{ label: translations.membership, path: "/membership", badge: "VIP", icon: <CardMembershipIcon fontSize="inherit" /> }]
+      ? [{ label: translations.membership, path: "/membership", badge: "VIP", badgeVariant: "vip", icon: <CardMembershipIcon fontSize="inherit" /> }]
       : []),
     ...(rewardsEnabled
       ? [{ label: translations.loyaltyrewards, path: "/rewards", icon: <StarsIcon fontSize="inherit" /> }]
@@ -1249,8 +1249,8 @@ const Navbar = () => {
           </div>
         )}
 
-        {/* --- Main Navigation Bar --- */}
-        <nav className="nav-main">
+        {/* --- Row 1: Brand Context, Search & Action Utilities --- */}
+        <div className="nav-main">
           {/* Brand & Branch Section */}
           <div className="nav-brand-group">
             <Link to="/" className="nav-brand-link" title={brandDisplayName}>
@@ -1270,23 +1270,6 @@ const Navbar = () => {
                 <OrderTypeDropdown />
               </div>
             </div>
-          </div>
-
-          {/* Desktop Navigation Links */}
-          <div className="nav-links-container">
-            {navLinks.map((link) => {
-              const isActive = location.pathname === link.path;
-              return (
-                <Link
-                  key={link.label}
-                  to={link.path}
-                  className={`nav-link-item ${isActive ? "active" : ""}`}
-                >
-                  {link.label}
-                  {link.badge && <span className="nav-badge-pill">{link.badge}</span>}
-                </Link>
-              );
-            })}
           </div>
 
           {/* Quick Food Search with Live Item Autocomplete */}
@@ -1323,6 +1306,30 @@ const Navbar = () => {
             </button>
 
             <ProfileDropdown auth={auth} onOpenDrawer={() => setMobileMenuOpen(true)} />
+          </div>
+        </div>
+
+        {/* --- Row 2: Full-Width Module Navigation Bar (Desktop) --- */}
+        <nav className="nav-links-bar" aria-label={translations.exploremenu}>
+          <div className="nav-links-container">
+            {navLinks.map((link) => {
+              const isActive = location.pathname === link.path;
+              return (
+                <Link
+                  key={link.label}
+                  to={link.path}
+                  className={`nav-link-item ${isActive ? "active" : ""}`}
+                >
+                  {link.icon && <span className="nav-link-icon">{link.icon}</span>}
+                  <span>{link.label}</span>
+                  {link.badge && (
+                    <span className={`nav-badge-pill ${link.badgeVariant ? `is-${link.badgeVariant}` : ""}`}>
+                      {link.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         </nav>
       </header>
@@ -1432,7 +1439,11 @@ const Navbar = () => {
                           {link.icon}
                           {link.label}
                         </span>
-                        {link.badge && <span className="nav-badge-pill">{link.badge}</span>}
+                        {link.badge && (
+                          <span className={`nav-badge-pill ${link.badgeVariant ? `is-${link.badgeVariant}` : ""}`}>
+                            {link.badge}
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
