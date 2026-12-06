@@ -1017,11 +1017,24 @@ const generateInvoiceBodyHTML = (
     `
     : "";
 
-  const netSubtotalRow = (memberDiscountVal > 0 || discountAmount > 0)
+  const loyaltyDiscountAmount = Number(orderData?.loyaltyPointsDiscount ?? orderData?.loyalty?.discountAmount ?? 0) || 0;
+  const loyaltyPtsLabel = orderData?.loyalty?.pointsRedeemed > 0
+    ? ` (${orderData.loyalty.pointsRedeemed} ${escapeHtml(getTranslation("loyaltypointsabbr"))})`
+    : "";
+  const loyaltyDiscountRow = loyaltyDiscountAmount > 0
+    ? `
+      <div class="summary-row" style="color: #d97706; font-weight: 600;">
+        <span>${escapeHtml(getTranslation("loyaltypointsdiscount"))}${loyaltyPtsLabel}</span>
+        <span>- ${formatPrice(loyaltyDiscountAmount)}</span>
+      </div>
+    `
+    : "";
+
+  const netSubtotalRow = (memberDiscountVal > 0 || discountAmount > 0 || loyaltyDiscountAmount > 0)
     ? `
       <div class="summary-row" style="font-weight: 600;">
         <span>${escapeHtml(getTranslation("netsubtotal"))}</span>
-        <span>${formatPrice(Math.max(0, afterMembershipVal - discountAmount))}</span>
+        <span>${formatPrice(Math.max(0, afterMembershipVal - discountAmount - loyaltyDiscountAmount))}</span>
       </div>
     `
     : "";
@@ -1317,6 +1330,7 @@ const generateInvoiceBodyHTML = (
         ${membershipRow}
         ${afterMembershipRow}
         ${discountRow}
+        ${loyaltyDiscountRow}
         ${netSubtotalRow}
         ${beforeTaxRows}
         ${taxesRows}

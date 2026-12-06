@@ -425,9 +425,11 @@ const OrderDetails = ({ orderId, onBack }) => {
               Number(serverMembershipObj?.allowanceSavings || 0)) ||
               0)
           ) || 0;
+        const serverLoyaltyDiscountAmt =
+          Number(data.loyaltyPointsDiscount ?? data.loyalty?.discountAmount ?? 0) || 0;
         const netEffectiveSubtotal = Math.max(
           0,
-          effectiveSubtotal - serverDiscountAmt - serverMembershipDiscountAmt
+          effectiveSubtotal - serverDiscountAmt - serverMembershipDiscountAmt - serverLoyaltyDiscountAmt
         );
 
         const rawAdditionalCharges = (data.additionalCharges || []).map((c) => {
@@ -1469,6 +1471,8 @@ const OrderDetails = ({ orderId, onBack }) => {
                     ) || 0;
                   const orderDiscountAmount =
                     Number(order?.discountAmount ?? order?.coupon?.discountamount ?? 0) || 0;
+                  const orderLoyaltyDiscountAmount =
+                    Number(order?.loyaltyPointsDiscount ?? order?.loyalty?.discountAmount ?? 0) || 0;
                   const allowSave = Number(orderMembership?.allowanceSavings || 0);
                   const planSave = Number(orderMembership?.discountamount || 0);
                   const afterMember = Math.max(
@@ -1479,7 +1483,8 @@ const OrderDetails = ({ orderId, onBack }) => {
                     0,
                     (Number(order?.subtotalprice) || 0) -
                     orderMembershipDiscountAmount -
-                    orderDiscountAmount
+                    orderDiscountAmount -
+                    orderLoyaltyDiscountAmount
                   );
                   const showMembershipRow =
                     orderMembershipDiscountAmount > 0 ||
@@ -1548,7 +1553,23 @@ const OrderDetails = ({ orderId, onBack }) => {
                         </div>
                       )}
 
-                      {(orderMembershipDiscountAmount > 0 || orderDiscountAmount > 0) && (
+                      {orderLoyaltyDiscountAmount > 0 && (
+                        <div className="bill-row discount-row" style={{ color: "#d97706" }}>
+                          <span className="label">
+                            <span>{translations.loyaltypointsdiscount}</span>
+                            {order.loyalty?.pointsRedeemed > 0 && (
+                              <span className="rate-badge" style={{ marginLeft: "6px", fontWeight: 700 }}>
+                                ({order.loyalty.pointsRedeemed} {translations.loyaltypointsabbr})
+                              </span>
+                            )}
+                          </span>
+                          <span className="value">
+                            - {formatOrderPrice(orderLoyaltyDiscountAmount, order)}
+                          </span>
+                        </div>
+                      )}
+
+                      {(orderMembershipDiscountAmount > 0 || orderDiscountAmount > 0 || orderLoyaltyDiscountAmount > 0) && (
                         <div
                           className="bill-row"
                           style={{ fontSize: "0.84rem", fontWeight: 600, color: "#475569" }}
@@ -1694,6 +1715,42 @@ const OrderDetails = ({ orderId, onBack }) => {
                     {formatOrderPrice(order.totalprice, order)}
                   </span>
                 </div>
+
+                {order.loyalty && (Number(order.loyalty.pointsEarned || 0) > 0 || Number(order.loyalty.pointsRedeemed || 0) > 0 || order.loyalty.availablePointsAfter != null) && (
+                  <div
+                    className="bill-row"
+                    style={{
+                      marginTop: 8,
+                      padding: "8px 10px",
+                      borderRadius: 10,
+                      background: "#fffbeb",
+                      border: "1px solid #fde68a",
+                      fontSize: "0.82rem",
+                      color: "#92400e",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      flexWrap: "wrap",
+                      gap: 8,
+                    }}
+                  >
+                    {Number(order.loyalty.pointsRedeemed || 0) > 0 && (
+                      <span>
+                        {translations.loyaltypointsredeemed}: <strong>{order.loyalty.pointsRedeemed}</strong>
+                      </span>
+                    )}
+                    {Number(order.loyalty.pointsEarned || 0) > 0 && (
+                      <span style={{ color: "#15803d" }}>
+                        {translations.loyaltypointsearned}: <strong>+{order.loyalty.pointsEarned}</strong>
+                      </span>
+                    )}
+                    {order.loyalty.availablePointsAfter != null && (
+                      <span>
+                        {translations.loyaltyupdatedbalance}:{" "}
+                        <strong>{order.loyalty.availablePointsAfter} {translations.loyaltypointsabbr}</strong>
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {/* Refund Amount Banner */}
                 {(() => {

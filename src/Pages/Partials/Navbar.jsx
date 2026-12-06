@@ -14,6 +14,7 @@ import PhoneInTalkIcon from "@mui/icons-material/PhoneInTalk";
 import TableRestaurantIcon from "@mui/icons-material/TableRestaurant";
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
 import CardMembershipIcon from "@mui/icons-material/CardMembership";
+import StarsIcon from "@mui/icons-material/Stars";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import LoginIcon from "@mui/icons-material/Login";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -31,6 +32,7 @@ import { useLanguage } from "../../Context/useLanguage.js";
 import { getCartTotalCount } from "../../utils/cartService.js";
 import { clearAppliedCoupon } from "../../utils/couponService.js";
 import { clearMembershipSessionState } from "../../utils/membershipService.js";
+import { clearRewardSessionState } from "../../utils/rewardService.js";
 import { clearStorageOnLogout, logoutCustomerApi } from "../../utils/authUtils.js";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { clearSelectedTable } from "../../utils/qrTableService.js";
@@ -738,6 +740,7 @@ const useCustomerAuth = () => {
     // Call backend API to remove token from database tokens array
     await logoutCustomerApi(token, customerId);
     clearMembershipSessionState();
+    clearRewardSessionState();
     clearStorageOnLogout();
     window.dispatchEvent(
       new CustomEvent("cartUpdated", {
@@ -919,6 +922,17 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                   >
                     <CardMembershipIcon fontSize="small" />
                     <span>{translations.mymemberships}</span>
+                  </Link>
+                )}
+
+                {rewardsEnabled && (
+                  <Link
+                    to="/rewards"
+                    className="profile-menu-item"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <StarsIcon fontSize="small" />
+                    <span>{translations.loyaltyrewards}</span>
                   </Link>
                 )}
 
@@ -1153,7 +1167,7 @@ const Navbar = () => {
     };
   }, [mobileMenuOpen]);
 
-  const { business, membershipEnabled } = useWebsiteStatus();
+  const { business, membershipEnabled, rewardsEnabled } = useWebsiteStatus();
   const brandDisplayName = business?.businessname;
   const brandLogoUrl = business?.imageUrl;
 
@@ -1163,6 +1177,9 @@ const Navbar = () => {
     { label: translations.booktable, path: "/reservation", icon: <TableRestaurantIcon fontSize="inherit" /> },
     ...(membershipEnabled
       ? [{ label: translations.membership, path: "/membership", badge: "VIP", icon: <CardMembershipIcon fontSize="inherit" /> }]
+      : []),
+    ...(rewardsEnabled
+      ? [{ label: translations.loyaltyrewards, path: "/rewards", icon: <StarsIcon fontSize="inherit" /> }]
       : []),
   ];
 
@@ -1454,6 +1471,17 @@ const Navbar = () => {
                         >
                           <CardMembershipIcon fontSize="small" />
                           <span>{translations.mymemberships}</span>
+                        </Link>
+                      )}
+
+                      {rewardsEnabled && (
+                        <Link
+                          to="/rewards"
+                          className="drawer-account-item"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          <StarsIcon fontSize="small" />
+                          <span>{translations.loyaltyrewards}</span>
                         </Link>
                       )}
 

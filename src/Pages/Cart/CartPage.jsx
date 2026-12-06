@@ -40,12 +40,20 @@ import {
   validateCouponCode,
 } from "../../utils/couponService.js";
 import MembershipPerkBox from "../../Components/Common/MembershipPerkBox.jsx";
+import RewardRedeemBox from "../../Components/Common/RewardRedeemBox.jsx";
 import {
   isMembershipOptedOut,
   saveAppliedWebsiteMembership,
   setMembershipOptedOut,
   validateWebsiteMembershipForCart,
 } from "../../utils/membershipService.js";
+import {
+  clearRewardSessionState,
+  computeEstimatedEarnPoints,
+  fetchWebsiteRewardProgramAndBalance,
+  getAppliedWebsiteReward,
+  saveAppliedWebsiteReward,
+} from "../../utils/rewardService.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
 import { computeCartBilling } from "../../utils/billingCalculator.js";
 import { clearSelectedTable } from "../../utils/qrTableService.js";
@@ -102,7 +110,7 @@ const getOrderTypeIcon = (orderType) => {
 const CartPage = () => {
   const navigate = useNavigate();
   const { translations = {}, isRtl } = useLanguage();
-  const { business, couponEnabled: ctxCouponEnabled, membershipEnabled: ctxMembershipEnabled } = useWebsiteStatus();
+  const { business, couponEnabled: ctxCouponEnabled, membershipEnabled: ctxMembershipEnabled, rewardsEnabled: ctxRewardsEnabled } = useWebsiteStatus();
   const { showSnackbar } = useSnackbar();
   const businessDisplayName = business?.businessname || "";
 
@@ -114,10 +122,16 @@ const CartPage = () => {
   const [branchMembershipEnabled, setBranchMembershipEnabled] = useState(() =>
     Boolean(typeof window !== "undefined" && window.__membershipEnabled)
   );
+  const [branchRewardsEnabled, setBranchRewardsEnabled] = useState(() =>
+    Boolean(typeof window !== "undefined" && window.__rewardsEnabled)
+  );
   const couponEnabled = Boolean(ctxCouponEnabled || branchCouponEnabled);
   const membershipEnabled = Boolean(ctxMembershipEnabled || branchMembershipEnabled);
+  const rewardsEnabled = Boolean(ctxRewardsEnabled || branchRewardsEnabled);
   const [membershipState, setMembershipState] = useState(null);
   const [membershipRemoved, setMembershipRemoved] = useState(isMembershipOptedOut);
+  const [rewardInfo, setRewardInfo] = useState(null);
+  const [appliedReward, setAppliedReward] = useState(getAppliedWebsiteReward);
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
   const [openNotesMap, setOpenNotesMap] = useState({});
   const [selectedOrderType, setSelectedOrderType] = useState(() => {
@@ -153,12 +167,17 @@ const CartPage = () => {
     const handleCouponUpdated = () => {
       setAppliedCoupon(getAppliedCoupon());
     };
+    const handleRewardUpdated = () => {
+      setAppliedReward(getAppliedWebsiteReward());
+    };
 
     window.addEventListener("cartUpdated", handleCartUpdated);
     window.addEventListener("couponUpdated", handleCouponUpdated);
+    window.addEventListener("rewardUpdated", handleRewardUpdated);
     return () => {
       window.removeEventListener("cartUpdated", handleCartUpdated);
       window.removeEventListener("couponUpdated", handleCouponUpdated);
+      window.removeEventListener("rewardUpdated", handleRewardUpdated);
     };
   }, []);
 
@@ -196,6 +215,9 @@ const CartPage = () => {
         }
         if (e.detail.membershipEnabled !== undefined || e.detail.modules?.membership !== undefined) {
           setBranchMembershipEnabled(Boolean(e.detail.membershipEnabled || e.detail.modules?.membership));
+        }
+        if (e.detail.rewardsEnabled !== undefined || e.detail.modules?.rewards !== undefined) {
+          setBranchRewardsEnabled(Boolean(e.detail.rewardsEnabled || e.detail.modules?.rewards));
         }
       }
     };
@@ -390,9 +412,11 @@ const CartPage = () => {
   const activeCartCoupon = currentOrderNo ? null : appliedCoupon;
   const activeCartMembership =
     !membershipEnabled || currentOrderNo || !cartItems.length || membershipRemoved ? null : membershipState;
+  const activeCartReward =
+    !rewardsEnabled || currentOrderNo || !cartItems.length ? null : appliedReward;
   const billingSummary = useMemo(() => {
-    return computeCartBilling(cartItems, posPayload, selectedOrderType, activeCartCoupon, activeCartMembership);
-  }, [cartItems, posPayload, selectedOrderType, activeCartCoupon, activeCartMembership]);
+    return computeCartBilling(cartItems, posPayload, selectedOrderType, activeCartCoupon, activeCartMembership, activeCartReward);
+  }, [cartItems, posPayload, selectedOrderType, activeCartCoupon, activeCartMembership, activeCartReward]);
 
   const grandTotal = billingSummary.grandTotal;
   const activeBranchIdForCoupon =
@@ -503,6 +527,40 @@ const CartPage = () => {
     showSnackbar,
     translations,
   ]);
+
+  useEffect(() => {
+    if (!rewardsEnabled || currentOrderNo || !cartItems.length || !cartSubdomain) {
+      return;
+    }
+    let cancelled = false;
+    const orderTypeLabel =
+      typeof selectedOrderType === "object" && selectedOrderType !== null
+        ? selectedOrderType.ordertypename || selectedOrderType.name || ""
+        : selectedOrderType || "";
+    fetchWebsiteRewardProgramAndBalance({
+      subdomain: cartSubdomain,
+      branchId: activeBranchIdForCoupon,
+      customerId: cartCustomerId,
+      orderType: orderTypeLabel,
+    })
+      .then((res) => {
+        if (!cancelled) setRewardInfo(res);
+      })
+      .catch(() => { });
+    return () => {
+      cancelled = true;
+    };
+  }, [rewardsEnabled, currentOrderNo, cartItems.length, cartSubdomain, activeBranchIdForCoupon, cartCustomerId, selectedOrderType]);
+
+  const estimatedEarnPoints = useMemo(() => {
+    if (!rewardsEnabled || !rewardInfo?.eligible || !rewardInfo?.program || currentOrderNo) return 0;
+    return computeEstimatedEarnPoints({
+      program: rewardInfo.program,
+      subtotal: billingSummary.subtotal,
+      netSubtotal: billingSummary.netSubtotal,
+      grandTotal: billingSummary.grandTotal,
+    });
+  }, [rewardsEnabled, rewardInfo, currentOrderNo, billingSummary.subtotal, billingSummary.netSubtotal, billingSummary.grandTotal]);
 
   const modalAvailableAddons = useMemo(() => {
     if (!editingCartItem) return [];
@@ -676,6 +734,9 @@ const CartPage = () => {
             }
             : {}),
           removeMembership: Boolean(membershipRemoved),
+          loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
+          pointsToRedeem: !billingSummary.loyaltyBlocked && activeCartReward ? Number(activeCartReward.pointsToRedeem || 0) : 0,
+          rewardId: !billingSummary.loyaltyBlocked && activeCartReward ? String(activeCartReward.rewardId || "") : "",
           channel: "website",
           beforeTaxCharges: billingSummary.beforeTaxCharges,
           taxes: billingSummary.taxRows,
@@ -726,6 +787,8 @@ const CartPage = () => {
 
         if (response.ok) {
           clearCart();
+          clearAppliedCoupon();
+          clearRewardSessionState();
           const targetOrderId = currentOrderId;
           localStorage.removeItem("currentOrderNo");
           localStorage.removeItem("currentOrderId");
@@ -804,6 +867,9 @@ const CartPage = () => {
             }
             : {}),
           removeMembership: Boolean(membershipRemoved),
+          loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
+          pointsToRedeem: !billingSummary.loyaltyBlocked && activeCartReward ? Number(activeCartReward.pointsToRedeem || 0) : 0,
+          rewardId: !billingSummary.loyaltyBlocked && activeCartReward ? String(activeCartReward.rewardId || "") : "",
           channel: "website",
           beforeTaxCharges: billingSummary.beforeTaxCharges,
           taxes: billingSummary.taxRows,
@@ -856,6 +922,8 @@ const CartPage = () => {
 
         if (response.ok) {
           clearCart();
+          clearAppliedCoupon();
+          clearRewardSessionState();
           localStorage.removeItem("currentOrderNo");
           localStorage.removeItem("currentOrderId");
           localStorage.removeItem("orderType");
@@ -1269,6 +1337,28 @@ const CartPage = () => {
                         disabled={isSubmitting}
                         showSnackbar={showSnackbar}
                       />
+                      <RewardRedeemBox
+                        rewardsEnabled={rewardsEnabled}
+                        rewardInfo={rewardInfo}
+                        appliedReward={appliedReward}
+                        estimatedEarnPoints={estimatedEarnPoints}
+                        loyaltyBlocked={billingSummary.loyaltyBlocked}
+                        loyaltyBlockedByMembership={billingSummary.loyaltyBlockedByMembership}
+                        selectedBranch={selectedBranch}
+                        branchId={activeBranchIdForCoupon}
+                        customerId={cartCustomerId}
+                        orderType={effectiveOrderType}
+                        subtotal={billingSummary.subtotal}
+                        remainingAfterCouponAndMember={billingSummary.remainingAfterCouponAndMember}
+                        hasCoupon={billingSummary.discountAmount > 0}
+                        hasMembership={billingSummary.membershipDiscountAmount > 0}
+                        items={cartItems}
+                        subdomain={cartSubdomain}
+                        onApplyReward={saveAppliedWebsiteReward}
+                        onRemoveReward={clearRewardSessionState}
+                        disabled={isSubmitting}
+                        showSnackbar={showSnackbar}
+                      />
                     </>
                   )}
                   <div className="bill-rows-container">
@@ -1338,7 +1428,21 @@ const CartPage = () => {
                       );
                     })()}
 
-                    {(billingSummary.membershipDiscountAmount > 0 || billingSummary.discountAmount > 0) && (
+                    {billingSummary.loyaltyPointsDiscount > 0 && (
+                      <div className="bill-row bill-discount-row" style={{ color: "#d97706" }}>
+                        <span className="bill-row-label">
+                          {translations.loyaltypointsdiscount}
+                          {billingSummary.loyalty?.pointsRedeemed > 0
+                            ? ` (${billingSummary.loyalty.pointsRedeemed} ${translations.loyaltypointsabbr})`
+                            : ""}
+                        </span>
+                        <span className="bill-row-value">
+                          - {formatPriceFromBranch(billingSummary.loyaltyPointsDiscount, selectedBranch)}
+                        </span>
+                      </div>
+                    )}
+
+                    {(billingSummary.membershipDiscountAmount > 0 || billingSummary.discountAmount > 0 || billingSummary.loyaltyPointsDiscount > 0) && (
                       <div className="bill-row" style={{ fontSize: "0.84rem", fontWeight: 600, color: "#475569" }}>
                         <span className="bill-row-label">{translations.netsubtotal}</span>
                         <span className="bill-row-value">

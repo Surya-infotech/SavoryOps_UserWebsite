@@ -55,6 +55,7 @@ export const WebsiteStatusProvider = ({ children }) => {
   const [modules, setModules] = useState({});
   const [couponEnabled, setCouponEnabled] = useState(false);
   const [membershipEnabled, setMembershipEnabled] = useState(false);
+  const [rewardsEnabled, setRewardsEnabled] = useState(false);
   const [subdomain, setSubdomain] = useState(() => getWebsiteSubdomain());
   const [error, setError] = useState(null);
   const [lastChecked, setLastChecked] = useState(null);
@@ -117,13 +118,16 @@ export const WebsiteStatusProvider = ({ children }) => {
         const nextModules = data.modules && typeof data.modules === "object" ? data.modules : {};
         const nextCouponEnabled = data.couponEnabled === true || nextModules.coupon === true;
         const nextMembershipEnabled = data.membershipEnabled === true || nextModules.membership === true;
+        const nextRewardsEnabled = nextModules.rewards === true;
         setModules(nextModules);
         setCouponEnabled(nextCouponEnabled);
         setMembershipEnabled(nextMembershipEnabled);
+        setRewardsEnabled(nextRewardsEnabled);
         if (typeof window !== "undefined") {
           window.__modules = nextModules;
           window.__couponEnabled = nextCouponEnabled;
           window.__membershipEnabled = nextMembershipEnabled;
+          window.__rewardsEnabled = nextRewardsEnabled;
         }
         setError(null);
       } else {
@@ -172,6 +176,7 @@ export const WebsiteStatusProvider = ({ children }) => {
     modules,
     couponEnabled,
     membershipEnabled,
+    rewardsEnabled,
     subdomain,
     error,
     lastChecked,

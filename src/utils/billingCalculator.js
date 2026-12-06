@@ -85,7 +85,8 @@ export const computeCartBilling = (
   payload,
   selectedOrderType = null,
   appliedCoupon = null,
-  appliedMembership = null
+  appliedMembership = null,
+  appliedReward = null
 ) => {
   const decimalPlaces = Number.isFinite(Number(payload?.decimal)) ? Math.max(0, Number(payload.decimal)) : 2;
   const roundToDec = (val) => parseFloat((Number(val) || 0).toFixed(decimalPlaces));
@@ -94,9 +95,17 @@ export const computeCartBilling = (
       subtotal: 0,
       discountAmount: 0,
       membershipDiscountAmount: 0,
+      loyaltyPointsDiscount: 0,
+      remainingAfterMembership: 0,
+      remainingAfterCouponAndMember: 0,
+      couponBlockedByMembership: false,
+      loyaltyBlockedByMembership: false,
+      loyaltyBlockedByCoupon: false,
+      loyaltyBlocked: false,
       netSubtotal: 0,
       coupon: null,
       membership: null,
+      loyalty: null,
       beforeTaxCharges: [],
       taxRows: [],
       totalExclusiveTax: 0,
@@ -137,28 +146,43 @@ export const computeCartBilling = (
       ? computeCouponDiscount(appliedCoupon, remainingAfterMembership, decimalPlaces)
       : 0;
   const discountAmount = roundToDec(Math.min(remainingAfterMembership, rawCouponDiscount));
-  const totalDiscountAmount = roundToDec(Math.min(subtotal, membershipDiscountAmount + discountAmount));
+  const remainingAfterCouponAndMember = roundToDec(Math.max(0, remainingAfterMembership - discountAmount));
+
+  const loyaltyBlockedByMembership = Boolean(
+    membershipDiscountAmount > 0 && appliedReward && appliedReward.allowStackWithMembership === false
+  );
+  const loyaltyBlockedByCoupon = Boolean(
+    discountAmount > 0 && appliedReward && appliedReward.allowStackWithCoupon === false
+  );
+  const loyaltyBlocked = loyaltyBlockedByMembership || loyaltyBlockedByCoupon;
+
+  const rawLoyaltyDiscount =
+    appliedReward && appliedReward.valid && !loyaltyBlocked && remainingAfterCouponAndMember > 0
+      ? Number(appliedReward.discountAmount ?? appliedReward.loyaltySnapshot?.discountAmount ?? 0)
+      : 0;
+  const loyaltyPointsDiscount = roundToDec(Math.min(remainingAfterCouponAndMember, Math.max(0, rawLoyaltyDiscount)));
+  const totalDiscountAmount = roundToDec(Math.min(subtotal, membershipDiscountAmount + discountAmount + loyaltyPointsDiscount));
 
   const netSubtotal = roundToDec(Math.max(0, subtotal - totalDiscountAmount));
   const discountFactor = subtotal > 0 ? netSubtotal / subtotal : 1;
   const couponSnapshot =
     appliedCoupon &&
-    appliedCoupon.couponcode &&
-    !couponBlockedByMembership &&
-    remainingAfterMembership > 0 &&
-    discountAmount > 0
+      appliedCoupon.couponcode &&
+      !couponBlockedByMembership &&
+      remainingAfterMembership > 0 &&
+      discountAmount > 0
       ? {
-          ...appliedCoupon,
-          discountamount: discountAmount,
-        }
+        ...appliedCoupon,
+        discountamount: discountAmount,
+      }
       : null;
   const baseMembership = activeMemberObj?.membership || (activeMemberObj?.memberCode ? activeMemberObj : null);
   const membershipSnapshot = baseMembership
     ? {
-        ...baseMembership,
-        allowanceSavings: Number(activeMemberObj?.allowanceSavings ?? baseMembership.allowanceSavings ?? 0),
-        orderDiscount: Number(activeMemberObj?.orderDiscount ?? baseMembership.discountamount ?? 0),
-      }
+      ...baseMembership,
+      allowanceSavings: Number(activeMemberObj?.allowanceSavings ?? baseMembership.allowanceSavings ?? 0),
+      orderDiscount: Number(activeMemberObj?.orderDiscount ?? baseMembership.discountamount ?? 0),
+    }
     : null;
 
   // STAGE 2: Priority Charges & BEFORE TAX Charges (percentage computed against netSubtotal)
@@ -402,11 +426,25 @@ export const computeCartBilling = (
     subtotal,
     discountAmount,
     membershipDiscountAmount,
+    loyaltyPointsDiscount,
     remainingAfterMembership,
+    remainingAfterCouponAndMember,
     couponBlockedByMembership,
+    loyaltyBlockedByMembership,
+    loyaltyBlockedByCoupon,
+    loyaltyBlocked,
     netSubtotal,
     coupon: couponSnapshot,
     membership: membershipSnapshot,
+    loyalty:
+      appliedReward && appliedReward.valid && !loyaltyBlocked && loyaltyPointsDiscount > 0
+        ? {
+          pointsRedeemed: Number(appliedReward.pointsToRedeem || 0),
+          discountAmount: loyaltyPointsDiscount,
+          rewardId: appliedReward.rewardId || "",
+          rewardTitle: appliedReward.rewardTitle || "",
+        }
+        : null,
     beforeTaxCharges,
     taxRows: rows,
     totalExclusiveTax,
