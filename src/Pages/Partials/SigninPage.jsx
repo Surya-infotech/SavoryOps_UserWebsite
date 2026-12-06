@@ -251,7 +251,7 @@ const SigninPage = () => {
       if (response.ok && data?.token) {
         completeLogin(data, cachedFcmToken, DEMO_PHONE);
       } else {
-        showSnackbar(data?.message || translations.somethingwentwrong, "error");
+        showSnackbar(data?.message || translations.somethingWentWrong, "error");
         setIsDemoLoggingIn(false);
       }
     } catch (err) {
