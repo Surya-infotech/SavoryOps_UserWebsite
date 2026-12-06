@@ -4,7 +4,9 @@ import StarsIcon from "@mui/icons-material/Stars";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
+import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { getActiveBranch, formatPriceFromBranch } from "../../utils/formatCurrency.js";
@@ -33,6 +35,15 @@ const RewardsPage = () => {
   const subdomain = getWebsiteSubdomain();
   const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
   const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
+
+  useEffect(() => {
+    const titleBase = translations.loyaltyrewards;
+    if (titleBase) {
+      document.title = business?.businessname
+        ? `${titleBase} | ${business.businessname}`
+        : titleBase;
+    }
+  }, [translations.loyaltyrewards, business?.businessname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,22 +90,23 @@ const RewardsPage = () => {
       <Breadcrumbs
         items={[
           { label: translations.home, path: "/" },
-          { label: translations.loyaltyrewards, path: "/rewards" },
+          { label: translations.loyaltyrewards },
         ]}
       />
 
       <div className="rewards-container">
         {loading ? (
-          <div className="rewards-empty-card">
-            <p>{translations.loading}</p>
-          </div>
+          <LoadingSpinner type="spinner" showBreadcrumb={false} />
         ) : !programData?.enabled || !program ? (
-          <div className="rewards-empty-card">
-            <StarsIcon style={{ fontSize: 42, color: "#94a3b8" }} />
-            <h4>{translations.loyaltyrewards}</h4>
-            <p>{translations.loyaltynotactive}</p>
-            <Link to="/menu" className="cta-btn">
-              {translations.exploremenu}
+          <div className="rewards-empty-state">
+            <div className="empty-icon-wrap">
+              <StarsIcon className="empty-icon" />
+            </div>
+            <h2 className="empty-title">{translations.loyaltyrewards}</h2>
+            <p className="empty-subtitle">{translations.loyaltynotactive}</p>
+            <Link to="/menu" className="empty-add-btn">
+              <RestaurantMenuIcon fontSize="small" />
+              <span>{translations.exploremenu}</span>
             </Link>
           </div>
         ) : (
