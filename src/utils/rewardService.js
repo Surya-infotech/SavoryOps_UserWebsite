@@ -47,11 +47,16 @@ export const clearRewardSessionState = () => {
   }
 };
 
-const buildHeaders = (subdomain) => ({
-  "Content-Type": "application/json",
-  "x-user": "admin",
-  ...(subdomain ? { "x-subdomain": subdomain } : {}),
-});
+const buildHeaders = (subdomain) => {
+  const tokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
+  const token = typeof localStorage !== "undefined" && tokenName ? localStorage.getItem(tokenName) : null;
+  return {
+    "Content-Type": "application/json",
+    "x-user": "admin",
+    ...(subdomain ? { "x-subdomain": subdomain } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
 
 export const fetchWebsiteRewardProgramAndBalance = async ({
   subdomain = "",

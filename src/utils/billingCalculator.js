@@ -149,7 +149,7 @@ export const computeCartBilling = (
   const remainingAfterCouponAndMember = roundToDec(Math.max(0, remainingAfterMembership - discountAmount));
 
   const loyaltyBlockedByMembership = Boolean(
-    membershipDiscountAmount > 0 && appliedReward && appliedReward.allowStackWithMembership === false
+    activeMemberObj && appliedReward && appliedReward.allowStackWithMembership === false
   );
   const loyaltyBlockedByCoupon = Boolean(
     discountAmount > 0 && appliedReward && appliedReward.allowStackWithCoupon === false

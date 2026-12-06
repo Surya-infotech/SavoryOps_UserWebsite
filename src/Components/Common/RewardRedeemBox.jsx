@@ -73,13 +73,21 @@ const RewardRedeemBox = ({
     return null;
   }
 
+  const effectiveBlockedByMembership = Boolean(
+    loyaltyBlockedByMembership || (hasMembership && program?.allowStackWithMembership === false)
+  );
+  const effectiveBlockedByCoupon = Boolean(
+    hasCoupon && program?.allowStackWithCoupon === false
+  );
+  const effectiveBlocked = Boolean(loyaltyBlocked || effectiveBlockedByMembership || effectiveBlockedByCoupon);
+
   const estimatedDiscount = (() => {
     if (!program || selectedPoints <= 0) return 0;
     const unitPts = Math.max(1, Number(program.pointsPerDiscountUnit || 100));
     const unitVal = Math.max(0, Number(program.discountValuePerUnit || 0));
     const raw = (selectedPoints / unitPts) * unitVal;
     const maxPct = Number(program.maxDiscountPercentOfSubtotal || 0);
-    const cap = maxPct > 0 ? (Number(remainingAfterCouponAndMember || 0) * maxPct) / 100 : raw;
+    const cap = maxPct > 0 ? (Number(subtotal || 0) * maxPct) / 100 : raw;
     return Math.min(Number(remainingAfterCouponAndMember || 0), raw, cap);
   })();
 
@@ -103,6 +111,15 @@ const RewardRedeemBox = ({
           itemname: it.itemname || it.name || "",
           price: Number(it.price) || 0,
           qty: Number(it.quantity) || 1,
+          addons: Array.isArray(it.addons)
+            ? it.addons
+                .filter((a) => a && a.selected !== false)
+                .map((a) => ({
+                  addonid: a.addonid || a.addonId || a._id,
+                  addonname: a.addonname || a.name || "",
+                  price: Number(a.price || 0),
+                }))
+            : [],
         })),
         pointsToRedeem: rewardId ? 0 : Number(points || 0),
         rewardId,
@@ -127,7 +144,7 @@ const RewardRedeemBox = ({
 
   return (
     <div className="website-coupon-box" style={{ marginTop: 10 }}>
-      {appliedReward?.valid && !loyaltyBlocked ? (
+      {appliedReward?.valid && !effectiveBlocked ? (
         <div
           className="applied-coupon-banner"
           style={{
@@ -173,8 +190,8 @@ const RewardRedeemBox = ({
       ) : (
         <button
           type="button"
-          className={`coupon-trigger-card ${loyaltyBlocked ? "disabled" : ""}`}
-          disabled={disabled || loyaltyBlocked}
+          className={`coupon-trigger-card ${effectiveBlocked ? "disabled" : ""}`}
+          disabled={disabled || effectiveBlocked}
           onClick={openRedeemModal}
           style={{
             width: "100%",
@@ -184,21 +201,21 @@ const RewardRedeemBox = ({
             padding: "10px 12px",
             borderRadius: 12,
             border: "1px dashed #f59e0b",
-            background: loyaltyBlocked ? "#f8fafc" : "#fffbeb",
-            cursor: loyaltyBlocked ? "not-allowed" : "pointer",
+            background: effectiveBlocked ? "#f8fafc" : "#fffbeb",
+            cursor: effectiveBlocked ? "not-allowed" : "pointer",
           }}
         >
           <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: "0.86rem", color: "#0f172a" }}>
-            {loyaltyBlocked ? (
+            {effectiveBlocked ? (
               <LockOutlinedIcon fontSize="small" style={{ color: "#64748b" }} />
             ) : (
               <StarsIcon fontSize="small" style={{ color: "#d97706" }} />
             )}
             <span>{translations.loyaltyredeempoints}</span>
           </span>
-          <span style={{ fontSize: "0.78rem", fontWeight: 700, color: loyaltyBlocked ? "#64748b" : "#b45309" }}>
-            {loyaltyBlocked
-              ? (loyaltyBlockedByMembership ? translations.loyaltyblockedbymembership : translations.loyaltyblockedbycoupon)
+          <span style={{ fontSize: "0.78rem", fontWeight: 700, color: effectiveBlocked ? "#64748b" : "#b45309" }}>
+            {effectiveBlocked
+              ? (effectiveBlockedByMembership ? translations.loyaltyblockedbymembership : translations.loyaltyblockedbycoupon)
               : customerId
                 ? `${availablePoints} ${translations.loyaltypointsabbr}`
                 : translations.signin}
@@ -307,7 +324,7 @@ const RewardRedeemBox = ({
                 )}
 
                 {tab === "points" && allowPointsMode ? (
-                  maxRedeemablePoints <= 0 ? (
+                  maxRedeemablePoints < Math.max(1, Number(program.minPointsToRedeem || 1)) ? (
                     <p style={{ color: "#64748b", textAlign: "center", padding: 14 }}>
                       {translations.loyaltyinsufficientbalance}
                     </p>
@@ -350,7 +367,9 @@ const RewardRedeemBox = ({
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: 10, maxHeight: 300, overflowY: "auto" }}>
                     {catalog.map((r) => {
-                      const canAfford = availablePoints >= Number(r.pointsCost || 0);
+                      const ptsCost = Number(r.pointsCost || 0);
+                      const maxOrder = Number(program?.maxPointsPerOrder || 0);
+                      const canAfford = availablePoints >= ptsCost && (maxOrder <= 0 || ptsCost <= maxOrder);
                       return (
                         <div
                           key={r.rewardId}

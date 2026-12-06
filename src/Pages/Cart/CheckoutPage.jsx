@@ -451,6 +451,30 @@ const CheckoutPage = () => {
     selectedBranch?._id ||
     localStorage.getItem("selectedBranchid") ||
     localStorage.getItem("selectedBranchId");
+
+  useEffect(() => {
+    if (!appliedReward) return;
+    if (!rewardsEnabled || isUpdatingExistingOrder || !cartItems.length || Number(billingSummary?.subtotal || 0) <= 0) {
+      clearRewardSessionState();
+      return;
+    }
+    if (
+      appliedReward.branchId &&
+      checkoutBranchId &&
+      String(appliedReward.branchId) !== String(checkoutBranchId)
+    ) {
+      clearRewardSessionState();
+      return;
+    }
+    if (appliedReward.freeItemId != null) {
+      const stillInCart = cartItems.some(
+        (it) => Number(it.itemid ?? it.itemId ?? it.id) === Number(appliedReward.freeItemId)
+      );
+      if (!stillInCart) {
+        clearRewardSessionState();
+      }
+    }
+  }, [appliedReward, rewardsEnabled, isUpdatingExistingOrder, cartItems, billingSummary?.subtotal, checkoutBranchId]);
   const checkoutCustomerId = localStorage.getItem(customerIdName) || null;
   const checkoutSubdomain = getWebsiteSubdomain();
 
@@ -1043,7 +1067,7 @@ const CheckoutPage = () => {
       const currentOrderNo = localStorage.getItem("currentOrderNo");
       const isUpdate = Boolean(currentOrderNo);
 
-      if (!isUpdate && selectedPaymentMethod === "Online") {
+      if (!isUpdate && selectedPaymentMethod === "Online" && Number(billingSummary?.grandTotal || 0) > 0) {
         if (!activeGateways.length) {
           showSnackbar(translations.onlinepaymentunavailable, "error", 4000);
           setIsSubmitting(false);
@@ -1510,10 +1534,10 @@ const CheckoutPage = () => {
                     subtotal={billingSummary.subtotal}
                     remainingAfterCouponAndMember={billingSummary.remainingAfterCouponAndMember}
                     hasCoupon={billingSummary.discountAmount > 0}
-                    hasMembership={billingSummary.membershipDiscountAmount > 0}
+                    hasMembership={Boolean(activeCheckoutMembership?.valid && activeCheckoutMembership?.membership)}
                     items={cartItems}
                     subdomain={checkoutSubdomain}
-                    onApplyReward={saveAppliedWebsiteReward}
+                    onApplyReward={(res) => saveAppliedWebsiteReward({ ...res, branchId: checkoutBranchId, subdomain: checkoutSubdomain })}
                     onRemoveReward={clearRewardSessionState}
                     disabled={isSubmitting}
                     showSnackbar={showSnackbar}

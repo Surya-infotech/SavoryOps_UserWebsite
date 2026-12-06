@@ -552,6 +552,30 @@ const CartPage = () => {
     };
   }, [rewardsEnabled, currentOrderNo, cartItems.length, cartSubdomain, activeBranchIdForCoupon, cartCustomerId, selectedOrderType]);
 
+  useEffect(() => {
+    if (!appliedReward) return;
+    if (!rewardsEnabled || currentOrderNo || !cartItems.length || Number(billingSummary?.subtotal || 0) <= 0) {
+      clearRewardSessionState();
+      return;
+    }
+    if (
+      appliedReward.branchId &&
+      activeBranchIdForCoupon &&
+      String(appliedReward.branchId) !== String(activeBranchIdForCoupon)
+    ) {
+      clearRewardSessionState();
+      return;
+    }
+    if (appliedReward.freeItemId != null) {
+      const stillInCart = cartItems.some(
+        (it) => Number(it.itemid ?? it.itemId ?? it.id) === Number(appliedReward.freeItemId)
+      );
+      if (!stillInCart) {
+        clearRewardSessionState();
+      }
+    }
+  }, [appliedReward, rewardsEnabled, currentOrderNo, cartItems, billingSummary?.subtotal, activeBranchIdForCoupon]);
+
   const estimatedEarnPoints = useMemo(() => {
     if (!rewardsEnabled || !rewardInfo?.eligible || !rewardInfo?.program || currentOrderNo) return 0;
     return computeEstimatedEarnPoints({
@@ -1351,10 +1375,10 @@ const CartPage = () => {
                         subtotal={billingSummary.subtotal}
                         remainingAfterCouponAndMember={billingSummary.remainingAfterCouponAndMember}
                         hasCoupon={billingSummary.discountAmount > 0}
-                        hasMembership={billingSummary.membershipDiscountAmount > 0}
+                        hasMembership={Boolean(!membershipRemoved && membershipState?.valid && membershipState?.membership)}
                         items={cartItems}
                         subdomain={cartSubdomain}
-                        onApplyReward={saveAppliedWebsiteReward}
+                        onApplyReward={(res) => saveAppliedWebsiteReward({ ...res, branchId: activeBranchIdForCoupon, subdomain: cartSubdomain })}
                         onRemoveReward={clearRewardSessionState}
                         disabled={isSubmitting}
                         showSnackbar={showSnackbar}
