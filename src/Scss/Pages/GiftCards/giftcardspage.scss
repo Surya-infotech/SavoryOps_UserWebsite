@@ -265,7 +265,7 @@
     }
   }
 
-  /* Form Groups, Inputs & Textarea matching ProfilePage & ManageAddressPage */
+  /* Form Groups, Inputs, Dropdown & Textarea matching ProfilePage & ManageAddressPage */
   .form-group {
     display: flex;
     flex-direction: column;
@@ -275,6 +275,7 @@
     .form-label {
       font-size: 0.875rem;
       font-weight: 600;
+      line-height: 1.4;
       color: #1e293b;
       margin: 0;
 
@@ -284,8 +285,41 @@
       }
     }
 
-    .dropdown-label-wrapper {
-      margin-bottom: 0.15rem;
+    .dropdown-container {
+      gap: 0.45rem;
+
+      .dropdown-label-wrapper {
+        margin-bottom: 0;
+
+        .dropdown-label {
+          font-size: 0.875rem;
+          font-weight: 600;
+          line-height: 1.4;
+          color: #1e293b;
+        }
+      }
+
+      .dropdown .dropdownbtn {
+        height: 44px !important;
+        padding: 0 0.9rem !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        font-size: 0.92rem !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+
+        &:hover:not(:disabled) {
+          border-color: #94a3b8 !important;
+          box-shadow: none !important;
+        }
+
+        &:focus,
+        &:active,
+        &.is-open {
+          border-color: #028802 !important;
+          box-shadow: 0 0 0 3px rgba(2, 136, 2, 0.15) !important;
+        }
+      }
     }
   }
 
@@ -296,6 +330,8 @@
     background: #ffffff;
     border: 1.5px solid #cbd5e1;
     border-radius: 12px;
+    height: 44px;
+    box-sizing: border-box;
     transition: all 0.2s ease;
 
     .field-icon {
@@ -308,8 +344,9 @@
 
     .text-input {
       width: 100%;
+      height: 100%;
       box-sizing: border-box;
-      padding: 0.72rem 1rem 0.72rem 2.5rem;
+      padding: 0 1rem 0 2.5rem;
       border: none;
       border-radius: 12px;
       font-size: 0.92rem;
