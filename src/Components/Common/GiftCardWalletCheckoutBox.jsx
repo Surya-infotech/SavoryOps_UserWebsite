@@ -164,9 +164,9 @@ const GiftCardWalletCheckoutBox = ({
                     style={{
                       padding: "5px 10px",
                       borderRadius: 999,
-                      border: "1px solid var(--primary-color, #0d9488)",
-                      background: isApplied ? "var(--primary-color, #0d9488)" : "#fff",
-                      color: isApplied ? "#fff" : "var(--primary-color, #0d9488)",
+                      border: "1px solid var(--primary-color, #028802)",
+                      background: isApplied ? "var(--primary-color, #028802)" : "#fff",
+                      color: isApplied ? "#fff" : "var(--primary-color, #028802)",
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: "pointer",
@@ -268,7 +268,7 @@ const GiftCardWalletCheckoutBox = ({
       )}
 
       {(giftCardTotal > 0 || effectiveWallet > 0) && (
-        <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 13.5, color: "var(--primary-color, #0d9488)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 13.5, color: "var(--primary-color, #028802)" }}>
           <span>{translations.posremainingtopay}</span>
           <span>{formatPriceFromBranch(remainingDue, selectedBranch)}</span>
         </div>

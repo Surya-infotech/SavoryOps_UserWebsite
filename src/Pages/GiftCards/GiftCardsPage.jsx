@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import RedeemIcon from "@mui/icons-material/Redeem";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
+import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import CircularProgress from "@mui/material/CircularProgress";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
@@ -289,8 +292,6 @@ const GiftCardsPage = () => {
     }
   };
 
-  if (loading) return <LoadingSpinner type="offers" />;
-
   const giftCardsEnabled = Boolean(configData?.giftCardsEnabled);
   const cashbackEnabled = Boolean(configData?.cashbackEnabled);
   const designs = configData?.config?.designs || [];
@@ -310,72 +311,90 @@ const GiftCardsPage = () => {
         ]}
       />
 
-      <div className="gc-tabs-bar">
-        {giftCardsEnabled && (
+      <div className="giftcards-container">
+        {loading ? (
+          <LoadingSpinner type="spinner" showBreadcrumb={false} />
+        ) : !giftCardsEnabled && !cashbackEnabled ? (
+          <div className="giftcards-empty-state">
+            <div className="empty-icon-wrap">
+              <CardGiftcardIcon className="empty-icon" />
+            </div>
+            <h2 className="empty-title">{translations.giftcards}</h2>
+            <Link to="/menu" className="empty-add-btn">
+              <RestaurantMenuIcon fontSize="small" />
+              <span>{translations.exploremenu}</span>
+            </Link>
+          </div>
+        ) : (
           <>
-            <button
-              type="button"
-              className={`gc-tab-btn ${activeTab === "buy" ? "active" : ""}`}
-              onClick={() => setActiveTab("buy")}
-            >
-              <CardGiftcardIcon fontSize="small" />
-              <span>{translations.gcissuecard}</span>
-            </button>
-            <button
-              type="button"
-              className={`gc-tab-btn ${activeTab === "claim" ? "active" : ""}`}
-              onClick={() => setActiveTab("claim")}
-            >
-              <RedeemIcon fontSize="small" />
-              <span>{translations.gccheckbalance}</span>
-            </button>
-          </>
-        )}
-        {cashbackEnabled && (
-          <button
-            type="button"
-            className={`gc-tab-btn ${activeTab === "wallet" ? "active" : ""}`}
-            onClick={() => setActiveTab("wallet")}
-          >
-            <AccountBalanceWalletOutlinedIcon fontSize="small" />
-            <span>{translations.cashback}</span>
-          </button>
-        )}
-      </div>
+            <div className="gc-tabs-bar">
+              {giftCardsEnabled && (
+                <>
+                  <button
+                    type="button"
+                    className={`gc-tab-btn ${activeTab === "buy" ? "active" : ""}`}
+                    onClick={() => setActiveTab("buy")}
+                  >
+                    <CardGiftcardIcon fontSize="small" />
+                    <span>{translations.gcissuecard}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`gc-tab-btn ${activeTab === "claim" ? "active" : ""}`}
+                    onClick={() => setActiveTab("claim")}
+                  >
+                    <RedeemIcon fontSize="small" />
+                    <span>{translations.gccheckbalance}</span>
+                  </button>
+                </>
+              )}
+              {cashbackEnabled && (
+                <button
+                  type="button"
+                  className={`gc-tab-btn ${activeTab === "wallet" ? "active" : ""}`}
+                  onClick={() => setActiveTab("wallet")}
+                >
+                  <AccountBalanceWalletOutlinedIcon fontSize="small" />
+                  <span>{translations.cashback}</span>
+                </button>
+              )}
+            </div>
 
       {activeTab === "buy" && giftCardsEnabled && (
         <div className="gc-card-panel">
           {purchasedCard && (
-            <div style={{ padding: 16, borderRadius: 12, background: "#f0fdf4", border: "1px dashed #16a34a", marginBottom: 18 }}>
-              <strong style={{ color: "#15803d" }}>{translations.gcissuedsuccess}</strong>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 8 }}>
-                <span style={{ fontFamily: "monospace", fontSize: 18, fontWeight: 800 }}>
-                  {purchasedCard.plainCode}
-                </span>
+            <div className="gc-issued-banner">
+              <strong className="gc-issued-banner-title">{translations.gcissuedsuccess}</strong>
+              <div className="gc-issued-banner-row">
+                <span className="gc-issued-code">{purchasedCard.plainCode}</span>
                 <button
                   type="button"
+                  className="gc-copy-btn"
                   onClick={() => navigator.clipboard?.writeText(purchasedCard.plainCode)}
-                  style={{ border: "1px solid #16a34a", background: "#fff", borderRadius: 6, padding: "4px 10px", cursor: "pointer" }}
                 >
-                  <ContentCopyIcon fontSize="small" /> {translations.copied}
+                  <ContentCopyIcon fontSize="small" />
+                  <span>{translations.copied}</span>
                 </button>
               </div>
-              <div style={{ marginTop: 6, fontSize: 13 }}>
+              <div className="gc-issued-balance">
                 {translations.currentbalance}: <strong>{fmt(purchasedCard.card?.currentBalance)}</strong>
               </div>
             </div>
           )}
 
-          <form onSubmit={handleBuySubmit}>
+          <form onSubmit={handleBuySubmit} className="gc-buy-form">
             {designs.length > 0 && (
-              <>
-                <h5 style={{ marginBottom: 10 }}>{translations.gcdesign}</h5>
+              <div className="gc-form-section">
+                <h3 className="gc-section-title">
+                  <CardGiftcardIcon fontSize="small" className="gc-title-icon" />
+                  <span>{translations.gcdesign}</span>
+                </h3>
                 <div className="gc-design-grid">
                   {designs.map((d) => (
                     <div
                       key={d.designId}
                       className={`gc-art-tile ${selectedDesignId === d.designId ? "selected" : ""}`}
-                      style={{ background: d.accentColor || "#0d9488" }}
+                      style={{ background: d.accentColor || "#028802" }}
                       onClick={() => setSelectedDesignId(d.designId)}
                     >
                       <strong>{d.title}</strong>
@@ -383,39 +402,46 @@ const GiftCardsPage = () => {
                     </div>
                   ))}
                 </div>
-              </>
+              </div>
             )}
 
-            <h5 style={{ marginBottom: 8 }}>{translations.amount}</h5>
-            <div className="gc-preset-row">
-              {presets.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  className={`gc-preset-btn ${Number(amount) === Number(p) ? "active" : ""}`}
-                  onClick={() => setAmount(String(p))}
-                >
-                  {fmt(p)}
-                </button>
-              ))}
+            <div className="gc-form-section">
+              <h3 className="gc-section-title">
+                <PaymentOutlinedIcon fontSize="small" className="gc-title-icon" />
+                <span>{translations.amount}</span>
+              </h3>
+              <div className="gc-preset-row">
+                {presets.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`gc-preset-btn ${Number(amount) === Number(p) ? "active" : ""}`}
+                    onClick={() => setAmount(String(p))}
+                  >
+                    {fmt(p)}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {configData?.config?.allowCustomAmount !== false && (
+            {(configData?.config?.allowCustomAmount !== false || gateways.length > 0) && (
               <div className="gc-form-grid">
-                <div>
-                  <label>{translations.enteramount}</label>
-                  <input
-                    type="number"
-                    min={configData?.config?.minCustomAmount ?? 1}
-                    max={configData?.config?.maxCustomAmount ?? 10000}
-                    step="0.01"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    required
-                  />
-                </div>
+                {configData?.config?.allowCustomAmount !== false && (
+                  <div className="gc-field">
+                    <label>{translations.enteramount}</label>
+                    <input
+                      type="number"
+                      min={configData?.config?.minCustomAmount ?? 1}
+                      max={configData?.config?.maxCustomAmount ?? 10000}
+                      step="0.01"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      required
+                    />
+                  </div>
+                )}
                 {gateways.length > 0 && (
-                  <div>
+                  <div className="gc-field">
                     <label>{translations.paymentmethod}</label>
                     <select value={selectedProvider} onChange={(e) => setSelectedProvider(e.target.value)}>
                       {gateways.map((g) => (
@@ -427,55 +453,62 @@ const GiftCardsPage = () => {
               </div>
             )}
 
-            <label style={{ display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 12, cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                checked={isGiftForSomeoneElse}
-                onChange={(e) => setIsGiftForSomeoneElse(e.target.checked)}
-              />
-              <span>{translations.gcgiftforsomeoneelse}</span>
-            </label>
+            {gateways.length === 0 && (
+              <p className="gc-gateway-warning">{translations.nogatewayconfigured}</p>
+            )}
+
+            <div className="gc-recipient-toggle">
+              <label className="gc-checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={isGiftForSomeoneElse}
+                  onChange={(e) => setIsGiftForSomeoneElse(e.target.checked)}
+                />
+                <span>{translations.gcgiftforsomeoneelse}</span>
+              </label>
+            </div>
 
             {isGiftForSomeoneElse && (
               <div className="gc-form-grid">
-                <div>
+                <div className="gc-field">
                   <label>{translations.gcrecipientname}</label>
                   <input type="text" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} required />
                 </div>
-                <div>
+                <div className="gc-field">
                   <label>{translations.gcrecipientemail}</label>
                   <input type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)} />
                 </div>
-                <div>
+                <div className="gc-field">
                   <label>{translations.gcrecipientphone}</label>
                   <input type="text" value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)} />
                 </div>
-                <div>
+                <div className="gc-field">
                   <label>{translations.validfrom}</label>
                   <input type="date" value={scheduledSendAt} onChange={(e) => setScheduledSendAt(e.target.value)} />
                 </div>
-                <div style={{ gridColumn: "1 / -1" }}>
+                <div className="gc-field gc-field-full">
                   <label>{translations.gcpersonalmessage}</label>
                   <textarea value={personalMessage} onChange={(e) => setPersonalMessage(e.target.value)} rows={2} />
                 </div>
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={submittingBuy || !gateways.length}
-              style={{
-                padding: "12px 24px",
-                borderRadius: 10,
-                border: "none",
-                background: "var(--primary-color, #0d9488)",
-                color: "#fff",
-                fontWeight: 700,
-                cursor: "pointer",
-              }}
-            >
-              {submittingBuy ? <CircularProgress size={18} color="inherit" /> : `${translations.gcissuecard} (${fmt(amount)})`}
-            </button>
+            <div className="gc-form-actions">
+              <button
+                type="submit"
+                className="gc-primary-btn"
+                disabled={submittingBuy || !gateways.length}
+              >
+                {submittingBuy ? (
+                  <CircularProgress size={18} color="inherit" />
+                ) : (
+                  <>
+                    <CardGiftcardIcon fontSize="small" />
+                    <span>{`${translations.gcissuecard} (${fmt(amount)})`}</span>
+                  </>
+                )}
+              </button>
+            </div>
           </form>
         </div>
       )}
@@ -483,9 +516,12 @@ const GiftCardsPage = () => {
       {activeTab === "claim" && giftCardsEnabled && (
         <div className="gc-sections-stack">
           <div className="gc-card-panel">
-            <h5 style={{ marginBottom: 12 }}>{translations.gccheckbalance}</h5>
+            <h3 className="gc-section-title">
+              <RedeemIcon fontSize="small" className="gc-title-icon" />
+              <span>{translations.gccheckbalance}</span>
+            </h3>
             <div className="gc-form-grid">
-              <div>
+              <div className="gc-field">
                 <label>{translations.gccardcode}</label>
                 <input
                   type="text"
@@ -494,7 +530,7 @@ const GiftCardsPage = () => {
                   placeholder="GC-XXXX-XXXX-XXXX"
                 />
               </div>
-              <div>
+              <div className="gc-field">
                 <label>{translations.gcpin}</label>
                 <input
                   type="password"
@@ -504,41 +540,45 @@ const GiftCardsPage = () => {
                 />
               </div>
             </div>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <div className="gc-action-row">
               <button
                 type="button"
+                className="gc-secondary-btn"
                 onClick={handleCheckBalance}
                 disabled={checkingBalance}
-                style={{ padding: "10px 18px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", fontWeight: 600, cursor: "pointer" }}
               >
-                {checkingBalance ? "..." : translations.gccheckbalance}
+                {checkingBalance ? <CircularProgress size={16} color="inherit" /> : translations.gccheckbalance}
               </button>
               <button
                 type="button"
+                className="gc-primary-btn"
                 onClick={handleClaim}
                 disabled={claiming}
-                style={{ padding: "10px 18px", borderRadius: 8, border: "none", background: "var(--primary-color, #0d9488)", color: "#fff", fontWeight: 600, cursor: "pointer" }}
               >
-                {claiming ? "..." : translations.apply}
+                {claiming ? <CircularProgress size={16} color="inherit" /> : translations.apply}
               </button>
             </div>
             {checkedCard && (
-              <div style={{ marginTop: 14, padding: 12, borderRadius: 10, background: "#f8fafc", border: "1px solid #cbd5e1" }}>
+              <div className="gc-checked-card-result">
                 <strong>{checkedCard.maskedCode}</strong> — {translations.currentbalance}:{" "}
-                <strong>{fmt(checkedCard.currentBalance)}</strong> ({checkedCard.status})
+                <strong>{fmt(checkedCard.currentBalance)}</strong> (
+                {translations[String(checkedCard.status || "").toLowerCase().replace(/_/g, "")] || checkedCard.status})
               </div>
             )}
           </div>
 
           {myCards.length > 0 && (
             <div className="gc-card-panel">
-              <h5 style={{ marginBottom: 12 }}>{translations.gcissuedcards}</h5>
+              <h3 className="gc-section-title">
+                <CardGiftcardIcon fontSize="small" className="gc-title-icon" />
+                <span>{translations.gcissuedcards}</span>
+              </h3>
               <div className="gc-cards-gallery">
                 {myCards.map((c) => (
                   <div key={c._id || c.giftCardId} className="gc-saved-card">
                     <div className="gc-saved-code">{c.maskedCode}</div>
                     <div>{translations.currentbalance}: <strong>{fmt(c.currentBalance)}</strong></div>
-                    <small>
+                    <small className="gc-saved-status">
                       {translations.status}:{" "}
                       {translations[String(c.status || "").toLowerCase().replace(/_/g, "")] || c.status}
                     </small>
@@ -554,23 +594,32 @@ const GiftCardsPage = () => {
         <div className="gc-sections-stack">
           <div className="gc-wallet-hero">
             <div>
-              <div>{translations.walletbalance}</div>
+              <div className="hero-label">{translations.walletbalance}</div>
               <div className="hero-balance">{fmt(walletAccount?.availableBalance || 0)}</div>
             </div>
-            <div>
-              <div>{translations.cbtotalearned}: <strong>{fmt(walletAccount?.lifetimeCashbackEarned || 0)}</strong></div>
-              <div>{translations.gctotalredeemed}: <strong>{fmt(walletAccount?.lifetimeRedeemed || 0)}</strong></div>
+            <div className="gc-wallet-stats">
+              <div className="hero-stat">
+                <span>{translations.cbtotalearned}</span>
+                <strong>{fmt(walletAccount?.lifetimeCashbackEarned || 0)}</strong>
+              </div>
+              <div className="hero-stat">
+                <span>{translations.gctotalredeemed}</span>
+                <strong>{fmt(walletAccount?.lifetimeRedeemed || 0)}</strong>
+              </div>
             </div>
           </div>
 
           {activeRules.length > 0 && (
             <div className="gc-card-panel">
-              <h5 style={{ marginBottom: 12 }}>{translations.cbrules}</h5>
+              <h3 className="gc-section-title">
+                <AccountBalanceWalletOutlinedIcon fontSize="small" className="gc-title-icon" />
+                <span>{translations.cbrules}</span>
+              </h3>
               <div className="gc-cards-gallery">
                 {activeRules.map((rule) => (
                   <div key={rule.ruleId} className="gc-saved-card">
                     <strong>{rule.title}</strong>
-                    <div>
+                    <div className="gc-rule-reward">
                       {rule.rewardType === "percentage" ? `${rule.rewardValue}%` : fmt(rule.rewardValue)}
                     </div>
                     {rule.minOrderAmount > 0 && (
@@ -583,29 +632,34 @@ const GiftCardsPage = () => {
           )}
 
           <div className="gc-card-panel">
-            <h5 style={{ marginBottom: 12 }}>{translations.cbwalletledger}</h5>
+            <h3 className="gc-section-title">
+              <ReceiptLongOutlinedIcon fontSize="small" className="gc-title-icon" />
+              <span>{translations.cbwalletledger}</span>
+            </h3>
             {walletLedger.length === 0 ? (
-              <p>{translations.norecordsfound}</p>
+              <p className="gc-empty-ledger-msg">{translations.norecordsfound}</p>
             ) : (
-              <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
+              <div className="gc-ledger-table-wrap">
+                <table>
                   <thead>
-                    <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0" }}>
-                      <th style={{ padding: 8 }}>{translations.date}</th>
-                      <th style={{ padding: 8 }}>{translations.type}</th>
-                      <th style={{ padding: 8 }}>{translations.amount}</th>
-                      <th style={{ padding: 8 }}>{translations.balanceafter}</th>
-                      <th style={{ padding: 8 }}>{translations.note}</th>
+                    <tr>
+                      <th>{translations.date}</th>
+                      <th>{translations.type}</th>
+                      <th>{translations.amount}</th>
+                      <th>{translations.balanceafter}</th>
+                      <th>{translations.note}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {walletLedger.map((row) => (
-                      <tr key={row._id || row.ledgerId} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                        <td style={{ padding: 8 }}>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
-                        <td style={{ padding: 8 }}>{row.transactionType}</td>
-                        <td style={{ padding: 8 }}>{fmt(row.amount)}</td>
-                        <td style={{ padding: 8 }}>{fmt(row.balanceAfter)}</td>
-                        <td style={{ padding: 8 }}>{row.reason || (row.orderid ? `#${row.orderid}` : "-")}</td>
+                      <tr key={row._id || row.ledgerId}>
+                        <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
+                        <td>
+                          <span className="gc-type-pill">{row.transactionType}</span>
+                        </td>
+                        <td>{fmt(row.amount)}</td>
+                        <td>{fmt(row.balanceAfter)}</td>
+                        <td>{row.reason || (row.orderid ? `#${row.orderid}` : "-")}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -615,6 +669,9 @@ const GiftCardsPage = () => {
           </div>
         </div>
       )}
+          </>
+        )}
+      </div>
     </div>
   );
 };
