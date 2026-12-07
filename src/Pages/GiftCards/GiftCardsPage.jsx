@@ -7,8 +7,16 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import CircularProgress from "@mui/material/CircularProgress";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
+import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
@@ -24,6 +32,9 @@ import {
   verifyWebsiteGiftCardPayment,
 } from "../../utils/giftCardService.js";
 import "../../Scss/Pages/GiftCards/giftcardspage.scss";
+
+const extractGatewayList = (raw) =>
+  Array.isArray(raw) ? raw : Array.isArray(raw?.gateways) ? raw.gateways : [];
 
 const GiftCardsPage = () => {
   const { translations = {}, isRtl } = useLanguage();
@@ -67,11 +78,11 @@ const GiftCardsPage = () => {
   const applyFetchedData = useCallback((cfg, my) => {
     setConfigData(cfg);
     setMyData(my);
-    const designs = cfg?.config?.designs || [];
+    const designs = Array.isArray(cfg?.config?.designs) ? cfg.config.designs : [];
     if (designs.length > 0 && !selectedDesignId) setSelectedDesignId(designs[0].designId);
-    const presets = cfg?.config?.presetAmounts || [];
+    const presets = Array.isArray(cfg?.config?.presetAmounts) ? cfg.config.presetAmounts : [];
     if (presets.length > 0) setAmount(String(presets[0]));
-    const gws = cfg?.paymentGateways || [];
+    const gws = extractGatewayList(cfg?.paymentGateways);
     if (gws.length > 0) setSelectedProvider(gws[0].id);
     if (cfg && !cfg.giftCardsEnabled && cfg.cashbackEnabled) {
       setActiveTab("wallet");
@@ -294,13 +305,19 @@ const GiftCardsPage = () => {
 
   const giftCardsEnabled = Boolean(configData?.giftCardsEnabled);
   const cashbackEnabled = Boolean(configData?.cashbackEnabled);
-  const designs = configData?.config?.designs || [];
-  const presets = configData?.config?.presetAmounts || [25, 50, 100, 200];
-  const gateways = configData?.paymentGateways || [];
+  const designs = Array.isArray(configData?.config?.designs) ? configData.config.designs : [];
+  const presets = Array.isArray(configData?.config?.presetAmounts) && configData.config.presetAmounts.length > 0
+    ? configData.config.presetAmounts
+    : [25, 50, 100, 200];
+  const gateways = extractGatewayList(configData?.paymentGateways);
+  const gatewayOptions = gateways.map((g) => ({
+    ...g,
+    displayLabel: translations[String(g.id || "").toLowerCase()] || g.name || g.id,
+  }));
   const walletAccount = myData?.walletAccount || null;
-  const walletLedger = myData?.walletLedger || [];
-  const myCards = myData?.giftCards || [];
-  const activeRules = configData?.activeCashbackRules || [];
+  const walletLedger = Array.isArray(myData?.walletLedger) ? myData.walletLedger : [];
+  const myCards = Array.isArray(myData?.giftCards) ? myData.giftCards : [];
+  const activeRules = Array.isArray(configData?.activeCashbackRules) ? configData.activeCashbackRules : [];
 
   return (
     <div className={`giftcards-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
@@ -427,27 +444,41 @@ const GiftCardsPage = () => {
             {(configData?.config?.allowCustomAmount !== false || gateways.length > 0) && (
               <div className="gc-form-grid">
                 {configData?.config?.allowCustomAmount !== false && (
-                  <div className="gc-field">
-                    <label>{translations.enteramount}</label>
-                    <input
-                      type="number"
-                      min={configData?.config?.minCustomAmount ?? 1}
-                      max={configData?.config?.maxCustomAmount ?? 10000}
-                      step="0.01"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      required
-                    />
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="gc-amount-input">
+                      {translations.enteramount} <span className="req">*</span>
+                    </label>
+                    <div className="input-field-wrap">
+                      <PaymentOutlinedIcon className="field-icon" />
+                      <input
+                        id="gc-amount-input"
+                        type="number"
+                        className="text-input"
+                        min={configData?.config?.minCustomAmount ?? 1}
+                        max={configData?.config?.maxCustomAmount ?? 10000}
+                        step="0.01"
+                        placeholder={translations.enteramount}
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                        required
+                      />
+                    </div>
                   </div>
                 )}
                 {gateways.length > 0 && (
-                  <div className="gc-field">
-                    <label>{translations.paymentmethod}</label>
-                    <select value={selectedProvider} onChange={(e) => setSelectedProvider(e.target.value)}>
-                      {gateways.map((g) => (
-                        <option key={g.id} value={g.id}>{g.name || g.id}</option>
-                      ))}
-                    </select>
+                  <div className="form-group">
+                    <Dropdown
+                      id="gc-payment-gateway-dropdown"
+                      label={translations.paymentmethod}
+                      required={true}
+                      placeholder={translations.selectpaymentprovider}
+                      options={gatewayOptions}
+                      labelKey="displayLabel"
+                      valueKey="id"
+                      selectedValue={selectedProvider}
+                      onValueChange={(val) => setSelectedProvider(val)}
+                      showSearch={gateways.length > 4}
+                    />
                   </div>
                 )}
               </div>
@@ -458,37 +489,100 @@ const GiftCardsPage = () => {
             )}
 
             <div className="gc-recipient-toggle">
-              <label className="gc-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={isGiftForSomeoneElse}
-                  onChange={(e) => setIsGiftForSomeoneElse(e.target.checked)}
-                />
+              <button
+                type="button"
+                className={`gc-toggle-chip ${isGiftForSomeoneElse ? "selected" : ""}`}
+                onClick={() => setIsGiftForSomeoneElse((prev) => !prev)}
+                aria-pressed={isGiftForSomeoneElse}
+              >
+                <span className="chip-check-box">
+                  {isGiftForSomeoneElse && <span className="chip-check-inner" />}
+                </span>
                 <span>{translations.gcgiftforsomeoneelse}</span>
-              </label>
+              </button>
             </div>
 
             {isGiftForSomeoneElse && (
               <div className="gc-form-grid">
-                <div className="gc-field">
-                  <label>{translations.gcrecipientname}</label>
-                  <input type="text" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} required />
+                <div className="form-group">
+                  <label className="form-label" htmlFor="gc-recipient-name">
+                    {translations.gcrecipientname} <span className="req">*</span>
+                  </label>
+                  <div className="input-field-wrap">
+                    <PersonOutlineOutlinedIcon className="field-icon" />
+                    <input
+                      id="gc-recipient-name"
+                      type="text"
+                      className="text-input"
+                      placeholder={translations.gcrecipientname}
+                      value={recipientName}
+                      onChange={(e) => setRecipientName(e.target.value)}
+                      required
+                    />
+                  </div>
                 </div>
-                <div className="gc-field">
-                  <label>{translations.gcrecipientemail}</label>
-                  <input type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)} />
+                <div className="form-group">
+                  <label className="form-label" htmlFor="gc-recipient-email">
+                    {translations.gcrecipientemail}
+                  </label>
+                  <div className="input-field-wrap">
+                    <EmailOutlinedIcon className="field-icon" />
+                    <input
+                      id="gc-recipient-email"
+                      type="email"
+                      className="text-input"
+                      placeholder={translations.gcrecipientemail}
+                      value={recipientEmail}
+                      onChange={(e) => setRecipientEmail(e.target.value)}
+                    />
+                  </div>
                 </div>
-                <div className="gc-field">
-                  <label>{translations.gcrecipientphone}</label>
-                  <input type="text" value={recipientPhone} onChange={(e) => setRecipientPhone(e.target.value)} />
+                <div className="form-group">
+                  <label className="form-label" htmlFor="gc-recipient-phone">
+                    {translations.gcrecipientphone}
+                  </label>
+                  <div className="input-field-wrap">
+                    <PhoneOutlinedIcon className="field-icon" />
+                    <input
+                      id="gc-recipient-phone"
+                      type="text"
+                      className="text-input"
+                      placeholder={translations.gcrecipientphone}
+                      value={recipientPhone}
+                      onChange={(e) => setRecipientPhone(e.target.value)}
+                    />
+                  </div>
                 </div>
-                <div className="gc-field">
-                  <label>{translations.validfrom}</label>
-                  <input type="date" value={scheduledSendAt} onChange={(e) => setScheduledSendAt(e.target.value)} />
+                <div className="form-group">
+                  <label className="form-label" htmlFor="gc-valid-from">
+                    {translations.validfrom}
+                  </label>
+                  <div className="input-field-wrap">
+                    <CalendarMonthOutlinedIcon className="field-icon" />
+                    <input
+                      id="gc-valid-from"
+                      type="date"
+                      className="text-input"
+                      value={scheduledSendAt}
+                      onChange={(e) => setScheduledSendAt(e.target.value)}
+                    />
+                  </div>
                 </div>
-                <div className="gc-field gc-field-full">
-                  <label>{translations.gcpersonalmessage}</label>
-                  <textarea value={personalMessage} onChange={(e) => setPersonalMessage(e.target.value)} rows={2} />
+                <div className="form-group gc-field-full">
+                  <label className="form-label" htmlFor="gc-personal-message">
+                    {translations.gcpersonalmessage}
+                  </label>
+                  <div className="textarea-field-wrap">
+                    <NotesOutlinedIcon className="field-icon textarea-icon" />
+                    <textarea
+                      id="gc-personal-message"
+                      className="textarea-input"
+                      placeholder={translations.gcpersonalmessage}
+                      value={personalMessage}
+                      onChange={(e) => setPersonalMessage(e.target.value)}
+                      rows={3}
+                    />
+                  </div>
                 </div>
               </div>
             )}
@@ -521,23 +615,38 @@ const GiftCardsPage = () => {
               <span>{translations.gccheckbalance}</span>
             </h3>
             <div className="gc-form-grid">
-              <div className="gc-field">
-                <label>{translations.gccardcode}</label>
-                <input
-                  type="text"
-                  value={claimCode}
-                  onChange={(e) => setClaimCode(e.target.value)}
-                  placeholder="GC-XXXX-XXXX-XXXX"
-                />
+              <div className="form-group">
+                <label className="form-label" htmlFor="gc-claim-code">
+                  {translations.gccardcode} <span className="req">*</span>
+                </label>
+                <div className="input-field-wrap">
+                  <ConfirmationNumberOutlinedIcon className="field-icon" />
+                  <input
+                    id="gc-claim-code"
+                    type="text"
+                    className="text-input"
+                    value={claimCode}
+                    onChange={(e) => setClaimCode(e.target.value)}
+                    placeholder="GC-XXXX-XXXX-XXXX"
+                  />
+                </div>
               </div>
-              <div className="gc-field">
-                <label>{translations.gcpin}</label>
-                <input
-                  type="password"
-                  maxLength={6}
-                  value={claimPin}
-                  onChange={(e) => setClaimPin(e.target.value.replace(/\D/g, ""))}
-                />
+              <div className="form-group">
+                <label className="form-label" htmlFor="gc-claim-pin">
+                  {translations.gcpin}
+                </label>
+                <div className="input-field-wrap">
+                  <LockOutlinedIcon className="field-icon" />
+                  <input
+                    id="gc-claim-pin"
+                    type="password"
+                    className="text-input"
+                    maxLength={6}
+                    placeholder={translations.gcpin}
+                    value={claimPin}
+                    onChange={(e) => setClaimPin(e.target.value.replace(/\D/g, ""))}
+                  />
+                </div>
               </div>
             </div>
             <div className="gc-action-row">
