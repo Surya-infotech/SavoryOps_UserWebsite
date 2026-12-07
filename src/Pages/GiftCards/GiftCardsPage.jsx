@@ -750,7 +750,16 @@ const GiftCardsPage = () => {
               <span>{translations.cbwalletledger}</span>
             </h3>
             {walletLedger.length === 0 ? (
-              <p className="gc-empty-ledger-msg">{translations.norecordsfound}</p>
+              <div className="giftcards-empty-state is-inline">
+                <div className="empty-icon-wrap">
+                  <ReceiptLongOutlinedIcon className="empty-icon" />
+                </div>
+                <h2 className="empty-title">{translations.norecordsfound}</h2>
+                <Link to="/menu" className="empty-add-btn">
+                  <RestaurantMenuIcon fontSize="small" />
+                  <span>{translations.exploremenu}</span>
+                </Link>
+              </div>
             ) : (
               <div className="gc-ledger-table-wrap">
                 <table>

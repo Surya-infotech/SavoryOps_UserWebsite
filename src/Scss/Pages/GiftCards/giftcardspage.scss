@@ -657,13 +657,6 @@
     }
   }
 
-  .gc-empty-ledger-msg {
-    color: #64748b;
-    text-align: center;
-    padding: 1.5rem 0;
-    margin: 0;
-  }
-
   .gc-ledger-table-wrap {
     overflow-x: auto;
 
@@ -712,6 +705,18 @@
 
     @media (max-width: 768px) {
       padding: 3rem 1.5rem;
+    }
+
+    &.is-inline {
+      border: none;
+      box-shadow: none;
+      background: transparent;
+      border-radius: 0;
+      padding: 2.25rem 1.25rem 1.75rem;
+
+      @media (max-width: 768px) {
+        padding: 1.75rem 1rem 1.25rem;
+      }
     }
 
     .empty-icon-wrap {
