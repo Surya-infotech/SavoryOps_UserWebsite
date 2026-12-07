@@ -966,5 +966,6 @@
   "active": "Активен",
   "scheduled": "Запланирован",
   "partiallyredeemed": "Частично использован",
-  "exhausted": "Исчерпан"
+  "exhausted": "Исчерпан",
+  "today": "Сегодня"
 }

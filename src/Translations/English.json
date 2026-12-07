@@ -966,5 +966,6 @@
   "active": "Active",
   "scheduled": "Scheduled",
   "partiallyredeemed": "Partially Redeemed",
-  "exhausted": "Exhausted"
+  "exhausted": "Exhausted",
+  "today": "Today"
 }

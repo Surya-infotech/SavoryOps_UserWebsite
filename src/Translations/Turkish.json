@@ -966,5 +966,6 @@
   "active": "Aktif",
   "scheduled": "Planlandı",
   "partiallyredeemed": "Kısmen Kullanıldı",
-  "exhausted": "Tükendi"
+  "exhausted": "Tükendi",
+  "today": "Bugün"
 }

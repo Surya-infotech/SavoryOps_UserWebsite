@@ -966,5 +966,6 @@
   "active": "Ativo",
   "scheduled": "Agendado",
   "partiallyredeemed": "Parcialmente resgatado",
-  "exhausted": "Esgotado"
+  "exhausted": "Esgotado",
+  "today": "Hoje"
 }

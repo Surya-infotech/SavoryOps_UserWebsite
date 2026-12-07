@@ -966,5 +966,6 @@
   "active": "نشط",
   "scheduled": "مجدول",
   "partiallyredeemed": "مسترد جزئياً",
-  "exhausted": "منتهي الرصيد"
+  "exhausted": "منتهي الرصيد",
+  "today": "اليوم"
 }

@@ -966,5 +966,6 @@
   "active": "Actief",
   "scheduled": "Gepland",
   "partiallyredeemed": "Gedeeltelijk ingewisseld",
-  "exhausted": "Opgebruikt"
+  "exhausted": "Opgebruikt",
+  "today": "Vandaag"
 }

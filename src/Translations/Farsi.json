@@ -966,5 +966,6 @@
   "active": "فعال",
   "scheduled": "زمان‌بندی‌شده",
   "partiallyredeemed": "استفاده‌شده به صورت جزئی",
-  "exhausted": "تمام‌شده"
+  "exhausted": "تمام‌شده",
+  "today": "امروز"
 }

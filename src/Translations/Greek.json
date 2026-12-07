@@ -966,5 +966,6 @@
   "active": "Ενεργό",
   "scheduled": "Προγραμματισμένο",
   "partiallyredeemed": "Μερικώς εξαργυρωμένο",
-  "exhausted": "Εξαντλημένο"
+  "exhausted": "Εξαντλημένο",
+  "today": "Σήμερα"
 }

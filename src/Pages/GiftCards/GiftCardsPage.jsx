@@ -12,12 +12,12 @@ import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import CircularProgress from "@mui/material/CircularProgress";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
+import CustomDatePicker from "../../Components/Common/CustomDatePicker.jsx";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
@@ -565,16 +565,12 @@ const GiftCardsPage = () => {
                   <label className="form-label" htmlFor="gc-valid-from">
                     {translations.validfrom}
                   </label>
-                  <div className="input-field-wrap">
-                    <CalendarMonthOutlinedIcon className="field-icon" />
-                    <input
-                      id="gc-valid-from"
-                      type="date"
-                      className="text-input"
-                      value={scheduledSendAt}
-                      onChange={(e) => setScheduledSendAt(e.target.value)}
-                    />
-                  </div>
+                  <CustomDatePicker
+                    id="gc-valid-from"
+                    value={scheduledSendAt}
+                    onChange={setScheduledSendAt}
+                    placeholder={translations.validfrom}
+                  />
                 </div>
                 <div className="form-group gc-field-full">
                   <label className="form-label" htmlFor="gc-personal-message">

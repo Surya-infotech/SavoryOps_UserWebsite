@@ -966,5 +966,6 @@
   "active": "Aktiivne",
   "scheduled": "Ajastatud",
   "partiallyredeemed": "Osaliselt lunastatud",
-  "exhausted": "Ammenatud"
+  "exhausted": "Ammenatud",
+  "today": "Täna"
 }

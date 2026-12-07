@@ -966,5 +966,6 @@
   "active": "Activ",
   "scheduled": "Programat",
   "partiallyredeemed": "Valorificat parțial",
-  "exhausted": "Epuizat"
+  "exhausted": "Epuizat",
+  "today": "Astăzi"
 }
