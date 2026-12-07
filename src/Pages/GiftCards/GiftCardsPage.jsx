@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import PhoneInput from "react-phone-number-input";
+import "react-phone-number-input/style.css";
+import CustomCountrySelect from "../../Components/Common/CustomCountrySelect.jsx";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import RedeemIcon from "@mui/icons-material/Redeem";
@@ -9,7 +12,6 @@ import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
@@ -541,15 +543,21 @@ const GiftCardsPage = () => {
                   <label className="form-label" htmlFor="gc-recipient-phone">
                     {translations.gcrecipientphone}
                   </label>
-                  <div className="input-field-wrap">
-                    <PhoneOutlinedIcon className="field-icon" />
-                    <input
+                  <div className="phone-input-wrap">
+                    <PhoneInput
                       id="gc-recipient-phone"
-                      type="text"
-                      className="text-input"
-                      placeholder={translations.gcrecipientphone}
+                      name="gc_recipient_phone"
+                      autoComplete="off"
+                      numberInputProps={{
+                        autoComplete: "off"
+                      }}
+                      international
+                      countrySelectComponent={CustomCountrySelect}
+                      defaultCountry="US"
                       value={recipientPhone}
-                      onChange={(e) => setRecipientPhone(e.target.value)}
+                      onChange={(val) => setRecipientPhone(val || "")}
+                      placeholder={translations.gcrecipientphone}
+                      className="custom-phone-input"
                     />
                   </div>
                 </div>

@@ -415,6 +415,42 @@
     }
   }
 
+  .phone-input-wrap {
+    position: relative;
+
+    .PhoneInput {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 44px;
+      box-sizing: border-box;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0 0.75rem;
+      transition: all 0.2s ease;
+
+      &:focus-within {
+        border-color: #028802;
+        box-shadow: 0 0 0 3px rgba(2, 136, 2, 0.15);
+      }
+
+      .PhoneInputInput {
+        border: none;
+        outline: none;
+        font-size: 0.92rem;
+        color: #0f172a;
+        padding: 0.37rem 0.5rem;
+        background: transparent;
+        width: 100%;
+
+        &::placeholder {
+          color: #94a3b8;
+        }
+      }
+    }
+  }
+
   &.is-rtl {
     .input-field-wrap {
       .field-icon {
