@@ -962,5 +962,9 @@
   "remainingpaid": "Kalan Ödenen",
   "updatedsuccessfully": "Başarıyla güncellendi.",
   "walletbalance": "Cüzdan Bakiyesi",
-  "walletpaid": "Cüzdan ile Ödenen"
+  "walletpaid": "Cüzdan ile Ödenen",
+  "active": "Aktif",
+  "scheduled": "Planlandı",
+  "partiallyredeemed": "Kısmen Kullanıldı",
+  "exhausted": "Tükendi"
 }

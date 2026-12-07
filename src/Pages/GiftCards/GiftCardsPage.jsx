@@ -538,7 +538,10 @@ const GiftCardsPage = () => {
                   <div key={c._id || c.giftCardId} className="gc-saved-card">
                     <div className="gc-saved-code">{c.maskedCode}</div>
                     <div>{translations.currentbalance}: <strong>{fmt(c.currentBalance)}</strong></div>
-                    <small>{translations.status}: {c.status}</small>
+                    <small>
+                      {translations.status}:{" "}
+                      {translations[String(c.status || "").toLowerCase().replace(/_/g, "")] || c.status}
+                    </small>
                   </div>
                 ))}
               </div>

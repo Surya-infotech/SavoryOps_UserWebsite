@@ -962,5 +962,9 @@
   "remainingpaid": "Reste payé",
   "updatedsuccessfully": "Mis à jour avec succès.",
   "walletbalance": "Solde du portefeuille",
-  "walletpaid": "Payé par portefeuille"
+  "walletpaid": "Payé par portefeuille",
+  "active": "Actif",
+  "scheduled": "Planifié",
+  "partiallyredeemed": "Partiellement utilisé",
+  "exhausted": "Épuisé"
 }

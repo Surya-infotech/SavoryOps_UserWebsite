@@ -129,7 +129,7 @@ export const validateWebsiteRewardForCart = async ({
   hasMembership = false,
 } = {}) => {
   if (!adminPanelBackendPath || !subdomain) {
-    return { valid: false, eligible: false, message: "Reward service unavailable." };
+    return { valid: false, eligible: false, message: "" };
   }
   const res = await fetch(`${adminPanelBackendPath}/Website/Rewards/ValidateCheckoutReward`, {
     method: "POST",
@@ -152,7 +152,7 @@ export const validateWebsiteRewardForCart = async ({
   const data = await res.json().catch(() => ({}));
   return res.ok
     ? data
-    : { valid: false, eligible: false, message: data?.message || "Could not validate reward." };
+    : { valid: false, eligible: false, message: data?.message || "" };
 };
 
 export const computeEstimatedEarnPoints = ({

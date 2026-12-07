@@ -962,5 +962,9 @@
   "remainingpaid": "Pozostała kwota opłacona",
   "updatedsuccessfully": "Zaktualizowano pomyślnie.",
   "walletbalance": "Saldo portfela",
-  "walletpaid": "Zapłacono z portfela"
+  "walletpaid": "Zapłacono z portfela",
+  "active": "Aktywny",
+  "scheduled": "Zaplanowany",
+  "partiallyredeemed": "Częściowo zrealizowany",
+  "exhausted": "Wyczerpany"
 }

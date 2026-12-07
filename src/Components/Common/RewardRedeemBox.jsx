@@ -128,7 +128,7 @@ const RewardRedeemBox = ({
       });
 
       if (!res?.valid) {
-        setErrorMsg(res?.message || translations.loyaltyinsufficientbalance);
+        setErrorMsg(res?.message || translations.loyaltyvalidateerror);
         return;
       }
 

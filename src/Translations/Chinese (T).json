@@ -962,5 +962,9 @@
   "remainingpaid": "餘額已付",
   "updatedsuccessfully": "更新成功。",
   "walletbalance": "錢包餘額",
-  "walletpaid": "錢包已付款"
+  "walletpaid": "錢包已付款",
+  "active": "有效",
+  "scheduled": "已排程",
+  "partiallyredeemed": "部分兌換",
+  "exhausted": "已用完"
 }

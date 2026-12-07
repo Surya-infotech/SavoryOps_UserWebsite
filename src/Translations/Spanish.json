@@ -962,5 +962,9 @@
   "remainingpaid": "Restante pagado",
   "updatedsuccessfully": "Actualizado correctamente.",
   "walletbalance": "Saldo en Billetera",
-  "walletpaid": "Pagado con monedero"
+  "walletpaid": "Pagado con monedero",
+  "active": "Activo",
+  "scheduled": "Programado",
+  "partiallyredeemed": "Canjeado parcialmente",
+  "exhausted": "Agotado"
 }

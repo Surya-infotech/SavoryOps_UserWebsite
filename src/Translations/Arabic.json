@@ -962,5 +962,9 @@
   "remainingpaid": "المتبقي المدفوع",
   "updatedsuccessfully": "تم التحديث بنجاح.",
   "walletbalance": "رصيد المحفظة",
-  "walletpaid": "مدفوع من المحفظة"
+  "walletpaid": "مدفوع من المحفظة",
+  "active": "نشط",
+  "scheduled": "مجدول",
+  "partiallyredeemed": "مسترد جزئياً",
+  "exhausted": "منتهي الرصيد"
 }

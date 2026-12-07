@@ -962,5 +962,9 @@
   "remainingpaid": "Restbetrag bezahlt",
   "updatedsuccessfully": "Erfolgreich aktualisiert.",
   "walletbalance": "Guthaben",
-  "walletpaid": "Mit Wallet bezahlt"
+  "walletpaid": "Mit Wallet bezahlt",
+  "active": "Aktiv",
+  "scheduled": "Geplant",
+  "partiallyredeemed": "Teilweise eingelöst",
+  "exhausted": "Aufgebraucht"
 }

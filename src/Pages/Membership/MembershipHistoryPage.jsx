@@ -352,7 +352,8 @@ const MembershipHistoryPage = () => {
                       </div>
 
                       <span className={`history-status-pill status-${String(m.status || "").toLowerCase()}`}>
-                        {String(m.status || "active").replace(/_/g, " ").toUpperCase()}
+                        {translations[String(m.status || "active").toLowerCase().replace(/_/g, "")] ||
+                          String(m.status || "").replace(/_/g, " ").toUpperCase()}
                       </span>
                     </div>
 
@@ -502,7 +503,8 @@ const MembershipHistoryPage = () => {
                     </span>
                     <span className="plan-type-chip">{getPlanTypeLabel(snap.planType, translations)}</span>
                     <span className={`history-status-pill status-${String(m.status || "").toLowerCase()}`}>
-                      {String(m.status || "active").replace(/_/g, " ").toUpperCase()}
+                      {translations[String(m.status || "active").toLowerCase().replace(/_/g, "")] ||
+                        String(m.status || "").replace(/_/g, " ").toUpperCase()}
                     </span>
                   </div>
                   <button

@@ -962,5 +962,9 @@
   "remainingpaid": "Ülejääk tasutud",
   "updatedsuccessfully": "Edukalt uuendatud.",
   "walletbalance": "Rahakoti jääk",
-  "walletpaid": "Makstud rahakotist"
+  "walletpaid": "Makstud rahakotist",
+  "active": "Aktiivne",
+  "scheduled": "Ajastatud",
+  "partiallyredeemed": "Osaliselt lunastatud",
+  "exhausted": "Ammenatud"
 }

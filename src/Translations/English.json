@@ -962,5 +962,9 @@
   "remainingpaid": "Remaining Paid",
   "updatedsuccessfully": "Updated successfully.",
   "walletbalance": "Wallet Balance",
-  "walletpaid": "Wallet Paid"
+  "walletpaid": "Wallet Paid",
+  "active": "Active",
+  "scheduled": "Scheduled",
+  "partiallyredeemed": "Partially Redeemed",
+  "exhausted": "Exhausted"
 }

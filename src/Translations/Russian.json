@@ -962,5 +962,9 @@
   "remainingpaid": "Оплата остатка",
   "updatedsuccessfully": "Успешно обновлено.",
   "walletbalance": "Баланс кошелька",
-  "walletpaid": "Оплачено кошельком"
+  "walletpaid": "Оплачено кошельком",
+  "active": "Активен",
+  "scheduled": "Запланирован",
+  "partiallyredeemed": "Частично использован",
+  "exhausted": "Исчерпан"
 }

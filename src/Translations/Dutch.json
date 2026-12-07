@@ -962,5 +962,9 @@
   "remainingpaid": "Restant betaald",
   "updatedsuccessfully": "Succesvol bijgewerkt.",
   "walletbalance": "Saldo portemonnee",
-  "walletpaid": "Betaald met wallet"
+  "walletpaid": "Betaald met wallet",
+  "active": "Actief",
+  "scheduled": "Gepland",
+  "partiallyredeemed": "Gedeeltelijk ingewisseld",
+  "exhausted": "Opgebruikt"
 }

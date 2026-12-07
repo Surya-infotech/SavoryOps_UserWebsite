@@ -962,5 +962,9 @@
   "remainingpaid": "Residuo pagato",
   "updatedsuccessfully": "Aggiornato con successo.",
   "walletbalance": "Saldo Portafoglio",
-  "walletpaid": "Pagato con portafoglio"
+  "walletpaid": "Pagato con portafoglio",
+  "active": "Attivo",
+  "scheduled": "Programmato",
+  "partiallyredeemed": "Parzialmente riscattato",
+  "exhausted": "Esaurito"
 }

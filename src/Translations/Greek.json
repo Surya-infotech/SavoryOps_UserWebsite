@@ -962,5 +962,9 @@
   "remainingpaid": "Εξοφληθέν υπόλοιπο",
   "updatedsuccessfully": "Ενημερώθηκε επιτυχώς.",
   "walletbalance": "Υπόλοιπο πορτοφολιού",
-  "walletpaid": "Πληρωμή με πορτοφόλι"
+  "walletpaid": "Πληρωμή με πορτοφόλι",
+  "active": "Ενεργό",
+  "scheduled": "Προγραμματισμένο",
+  "partiallyredeemed": "Μερικώς εξαργυρωμένο",
+  "exhausted": "Εξαντλημένο"
 }

@@ -962,5 +962,9 @@
   "remainingpaid": "باقیمانده پرداخت‌شده",
   "updatedsuccessfully": "با موفقیت به‌روزرسانی شد.",
   "walletbalance": "موجودی کیف پول",
-  "walletpaid": "پرداخت با کیف پول"
+  "walletpaid": "پرداخت با کیف پول",
+  "active": "فعال",
+  "scheduled": "زمان‌بندی‌شده",
+  "partiallyredeemed": "استفاده‌شده به صورت جزئی",
+  "exhausted": "تمام‌شده"
 }

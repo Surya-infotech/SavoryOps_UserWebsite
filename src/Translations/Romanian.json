@@ -962,5 +962,9 @@
   "remainingpaid": "Rest plătit",
   "updatedsuccessfully": "Actualizat cu succes.",
   "walletbalance": "Sold Portofel",
-  "walletpaid": "Plătit din portofel"
+  "walletpaid": "Plătit din portofel",
+  "active": "Activ",
+  "scheduled": "Programat",
+  "partiallyredeemed": "Valorificat parțial",
+  "exhausted": "Epuizat"
 }

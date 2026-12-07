@@ -962,5 +962,9 @@
   "remainingpaid": "Restante pago",
   "updatedsuccessfully": "Atualizado com sucesso.",
   "walletbalance": "Saldo da Carteira",
-  "walletpaid": "Pago com carteira"
+  "walletpaid": "Pago com carteira",
+  "active": "Ativo",
+  "scheduled": "Agendado",
+  "partiallyredeemed": "Parcialmente resgatado",
+  "exhausted": "Esgotado"
 }
