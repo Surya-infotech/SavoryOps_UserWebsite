@@ -266,8 +266,8 @@ const CustomDatePicker = ({
         <span className={`date-trigger-value ${!formattedDisplay ? "is-placeholder" : ""}`}>
           {formattedDisplay || placeholder || translations.pleaseselectdate}
         </span>
-        <span className="date-trigger-actions">
-          {value && !disabled && (
+        {value && !disabled && (
+          <span className="date-trigger-actions">
             <span
               role="button"
               tabIndex={-1}
@@ -278,9 +278,8 @@ const CustomDatePicker = ({
             >
               <CloseIcon fontSize="inherit" />
             </span>
-          )}
-          <KeyboardArrowDownIcon className={`date-trigger-arrow ${isOpen ? "open" : ""}`} />
-        </span>
+          </span>
+        )}
       </button>
 
       {isOpen && (

@@ -87,17 +87,6 @@
         color: #0f172a;
       }
     }
-
-    .date-trigger-arrow {
-      font-size: 1.2rem;
-      color: #64748b;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
-
-      &.open {
-        transform: rotate(180deg);
-        color: #028802;
-      }
-    }
   }
 
   &.is-open .custom-date-trigger {
