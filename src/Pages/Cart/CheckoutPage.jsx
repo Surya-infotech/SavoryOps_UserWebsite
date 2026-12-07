@@ -52,6 +52,13 @@ import {
   getAppliedWebsiteReward,
   saveAppliedWebsiteReward,
 } from "../../utils/rewardService.js";
+import GiftCardWalletCheckoutBox from "../../Components/Common/GiftCardWalletCheckoutBox.jsx";
+import {
+  clearGiftCardWalletSession,
+  getWebsiteGiftCardWalletSession,
+  saveWebsiteGiftCardWalletSession,
+} from "../../utils/giftCardService.js";
+import "../../Scss/Pages/GiftCards/giftcardspage.scss";
 import { computeCartBilling } from "../../utils/billingCalculator.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
 import { clearSelectedTable } from "../../utils/qrTableService.js";
@@ -118,7 +125,7 @@ const CheckoutPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { translations = {}, isRtl } = useLanguage();
-  const { business, couponEnabled: ctxCouponEnabled, membershipEnabled: ctxMembershipEnabled, rewardsEnabled: ctxRewardsEnabled } = useWebsiteStatus();
+  const { business, couponEnabled: ctxCouponEnabled, membershipEnabled: ctxMembershipEnabled, rewardsEnabled: ctxRewardsEnabled, giftCardsEnabled: ctxGiftCardsEnabled, cashbackEnabled: ctxCashbackEnabled } = useWebsiteStatus();
   const { showSnackbar } = useSnackbar();
   const businessDisplayName = business?.businessname || "";
 
@@ -135,9 +142,18 @@ const CheckoutPage = () => {
   const [branchRewardsEnabled, setBranchRewardsEnabled] = useState(() =>
     Boolean(typeof window !== "undefined" && window.__rewardsEnabled)
   );
+  const [branchGiftCardsEnabled, setBranchGiftCardsEnabled] = useState(() =>
+    Boolean(typeof window !== "undefined" && window.__giftCardsEnabled)
+  );
+  const [branchCashbackEnabled, setBranchCashbackEnabled] = useState(() =>
+    Boolean(typeof window !== "undefined" && window.__cashbackEnabled)
+  );
   const couponEnabled = Boolean(ctxCouponEnabled || branchCouponEnabled);
   const membershipEnabled = Boolean(ctxMembershipEnabled || branchMembershipEnabled);
   const rewardsEnabled = Boolean(ctxRewardsEnabled || branchRewardsEnabled);
+  const giftCardsEnabled = Boolean(ctxGiftCardsEnabled || branchGiftCardsEnabled);
+  const cashbackEnabled = Boolean(ctxCashbackEnabled || branchCashbackEnabled);
+  const [gcWalletSession, setGcWalletSession] = useState(getWebsiteGiftCardWalletSession);
   const [membershipState, setMembershipState] = useState(null);
   const [membershipRemoved, setMembershipRemoved] = useState(isMembershipOptedOut);
   const [rewardInfo, setRewardInfo] = useState(null);
@@ -263,6 +279,12 @@ const CheckoutPage = () => {
         if (e.detail.membershipEnabled !== undefined || e.detail.modules?.membership !== undefined) {
           setBranchMembershipEnabled(Boolean(e.detail.membershipEnabled || e.detail.modules?.membership));
         }
+        if (e.detail.giftCardsEnabled !== undefined || e.detail.modules?.giftcards !== undefined) {
+          setBranchGiftCardsEnabled(Boolean(e.detail.giftCardsEnabled || e.detail.modules?.giftcards));
+        }
+        if (e.detail.cashbackEnabled !== undefined || e.detail.modules?.cashback !== undefined) {
+          setBranchCashbackEnabled(Boolean(e.detail.cashbackEnabled || e.detail.modules?.cashback));
+        }
       }
     };
 
@@ -293,10 +315,14 @@ const CheckoutPage = () => {
     const handleRewardUpdated = () => {
       setAppliedReward(getAppliedWebsiteReward());
     };
+    const handleGcWalletUpdated = () => {
+      setGcWalletSession(getWebsiteGiftCardWalletSession());
+    };
 
     window.addEventListener("cartUpdated", handleCartUpdated);
     window.addEventListener("couponUpdated", handleCouponUpdated);
     window.addEventListener("rewardUpdated", handleRewardUpdated);
+    window.addEventListener("giftCardWalletUpdated", handleGcWalletUpdated);
     window.addEventListener("branchChange", handleBranchChange);
     window.addEventListener("orderTypeChange", handleOrderTypeChange);
     window.addEventListener("branchSettingChange", handleBranchSettingChange);
@@ -311,6 +337,7 @@ const CheckoutPage = () => {
       window.removeEventListener("cartUpdated", handleCartUpdated);
       window.removeEventListener("couponUpdated", handleCouponUpdated);
       window.removeEventListener("rewardUpdated", handleRewardUpdated);
+      window.removeEventListener("giftCardWalletUpdated", handleGcWalletUpdated);
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("orderTypeChange", handleOrderTypeChange);
       window.removeEventListener("branchSettingChange", handleBranchSettingChange);
@@ -445,6 +472,21 @@ const CheckoutPage = () => {
   const billingSummary = useMemo(() => {
     return computeCartBilling(cartItems, posPayload, selectedOrderType, activeCheckoutCoupon, activeCheckoutMembership, activeCheckoutReward);
   }, [cartItems, posPayload, selectedOrderType, activeCheckoutCoupon, activeCheckoutMembership, activeCheckoutReward]);
+
+  const checkoutGiftCardPaid = Math.min(
+    Number(billingSummary?.grandTotal || 0),
+    Math.round(
+      ((gcWalletSession.appliedGiftCards || []).reduce((acc, c) => acc + Math.max(0, Number(c.amount || 0)), 0) + Number.EPSILON) * 100
+    ) / 100
+  );
+  const checkoutWalletPaid = Math.min(
+    Math.max(0, Number(billingSummary?.grandTotal || 0) - checkoutGiftCardPaid),
+    Math.max(0, Math.round((Number(gcWalletSession.walletAmountUsed || 0) + Number.EPSILON) * 100) / 100)
+  );
+  const checkoutRemainingDue = Math.max(
+    0,
+    Math.round((Number(billingSummary?.grandTotal || 0) - checkoutGiftCardPaid - checkoutWalletPaid + Number.EPSILON) * 100) / 100
+  );
 
   const checkoutBranchId =
     selectedBranch?.branchid ||
@@ -592,6 +634,7 @@ const CheckoutPage = () => {
     clearAppliedCoupon();
     clearMembershipSessionState();
     clearRewardSessionState();
+    clearGiftCardWalletSession();
     clearSelectedTable();
     setSelectedTableNo(null);
 
@@ -1025,6 +1068,16 @@ const CheckoutPage = () => {
         loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
         pointsToRedeem: !billingSummary.loyaltyBlocked && activeCheckoutReward ? Number(activeCheckoutReward.pointsToRedeem || 0) : 0,
         rewardId: !billingSummary.loyaltyBlocked && activeCheckoutReward ? String(activeCheckoutReward.rewardId || "") : "",
+        giftCards: (gcWalletSession.appliedGiftCards || [])
+          .filter((c) => Number(c.amount || 0) > 0)
+          .map((c) => ({
+            giftCardId: c.giftCardId,
+            code: c.code,
+            qrToken: c.qrToken,
+            pin: c.pin,
+            amount: Number(c.amount || 0),
+          })),
+        walletAmount: checkoutWalletPaid > 0 ? Number(checkoutWalletPaid) : 0,
         channel: "website",
         beforeTaxCharges: billingSummary.beforeTaxCharges,
         taxes: billingSummary.taxRows,
@@ -1067,7 +1120,7 @@ const CheckoutPage = () => {
       const currentOrderNo = localStorage.getItem("currentOrderNo");
       const isUpdate = Boolean(currentOrderNo);
 
-      if (!isUpdate && selectedPaymentMethod === "Online" && Number(billingSummary?.grandTotal || 0) > 0) {
+      if (!isUpdate && selectedPaymentMethod === "Online" && Number(checkoutRemainingDue || 0) > 0) {
         if (!activeGateways.length) {
           showSnackbar(translations.onlinepaymentunavailable, "error", 4000);
           setIsSubmitting(false);
@@ -1542,6 +1595,20 @@ const CheckoutPage = () => {
                     disabled={isSubmitting}
                     showSnackbar={showSnackbar}
                   />
+                  <GiftCardWalletCheckoutBox
+                    giftCardsEnabled={giftCardsEnabled}
+                    cashbackEnabled={cashbackEnabled}
+                    subdomain={checkoutSubdomain}
+                    businessId={business?.businessid || selectedBranch?.businessid || null}
+                    branchId={checkoutBranchId}
+                    selectedBranch={selectedBranch}
+                    grandTotal={billingSummary.grandTotal}
+                    appliedGiftCards={gcWalletSession.appliedGiftCards}
+                    walletAmountUsed={gcWalletSession.walletAmountUsed}
+                    onUpdateSession={saveWebsiteGiftCardWalletSession}
+                    disabled={isSubmitting}
+                    showSnackbar={showSnackbar}
+                  />
                 </>
               )}
 
@@ -1733,6 +1800,26 @@ const CheckoutPage = () => {
                   {formatPriceFromBranch(billingSummary.grandTotal, selectedBranch)}
                 </span>
               </div>
+              {(checkoutGiftCardPaid > 0 || checkoutWalletPaid > 0) && (
+                <div style={{ marginBottom: 12, fontSize: 13.5, display: "flex", flexDirection: "column", gap: 4 }}>
+                  {checkoutGiftCardPaid > 0 && (
+                    <div className="bill-row">
+                      <span className="bill-row-label">{translations.giftcardpaid}</span>
+                      <span className="bill-row-value">-{formatPriceFromBranch(checkoutGiftCardPaid, selectedBranch)}</span>
+                    </div>
+                  )}
+                  {checkoutWalletPaid > 0 && (
+                    <div className="bill-row">
+                      <span className="bill-row-label">{translations.walletpaid}</span>
+                      <span className="bill-row-value">-{formatPriceFromBranch(checkoutWalletPaid, selectedBranch)}</span>
+                    </div>
+                  )}
+                  <div className="bill-row" style={{ fontWeight: 700, color: "var(--primary-color, #0d9488)" }}>
+                    <span className="bill-row-label">{translations.posremainingtopay}</span>
+                    <span className="bill-row-value">{formatPriceFromBranch(checkoutRemainingDue, selectedBranch)}</span>
+                  </div>
+                </div>
+              )}
 
               {/* Add Order Button */}
               <button

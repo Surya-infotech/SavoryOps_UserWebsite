@@ -56,6 +56,8 @@ export const WebsiteStatusProvider = ({ children }) => {
   const [couponEnabled, setCouponEnabled] = useState(false);
   const [membershipEnabled, setMembershipEnabled] = useState(false);
   const [rewardsEnabled, setRewardsEnabled] = useState(false);
+  const [giftCardsEnabled, setGiftCardsEnabled] = useState(false);
+  const [cashbackEnabled, setCashbackEnabled] = useState(false);
   const [subdomain, setSubdomain] = useState(() => getWebsiteSubdomain());
   const [error, setError] = useState(null);
   const [lastChecked, setLastChecked] = useState(null);
@@ -119,15 +121,21 @@ export const WebsiteStatusProvider = ({ children }) => {
         const nextCouponEnabled = data.couponEnabled === true || nextModules.coupon === true;
         const nextMembershipEnabled = data.membershipEnabled === true || nextModules.membership === true;
         const nextRewardsEnabled = nextModules.rewards === true;
+        const nextGiftCardsEnabled = data.giftCardsEnabled === true || nextModules.giftcards === true;
+        const nextCashbackEnabled = data.cashbackEnabled === true || nextModules.cashback === true;
         setModules(nextModules);
         setCouponEnabled(nextCouponEnabled);
         setMembershipEnabled(nextMembershipEnabled);
         setRewardsEnabled(nextRewardsEnabled);
+        setGiftCardsEnabled(nextGiftCardsEnabled);
+        setCashbackEnabled(nextCashbackEnabled);
         if (typeof window !== "undefined") {
           window.__modules = nextModules;
           window.__couponEnabled = nextCouponEnabled;
           window.__membershipEnabled = nextMembershipEnabled;
           window.__rewardsEnabled = nextRewardsEnabled;
+          window.__giftCardsEnabled = nextGiftCardsEnabled;
+          window.__cashbackEnabled = nextCashbackEnabled;
         }
         setError(null);
       } else {
@@ -177,6 +185,8 @@ export const WebsiteStatusProvider = ({ children }) => {
     couponEnabled,
     membershipEnabled,
     rewardsEnabled,
+    giftCardsEnabled,
+    cashbackEnabled,
     subdomain,
     error,
     lastChecked,

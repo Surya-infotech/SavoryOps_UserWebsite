@@ -1716,6 +1716,43 @@ const OrderDetails = ({ orderId, onBack }) => {
                   </span>
                 </div>
 
+                {(() => {
+                  const gcPaid = Number(order.giftCardPaidAmount ?? order.splitPaymentSummary?.giftCardPaidAmount ?? 0);
+                  const walPaid = Number(order.walletPaidAmount ?? order.splitPaymentSummary?.walletPaidAmount ?? 0);
+                  const remPaid = Number(order.remainingPaidAmount ?? order.splitPaymentSummary?.remainingPaidAmount ?? 0);
+                  const remMethod = order.remainingPaymentMethod ?? order.splitPaymentSummary?.remainingPaymentMethod ?? "";
+                  const cbEarned = Number(order.cashback?.cashbackAmount ?? order.cashbackEarnedAmount ?? 0);
+                  if (gcPaid <= 0 && walPaid <= 0 && cbEarned <= 0) return null;
+                  return (
+                    <div className="bill-rows-container" style={{ marginTop: 8, padding: "10px 12px", borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
+                      {gcPaid > 0 && (
+                        <div className="bill-row">
+                          <span className="bill-row-label">{translations.giftcardpaid}</span>
+                          <span className="bill-row-value">- {formatOrderPrice(gcPaid, order)}</span>
+                        </div>
+                      )}
+                      {walPaid > 0 && (
+                        <div className="bill-row">
+                          <span className="bill-row-label">{translations.walletpaid}</span>
+                          <span className="bill-row-value">- {formatOrderPrice(walPaid, order)}</span>
+                        </div>
+                      )}
+                      {(gcPaid > 0 || walPaid > 0) && remPaid > 0 && (
+                        <div className="bill-row">
+                          <span className="bill-row-label">{remMethod || translations.remainingpaid}</span>
+                          <span className="bill-row-value">{formatOrderPrice(remPaid, order)}</span>
+                        </div>
+                      )}
+                      {cbEarned > 0 && (
+                        <div className="bill-row" style={{ color: "#15803d", fontWeight: 700 }}>
+                          <span className="bill-row-label">{translations.cashbackearned}</span>
+                          <span className="bill-row-value">+{formatOrderPrice(cbEarned, order)} ({translations.addedtowallet})</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
                 {order.loyalty && (Number(order.loyalty.pointsEarned || 0) > 0 || Number(order.loyalty.pointsRedeemed || 0) > 0 || order.loyalty.availablePointsAfter != null) && (
                   <div
                     className="bill-row"

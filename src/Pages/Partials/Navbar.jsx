@@ -33,6 +33,8 @@ import { getCartTotalCount } from "../../utils/cartService.js";
 import { clearAppliedCoupon } from "../../utils/couponService.js";
 import { clearMembershipSessionState } from "../../utils/membershipService.js";
 import { clearRewardSessionState } from "../../utils/rewardService.js";
+import { clearGiftCardWalletSession } from "../../utils/giftCardService.js";
+import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import { clearStorageOnLogout, logoutCustomerApi } from "../../utils/authUtils.js";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { clearSelectedTable } from "../../utils/qrTableService.js";
@@ -741,6 +743,7 @@ const useCustomerAuth = () => {
     await logoutCustomerApi(token, customerId);
     clearMembershipSessionState();
     clearRewardSessionState();
+    clearGiftCardWalletSession();
     clearStorageOnLogout();
     window.dispatchEvent(
       new CustomEvent("cartUpdated", {
@@ -788,7 +791,8 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
   const localAuth = useCustomerAuth();
   const auth = externalAuth || localAuth;
   const { customerDetails, isLoggedIn, handleSignOut, displayName, displaySubtitle, translations } = auth;
-  const { membershipEnabled, rewardsEnabled } = useWebsiteStatus();
+  const { membershipEnabled, rewardsEnabled, giftCardsEnabled, cashbackEnabled } = useWebsiteStatus();
+  const hasGiftCardsOrCashback = Boolean(giftCardsEnabled || cashbackEnabled);
 
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -933,6 +937,17 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                   >
                     <StarsIcon fontSize="small" />
                     <span>{translations.loyaltyrewards}</span>
+                  </Link>
+                )}
+
+                {hasGiftCardsOrCashback && (
+                  <Link
+                    to="/giftcards"
+                    className="profile-menu-item"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    <CardGiftcardIcon fontSize="small" />
+                    <span>{giftCardsEnabled ? translations.giftcards : translations.cashback}</span>
                   </Link>
                 )}
 
@@ -1167,7 +1182,7 @@ const Navbar = () => {
     };
   }, [mobileMenuOpen]);
 
-  const { business, membershipEnabled, rewardsEnabled } = useWebsiteStatus();
+  const { business, membershipEnabled, rewardsEnabled, giftCardsEnabled, cashbackEnabled } = useWebsiteStatus();
   const brandDisplayName = business?.businessname;
   const brandLogoUrl = business?.imageUrl;
 
@@ -1180,6 +1195,9 @@ const Navbar = () => {
       : []),
     ...(rewardsEnabled
       ? [{ label: translations.loyaltyrewards, path: "/rewards", icon: <StarsIcon fontSize="inherit" /> }]
+      : []),
+    ...(giftCardsEnabled || cashbackEnabled
+      ? [{ label: giftCardsEnabled ? translations.giftcards : translations.cashback, path: "/giftcards", icon: <CardGiftcardIcon fontSize="inherit" /> }]
       : []),
   ];
 
@@ -1493,6 +1511,17 @@ const Navbar = () => {
                         >
                           <StarsIcon fontSize="small" />
                           <span>{translations.loyaltyrewards}</span>
+                        </Link>
+                      )}
+
+                      {(giftCardsEnabled || cashbackEnabled) && (
+                        <Link
+                          to="/giftcards"
+                          className="drawer-account-item"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          <CardGiftcardIcon fontSize="small" />
+                          <span>{giftCardsEnabled ? translations.giftcards : translations.cashback}</span>
                         </Link>
                       )}
 
