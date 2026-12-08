@@ -791,8 +791,6 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
   const localAuth = useCustomerAuth();
   const auth = externalAuth || localAuth;
   const { customerDetails, isLoggedIn, handleSignOut, displayName, displaySubtitle, translations } = auth;
-  const { membershipEnabled, rewardsEnabled, giftCardsEnabled, cashbackEnabled } = useWebsiteStatus();
-  const hasGiftCardsOrCashback = Boolean(giftCardsEnabled || cashbackEnabled);
 
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -908,48 +906,6 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
                   <ReceiptLongOutlinedIcon fontSize="small" />
                   <span>{translations.orders}</span>
                 </Link>
-
-                <Link
-                  to="/reservation"
-                  className="profile-menu-item"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <TableRestaurantIcon fontSize="small" />
-                  <span>{translations.tablereservation}</span>
-                </Link>
-
-                {membershipEnabled && (
-                  <Link
-                    to="/membershiphistory"
-                    className="profile-menu-item"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    <CardMembershipIcon fontSize="small" />
-                    <span>{translations.mymemberships}</span>
-                  </Link>
-                )}
-
-                {rewardsEnabled && (
-                  <Link
-                    to="/rewards"
-                    className="profile-menu-item"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    <StarsIcon fontSize="small" />
-                    <span>{translations.loyaltyrewards}</span>
-                  </Link>
-                )}
-
-                {hasGiftCardsOrCashback && (
-                  <Link
-                    to="/giftcards"
-                    className="profile-menu-item"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    <CardGiftcardIcon fontSize="small" />
-                    <span>{giftCardsEnabled ? translations.giftcards : translations.cashback}</span>
-                  </Link>
-                )}
 
                 <Link
                   to="/manage-address"
@@ -1482,48 +1438,6 @@ const Navbar = () => {
                         <ReceiptLongOutlinedIcon fontSize="small" />
                         <span>{translations.orders}</span>
                       </Link>
-
-                      <Link
-                        to="/reservation"
-                        className="drawer-account-item"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        <TableRestaurantIcon fontSize="small" />
-                        <span>{translations.tablereservation}</span>
-                      </Link>
-
-                      {membershipEnabled && (
-                        <Link
-                          to="/membershiphistory"
-                          className="drawer-account-item"
-                          onClick={() => setMobileMenuOpen(false)}
-                        >
-                          <CardMembershipIcon fontSize="small" />
-                          <span>{translations.mymemberships}</span>
-                        </Link>
-                      )}
-
-                      {rewardsEnabled && (
-                        <Link
-                          to="/rewards"
-                          className="drawer-account-item"
-                          onClick={() => setMobileMenuOpen(false)}
-                        >
-                          <StarsIcon fontSize="small" />
-                          <span>{translations.loyaltyrewards}</span>
-                        </Link>
-                      )}
-
-                      {(giftCardsEnabled || cashbackEnabled) && (
-                        <Link
-                          to="/giftcards"
-                          className="drawer-account-item"
-                          onClick={() => setMobileMenuOpen(false)}
-                        >
-                          <CardGiftcardIcon fontSize="small" />
-                          <span>{giftCardsEnabled ? translations.giftcards : translations.cashback}</span>
-                        </Link>
-                      )}
 
                       <Link
                         to="/manage-address"
