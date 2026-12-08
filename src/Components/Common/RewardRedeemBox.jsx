@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { Link, useLocation } from "react-router-dom";
 import StarsIcon from "@mui/icons-material/Stars";
 import CloseIcon from "@mui/icons-material/Close";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
+import LoginIcon from "@mui/icons-material/Login";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { validateWebsiteRewardForCart } from "../../utils/rewardService.js";
@@ -32,7 +34,8 @@ const RewardRedeemBox = ({
   disabled = false,
   showSnackbar,
 }) => {
-  const { translations = {} } = useLanguage();
+  const { translations = {}, isRtl } = useLanguage();
+  const location = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
   const [tab, setTab] = useState("points");
   const [selectedPoints, setSelectedPoints] = useState(0);
@@ -113,12 +116,12 @@ const RewardRedeemBox = ({
           qty: Number(it.quantity) || 1,
           addons: Array.isArray(it.addons)
             ? it.addons
-                .filter((a) => a && a.selected !== false)
-                .map((a) => ({
-                  addonid: a.addonid || a.addonId || a._id,
-                  addonname: a.addonname || a.name || "",
-                  price: Number(a.price || 0),
-                }))
+              .filter((a) => a && a.selected !== false)
+              .map((a) => ({
+                addonid: a.addonid || a.addonId || a._id,
+                addonname: a.addonname || a.name || "",
+                price: Number(a.price || 0),
+              }))
             : [],
         })),
         pointsToRedeem: rewardId ? 0 : Number(points || 0),
@@ -143,29 +146,17 @@ const RewardRedeemBox = ({
   };
 
   return (
-    <div className="website-coupon-box" style={{ marginTop: 10 }}>
+    <div className="website-coupon-box website-reward-box">
       {appliedReward?.valid && !effectiveBlocked ? (
-        <div
-          className="applied-coupon-banner"
-          style={{
-            background: "#fffbeb",
-            border: "1px solid #fcd34d",
-            borderRadius: 12,
-            padding: "10px 12px",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 10,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <CheckCircleOutlinedIcon style={{ color: "#d97706", fontSize: 18 }} />
+        <div className="applied-coupon-banner reward-applied-banner">
+          <div className="reward-banner-left">
+            <CheckCircleOutlinedIcon className="reward-banner-check-icon" />
             <div>
-              <div style={{ fontWeight: 700, fontSize: "0.86rem", color: "#0f172a" }}>
+              <div className="reward-banner-title">
                 {appliedReward.rewardTitle ||
                   `${appliedReward.pointsToRedeem} ${translations.loyaltypointsabbr}`}
               </div>
-              <div style={{ fontSize: "0.78rem", color: "#92400e" }}>
+              <div className="reward-banner-subtitle">
                 {translations.yousaved}{" "}
                 <strong>{formatPriceFromBranch(appliedReward.discountAmount || 0, selectedBranch)}</strong>
               </div>
@@ -175,14 +166,7 @@ const RewardRedeemBox = ({
             type="button"
             disabled={disabled}
             onClick={() => onRemoveReward?.()}
-            style={{
-              border: "none",
-              background: "transparent",
-              color: "#dc2626",
-              fontWeight: 700,
-              fontSize: "0.8rem",
-              cursor: "pointer",
-            }}
+            className="reward-remove-btn"
           >
             {translations.remove}
           </button>
@@ -190,30 +174,19 @@ const RewardRedeemBox = ({
       ) : (
         <button
           type="button"
-          className={`coupon-trigger-card ${effectiveBlocked ? "disabled" : ""}`}
+          className={`coupon-trigger-card reward-trigger-card ${effectiveBlocked ? "disabled is-blocked" : ""}`}
           disabled={disabled || effectiveBlocked}
           onClick={openRedeemModal}
-          style={{
-            width: "100%",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "10px 12px",
-            borderRadius: 12,
-            border: "1px dashed #f59e0b",
-            background: effectiveBlocked ? "#f8fafc" : "#fffbeb",
-            cursor: effectiveBlocked ? "not-allowed" : "pointer",
-          }}
         >
-          <span style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: "0.86rem", color: "#0f172a" }}>
+          <span className="reward-trigger-left">
             {effectiveBlocked ? (
-              <LockOutlinedIcon fontSize="small" style={{ color: "#64748b" }} />
+              <LockOutlinedIcon fontSize="small" className="reward-trigger-icon is-locked" />
             ) : (
-              <StarsIcon fontSize="small" style={{ color: "#d97706" }} />
+              <StarsIcon fontSize="small" className="reward-trigger-icon" />
             )}
             <span>{translations.loyaltyredeempoints}</span>
           </span>
-          <span style={{ fontSize: "0.78rem", fontWeight: 700, color: effectiveBlocked ? "#64748b" : "#b45309" }}>
+          <span className={`reward-trigger-right ${effectiveBlocked ? "is-blocked" : ""}`}>
             {effectiveBlocked
               ? (effectiveBlockedByMembership ? translations.loyaltyblockedbymembership : translations.loyaltyblockedbycoupon)
               : customerId
@@ -224,208 +197,175 @@ const RewardRedeemBox = ({
       )}
 
       {estimatedEarnPoints > 0 && (
-        <div
-          style={{
-            marginTop: 6,
-            padding: "6px 10px",
-            borderRadius: 8,
-            background: "#f0fdf4",
-            border: "1px solid #bbf7d0",
-            color: "#15803d",
-            fontSize: "0.78rem",
-            fontWeight: 600,
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-          }}
-        >
-          <StarsIcon style={{ fontSize: 15 }} />
+        <div className="reward-earn-hint-banner">
+          <StarsIcon className="reward-earn-hint-icon" />
           <span>
             {translations.loyaltycompleteordertoearn} +{estimatedEarnPoints} {translations.loyaltypointsabbr}
           </span>
         </div>
       )}
 
-      {modalOpen && (
-        <div className="coupon-modal-overlay" onClick={() => setModalOpen(false)}>
-          <div className="coupon-modal-dialog" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
-            <div className="coupon-modal-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <div>
-                <h4 style={{ margin: 0 }}>{translations.loyaltyredeempoints}</h4>
-                <small style={{ color: "#64748b" }}>
-                  {translations.loyaltyavailablebalance}: <strong>{availablePoints}</strong> {translations.loyaltypointsabbr}
-                </small>
-              </div>
-              <button
-                type="button"
-                aria-label={translations.close}
-                onClick={() => setModalOpen(false)}
-                style={{ border: "none", background: "transparent", cursor: "pointer" }}
-              >
-                <CloseIcon fontSize="small" />
-              </button>
-            </div>
-
-            {!customerId ? (
-              <div style={{ textAlign: "center", padding: "18px 8px" }}>
-                <p style={{ color: "#475569", marginBottom: 14 }}>{translations.loyaltysignintoredeem}</p>
-                <Link
-                  to="/signin"
-                  style={{
-                    display: "inline-block",
-                    padding: "8px 18px",
-                    background: "#028802",
-                    color: "#fff",
-                    borderRadius: 10,
-                    fontWeight: 700,
-                    textDecoration: "none",
-                  }}
-                >
-                  {translations.signin}
-                </Link>
-              </div>
-            ) : (
-              <div>
-                {allowPointsMode && allowCatalogMode && (
-                  <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-                    <button
-                      type="button"
-                      onClick={() => setTab("points")}
-                      style={{
-                        flex: 1,
-                        padding: "8px 10px",
-                        borderRadius: 10,
-                        border: "1px solid #d97706",
-                        background: tab === "points" ? "#d97706" : "#fff",
-                        color: tab === "points" ? "#fff" : "#b45309",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {translations.loyaltypointsdiscount}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTab("catalog")}
-                      style={{
-                        flex: 1,
-                        padding: "8px 10px",
-                        borderRadius: 10,
-                        border: "1px solid #d97706",
-                        background: tab === "catalog" ? "#d97706" : "#fff",
-                        color: tab === "catalog" ? "#fff" : "#b45309",
-                        fontWeight: 700,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {translations.loyaltyrewardcatalog} ({catalog.length})
-                    </button>
+      {modalOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={`coupon-modal-overlay ${isRtl ? "is-rtl" : ""}`.trim()}
+            onClick={() => !validating && setModalOpen(false)}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div
+              className="coupon-modal-dialog reward-modal-dialog"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="coupon-modal-header">
+                <div className="coupon-modal-title-wrap">
+                  <StarsIcon className="coupon-modal-icon" />
+                  <div className="reward-modal-heading-group">
+                    <h3>{translations.loyaltyredeempoints}</h3>
+                    <small className="reward-modal-balance-sub">
+                      {translations.loyaltyavailablebalance}: <strong>{availablePoints}</strong> {translations.loyaltypointsabbr}
+                    </small>
                   </div>
-                )}
+                </div>
+                <button
+                  type="button"
+                  className="coupon-modal-close"
+                  aria-label={translations.close}
+                  onClick={() => setModalOpen(false)}
+                >
+                  <CloseIcon fontSize="small" />
+                </button>
+              </div>
 
-                {tab === "points" && allowPointsMode ? (
-                  maxRedeemablePoints < Math.max(1, Number(program.minPointsToRedeem || 1)) ? (
-                    <p style={{ color: "#64748b", textAlign: "center", padding: 14 }}>
-                      {translations.loyaltyinsufficientbalance}
-                    </p>
-                  ) : (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.88rem", fontWeight: 700 }}>
-                        <span>{translations.loyaltypointstoredeem}: {selectedPoints}</span>
-                        <span style={{ color: "#028802" }}>-{formatPriceFromBranch(estimatedDiscount, selectedBranch)}</span>
-                      </div>
-                      <input
-                        type="range"
-                        min={Math.min(maxRedeemablePoints, Math.max(1, Number(program.minPointsToRedeem || 1)))}
-                        max={maxRedeemablePoints}
-                        value={selectedPoints}
-                        onChange={(e) => setSelectedPoints(Number(e.target.value))}
-                        style={{ width: "100%", accentColor: "#d97706" }}
-                      />
-                      <button
-                        type="button"
-                        disabled={validating || selectedPoints <= 0}
-                        onClick={() => handleApplySelection({ points: selectedPoints })}
-                        style={{
-                          padding: "10px 14px",
-                          borderRadius: 10,
-                          border: "none",
-                          background: "#028802",
-                          color: "#fff",
-                          fontWeight: 700,
-                          cursor: "pointer",
-                        }}
-                      >
-                        {validating ? translations.loading : translations.apply}
-                      </button>
+              <div className="coupon-modal-body reward-modal-body">
+                {!customerId ? (
+                  <div className="reward-auth-empty-card">
+                    <div className="reward-auth-icon-wrap">
+                      <LockOutlinedIcon className="reward-auth-lock-icon" />
                     </div>
-                  )
-                ) : catalog.length === 0 ? (
-                  <p style={{ color: "#64748b", textAlign: "center", padding: 14 }}>
-                    {translations.norecordsfound}
-                  </p>
+                    <h4 className="reward-auth-title">{translations.loyaltyredeempoints}</h4>
+                    <p className="reward-auth-desc">{translations.loyaltysignintoredeem}</p>
+                    <Link
+                      to="/signin"
+                      state={{ from: location.pathname }}
+                      onClick={() => setModalOpen(false)}
+                      className="reward-signin-cta-btn"
+                    >
+                      <LoginIcon fontSize="small" />
+                      <span>{translations.signin}</span>
+                    </Link>
+                  </div>
                 ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 10, maxHeight: 300, overflowY: "auto" }}>
-                    {catalog.map((r) => {
-                      const ptsCost = Number(r.pointsCost || 0);
-                      const maxOrder = Number(program?.maxPointsPerOrder || 0);
-                      const canAfford = availablePoints >= ptsCost && (maxOrder <= 0 || ptsCost <= maxOrder);
-                      return (
-                        <div
-                          key={r.rewardId}
-                          style={{
-                            border: "1px solid #e2e8f0",
-                            borderRadius: 12,
-                            padding: 12,
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            gap: 10,
-                            opacity: canAfford ? 1 : 0.6,
-                          }}
+                  <div className="reward-modal-content-stack">
+                    {allowPointsMode && allowCatalogMode && (
+                      <div className="reward-mode-tabs">
+                        <button
+                          type="button"
+                          onClick={() => setTab("points")}
+                          className={`reward-mode-tab-btn ${tab === "points" ? "active" : ""}`}
                         >
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>
-                              <CardGiftcardIcon style={{ fontSize: 15, marginRight: 5, verticalAlign: "text-bottom", color: "#d97706" }} />
-                              {r.title}
-                            </div>
-                            <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
-                              {r.pointsCost} {translations.loyaltypointsabbr}
-                            </div>
+                          {translations.loyaltypointsdiscount}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTab("catalog")}
+                          className={`reward-mode-tab-btn ${tab === "catalog" ? "active" : ""}`}
+                        >
+                          {translations.loyaltyrewardcatalog} ({catalog.length})
+                        </button>
+                      </div>
+                    )}
+
+                    {tab === "points" && allowPointsMode ? (
+                      maxRedeemablePoints < Math.max(1, Number(program.minPointsToRedeem || 1)) ? (
+                        <div className="reward-auth-empty-card is-compact">
+                          <div className="reward-auth-icon-wrap">
+                            <StarsIcon className="reward-auth-lock-icon" />
                           </div>
+                          <p className="reward-auth-desc is-flush">
+                            {translations.loyaltyinsufficientbalance}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="reward-points-slider-panel">
+                          <div className="reward-points-summary-row">
+                            <span>{translations.loyaltypointstoredeem}: {selectedPoints}</span>
+                            <span className="reward-discount-preview">-{formatPriceFromBranch(estimatedDiscount, selectedBranch)}</span>
+                          </div>
+                          <input
+                            type="range"
+                            className="reward-points-range"
+                            min={Math.min(maxRedeemablePoints, Math.max(1, Number(program.minPointsToRedeem || 1)))}
+                            max={maxRedeemablePoints}
+                            value={selectedPoints}
+                            onChange={(e) => setSelectedPoints(Number(e.target.value))}
+                          />
                           <button
                             type="button"
-                            disabled={!canAfford || validating}
-                            onClick={() => handleApplySelection({ rewardId: r.rewardId })}
-                            style={{
-                              padding: "6px 12px",
-                              borderRadius: 8,
-                              border: "none",
-                              background: canAfford ? "#028802" : "#cbd5e1",
-                              color: "#fff",
-                              fontWeight: 700,
-                              fontSize: "0.8rem",
-                              cursor: canAfford ? "pointer" : "not-allowed",
-                            }}
+                            className="reward-apply-points-btn"
+                            disabled={validating || selectedPoints <= 0}
+                            onClick={() => handleApplySelection({ points: selectedPoints })}
                           >
-                            {translations.loyaltyclaimreward}
+                            {validating ? translations.loading : translations.apply}
                           </button>
                         </div>
-                      );
-                    })}
+                      )
+                    ) : catalog.length === 0 ? (
+                      <div className="reward-auth-empty-card is-compact">
+                        <div className="reward-auth-icon-wrap">
+                          <CardGiftcardIcon className="reward-auth-lock-icon" />
+                        </div>
+                        <p className="reward-auth-desc is-flush">
+                          {translations.norecordsfound}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="reward-catalog-list">
+                        {catalog.map((r) => {
+                          const ptsCost = Number(r.pointsCost || 0);
+                          const maxOrder = Number(program?.maxPointsPerOrder || 0);
+                          const canAfford = availablePoints >= ptsCost && (maxOrder <= 0 || ptsCost <= maxOrder);
+                          return (
+                            <div
+                              key={r.rewardId}
+                              className={`reward-catalog-item ${!canAfford ? "is-unaffordable" : ""}`}
+                            >
+                              <div>
+                                <div className="reward-catalog-item-title">
+                                  <CardGiftcardIcon className="reward-catalog-gift-icon" />
+                                  <span>{r.title}</span>
+                                </div>
+                                <div className="reward-catalog-item-cost">
+                                  {r.pointsCost} {translations.loyaltypointsabbr}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                className="reward-catalog-claim-btn"
+                                disabled={!canAfford || validating}
+                                onClick={() => handleApplySelection({ rewardId: r.rewardId })}
+                              >
+                                {translations.loyaltyclaimreward}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {errorMsg ? (
+                      <p className="reward-error-msg">
+                        {errorMsg}
+                      </p>
+                    ) : null}
                   </div>
                 )}
-
-                {errorMsg ? (
-                  <p style={{ color: "#dc2626", fontSize: "0.82rem", fontWeight: 600, marginTop: 10 }}>
-                    {errorMsg}
-                  </p>
-                ) : null}
               </div>
-            )}
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
