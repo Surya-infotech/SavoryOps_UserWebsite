@@ -1877,5 +1877,45 @@
     &:hover {
       background: #f0fdf4;
     }
+
+    .receipt-download-icon {
+      font-size: 18px;
+    }
+  }
+
+  .plan-badge-icon {
+    font-size: 14px;
+  }
+
+  .plan-link-arrow-icon {
+    font-size: 15px;
+  }
+
+  .modal-queue-schedule-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .code-copy-icon {
+    font-size: 13px;
+  }
+
+  .membership-currency-warning {
+    margin-top: 8px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background-color: rgba(245, 158, 11, 0.12);
+    color: #b45309;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .history-sub-section.is-flush {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .detail-invoice-btn .receipt-download-icon {
+    font-size: 18px;
   }
 }

@@ -576,3 +576,15 @@
     }
   }
 }
+
+.reservation-vip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #0d9488;
+}

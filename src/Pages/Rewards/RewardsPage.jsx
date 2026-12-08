@@ -114,7 +114,7 @@ const RewardsPage = () => {
             <div className="rewards-hero-card">
               <div>
                 <div className="hero-badge-pill">
-                  <StarsIcon style={{ fontSize: 16 }} />
+                  <StarsIcon className="hero-badge-stars-icon" />
                   <span>{business?.businessname || translations.loyaltyrewards}</span>
                 </div>
                 <h1 className="hero-balance-val">
@@ -157,7 +157,7 @@ const RewardsPage = () => {
             <div className="rewards-grid-2">
               <div className="rewards-card">
                 <h3>
-                  <InfoOutlinedIcon fontSize="small" style={{ color: "#028802" }} />
+                  <InfoOutlinedIcon fontSize="small" className="rule-icon-emerald" />
                   <span>{translations.loyaltyearnrules}</span>
                 </h3>
                 <div className="rule-row">
@@ -189,7 +189,7 @@ const RewardsPage = () => {
 
               <div className="rewards-card">
                 <h3>
-                  <CardGiftcardIcon fontSize="small" style={{ color: "#d97706" }} />
+                  <CardGiftcardIcon fontSize="small" className="rule-icon-amber" />
                   <span>{translations.loyaltyredemptionrules}</span>
                 </h3>
                 <div className="rule-row">
@@ -215,12 +215,12 @@ const RewardsPage = () => {
             </div>
 
             {catalog.length > 0 && (
-              <div className="rewards-card" style={{ marginBottom: "1.5rem" }}>
+              <div className="rewards-card rewards-catalog-card">
                 <h3>
-                  <CardGiftcardIcon fontSize="small" style={{ color: "#d97706" }} />
+                  <CardGiftcardIcon fontSize="small" className="rule-icon-amber" />
                   <span>{translations.loyaltyrewardcatalog}</span>
                 </h3>
-                <div className="catalog-grid" style={{ marginBottom: 0 }}>
+                <div className="catalog-grid is-flush">
                   {catalog.map((r) => (
                     <div
                       key={r.rewardId}
@@ -239,8 +239,8 @@ const RewardsPage = () => {
 
             <div className="rewards-card">
               <div className="ledger-toolbar">
-                <h3 style={{ margin: 0 }}>
-                  <ReceiptLongOutlinedIcon fontSize="small" style={{ color: "#028802" }} />
+                <h3 className="ledger-toolbar-title">
+                  <ReceiptLongOutlinedIcon fontSize="small" className="rule-icon-emerald" />
                   <span>{translations.loyaltyledgerhistory}</span>
                 </h3>
                 <div className="filter-pills">
@@ -261,9 +261,9 @@ const RewardsPage = () => {
               </div>
 
               {!customerId ? (
-                <p style={{ color: "#64748b" }}>{translations.loyaltysignintoredeem}</p>
+                <p className="rewards-muted-msg">{translations.loyaltysignintoredeem}</p>
               ) : ledger.length === 0 ? (
-                <p style={{ color: "#64748b", textAlign: "center", padding: "1.5rem 0" }}>
+                <p className="rewards-empty-ledger-msg">
                   {translations.norecordsfound}
                 </p>
               ) : (

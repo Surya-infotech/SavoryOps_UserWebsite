@@ -625,7 +625,7 @@ const SigninPage = () => {
                 </div>
 
                 {phoneNumber === DEMO_PHONE && (
-                  <div className="demo-fill-strip" style={{ justifyContent: "center", marginBottom: "8px" }}>
+                  <div className="demo-fill-strip is-centered-otp">
                     <span className="demo-label">{translations.testingdemo}</span>
                     <button
                       type="button"

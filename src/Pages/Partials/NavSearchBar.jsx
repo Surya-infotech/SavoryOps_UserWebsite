@@ -312,16 +312,13 @@ const NavSearchBar = ({ branch, branchId }) => {
                             src={dish.imageUrl || dish.image}
                             alt={dish.name || dish.title}
                             onError={(e) => {
-                              e.target.style.display = "none";
-                              if (e.target.nextSibling) {
-                                e.target.nextSibling.style.display = "flex";
-                              }
+                              e.target.classList.add("is-hidden");
+                              e.target.nextSibling?.classList.remove("is-hidden");
                             }}
                           />
                         ) : null}
                         <div
-                          className="nav-search-fallback-icon"
-                          style={{ display: dish.imageUrl || dish.image ? "none" : "flex" }}
+                          className={`nav-search-fallback-icon ${dish.imageUrl || dish.image ? "is-hidden" : ""}`}
                         >
                           <RestaurantMenuIcon fontSize="small" />
                         </div>

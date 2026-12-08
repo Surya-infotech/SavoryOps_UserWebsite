@@ -27,16 +27,7 @@ import {
 const LoadingSpinner = ({ type = "page", size = 36, showBreadcrumb = true }) => {
   if (type === "spinner") {
     return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          padding: "3rem 1.5rem",
-          width: "100%",
-          minHeight: "220px",
-        }}
-      >
+      <div className="loading-spinner-fallback">
         <CircularProgress
           size={size}
           sx={{ color: "var(--primary-color, #028802)" }}

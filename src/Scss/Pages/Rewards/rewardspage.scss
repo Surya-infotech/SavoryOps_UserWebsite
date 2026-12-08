@@ -395,4 +395,38 @@
       }
     }
   }
+
+  .hero-badge-stars-icon {
+    font-size: 16px;
+  }
+
+  .rule-icon-emerald {
+    color: #028802;
+  }
+
+  .rule-icon-amber {
+    color: #d97706;
+  }
+
+  .rewards-catalog-card {
+    margin-bottom: 1.5rem;
+  }
+
+  .catalog-grid.is-flush {
+    margin-bottom: 0;
+  }
+
+  .ledger-toolbar-title {
+    margin: 0;
+  }
+
+  .rewards-muted-msg {
+    color: #64748b;
+  }
+
+  .rewards-empty-ledger-msg {
+    color: #64748b;
+    text-align: center;
+    padding: 1.5rem 0;
+  }
 }

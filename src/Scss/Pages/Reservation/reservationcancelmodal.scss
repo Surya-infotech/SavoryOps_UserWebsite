@@ -253,3 +253,24 @@
     transform: scale(1);
   }
 }
+
+.cancel-deposit-refund-preview {
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  border: 1px solid transparent;
+
+  &.is-eligible {
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #065f46;
+  }
+
+  &.is-forfeited {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+}

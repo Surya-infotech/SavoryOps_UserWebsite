@@ -67,14 +67,8 @@ const ReservationDetailsShimmer = () => (
   <div className="reservation-details-container reservation-details-shimmer">
     {/* Nav Header Shimmer */}
     <div className="reservation-details-nav-header">
-      <div
-        className="shimmer-line reservation-title-shimmer"
-        style={{ width: 220, height: 34, borderRadius: 8 }}
-      />
-      <div
-        className="shimmer-pill reservation-btn-shimmer"
-        style={{ width: 190, height: 38, borderRadius: 9999 }}
-      />
+      <div className="shimmer-line reservation-title-shimmer is-sized" />
+      <div className="shimmer-pill reservation-btn-shimmer is-sized" />
     </div>
 
     {/* Content Shimmer */}
@@ -102,14 +96,11 @@ const ReservationDetailsShimmer = () => (
       </div>
 
       {/* Booking Information Shimmer */}
-      <div
-        className="reservation-details-section shimmer-section"
-        style={{ marginTop: "1.5rem" }}
-      >
+      <div className="reservation-details-section shimmer-section is-spaced">
         <div className="section-header-outside shimmer-section-header">
-          <div className="shimmer-line header-title" style={{ width: 160 }} />
+          <div className="shimmer-line header-title is-sized" />
         </div>
-        <div className="detail-card shimmer-card" style={{ height: 120 }}>
+        <div className="detail-card shimmer-card is-tall">
           <div className="shimmer-accent-bar primary" />
         </div>
       </div>
@@ -515,17 +506,10 @@ const ReservationDetails = ({
         <div className="header-actions">
           {(reservation.membershipVip?.memberCode || reservation.membership?.memberCode) && (
             <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 5,
-                padding: "4px 10px",
-                borderRadius: 999,
-                fontSize: 12,
-                fontWeight: 700,
-                color: "#fff",
-                backgroundColor: (reservation.membershipVip || reservation.membership)?.badgeColor || "#0d9488",
-              }}
+              className="reservation-vip-badge"
+              style={(reservation.membershipVip || reservation.membership)?.badgeColor
+                ? { backgroundColor: (reservation.membershipVip || reservation.membership).badgeColor }
+                : undefined}
             >
               {(reservation.membershipVip || reservation.membership)?.badgeText || "VIP"} ·{" "}
               {(reservation.membershipVip || reservation.membership)?.planname || translations.member}
@@ -566,14 +550,7 @@ const ReservationDetails = ({
                 <span>{statusConfig.label}</span>
               </span>
 
-              <span
-                className="payment-badge"
-                style={{
-                  backgroundColor: "#02880218",
-                  color: "#028802",
-                  borderColor: "#02880240",
-                }}
-              >
+              <span className="payment-badge is-type-badge">
                 <EventSeatIcon fontSize="inherit" />
                 <span>
                   {reservation.reservationtype === "quickseat"
@@ -582,36 +559,25 @@ const ReservationDetails = ({
                 </span>
               </span>
 
-              {reservation?.deposit?.required && (
-                <span
-                  className="payment-badge"
-                  style={{
-                    backgroundColor: reservation.deposit.status === "paid" || reservation.deposit.status === "applied_to_bill"
-                      ? "#d1fae5"
-                      : reservation.deposit.status === "refunded" || reservation.deposit.status === "partially_refunded"
-                        ? "#e0e7ff"
-                        : reservation.deposit.status === "forfeited"
-                          ? "#fee2e2"
-                          : reservation.deposit.status === "pending_payment"
-                            ? "#ffedd5"
-                            : "#f1f5f9",
-                    color: reservation.deposit.status === "paid" || reservation.deposit.status === "applied_to_bill"
-                      ? "#065f46"
-                      : reservation.deposit.status === "refunded" || reservation.deposit.status === "partially_refunded"
-                        ? "#3730a3"
-                        : reservation.deposit.status === "forfeited"
-                          ? "#991b1b"
-                          : reservation.deposit.status === "pending_payment"
-                            ? "#c2410c"
-                            : "#475569",
-                    borderColor: "#cbd5e1",
-                  }}
-                >
-                  <span>
-                    {`${translations.bookingdeposit}: ${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)} · ${getDepositStatusLabel(reservation.deposit.status, translations)}${Number(reservation.deposit.refundedAmount) > 0 ? ` (${reservation.deposit.currency || ""} ${Number(reservation.deposit.refundedAmount).toFixed(2)})` : ""}`}
+              {reservation?.deposit?.required && (() => {
+                const depStatus = reservation.deposit.status;
+                const depClass = depStatus === "paid" || depStatus === "applied_to_bill"
+                  ? "is-deposit-paid"
+                  : depStatus === "refunded" || depStatus === "partially_refunded"
+                    ? "is-deposit-refunded"
+                    : depStatus === "forfeited"
+                      ? "is-deposit-forfeited"
+                      : depStatus === "pending_payment"
+                        ? "is-deposit-pending"
+                        : "is-deposit-default";
+                return (
+                  <span className={`payment-badge ${depClass}`}>
+                    <span>
+                      {`${translations.bookingdeposit}: ${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)} · ${getDepositStatusLabel(reservation.deposit.status, translations)}${Number(reservation.deposit.refundedAmount) > 0 ? ` (${reservation.deposit.currency || ""} ${Number(reservation.deposit.refundedAmount).toFixed(2)})` : ""}`}
+                    </span>
                   </span>
-                </span>
-              )}
+                );
+              })()}
             </div>
 
             <div className="overview-header-date">
@@ -645,19 +611,13 @@ const ReservationDetails = ({
               {/* Branch Phone / Type */}
               {reservation.branchphone ? (
                 <div className="info-row">
-                  <div
-                    className="info-icon-wrap"
-                    style={{
-                      backgroundColor: "rgba(2, 136, 2, 0.12)",
-                      color: "#028802",
-                    }}
-                  >
+                  <div className="info-icon-wrap emerald">
                     <PhoneOutlinedIcon fontSize="small" />
                   </div>
                   <div className="info-text">
                     <a
                       href={`tel:${reservation.branchphone}`}
-                      style={{ textDecoration: "none", color: "inherit" }}
+                      className="branch-phone-link"
                     >
                       <span>{reservation.branchphone}</span>
                     </a>
@@ -665,13 +625,7 @@ const ReservationDetails = ({
                 </div>
               ) : (
                 <div className="info-row">
-                  <div
-                    className="info-icon-wrap"
-                    style={{
-                      backgroundColor: "rgba(2, 136, 2, 0.12)",
-                      color: "#028802",
-                    }}
-                  >
+                  <div className="info-icon-wrap emerald">
                     <TableRestaurantIcon fontSize="small" />
                   </div>
                   <div className="info-text">
@@ -697,10 +651,7 @@ const ReservationDetails = ({
           </div>
           <div className="detail-card booking-info-card">
             <div className="card-top-accent green" />
-            <div
-              className="booking-info-content"
-              style={{ padding: "1.25rem" }}
-            >
+            <div className="booking-info-content">
               <div
                 className={`booking-info-grid ${reservation.reservationtype === "pickspot"
                   ? "five-items"
@@ -815,14 +766,7 @@ const ReservationDetails = ({
               </div>
             </div>
             <div className="detail-card">
-              <div
-                style={{
-                  padding: "1.25rem",
-                  color: "#334155",
-                  fontSize: "0.95rem",
-                  lineHeight: 1.6,
-                }}
-              >
+              <div className="reservation-notes-body">
                 {reservation.specialnotes}
               </div>
             </div>
@@ -843,15 +787,7 @@ const ReservationDetails = ({
               </div>
             </div>
             <div className="detail-card">
-              <div
-                style={{
-                  padding: "1.25rem",
-                  color: "#dc2626",
-                  fontSize: "0.95rem",
-                  lineHeight: 1.6,
-                  backgroundColor: "#fff5f5",
-                }}
-              >
+              <div className="reservation-reason-body">
                 {reasonText}
               </div>
             </div>
@@ -860,14 +796,13 @@ const ReservationDetails = ({
 
         {/* Pending Deposit Completion Row */}
         {reservation?.deposit?.status === "pending_payment" && !["cancelled", "canceled", "rejected", "expired", "completed", "noshow"].includes(statusNorm) && (
-          <div className="cancel-reservation-action-row" style={{ marginBottom: 12 }}>
+          <div className="cancel-reservation-action-row is-deposit-row">
             <button
               type="button"
-              className="cancel-reservation-btn"
-              style={{ backgroundColor: "#028802", borderColor: "#028802", color: "#fff" }}
+              className="cancel-reservation-btn is-complete-deposit"
               onClick={handleOpenDepositModal}
             >
-              <PaymentOutlinedIcon className="cancel-btn-icon" style={{ color: "#fff" }} />
+              <PaymentOutlinedIcon className="cancel-btn-icon" />
               <span>
                 {`${translations.completedepositpayment} (${reservation.deposit.currency || ""} ${Number(reservation.deposit.amount || 0).toFixed(2)})`}
               </span>

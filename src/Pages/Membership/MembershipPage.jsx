@@ -55,7 +55,7 @@ const GATEWAY_SUBTITLE_KEYS = {
 };
 
 const PlanBadgeIcon = ({ icon = "crown" }) => (
-  <MembershipPlanIcon icon={icon} style={{ fontSize: 14 }} />
+  <MembershipPlanIcon icon={icon} className="plan-badge-icon" />
 );
 
 const getPlanCtaLabel = ({ isPaid, translations = {} }) =>
@@ -662,7 +662,7 @@ const MembershipPage = () => {
               onClick={() => navigate("/membershiphistory")}
             >
               <span>{translations.viewpass}</span>
-              <ArrowForwardIcon style={{ fontSize: 15 }} />
+              <ArrowForwardIcon className="plan-link-arrow-icon" />
             </button>
           </div>
         )}
@@ -816,7 +816,7 @@ const MembershipPage = () => {
                             ? `${translations.viewfulldetails} (+${hiddenPerksCount} ${translations.more})`
                             : translations.viewfulldetails}
                         </span>
-                        <ArrowForwardIcon style={{ fontSize: 15 }} />
+                        <ArrowForwardIcon className="plan-link-arrow-icon" />
                       </button>
 
                       {canJoinPaid ? (
@@ -1110,7 +1110,7 @@ const MembershipPage = () => {
 
               {checkoutActionState.helperText && (
                 <div className="modal-queue-notice">
-                  <ScheduleIcon style={{ fontSize: 18, flexShrink: 0 }} />
+                  <ScheduleIcon className="modal-queue-schedule-icon" />
                   <span>{checkoutActionState.helperText}</span>
                 </div>
               )}

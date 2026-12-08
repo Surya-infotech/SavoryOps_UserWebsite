@@ -190,20 +190,8 @@ const NotificationDropdown = ({ className = "" }) => {
           </div>
 
           {showPushBanner && (
-            <div
-              style={{
-                padding: "8px 14px",
-                backgroundColor: "#fff8eb",
-                borderBottom: "1px solid #fde68a",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "10px",
-                fontSize: "12px",
-                color: "#78350f",
-              }}
-            >
-              <span style={{ lineHeight: 1.35 }}>
+            <div className="notif-push-banner">
+              <span className="notif-push-banner-text">
                 {pushStatus.status === "insecure_origin"
                   ? translations.pushinsecureoriginbanner?.replace("{origin}", pushStatus.origin)
                   : pushStatus.status === "permission_denied"
@@ -215,17 +203,7 @@ const NotificationDropdown = ({ className = "" }) => {
                   type="button"
                   onClick={handleEnablePush}
                   disabled={enablingPush}
-                  style={{
-                    flexShrink: 0,
-                    padding: "5px 10px",
-                    borderRadius: "6px",
-                    border: "none",
-                    backgroundColor: "#f97316",
-                    color: "#fff",
-                    fontWeight: 600,
-                    fontSize: "11px",
-                    cursor: enablingPush ? "wait" : "pointer",
-                  }}
+                  className={`notif-push-enable-btn ${enablingPush ? "is-busy" : ""}`}
                 >
                   {enablingPush ? translations.enabling : translations.enable}
                 </button>

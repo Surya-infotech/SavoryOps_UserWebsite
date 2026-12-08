@@ -660,6 +660,14 @@
       font-weight: 800;
       line-height: 1.1;
       white-space: nowrap;
+
+      .node-selected-icon {
+        font-size: 13px;
+      }
+
+      .node-locked-icon {
+        font-size: 12px;
+      }
     }
 
     .node-cap {
@@ -751,6 +759,10 @@
       align-items: center;
       gap: 4px;
       font-size: 0.78rem;
+
+      .nearby-time-icon {
+        font-size: 14px;
+      }
     }
 
     .nearby-chips {

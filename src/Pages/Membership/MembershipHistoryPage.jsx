@@ -200,7 +200,7 @@ const MembershipHistoryPage = () => {
           showSnackbar(translations.membercodecopied, "success");
         }}
       >
-        <ContentCopyIcon style={{ fontSize: 13 }} />
+        <ContentCopyIcon className="code-copy-icon" />
       </button>
     </div>
   );
@@ -392,17 +392,7 @@ const MembershipHistoryPage = () => {
                     </div>
 
                     {m.isCurrencyCompatible === false && m.currency && (
-                      <div
-                        style={{
-                          marginTop: 8,
-                          padding: "4px 10px",
-                          borderRadius: 8,
-                          backgroundColor: "rgba(245, 158, 11, 0.12)",
-                          color: "#b45309",
-                          fontSize: 11.5,
-                          fontWeight: 600,
-                        }}
-                      >
+                      <div className="membership-currency-warning">
                         {translations.validatbranchesonlyprefix} {String(m.currency).toUpperCase()} {translations.branchesonly}
                       </div>
                     )}
@@ -439,7 +429,7 @@ const MembershipHistoryPage = () => {
                             }
                           }}
                         >
-                          <DownloadIcon style={{ fontSize: 18 }} />
+                          <DownloadIcon className="receipt-download-icon" />
                         </button>
                       )}
                     </div>
@@ -498,7 +488,7 @@ const MembershipHistoryPage = () => {
                 <div className="modal-header-row">
                   <div className="detail-modal-badges">
                     <span className="plan-badge" style={{ background: accent }}>
-                      <MembershipPlanIcon icon={snap.icon || m.icon || "crown"} style={{ fontSize: 14 }} />
+                      <MembershipPlanIcon icon={snap.icon || m.icon || "crown"} className="plan-badge-icon" />
                       {snap.badgeText || "VIP"}
                     </span>
                     <span className="plan-type-chip">{getPlanTypeLabel(snap.planType, translations)}</span>
@@ -760,7 +750,7 @@ const MembershipHistoryPage = () => {
                 )}
 
                 {detailTab === "redemptions" && (
-                  <div className="history-sub-section" style={{ borderTop: "none", paddingTop: 0 }}>
+                  <div className="history-sub-section is-flush">
                     {redemptionRows.length === 0 ? (
                       <div className="history-modal-empty-state">
                         <div className="empty-icon-wrap">
@@ -850,7 +840,7 @@ const MembershipHistoryPage = () => {
                         }
                       }}
                     >
-                      <DownloadIcon style={{ fontSize: 18 }} />
+                      <DownloadIcon className="receipt-download-icon" />
                       <span>{translations.generatepdfinvoice}</span>
                     </button>
                   )}

@@ -227,8 +227,8 @@ const FloorPlanPicker = ({
                   }
                 >
                   <span className="node-name">
-                    {isSelected && <CheckCircleIcon style={{ fontSize: 13 }} />}
-                    {state === "reserved" && <LockIcon style={{ fontSize: 12 }} />}
+                    {isSelected && <CheckCircleIcon className="node-selected-icon" />}
+                    {state === "reserved" && <LockIcon className="node-locked-icon" />}
                     <span>{tbl.tableno}</span>
                   </span>
                   <span className="node-cap">{tbl.capacity}p</span>
@@ -269,7 +269,7 @@ const FloorPlanPicker = ({
             onSelectSuggestedTime && (
               <div className="nearby-slots-row">
                 <span className="nearby-label">
-                  <AccessTimeIcon style={{ fontSize: 14 }} />
+                  <AccessTimeIcon className="nearby-time-icon" />
                   {translations.nearbyfreetimes}
                 </span>
                 <div className="nearby-chips">

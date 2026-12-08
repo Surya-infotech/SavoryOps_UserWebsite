@@ -622,3 +622,10 @@
     transform: scale(0.85);
   }
 }
+
+.signin-page-wrapper {
+  .demo-fill-strip.is-centered-otp {
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+}

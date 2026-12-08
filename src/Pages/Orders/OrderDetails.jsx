@@ -101,7 +101,7 @@ const OrderDetailsShimmer = () => (
         <div className="shimmer-pill order-btn-shimmer" />
       </div>
       <div className="order-details-side-header">
-        <div className="shimmer-line" style={{ width: 120, height: 22 }} />
+        <div className="shimmer-line order-side-title-shimmer" />
       </div>
     </div>
 
@@ -1333,9 +1333,8 @@ const OrderDetails = ({ orderId, onBack }) => {
                                     <span
                                       className="bundle-pill-qty unlimited"
                                       title={translations.unlimited}
-                                      style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                                     >
-                                      <AllInclusiveRoundedIcon style={{ fontSize: "0.95rem" }} />
+                                      <AllInclusiveRoundedIcon className="bundle-unlimited-icon" />
                                     </span>
                                   ) : (
                                     <span className="bundle-pill-qty">{qty}x</span>
@@ -1498,7 +1497,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                             <span className="label">
                               <span>{translations.membership}</span>
                               {orderMembership?.memberCode && (
-                                <span className="rate-badge" style={{ marginLeft: "6px", fontWeight: 700 }}>
+                                <span className="rate-badge bill-rate-badge-strong">
                                   ({orderMembership.badgeText || "VIP"} · {orderMembership.memberCode})
                                 </span>
                               )}
@@ -1510,10 +1509,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                             </span>
                           </div>
                           {allowSave > 0 && planSave > 0 && (
-                            <div
-                              className="bill-row"
-                              style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "-4px" }}
-                            >
+                            <div className="bill-row bill-subnote-row">
                               <span className="label">
                                 {translations.freeitems}{" "}
                                 {formatOrderPrice(allowSave, order)} ·{" "}
@@ -1522,7 +1518,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                             </div>
                           )}
                           {orderMembershipDiscountAmount > 0 && orderDiscountAmount > 0 && (
-                            <div className="bill-row" style={{ fontSize: "0.82rem", color: "#64748b" }}>
+                            <div className="bill-row bill-after-membership-row">
                               <span className="label">
                                 {translations.aftermembership}
                               </span>
@@ -1537,7 +1533,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                           <span className="label">
                             <span>{translations.discount}</span>
                             {order.coupon?.couponcode && (
-                              <span className="rate-badge" style={{ marginLeft: "6px", fontWeight: 700 }}>
+                              <span className="rate-badge bill-rate-badge-strong">
                                 ({order.coupon.couponcode}
                                 {String(order.coupon.discounttype || "").toLowerCase() === "percentage" &&
                                   Number(order.coupon.discountvalue) > 0
@@ -1554,11 +1550,11 @@ const OrderDetails = ({ orderId, onBack }) => {
                       )}
 
                       {orderLoyaltyDiscountAmount > 0 && (
-                        <div className="bill-row discount-row" style={{ color: "#d97706" }}>
+                        <div className="bill-row discount-row bill-loyalty-discount-row">
                           <span className="label">
                             <span>{translations.loyaltypointsdiscount}</span>
                             {order.loyalty?.pointsRedeemed > 0 && (
-                              <span className="rate-badge" style={{ marginLeft: "6px", fontWeight: 700 }}>
+                              <span className="rate-badge bill-rate-badge-strong">
                                 ({order.loyalty.pointsRedeemed} {translations.loyaltypointsabbr})
                               </span>
                             )}
@@ -1570,10 +1566,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                       )}
 
                       {(orderMembershipDiscountAmount > 0 || orderDiscountAmount > 0 || orderLoyaltyDiscountAmount > 0) && (
-                        <div
-                          className="bill-row"
-                          style={{ fontSize: "0.84rem", fontWeight: 600, color: "#475569" }}
-                        >
+                        <div className="bill-row bill-net-subtotal-row">
                           <span className="label">{translations.netsubtotal}</span>
                           <span className="value">{formatOrderPrice(netSubtotalVal, order)}</span>
                         </div>
@@ -1724,7 +1717,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                   const cbEarned = Number(order.cashback?.cashbackAmount ?? order.cashbackEarnedAmount ?? 0);
                   if (gcPaid <= 0 && walPaid <= 0 && cbEarned <= 0) return null;
                   return (
-                    <div className="bill-rows-container" style={{ marginTop: 8, padding: "10px 12px", borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
+                    <div className="bill-rows-container order-split-tender-box">
                       {gcPaid > 0 && (
                         <div className="bill-row">
                           <span className="bill-row-label">{translations.giftcardpaid}</span>
@@ -1744,7 +1737,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                         </div>
                       )}
                       {cbEarned > 0 && (
-                        <div className="bill-row" style={{ color: "#15803d", fontWeight: 700 }}>
+                        <div className="bill-row order-cashback-earned-row">
                           <span className="bill-row-label">{translations.cashbackearned}</span>
                           <span className="bill-row-value">+{formatOrderPrice(cbEarned, order)} ({translations.addedtowallet})</span>
                         </div>
@@ -1754,29 +1747,14 @@ const OrderDetails = ({ orderId, onBack }) => {
                 })()}
 
                 {order.loyalty && (Number(order.loyalty.pointsEarned || 0) > 0 || Number(order.loyalty.pointsRedeemed || 0) > 0 || order.loyalty.availablePointsAfter != null) && (
-                  <div
-                    className="bill-row"
-                    style={{
-                      marginTop: 8,
-                      padding: "8px 10px",
-                      borderRadius: 10,
-                      background: "#fffbeb",
-                      border: "1px solid #fde68a",
-                      fontSize: "0.82rem",
-                      color: "#92400e",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      flexWrap: "wrap",
-                      gap: 8,
-                    }}
-                  >
+                  <div className="bill-row order-loyalty-summary-banner">
                     {Number(order.loyalty.pointsRedeemed || 0) > 0 && (
                       <span>
                         {translations.loyaltypointsredeemed}: <strong>{order.loyalty.pointsRedeemed}</strong>
                       </span>
                     )}
                     {Number(order.loyalty.pointsEarned || 0) > 0 && (
-                      <span style={{ color: "#15803d" }}>
+                      <span className="loyalty-points-earned-text">
                         {translations.loyaltypointsearned}: <strong>+{order.loyalty.pointsEarned}</strong>
                       </span>
                     )}

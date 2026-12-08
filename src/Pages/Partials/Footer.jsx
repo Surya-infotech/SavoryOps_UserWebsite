@@ -253,7 +253,7 @@ const Footer = () => {
               {displayPhone && (
                 <div className="footer-contact-item">
                   <PhoneIcon fontSize="small" />
-                  <a href={`tel:${displayPhone}`} style={{ color: "inherit", textDecoration: "none" }}>
+                  <a href={`tel:${displayPhone}`} className="footer-contact-link">
                     {displayPhone}
                   </a>
                 </div>
@@ -261,7 +261,7 @@ const Footer = () => {
               {business?.email && (
                 <div className="footer-contact-item">
                   <EmailOutlinedIcon fontSize="small" />
-                  <a href={`mailto:${business.email}`} style={{ color: "inherit", textDecoration: "none" }}>
+                  <a href={`mailto:${business.email}`} className="footer-contact-link">
                     {business.email}
                   </a>
                 </div>

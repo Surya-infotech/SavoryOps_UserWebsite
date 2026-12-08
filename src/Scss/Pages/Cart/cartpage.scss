@@ -1048,3 +1048,63 @@
   cursor: not-allowed !important;
   opacity: 0.8;
 }
+
+.cart-item-deal-badge {
+  position: static !important;
+  font-size: 0.7rem !important;
+  padding: 2px 8px !important;
+}
+
+.cart-deal-bundle-preview {
+  margin-top: 4px;
+  margin-bottom: 6px;
+  font-size: 0.82rem;
+  color: #64748b;
+
+  .cart-deal-bundle-label {
+    font-weight: 600;
+    color: #166534;
+  }
+}
+
+.bill-row {
+  &.bill-subnote-row {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: -2px;
+  }
+
+  &.bill-after-membership-row {
+    font-size: 0.82rem;
+    color: #64748b;
+  }
+
+  &.bill-loyalty-discount-row {
+    color: #d97706;
+  }
+
+  &.bill-net-subtotal-row {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #475569;
+  }
+}
+
+.bill-split-tender-summary {
+  margin-top: 6px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .bill-split-row {
+    display: flex;
+    justify-content: space-between;
+    color: #475569;
+
+    &.is-remaining {
+      font-weight: 700;
+      color: var(--primary-color, #0d9488);
+    }
+  }
+}

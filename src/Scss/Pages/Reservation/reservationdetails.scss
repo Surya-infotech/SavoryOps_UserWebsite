@@ -784,3 +784,124 @@
     }
   }
 }
+
+.reservation-details-shimmer {
+  .reservation-title-shimmer.is-sized {
+    width: 220px;
+    height: 34px;
+    border-radius: 8px;
+  }
+
+  .reservation-btn-shimmer.is-sized {
+    width: 190px;
+    height: 38px;
+    border-radius: 9999px;
+  }
+
+  .shimmer-section.is-spaced {
+    margin-top: 1.5rem;
+  }
+
+  .header-title.is-sized {
+    width: 160px;
+  }
+
+  .shimmer-card.is-tall {
+    height: 120px;
+  }
+}
+
+.reservation-details-page-wrapper {
+  .reservation-vip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #0d9488;
+  }
+
+  .payment-badge {
+    &.is-type-badge {
+      background-color: #02880218;
+      color: #028802;
+      border-color: #02880240;
+    }
+
+    &.is-deposit-paid {
+      background-color: #d1fae5;
+      color: #065f46;
+      border-color: #cbd5e1;
+    }
+
+    &.is-deposit-refunded {
+      background-color: #e0e7ff;
+      color: #3730a3;
+      border-color: #cbd5e1;
+    }
+
+    &.is-deposit-forfeited {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border-color: #cbd5e1;
+    }
+
+    &.is-deposit-pending {
+      background-color: #ffedd5;
+      color: #c2410c;
+      border-color: #cbd5e1;
+    }
+
+    &.is-deposit-default {
+      background-color: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+  }
+
+  .info-icon-wrap.emerald {
+    background-color: rgba(2, 136, 2, 0.12);
+    color: #028802;
+  }
+
+  .branch-phone-link {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .booking-info-content {
+    padding: 1.25rem;
+  }
+
+  .reservation-notes-body {
+    padding: 1.25rem;
+    color: #334155;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .reservation-reason-body {
+    padding: 1.25rem;
+    color: #dc2626;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    background-color: #fff5f5;
+  }
+
+  .cancel-reservation-action-row.is-deposit-row {
+    margin-bottom: 12px;
+  }
+
+  .cancel-reservation-btn.is-complete-deposit {
+    background-color: #028802;
+    border-color: #028802;
+    color: #ffffff;
+
+    .cancel-btn-icon {
+      color: #ffffff;
+    }
+  }
+}

@@ -413,7 +413,7 @@ const GiftCardsPage = () => {
                     <div
                       key={d.designId}
                       className={`gc-art-tile ${selectedDesignId === d.designId ? "selected" : ""}`}
-                      style={{ background: d.accentColor || "#028802" }}
+                      style={d.accentColor ? { background: d.accentColor } : undefined}
                       onClick={() => setSelectedDesignId(d.designId)}
                     >
                       <strong>{d.title}</strong>

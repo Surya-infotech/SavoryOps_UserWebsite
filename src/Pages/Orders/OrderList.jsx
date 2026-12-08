@@ -370,7 +370,7 @@ const OrderList = ({ onSelectOrder }) => {
                       const totalMemberSaved = memDisc + freeDeliv;
                       if (totalMemberSaved <= 0 && !memObj?.memberCode) return null;
                       return (
-                        <div style={{ fontSize: '0.72rem', color: '#0d9488', fontWeight: 600, marginTop: '2px' }}>
+                        <div className="order-member-saved-tag">
                           {memObj?.badgeText || "VIP"}
                           {totalMemberSaved > 0 ? ` · ${translations.saved} ${formatOrderPrice(totalMemberSaved, order)}` : ` · ${translations.freedelivery}`}
                         </div>

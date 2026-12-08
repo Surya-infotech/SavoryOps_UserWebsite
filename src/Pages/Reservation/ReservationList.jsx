@@ -176,17 +176,10 @@ const ReservationList = ({
                     )}
                     {(res.membershipVip?.memberCode || res.membership?.memberCode) && (
                       <span
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 4,
-                          padding: "2px 9px",
-                          borderRadius: 999,
-                          fontSize: 11.5,
-                          fontWeight: 700,
-                          color: "#fff",
-                          backgroundColor: (res.membershipVip || res.membership)?.badgeColor || "#0d9488",
-                        }}
+                        className="reservation-vip-pill"
+                        style={(res.membershipVip || res.membership)?.badgeColor
+                          ? { backgroundColor: (res.membershipVip || res.membership).badgeColor }
+                          : undefined}
                       >
                         {(res.membershipVip || res.membership)?.badgeText || "VIP"}
                         {(res.membershipVip || res.membership)?.priorityReservation ? ` · ${translations.priority}` : ""}

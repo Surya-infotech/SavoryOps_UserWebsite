@@ -1464,7 +1464,7 @@ const CheckoutPage = () => {
                   </div>
 
                   {loadingGateways && !isDelivery && (
-                    <div className="provider-loading-row" style={{ marginTop: "0.75rem" }}>
+                    <div className="provider-loading-row is-spaced">
                       <CircularProgress size={16} color="inherit" />
                       <span>{translations.processingpayment}</span>
                     </div>
@@ -1495,19 +1495,18 @@ const CheckoutPage = () => {
                       <div className="checkout-item-main">
                         <span className="checkout-item-qty">{item.quantity}x</span>
                         <div className="checkout-item-names">
-                          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                          <div className="checkout-item-title-row">
                             <span className="checkout-item-title">{item.name}</span>
                             {item.isDeal && (
                               <span
-                                className={`tag-badge deal-ribbon-badge ${String(item.bundletype || "combo").toLowerCase()}`}
-                                style={{ position: "static", fontSize: "0.65rem", padding: "1px 6px" }}
+                                className={`tag-badge deal-ribbon-badge checkout-item-deal-badge ${String(item.bundletype || "combo").toLowerCase()}`}
                               >
                                 {item.bundletype ? item.bundletype.toUpperCase() : "COMBO"}
                               </span>
                             )}
                           </div>
                           {item.isDeal && Array.isArray(item.bundleItems) && item.bundleItems.length > 0 && (
-                            <span className="checkout-item-bundle-desc" style={{ display: "block", fontSize: "0.75rem", color: "#64748b", marginTop: "2px" }}>
+                            <span className="checkout-item-bundle-desc">
                               🍽️ {item.bundleItems.map((bi) => `${bi.isunlimited ? "∞" : `${bi.quantity ?? bi.qty ?? 1}x`} ${bi.itemname}`).join(", ")}
                             </span>
                           )}
@@ -1638,14 +1637,14 @@ const CheckoutPage = () => {
                         </span>
                       </div>
                       {isUpdatingExistingOrder && allowSave > 0 && planSave > 0 && (
-                        <div className="bill-row" style={{ fontSize: "0.75rem", color: "#64748b", marginTop: -2 }}>
+                        <div className="bill-row bill-subnote-row">
                           <span className="bill-row-label">
                             {translations.freeitems} {formatPriceFromBranch(allowSave, selectedBranch)} · {translations.plan} {formatPriceFromBranch(planSave, selectedBranch)}
                           </span>
                         </div>
                       )}
                       {billingSummary.discountAmount > 0 && (
-                        <div className="bill-row" style={{ fontSize: "0.82rem", color: "#64748b" }}>
+                        <div className="bill-row bill-after-membership-row">
                           <span className="bill-row-label">
                             {translations.aftermembership}
                           </span>
@@ -1680,7 +1679,7 @@ const CheckoutPage = () => {
                 })()}
 
                 {billingSummary.loyaltyPointsDiscount > 0 && (
-                  <div className="bill-row bill-discount-row" style={{ color: "#d97706" }}>
+                  <div className="bill-row bill-discount-row bill-loyalty-discount-row">
                     <span className="bill-row-label">
                       {translations.loyaltypointsdiscount}
                       {billingSummary.loyalty?.pointsRedeemed > 0
@@ -1694,7 +1693,7 @@ const CheckoutPage = () => {
                 )}
 
                 {(billingSummary.membershipDiscountAmount > 0 || billingSummary.discountAmount > 0 || billingSummary.loyaltyPointsDiscount > 0) && (
-                  <div className="bill-row" style={{ fontSize: "0.84rem", fontWeight: 600, color: "#475569" }}>
+                  <div className="bill-row bill-net-subtotal-row">
                     <span className="bill-row-label">{translations.netsubtotal}</span>
                     <span className="bill-row-value">
                       {formatPriceFromBranch(billingSummary.netSubtotal, selectedBranch)}
@@ -1801,7 +1800,7 @@ const CheckoutPage = () => {
                 </span>
               </div>
               {(checkoutGiftCardPaid > 0 || checkoutWalletPaid > 0) && (
-                <div style={{ marginBottom: 12, fontSize: 13.5, display: "flex", flexDirection: "column", gap: 4 }}>
+                <div className="checkout-split-tender-summary">
                   {checkoutGiftCardPaid > 0 && (
                     <div className="bill-row">
                       <span className="bill-row-label">{translations.giftcardpaid}</span>
@@ -1814,7 +1813,7 @@ const CheckoutPage = () => {
                       <span className="bill-row-value">-{formatPriceFromBranch(checkoutWalletPaid, selectedBranch)}</span>
                     </div>
                   )}
-                  <div className="bill-row" style={{ fontWeight: 700, color: "var(--primary-color, #0d9488)" }}>
+                  <div className="bill-row is-remaining-due">
                     <span className="bill-row-label">{translations.posremainingtopay}</span>
                     <span className="bill-row-value">{formatPriceFromBranch(checkoutRemainingDue, selectedBranch)}</span>
                   </div>

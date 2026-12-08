@@ -72,16 +72,7 @@ const ReservationCancelDialog = ({
 
           {refundPreview?.depositRequired && refundPreview?.depositStatus === "paid" && Number(refundPreview?.paidAmount) > 0 && (
             <div
-              style={{
-                padding: "10px 12px",
-                borderRadius: 8,
-                marginBottom: 14,
-                fontSize: 13,
-                lineHeight: 1.45,
-                backgroundColor: Number(refundPreview.policyRefundAmount) > 0 ? "#ecfdf5" : "#fef2f2",
-                border: `1px solid ${Number(refundPreview.policyRefundAmount) > 0 ? "#a7f3d0" : "#fecaca"}`,
-                color: Number(refundPreview.policyRefundAmount) > 0 ? "#065f46" : "#991b1b",
-              }}
+              className={`cancel-deposit-refund-preview ${Number(refundPreview.policyRefundAmount) > 0 ? "is-eligible" : "is-forfeited"}`}
             >
               <strong>
                 {Number(refundPreview.policyRefundAmount) > 0
