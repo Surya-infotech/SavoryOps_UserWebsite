@@ -68,8 +68,8 @@ const HomeRouter = () => {
         <Route path="/offers" element={withRouteSkeleton(<OffersPage />, "offers")} />
         <Route path="/membership" element={withRouteSkeleton(<MembershipPage />, "offers")} />
         <Route path="/membershiphistory" element={withRouteSkeleton(<MembershipHistoryPage />, "offers", true)} />
-        <Route path="/rewards" element={withRouteSkeleton(<RewardsPage />, "offers")} />
-        <Route path="/giftcards" element={withRouteSkeleton(<GiftCardsPage />, "offers")} />
+        <Route path="/rewards" element={withRouteSkeleton(<RewardsPage />, "offers", true)} />
+        <Route path="/giftcards" element={withRouteSkeleton(<GiftCardsPage />, "offers", true)} />
         <Route
           path="/reservation"
           element={withRouteSkeleton(<ReservationPage />, reservationSkeletonType, true)}
