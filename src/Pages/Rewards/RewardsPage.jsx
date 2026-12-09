@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import StarsIcon from "@mui/icons-material/Stars";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
@@ -89,18 +89,6 @@ const RewardsPage = () => {
   const availablePoints = Number(programData?.availablePoints || 0);
   const account = programData?.account || null;
   const program = programData?.program || null;
-  const catalog = useMemo(() => programData?.catalog || [], [programData]);
-
-  const nextReward = useMemo(() => {
-    if (!catalog.length) return null;
-    const sorted = [...catalog].sort((a, b) => Number(a.pointsCost || 0) - Number(b.pointsCost || 0));
-    return sorted.find((r) => Number(r.pointsCost || 0) > availablePoints) || sorted[0];
-  }, [catalog, availablePoints]);
-
-  const progressPct = useMemo(() => {
-    if (!nextReward || !Number(nextReward.pointsCost)) return 100;
-    return Math.min(100, Math.round((availablePoints / Number(nextReward.pointsCost)) * 100));
-  }, [nextReward, availablePoints]);
 
   const getTypeLabel = (t) => translations[`loyaltytype_${t}`] || t;
 
@@ -165,25 +153,6 @@ const RewardsPage = () => {
                   </div>
                 </div>
               </div>
-
-              {nextReward && (
-                <div className="hero-progress-box">
-                  <div className="progress-head">
-                    <span>{nextReward.title}</span>
-                    <span>
-                      {availablePoints} / {nextReward.pointsCost} {translations.loyaltypointsabbr}
-                    </span>
-                  </div>
-                  <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${progressPct}%` }} />
-                  </div>
-                  <p className="progress-caption">
-                    {availablePoints >= Number(nextReward.pointsCost || 0)
-                      ? translations.loyaltyrewardunlocked
-                      : `${Math.max(0, Number(nextReward.pointsCost || 0) - availablePoints)} ${translations.loyaltypointsabbr} ${translations.loyaltyneededtounlock}`}
-                  </p>
-                </div>
-              )}
             </div>
 
             <div className="rewards-grid-2">
@@ -245,29 +214,6 @@ const RewardsPage = () => {
                 )}
               </div>
             </div>
-
-            {catalog.length > 0 && (
-              <div className="rewards-card rewards-catalog-card">
-                <h3>
-                  <CardGiftcardIcon fontSize="small" className="rule-icon-amber" />
-                  <span>{translations.loyaltyrewardcatalog}</span>
-                </h3>
-                <div className="catalog-grid is-flush">
-                  {catalog.map((r) => (
-                    <div
-                      key={r.rewardId}
-                      className={`catalog-item-card ${r.canRedeem ? "unlocked" : ""}`}
-                    >
-                      <div className="catalog-item-title">{r.title}</div>
-                      {r.description ? <div className="catalog-item-desc">{r.description}</div> : null}
-                      <div className="catalog-item-pts">
-                        {r.pointsCost} {translations.loyaltypointsabbr}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             <div className="rewards-card">
               <div className="ledger-toolbar">

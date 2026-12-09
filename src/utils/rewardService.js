@@ -66,7 +66,7 @@ export const fetchWebsiteRewardProgramAndBalance = async ({
   orderType = "",
 } = {}) => {
   if (!adminPanelBackendPath || !subdomain) {
-    return { enabled: false, eligible: false, availablePoints: 0, program: null, account: null, catalog: [] };
+    return { enabled: false, eligible: false, availablePoints: 0, program: null, account: null };
   }
   const params = new URLSearchParams();
   if (branchId) params.set("branchId", String(branchId));
@@ -81,7 +81,7 @@ export const fetchWebsiteRewardProgramAndBalance = async ({
   const data = await res.json().catch(() => ({}));
   return res.ok
     ? data
-    : { enabled: false, eligible: false, availablePoints: 0, program: null, account: null, catalog: [] };
+    : { enabled: false, eligible: false, availablePoints: 0, program: null, account: null };
 };
 
 export const fetchWebsiteRewardHistory = async ({
@@ -124,7 +124,6 @@ export const validateWebsiteRewardForCart = async ({
   subtotalAfterCouponAndMember = null,
   items = [],
   pointsToRedeem = 0,
-  rewardId = "",
   hasCoupon = false,
   hasMembership = false,
 } = {}) => {
@@ -144,7 +143,6 @@ export const validateWebsiteRewardForCart = async ({
         subtotalAfterCouponAndMember != null ? Number(subtotalAfterCouponAndMember) : undefined,
       items: Array.isArray(items) ? items : [],
       pointsToRedeem: Number(pointsToRedeem || 0),
-      rewardId: String(rewardId || ""),
       hasCoupon: Boolean(hasCoupon),
       hasMembership: Boolean(hasMembership),
     }),

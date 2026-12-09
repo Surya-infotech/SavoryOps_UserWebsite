@@ -787,7 +787,6 @@ const CartPage = () => {
           removeMembership: Boolean(membershipRemoved),
           loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
           pointsToRedeem: !billingSummary.loyaltyBlocked && activeCartReward ? Number(activeCartReward.pointsToRedeem || 0) : 0,
-          rewardId: !billingSummary.loyaltyBlocked && activeCartReward ? String(activeCartReward.rewardId || "") : "",
           giftCards: (gcWalletSession.appliedGiftCards || [])
             .filter((c) => Number(c.amount || 0) > 0)
             .map((c) => ({
@@ -931,7 +930,6 @@ const CartPage = () => {
           removeMembership: Boolean(membershipRemoved),
           loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
           pointsToRedeem: !billingSummary.loyaltyBlocked && activeCartReward ? Number(activeCartReward.pointsToRedeem || 0) : 0,
-          rewardId: !billingSummary.loyaltyBlocked && activeCartReward ? String(activeCartReward.rewardId || "") : "",
           giftCards: (gcWalletSession.appliedGiftCards || [])
             .filter((c) => Number(c.amount || 0) > 0)
             .map((c) => ({

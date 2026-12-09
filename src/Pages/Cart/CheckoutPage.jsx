@@ -1067,7 +1067,6 @@ const CheckoutPage = () => {
         removeMembership: Boolean(membershipRemoved),
         loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
         pointsToRedeem: !billingSummary.loyaltyBlocked && activeCheckoutReward ? Number(activeCheckoutReward.pointsToRedeem || 0) : 0,
-        rewardId: !billingSummary.loyaltyBlocked && activeCheckoutReward ? String(activeCheckoutReward.rewardId || "") : "",
         giftCards: (gcWalletSession.appliedGiftCards || [])
           .filter((c) => Number(c.amount || 0) > 0)
           .map((c) => ({
