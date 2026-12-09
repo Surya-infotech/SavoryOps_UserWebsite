@@ -23,7 +23,7 @@ const LEDGER_FILTER_TYPES = ["all", "earn", "bonus", "redeem", "release", "expir
 const RewardsPage = () => {
   const { translations = {}, isRtl } = useLanguage();
   const { business } = useWebsiteStatus();
-  const [selectedBranch] = useState(getActiveBranch);
+  const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
 
   const [loading, setLoading] = useState(true);
   const [programData, setProgramData] = useState(null);
@@ -35,6 +35,25 @@ const RewardsPage = () => {
   const subdomain = getWebsiteSubdomain();
   const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
   const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
+
+  useEffect(() => {
+    const syncBranch = (nextBranch) => {
+      const resolved = nextBranch || getActiveBranch();
+      if (!resolved) return;
+      setLoading(true);
+      setPage(1);
+      setSelectedBranch(resolved);
+    };
+    const handleBranchChange = (e) => syncBranch(e?.detail);
+    const handleBranchesLoaded = (e) => syncBranch(e?.detail?.branch);
+
+    window.addEventListener("branchChange", handleBranchChange);
+    window.addEventListener("branchesLoaded", handleBranchesLoaded);
+    return () => {
+      window.removeEventListener("branchChange", handleBranchChange);
+      window.removeEventListener("branchesLoaded", handleBranchesLoaded);
+    };
+  }, []);
 
   useEffect(() => {
     const titleBase = translations.loyaltyrewards;
@@ -113,9 +132,14 @@ const RewardsPage = () => {
           <>
             <div className="rewards-hero-card">
               <div>
-                <div className="hero-badge-pill">
-                  <StarsIcon className="hero-badge-stars-icon" />
-                  <span>{business?.businessname || translations.loyaltyrewards}</span>
+                <div className="hero-badge-row">
+                  <div className="hero-badge-pill">
+                    <StarsIcon className="hero-badge-stars-icon" />
+                    <span>{business?.businessname || translations.loyaltyrewards}</span>
+                  </div>
+                  {selectedBranch?.branchname ? (
+                    <span className="hero-branch-pill">{selectedBranch.branchname}</span>
+                  ) : null}
                 </div>
                 <h1 className="hero-balance-val">
                   {availablePoints} {translations.loyaltypointsabbr}

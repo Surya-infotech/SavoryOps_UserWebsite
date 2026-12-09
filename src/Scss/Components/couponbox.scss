@@ -1277,6 +1277,17 @@
       }
     }
 
+    .reward-rate-hint {
+      align-self: flex-start;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
     .reward-points-range {
       width: 100%;
       accent-color: #028802;

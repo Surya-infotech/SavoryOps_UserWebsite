@@ -89,8 +89,8 @@ const RewardRedeemBox = ({
     const unitPts = Math.max(1, Number(program.pointsPerDiscountUnit || 100));
     const unitVal = Math.max(0, Number(program.discountValuePerUnit || 0));
     const raw = (selectedPoints / unitPts) * unitVal;
-    const maxPct = Number(program.maxDiscountPercentOfSubtotal || 0);
-    const cap = maxPct > 0 ? (Number(subtotal || 0) * maxPct) / 100 : raw;
+    const maxPct = Math.min(100, Math.max(0, Number(program.maxDiscountPercentOfSubtotal ?? 100)));
+    const cap = (Number(subtotal || 0) * maxPct) / 100;
     return Math.min(Number(remainingAfterCouponAndMember || 0), raw, cap);
   })();
 
@@ -292,6 +292,13 @@ const RewardRedeemBox = ({
                           <div className="reward-points-summary-row">
                             <span>{translations.loyaltypointstoredeem}: {selectedPoints}</span>
                             <span className="reward-discount-preview">-{formatPriceFromBranch(estimatedDiscount, selectedBranch)}</span>
+                          </div>
+                          <div className="reward-rate-hint">
+                            {translations.loyaltypointsperdiscountunit}:{" "}
+                            <strong>
+                              {program.pointsPerDiscountUnit || 100} {translations.loyaltypointsabbr} ={" "}
+                              {formatPriceFromBranch(program.discountValuePerUnit || 0, selectedBranch)}
+                            </strong>
                           </div>
                           <input
                             type="range"

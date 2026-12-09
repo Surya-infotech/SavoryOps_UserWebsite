@@ -39,6 +39,14 @@
       grid-template-columns: 1fr;
     }
 
+    .hero-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0.75rem;
+    }
+
     .hero-badge-pill {
       display: inline-flex;
       align-items: center;
@@ -48,7 +56,17 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      margin-bottom: 0.75rem;
+    }
+
+    .hero-branch-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
     }
 
     .hero-balance-val {
