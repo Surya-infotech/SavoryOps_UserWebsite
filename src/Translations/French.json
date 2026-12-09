@@ -967,5 +967,9 @@
   "scheduled": "Planifié",
   "partiallyredeemed": "Partiellement utilisé",
   "exhausted": "Épuisé",
-  "today": "Aujourd'hui"
+  "today": "Aujourd'hui",
+  "birthday": "Date de naissance",
+  "birthdaylockedhint": "La date de naissance ne peut plus être modifiée après enregistrement.",
+  "birthdaylocksetnote": "Utilisée pour les récompenses d’anniversaire et verrouillée après enregistrement.",
+  "invalidbirthday": "Veuillez saisir une date de naissance valide."
 }

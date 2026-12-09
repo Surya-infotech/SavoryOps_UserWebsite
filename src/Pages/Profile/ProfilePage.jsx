@@ -7,6 +7,8 @@ import CameraAltOutlinedIcon from "@mui/icons-material/CameraAltOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
@@ -38,6 +40,8 @@ const ProfilePage = () => {
   const [email, setEmail] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [gender, setGender] = useState("Male");
+  const [birthday, setBirthday] = useState("");
+  const [savedBirthday, setSavedBirthday] = useState("");
   const [address, setAddress] = useState("");
 
   // Country, State, City State
@@ -82,6 +86,7 @@ const ProfilePage = () => {
   const [lastNameError, setLastNameError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [mobileNumberError, setMobileNumberError] = useState("");
+  const [birthdayError, setBirthdayError] = useState("");
   const [addressError, setAddressError] = useState("");
   const [countryError, setCountryError] = useState("");
   const [stateError, setStateError] = useState("");
@@ -128,6 +133,9 @@ const ProfilePage = () => {
             setEmail(data.email || "");
             setMobileNumber(data.phone || "");
             setGender(data.gender || "Male");
+            const loadedBirthday = data.birthday ? String(data.birthday).trim().slice(0, 10) : "";
+            setBirthday(loadedBirthday);
+            setSavedBirthday(loadedBirthday);
             setAddress(data.address || "");
             setProfileImage(data.profileurl || "");
 
@@ -300,12 +308,34 @@ const ProfilePage = () => {
     const mailErr = validateEmailFormat(email);
     const phoneErr = validatePhone(mobileNumber);
 
+    let bdayErr = "";
+    if (!savedBirthday && birthday) {
+      const m = String(birthday).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) {
+        bdayErr = translations.invalidbirthday;
+      } else {
+        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        const dt = new Date(Date.UTC(y, mo - 1, d));
+        const now = new Date();
+        if (
+          dt.getUTCFullYear() !== y ||
+          dt.getUTCMonth() + 1 !== mo ||
+          dt.getUTCDate() !== d ||
+          dt.getTime() > now.getTime() ||
+          y < now.getUTCFullYear() - 120
+        ) {
+          bdayErr = translations.invalidbirthday;
+        }
+      }
+    }
+
     setFirstNameError(fNameErr);
     setLastNameError(lNameErr);
     setEmailError(mailErr);
     setMobileNumberError(phoneErr);
+    setBirthdayError(bdayErr);
 
-    if (fNameErr || lNameErr || mailErr || phoneErr) {
+    if (fNameErr || lNameErr || mailErr || phoneErr || bdayErr) {
       isValid = false;
     }
 
@@ -366,6 +396,11 @@ const ProfilePage = () => {
         formData.append("cityname", city);
       }
       formData.append("gender", gender);
+      if (savedBirthday) {
+        formData.append("birthday", savedBirthday);
+      } else if (birthday) {
+        formData.append("birthday", birthday);
+      }
 
       if (selectedImageFile) {
         formData.append("image", selectedImageFile);
@@ -384,6 +419,12 @@ const ProfilePage = () => {
       if (response.ok) {
         showSnackbar(translations.profileupdatedsuccessfully, "success");
 
+        if (data?.customer?.birthday) {
+          const lockedBday = String(data.customer.birthday).trim().slice(0, 10);
+          setBirthday(lockedBday);
+          setSavedBirthday(lockedBday);
+        }
+
         if (data?.customer?.profileurl) {
           setProfileImage(data.customer.profileurl);
           setPreviewImage("");
@@ -400,7 +441,7 @@ const ProfilePage = () => {
           })
         );
       } else {
-        showSnackbar(translations.servererror, "error");
+        showSnackbar(data?.message || translations.servererror, "error");
       }
     } catch (err) {
       console.error("Error updating profile:", err);
@@ -421,360 +462,391 @@ const ProfilePage = () => {
         {isLoading ? (
           <LoadingSpinner type="profile" showBreadcrumb={false} />
         ) : (
-        <div className="profile-card">
-          {/* Unified Card Header Banner */}
-          <div className="profile-card-header">
-            <div className="profile-header-main">
-              {/* Avatar Preview */}
-              <div className="avatar-preview-box">
-                {currentDisplayAvatar ? (
-                  <img
-                    src={currentDisplayAvatar}
-                    alt={`${firstName} ${lastName}`}
-                    className="avatar-image"
-                    onError={(e) => {
-                      e.target.style.display = "none";
-                    }}
-                  />
-                ) : (
-                  <div className="avatar-placeholder">
-                    <PersonOutlineOutlinedIcon />
-                  </div>
-                )}
+          <div className="profile-card">
+            {/* Unified Card Header Banner */}
+            <div className="profile-card-header">
+              <div className="profile-header-main">
+                {/* Avatar Preview */}
+                <div className="avatar-preview-box">
+                  {currentDisplayAvatar ? (
+                    <img
+                      src={currentDisplayAvatar}
+                      alt={`${firstName} ${lastName}`}
+                      className="avatar-image"
+                      onError={(e) => {
+                        e.target.style.display = "none";
+                      }}
+                    />
+                  ) : (
+                    <div className="avatar-placeholder">
+                      <PersonOutlineOutlinedIcon />
+                    </div>
+                  )}
 
-                <button
-                  type="button"
-                  className="avatar-edit-btn"
-                  onClick={() => fileInputRef.current?.click()}
-                  title={translations.choosephoto}
-                  aria-label={translations.choosephoto}
-                >
-                  <CameraAltOutlinedIcon fontSize="small" />
-                </button>
-              </div>
-
-              {/* User Meta & Action */}
-              <div className="profile-header-meta">
-                <div className="profile-name-row">
-                  <h2 className="profile-user-name">
-                    {firstName || lastName ? `${firstName} ${lastName}`.trim() : translations.myaccount}
-                  </h2>
-                  <span className="profile-verified-badge">
-                    <VerifiedUserOutlinedIcon fontSize="inherit" />
-                    <span>{translations.verifiedcustomer}</span>
-                  </span>
-                </div>
-                {(email || mobileNumber) ? (
-                  <p className="profile-subtitle">
-                    {email && <span>{email}</span>}
-                    {email && mobileNumber && <span className="meta-dot">•</span>}
-                    {mobileNumber && <span>{mobileNumber}</span>}
-                  </p>
-                ) : null}
-
-                <div className="avatar-actions-row">
                   <button
                     type="button"
-                    className="avatar-choose-btn"
+                    className="avatar-edit-btn"
                     onClick={() => fileInputRef.current?.click()}
+                    title={translations.choosephoto}
+                    aria-label={translations.choosephoto}
                   >
                     <CameraAltOutlinedIcon fontSize="small" />
-                    <span>{translations.choosephoto}</span>
                   </button>
-                  <span className="avatar-help-note">
-                    {translations.choosephotohint}
+                </div>
+
+                {/* User Meta & Action */}
+                <div className="profile-header-meta">
+                  <div className="profile-name-row">
+                    <h2 className="profile-user-name">
+                      {firstName || lastName ? `${firstName} ${lastName}`.trim() : translations.myaccount}
+                    </h2>
+                    <span className="profile-verified-badge">
+                      <VerifiedUserOutlinedIcon fontSize="inherit" />
+                      <span>{translations.verifiedcustomer}</span>
+                    </span>
+                  </div>
+                  {(email || mobileNumber) ? (
+                    <p className="profile-subtitle">
+                      {email && <span>{email}</span>}
+                      {email && mobileNumber && <span className="meta-dot">•</span>}
+                      {mobileNumber && <span>{mobileNumber}</span>}
+                    </p>
+                  ) : null}
+
+                  <div className="avatar-actions-row">
+                    <button
+                      type="button"
+                      className="avatar-choose-btn"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      <CameraAltOutlinedIcon fontSize="small" />
+                      <span>{translations.choosephoto}</span>
+                    </button>
+                    <span className="avatar-help-note">
+                      {translations.choosephotohint}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Profile Completion Badge */}
+              <div className="profile-completion-badge">
+                <div className="completion-ring-wrap">
+                  <svg className="completion-ring" viewBox="0 0 36 36">
+                    <path
+                      className="ring-bg"
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    />
+                    <path
+                      className="ring-progress"
+                      strokeDasharray={`${completionPercentage}, 100`}
+                      d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                    />
+                  </svg>
+                  <span className="completion-percent">{completionPercentage}%</span>
+                </div>
+                <div className="completion-text">
+                  <span className="completion-label">{translations.profilestrength}</span>
+                  <span className="completion-status">
+                    {completionPercentage === 100 ? translations.complete : translations.inprogress}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Profile Completion Badge */}
-            <div className="profile-completion-badge">
-              <div className="completion-ring-wrap">
-                <svg className="completion-ring" viewBox="0 0 36 36">
-                  <path
-                    className="ring-bg"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+            <form onSubmit={handleSubmit} className="profile-form" noValidate autoComplete="off">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png, image/jpeg, image/webp"
+                className="hidden-file-input"
+                onChange={handleImageChange}
+              />
+
+              {/* Form Fields Grid */}
+              <div className="profile-fields-grid">
+                {/* 1. First Name */}
+                <div className="form-group">
+                  <label className="form-label" htmlFor="profile-first-name">
+                    {translations.firstname} <span className="req">*</span>
+                  </label>
+                  <div className={`input-field-wrap ${firstNameError ? "has-error" : ""}`}>
+                    <PersonOutlineOutlinedIcon className="field-icon" />
+                    <input
+                      id="profile-first-name"
+                      name="profile_first_name_field"
+                      type="text"
+                      className="text-input"
+                      autoComplete="off"
+                      placeholder={translations.enterfirstname}
+                      value={firstName}
+                      onChange={(e) => {
+                        setFirstName(e.target.value);
+                        if (firstNameError) setFirstNameError("");
+                      }}
+                      onBlur={() =>
+                        setFirstNameError(
+                          validateName(firstName, translations.firstname)
+                        )
+                      }
+                    />
+                  </div>
+                  {firstNameError && <span className="field-error-msg">{firstNameError}</span>}
+                </div>
+
+                {/* 2. Last Name */}
+                <div className="form-group">
+                  <label className="form-label" htmlFor="profile-last-name">
+                    {translations.lastname} <span className="req">*</span>
+                  </label>
+                  <div className={`input-field-wrap ${lastNameError ? "has-error" : ""}`}>
+                    <PersonOutlineOutlinedIcon className="field-icon" />
+                    <input
+                      id="profile-last-name"
+                      name="profile_last_name_field"
+                      type="text"
+                      className="text-input"
+                      autoComplete="off"
+                      placeholder={translations.enterlastname}
+                      value={lastName}
+                      onChange={(e) => {
+                        setLastName(e.target.value);
+                        if (lastNameError) setLastNameError("");
+                      }}
+                      onBlur={() =>
+                        setLastNameError(
+                          validateName(lastName, translations.lastname)
+                        )
+                      }
+                    />
+                  </div>
+                  {lastNameError && <span className="field-error-msg">{lastNameError}</span>}
+                </div>
+
+                {/* 3. Gender Selection */}
+                <div className="form-group">
+                  <label className="form-label">{translations.gender}</label>
+                  <div className="gender-options-row">
+                    {["Male", "Female", "Other"].map((option) => {
+                      const isSelected = gender === option;
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          className={`gender-chip ${isSelected ? "selected" : ""}`}
+                          onClick={() => setGender(option)}
+                        >
+                          <span className="chip-radio-circle">
+                            {isSelected && <span className="chip-radio-inner" />}
+                          </span>
+                          <span>{translations[option.toLowerCase()] || option}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 3b. Date of Birth (locked once saved) */}
+                <div className="form-group">
+                  <label className="form-label" htmlFor="profile-birthday">
+                    {translations.birthday}
+                  </label>
+                  <div
+                    className={`input-field-wrap ${savedBirthday ? "is-locked" : ""} ${birthdayError ? "has-error" : ""
+                      }`}
+                  >
+                    <CakeOutlinedIcon className="field-icon" />
+                    <input
+                      id="profile-birthday"
+                      name="profile_birthday_field"
+                      type="date"
+                      className="text-input"
+                      max={new Date().toISOString().split("T")[0]}
+                      value={birthday}
+                      disabled={Boolean(savedBirthday)}
+                      onChange={(e) => {
+                        setBirthday(e.target.value);
+                        if (birthdayError) setBirthdayError("");
+                      }}
+                    />
+                    {savedBirthday ? <LockOutlinedIcon className="field-lock-icon" /> : null}
+                  </div>
+                  <span className="field-hint-msg">
+                    {savedBirthday ? translations.birthdaylockedhint : translations.birthdaylocksetnote}
+                  </span>
+                  {birthdayError && <span className="field-error-msg">{birthdayError}</span>}
+                </div>
+
+                {/* 4. Email Address */}
+                <div className="form-group">
+                  <label className="form-label" htmlFor="profile-email">
+                    {translations.emailid} <span className="req">*</span>
+                  </label>
+                  <div className={`input-field-wrap ${emailError ? "has-error" : ""}`}>
+                    <EmailOutlinedIcon className="field-icon" />
+                    <input
+                      id="profile-email"
+                      name="profile_email_address_field"
+                      type="email"
+                      className="text-input"
+                      autoComplete="off"
+                      placeholder="name@example.com"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (emailError) setEmailError("");
+                      }}
+                      onBlur={() => setEmailError(validateEmailFormat(email))}
+                    />
+                  </div>
+                  {emailError && <span className="field-error-msg">{emailError}</span>}
+                </div>
+
+                {/* 5. Phone Number */}
+                <div className="form-group">
+                  <label className="form-label" htmlFor="profile-phone">
+                    {translations.phonenumber} <span className="req">*</span>
+                  </label>
+                  <div className={`phone-input-wrap ${mobileNumberError ? "has-error" : ""}`}>
+                    <PhoneInput
+                      id="profile-phone"
+                      name="profile_phone_number_field"
+                      autoComplete="off"
+                      numberInputProps={{
+                        autoComplete: "off"
+                      }}
+                      international
+                      countrySelectComponent={CustomCountrySelect}
+                      defaultCountry="US"
+                      value={mobileNumber}
+                      onChange={(val) => {
+                        setMobileNumber(val || "");
+                        if (mobileNumberError) setMobileNumberError("");
+                      }}
+                      placeholder={translations.entermobilenumber}
+                      className="custom-phone-input"
+                    />
+                  </div>
+                  {mobileNumberError && (
+                    <span className="field-error-msg">{mobileNumberError}</span>
+                  )}
+                </div>
+
+                {/* 6. Street Address */}
+                <div className="form-group">
+                  <label className="form-label" htmlFor="profile-address">
+                    {translations.address} <span className="req">*</span>
+                  </label>
+                  <div className={`input-field-wrap ${addressError ? "has-error" : ""}`}>
+                    <HomeOutlinedIcon className="field-icon" />
+                    <input
+                      id="profile-address"
+                      name="profile_street_address_field"
+                      type="text"
+                      className="text-input"
+                      autoComplete="off"
+                      placeholder={translations.enterstreetaddress}
+                      value={address}
+                      onChange={(e) => {
+                        setAddress(e.target.value);
+                        if (addressError) setAddressError("");
+                      }}
+                    />
+                  </div>
+                  {addressError && <span className="field-error-msg">{addressError}</span>}
+                </div>
+
+                {/* 7. Country */}
+                <div className="form-group">
+                  <Dropdown
+                    id="profile-country-dropdown"
+                    label={translations.country}
+                    required={true}
+                    options={countries}
+                    labelKey="name"
+                    valueKey="isoCode"
+                    selectedValue={country}
+                    onValueChange={handleCountryChange}
+                    placeholder={translations.countryselect}
+                    showSearch={true}
                   />
-                  <path
-                    className="ring-progress"
-                    strokeDasharray={`${completionPercentage}, 100`}
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                  {countryError && <span className="field-error-msg">{countryError}</span>}
+                </div>
+
+                {/* 8. State / Province */}
+                <div className="form-group">
+                  <Dropdown
+                    id="profile-state-dropdown"
+                    label={translations.state}
+                    required={true}
+                    options={states}
+                    labelKey="name"
+                    valueKey="isoCode"
+                    selectedValue={state}
+                    onValueChange={handleStateChange}
+                    placeholder={
+                      country ? translations.stateselect : translations.selectcountryfirst
+                    }
+                    disabled={!country || states.length === 0}
+                    showSearch={true}
                   />
-                </svg>
-                <span className="completion-percent">{completionPercentage}%</span>
+                  {stateError && <span className="field-error-msg">{stateError}</span>}
+                </div>
+
+                {/* 9. City */}
+                <div className="form-group">
+                  <Dropdown
+                    id="profile-city-dropdown"
+                    label={translations.city}
+                    required={true}
+                    options={cities}
+                    labelKey="name"
+                    valueKey="name"
+                    selectedValue={city}
+                    onValueChange={handleCityChange}
+                    placeholder={
+                      state ? translations.cityselect : translations.selectstatefirst
+                    }
+                    disabled={!state || cities.length === 0}
+                    showSearch={true}
+                  />
+                  {cityError && <span className="field-error-msg">{cityError}</span>}
+                </div>
               </div>
-              <div className="completion-text">
-                <span className="completion-label">{translations.profilestrength}</span>
-                <span className="completion-status">
-                  {completionPercentage === 100 ? translations.complete : translations.inprogress}
-                </span>
+
+              {/* Action Buttons Footer */}
+              <div className="profile-actions-footer">
+                <button
+                  type="button"
+                  className="profile-cancel-btn"
+                  onClick={() => navigate("/")}
+                  disabled={isUpdating}
+                >
+                  <ArrowBackOutlinedIcon fontSize="small" />
+                  <span>{translations.cancel}</span>
+                </button>
+
+                <button
+                  type="submit"
+                  className="profile-save-btn"
+                  disabled={isUpdating}
+                  id="profile-submit-save-btn"
+                >
+                  {isUpdating ? (
+                    <>
+                      <CircularProgress size={18} color="inherit" />
+                      <span>{translations.saving}</span>
+                    </>
+                  ) : (
+                    <>
+                      <SaveOutlinedIcon fontSize="small" />
+                      <span>{translations.savechanges}</span>
+                    </>
+                  )}
+                </button>
               </div>
-            </div>
+            </form>
           </div>
-
-          <form onSubmit={handleSubmit} className="profile-form" noValidate autoComplete="off">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png, image/jpeg, image/webp"
-              className="hidden-file-input"
-              onChange={handleImageChange}
-            />
-
-            {/* Form Fields Grid */}
-            <div className="profile-fields-grid">
-              {/* 1. First Name */}
-              <div className="form-group">
-                <label className="form-label" htmlFor="profile-first-name">
-                  {translations.firstname} <span className="req">*</span>
-                </label>
-                <div className={`input-field-wrap ${firstNameError ? "has-error" : ""}`}>
-                  <PersonOutlineOutlinedIcon className="field-icon" />
-                  <input
-                    id="profile-first-name"
-                    name="profile_first_name_field"
-                    type="text"
-                    className="text-input"
-                    autoComplete="off"
-                    placeholder={translations.enterfirstname}
-                    value={firstName}
-                    onChange={(e) => {
-                      setFirstName(e.target.value);
-                      if (firstNameError) setFirstNameError("");
-                    }}
-                    onBlur={() =>
-                      setFirstNameError(
-                        validateName(firstName, translations.firstname)
-                      )
-                    }
-                  />
-                </div>
-                {firstNameError && <span className="field-error-msg">{firstNameError}</span>}
-              </div>
-
-              {/* 2. Last Name */}
-              <div className="form-group">
-                <label className="form-label" htmlFor="profile-last-name">
-                  {translations.lastname} <span className="req">*</span>
-                </label>
-                <div className={`input-field-wrap ${lastNameError ? "has-error" : ""}`}>
-                  <PersonOutlineOutlinedIcon className="field-icon" />
-                  <input
-                    id="profile-last-name"
-                    name="profile_last_name_field"
-                    type="text"
-                    className="text-input"
-                    autoComplete="off"
-                    placeholder={translations.enterlastname}
-                    value={lastName}
-                    onChange={(e) => {
-                      setLastName(e.target.value);
-                      if (lastNameError) setLastNameError("");
-                    }}
-                    onBlur={() =>
-                      setLastNameError(
-                        validateName(lastName, translations.lastname)
-                      )
-                    }
-                  />
-                </div>
-                {lastNameError && <span className="field-error-msg">{lastNameError}</span>}
-              </div>
-
-              {/* 3. Gender Selection */}
-              <div className="form-group">
-                <label className="form-label">{translations.gender}</label>
-                <div className="gender-options-row">
-                  {["Male", "Female", "Other"].map((option) => {
-                    const isSelected = gender === option;
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        className={`gender-chip ${isSelected ? "selected" : ""}`}
-                        onClick={() => setGender(option)}
-                      >
-                        <span className="chip-radio-circle">
-                          {isSelected && <span className="chip-radio-inner" />}
-                        </span>
-                        <span>{translations[option.toLowerCase()] || option}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 4. Email Address */}
-              <div className="form-group">
-                <label className="form-label" htmlFor="profile-email">
-                  {translations.emailid} <span className="req">*</span>
-                </label>
-                <div className={`input-field-wrap ${emailError ? "has-error" : ""}`}>
-                  <EmailOutlinedIcon className="field-icon" />
-                  <input
-                    id="profile-email"
-                    name="profile_email_address_field"
-                    type="email"
-                    className="text-input"
-                    autoComplete="off"
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (emailError) setEmailError("");
-                    }}
-                    onBlur={() => setEmailError(validateEmailFormat(email))}
-                  />
-                </div>
-                {emailError && <span className="field-error-msg">{emailError}</span>}
-              </div>
-
-              {/* 5. Phone Number */}
-              <div className="form-group">
-                <label className="form-label" htmlFor="profile-phone">
-                  {translations.phonenumber} <span className="req">*</span>
-                </label>
-                <div className={`phone-input-wrap ${mobileNumberError ? "has-error" : ""}`}>
-                  <PhoneInput
-                    id="profile-phone"
-                    name="profile_phone_number_field"
-                    autoComplete="off"
-                    numberInputProps={{
-                      autoComplete: "off"
-                    }}
-                    international
-                    countrySelectComponent={CustomCountrySelect}
-                    defaultCountry="US"
-                    value={mobileNumber}
-                    onChange={(val) => {
-                      setMobileNumber(val || "");
-                      if (mobileNumberError) setMobileNumberError("");
-                    }}
-                    placeholder={translations.entermobilenumber}
-                    className="custom-phone-input"
-                  />
-                </div>
-                {mobileNumberError && (
-                  <span className="field-error-msg">{mobileNumberError}</span>
-                )}
-              </div>
-
-              {/* 6. Street Address */}
-              <div className="form-group">
-                <label className="form-label" htmlFor="profile-address">
-                  {translations.address} <span className="req">*</span>
-                </label>
-                <div className={`input-field-wrap ${addressError ? "has-error" : ""}`}>
-                  <HomeOutlinedIcon className="field-icon" />
-                  <input
-                    id="profile-address"
-                    name="profile_street_address_field"
-                    type="text"
-                    className="text-input"
-                    autoComplete="off"
-                    placeholder={translations.enterstreetaddress}
-                    value={address}
-                    onChange={(e) => {
-                      setAddress(e.target.value);
-                      if (addressError) setAddressError("");
-                    }}
-                  />
-                </div>
-                {addressError && <span className="field-error-msg">{addressError}</span>}
-              </div>
-
-              {/* 7. Country */}
-              <div className="form-group">
-                <Dropdown
-                  id="profile-country-dropdown"
-                  label={translations.country}
-                  required={true}
-                  options={countries}
-                  labelKey="name"
-                  valueKey="isoCode"
-                  selectedValue={country}
-                  onValueChange={handleCountryChange}
-                  placeholder={translations.countryselect}
-                  showSearch={true}
-                />
-                {countryError && <span className="field-error-msg">{countryError}</span>}
-              </div>
-
-              {/* 8. State / Province */}
-              <div className="form-group">
-                <Dropdown
-                  id="profile-state-dropdown"
-                  label={translations.state}
-                  required={true}
-                  options={states}
-                  labelKey="name"
-                  valueKey="isoCode"
-                  selectedValue={state}
-                  onValueChange={handleStateChange}
-                  placeholder={
-                    country ? translations.stateselect : translations.selectcountryfirst
-                  }
-                  disabled={!country || states.length === 0}
-                  showSearch={true}
-                />
-                {stateError && <span className="field-error-msg">{stateError}</span>}
-              </div>
-
-              {/* 9. City */}
-              <div className="form-group">
-                <Dropdown
-                  id="profile-city-dropdown"
-                  label={translations.city}
-                  required={true}
-                  options={cities}
-                  labelKey="name"
-                  valueKey="name"
-                  selectedValue={city}
-                  onValueChange={handleCityChange}
-                  placeholder={
-                    state ? translations.cityselect : translations.selectstatefirst
-                  }
-                  disabled={!state || cities.length === 0}
-                  showSearch={true}
-                />
-                {cityError && <span className="field-error-msg">{cityError}</span>}
-              </div>
-            </div>
-
-            {/* Action Buttons Footer */}
-            <div className="profile-actions-footer">
-              <button
-                type="button"
-                className="profile-cancel-btn"
-                onClick={() => navigate("/")}
-                disabled={isUpdating}
-              >
-                <ArrowBackOutlinedIcon fontSize="small" />
-                <span>{translations.cancel}</span>
-              </button>
-
-              <button
-                type="submit"
-                className="profile-save-btn"
-                disabled={isUpdating}
-                id="profile-submit-save-btn"
-              >
-                {isUpdating ? (
-                  <>
-                    <CircularProgress size={18} color="inherit" />
-                    <span>{translations.saving}</span>
-                  </>
-                ) : (
-                  <>
-                    <SaveOutlinedIcon fontSize="small" />
-                    <span>{translations.savechanges}</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        </div>
         )}
       </div>
     </div>

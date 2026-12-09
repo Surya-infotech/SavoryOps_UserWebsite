@@ -967,5 +967,9 @@
   "scheduled": "مجدول",
   "partiallyredeemed": "مسترد جزئياً",
   "exhausted": "منتهي الرصيد",
-  "today": "اليوم"
+  "today": "اليوم",
+  "birthday": "تاريخ الميلاد",
+  "birthdaylockedhint": "لا يمكن تغيير تاريخ الميلاد بعد حفظه.",
+  "birthdaylocksetnote": "يُستخدم لمكافآت الولاء في عيد الميلاد ويُقفل بعد الحفظ.",
+  "invalidbirthday": "يرجى إدخال تاريخ ميلاد صالح."
 }

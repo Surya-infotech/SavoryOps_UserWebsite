@@ -305,6 +305,12 @@
         margin-left: 2px;
       }
     }
+
+    .field-hint-msg {
+      font-size: 0.76rem;
+      color: #64748b;
+      line-height: 1.35;
+    }
   }
 
   /* Input Field Wrapper */
@@ -337,6 +343,28 @@
 
       &::placeholder {
         color: #94a3b8;
+      }
+
+      &:disabled {
+        cursor: not-allowed;
+        color: #475569;
+      }
+    }
+
+    &.is-locked {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+
+      .text-input {
+        padding-right: 2.3rem;
+      }
+
+      .field-lock-icon {
+        position: absolute;
+        right: 12px;
+        color: #64748b;
+        font-size: 1.05rem;
+        pointer-events: none;
       }
     }
 

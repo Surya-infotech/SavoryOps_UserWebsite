@@ -967,5 +967,9 @@
   "scheduled": "Gepland",
   "partiallyredeemed": "Gedeeltelijk ingewisseld",
   "exhausted": "Opgebruikt",
-  "today": "Vandaag"
+  "today": "Vandaag",
+  "birthday": "Geboortedatum",
+  "birthdaylockedhint": "Geboortedatum kan na opslaan niet worden gewijzigd.",
+  "birthdaylocksetnote": "Gebruikt voor verjaardagsbeloningen en vergrendeld na opslaan.",
+  "invalidbirthday": "Voer een geldige geboortedatum in."
 }

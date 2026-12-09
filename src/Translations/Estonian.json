@@ -967,5 +967,9 @@
   "scheduled": "Ajastatud",
   "partiallyredeemed": "Osaliselt lunastatud",
   "exhausted": "Ammenatud",
-  "today": "Täna"
+  "today": "Täna",
+  "birthday": "Sünnikuupäev",
+  "birthdaylockedhint": "Sünnikuupäeva ei saa pärast salvestamist muuta.",
+  "birthdaylocksetnote": "Kasutatakse sünnipäevapreemiate jaoks ja lukustatakse pärast salvestamist.",
+  "invalidbirthday": "Palun sisestage kehtiv sünnikuupäev."
 }

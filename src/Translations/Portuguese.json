@@ -967,5 +967,9 @@
   "scheduled": "Agendado",
   "partiallyredeemed": "Parcialmente resgatado",
   "exhausted": "Esgotado",
-  "today": "Hoje"
+  "today": "Hoje",
+  "birthday": "Data de nascimento",
+  "birthdaylockedhint": "A data de nascimento não pode ser alterada após guardar.",
+  "birthdaylocksetnote": "Utilizada para recompensas de aniversário e bloqueada após guardar.",
+  "invalidbirthday": "Introduza uma data de nascimento válida."
 }

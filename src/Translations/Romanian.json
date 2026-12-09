@@ -967,5 +967,9 @@
   "scheduled": "Programat",
   "partiallyredeemed": "Valorificat parțial",
   "exhausted": "Epuizat",
-  "today": "Astăzi"
+  "today": "Astăzi",
+  "birthday": "Data nașterii",
+  "birthdaylockedhint": "Data nașterii nu poate fi modificată după salvare.",
+  "birthdaylocksetnote": "Folosită pentru recompense de ziua de naștere și blocată după salvare.",
+  "invalidbirthday": "Introduceți o dată de naștere validă."
 }

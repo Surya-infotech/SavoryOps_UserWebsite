@@ -967,5 +967,9 @@
   "scheduled": "Planlandı",
   "partiallyredeemed": "Kısmen Kullanıldı",
   "exhausted": "Tükendi",
-  "today": "Bugün"
+  "today": "Bugün",
+  "birthday": "Doğum Tarihi",
+  "birthdaylockedhint": "Doğum tarihi kaydedildikten sonra değiştirilemez.",
+  "birthdaylocksetnote": "Doğum günü sadakat ödülleri için kullanılır ve kaydedilince kilitlenir.",
+  "invalidbirthday": "Lütfen geçerli bir doğum tarihi girin."
 }

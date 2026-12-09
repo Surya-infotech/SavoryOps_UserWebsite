@@ -967,5 +967,9 @@
   "scheduled": "Geplant",
   "partiallyredeemed": "Teilweise eingelöst",
   "exhausted": "Aufgebraucht",
-  "today": "Heute"
+  "today": "Heute",
+  "birthday": "Geburtsdatum",
+  "birthdaylockedhint": "Das Geburtsdatum kann nach dem Speichern nicht geändert werden.",
+  "birthdaylocksetnote": "Wird für Geburtstagsprämien verwendet und nach dem Speichern gesperrt.",
+  "invalidbirthday": "Bitte geben Sie ein gültiges Geburtsdatum ein."
 }

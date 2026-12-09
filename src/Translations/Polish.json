@@ -967,5 +967,9 @@
   "scheduled": "Zaplanowany",
   "partiallyredeemed": "Częściowo zrealizowany",
   "exhausted": "Wyczerpany",
-  "today": "Dziś"
+  "today": "Dziś",
+  "birthday": "Data urodzenia",
+  "birthdaylockedhint": "Daty urodzenia nie można zmienić po zapisaniu.",
+  "birthdaylocksetnote": "Używana do nagród urodzinowych i blokowana po zapisaniu.",
+  "invalidbirthday": "Wprowadź prawidłową datę urodzenia."
 }

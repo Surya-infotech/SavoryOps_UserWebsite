@@ -967,5 +967,9 @@
   "scheduled": "Scheduled",
   "partiallyredeemed": "Partially Redeemed",
   "exhausted": "Exhausted",
-  "today": "Today"
+  "today": "Today",
+  "birthday": "Date of Birth",
+  "birthdaylockedhint": "Date of birth cannot be changed once saved.",
+  "birthdaylocksetnote": "Used for birthday loyalty rewards and locked once saved.",
+  "invalidbirthday": "Please enter a valid date of birth."
 }

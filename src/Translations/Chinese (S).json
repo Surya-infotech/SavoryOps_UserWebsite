@@ -967,5 +967,9 @@
   "scheduled": "已预约",
   "partiallyredeemed": "部分兑换",
   "exhausted": "已用完",
-  "today": "今天"
+  "today": "今天",
+  "birthday": "出生日期",
+  "birthdaylockedhint": "保存后无法更改出生日期。",
+  "birthdaylocksetnote": "用于生日积分奖励，保存后即锁定。",
+  "invalidbirthday": "请输入有效的出生日期。"
 }

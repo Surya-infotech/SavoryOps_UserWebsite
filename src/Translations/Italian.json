@@ -967,5 +967,9 @@
   "scheduled": "Programmato",
   "partiallyredeemed": "Parzialmente riscattato",
   "exhausted": "Esaurito",
-  "today": "Oggi"
+  "today": "Oggi",
+  "birthday": "Data di nascita",
+  "birthdaylockedhint": "La data di nascita non può essere modificata dopo il salvataggio.",
+  "birthdaylocksetnote": "Utilizzata per i premi di compleanno e bloccata dopo il salvataggio.",
+  "invalidbirthday": "Inserisci una data di nascita valida."
 }
