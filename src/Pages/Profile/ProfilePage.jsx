@@ -8,7 +8,6 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
@@ -17,6 +16,7 @@ import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { Country, State, City } from "country-state-city";
+import CustomDatePicker from "../../Components/Common/CustomDatePicker.jsx";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
@@ -651,26 +651,20 @@ const ProfilePage = () => {
                   <label className="form-label" htmlFor="profile-birthday">
                     {translations.birthday}
                   </label>
-                  <div
-                    className={`input-field-wrap ${savedBirthday ? "is-locked" : ""} ${birthdayError ? "has-error" : ""
-                      }`}
-                  >
-                    <CakeOutlinedIcon className="field-icon" />
-                    <input
-                      id="profile-birthday"
-                      name="profile_birthday_field"
-                      type="date"
-                      className="text-input"
-                      max={new Date().toISOString().split("T")[0]}
-                      value={birthday}
-                      disabled={Boolean(savedBirthday)}
-                      onChange={(e) => {
-                        setBirthday(e.target.value);
-                        if (birthdayError) setBirthdayError("");
-                      }}
-                    />
-                    {savedBirthday ? <LockOutlinedIcon className="field-lock-icon" /> : null}
-                  </div>
+                  <CustomDatePicker
+                    id="profile-birthday"
+                    icon={CakeOutlinedIcon}
+                    max={new Date().toISOString().split("T")[0]}
+                    value={birthday}
+                    disabled={Boolean(savedBirthday)}
+                    locked={Boolean(savedBirthday)}
+                    hasError={Boolean(birthdayError)}
+                    placeholder={translations.birthday}
+                    onChange={(nextVal) => {
+                      setBirthday(nextVal);
+                      if (birthdayError) setBirthdayError("");
+                    }}
+                  />
                   <span className="field-hint-msg">
                     {savedBirthday ? translations.birthdaylockedhint : translations.birthdaylocksetnote}
                   </span>

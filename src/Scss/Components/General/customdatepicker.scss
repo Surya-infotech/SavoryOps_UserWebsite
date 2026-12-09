@@ -87,6 +87,18 @@
         color: #0f172a;
       }
     }
+
+    .date-lock-icon {
+      color: #64748b;
+      font-size: 1.05rem;
+      pointer-events: none;
+    }
+  }
+
+  &.is-locked .custom-date-trigger {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+    color: #0f172a;
   }
 
   &.is-open .custom-date-trigger {
@@ -269,10 +281,16 @@
         cursor: pointer;
         transition: all 0.15s ease;
 
-        &:hover {
+        &:hover:not(:disabled) {
           border-color: #028802;
           color: #028802;
           background: #f0fdf4;
+        }
+
+        &:disabled {
+          color: #cbd5e1;
+          background: #f8fafc;
+          cursor: not-allowed;
         }
 
         &.is-selected {

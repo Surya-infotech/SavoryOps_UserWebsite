@@ -4,6 +4,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CloseIcon from "@mui/icons-material/Close";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { getHtmlLangCode } from "../../constants/languages.js";
 import "../../Scss/Components/General/customdatepicker.scss";
@@ -41,7 +42,9 @@ const CustomDatePicker = ({
   max,
   placeholder,
   disabled = false,
+  locked = false,
   hasError = false,
+  icon: TriggerIcon = CalendarMonthOutlinedIcon,
   className = "",
 }) => {
   const { language, translations = {}, isRtl } = useLanguage();
@@ -55,15 +58,20 @@ const CustomDatePicker = ({
   const parsedValue = useMemo(() => parseYmd(value), [value]);
   const todayYmd = getTodayYmd();
   const parsedToday = useMemo(() => parseYmd(todayYmd), [todayYmd]);
+  const parsedMin = useMemo(() => parseYmd(min), [min]);
+  const parsedMax = useMemo(() => parseYmd(max), [max]);
 
   const [isOpen, setIsOpen] = useState(false);
   const [openUpward, setOpenUpward] = useState(false);
-  const [viewMode, setViewMode] = useState("days"); // "days" | "months"
+  const [viewMode, setViewMode] = useState("days"); // "days" | "months" | "years"
   const [viewYear, setViewYear] = useState(
     () => (parsedValue || parsedToday).year
   );
   const [viewMonth, setViewMonth] = useState(
     () => (parsedValue || parsedToday).monthIndex
+  );
+  const [yearPageStart, setYearPageStart] = useState(
+    () => Math.floor((parsedValue || parsedToday).year / 12) * 12
   );
 
   // Integrate with Dropdown & CustomCountrySelect close-other-dropdowns broadcast
@@ -118,11 +126,12 @@ const CustomDatePicker = ({
   }, [isOpen, viewMode]);
 
   const toggleOpen = () => {
-    if (disabled) return;
+    if (disabled || locked) return;
     if (!isOpen) {
-      const anchor = parsedValue || parseYmd(min) || parsedToday;
+      const anchor = parsedValue || parsedMin || parsedToday;
       setViewYear(anchor.year);
       setViewMonth(anchor.monthIndex);
+      setYearPageStart(Math.floor(anchor.year / 12) * 12);
       setViewMode("days");
       window.dispatchEvent(
         new CustomEvent("close-other-dropdowns", { detail: { id: instanceId } })
@@ -247,37 +256,69 @@ const CustomDatePicker = ({
   };
 
   const isTodayDisabled = isDateDisabled(todayYmd);
+  const isDisabledOrLocked = disabled || locked;
+  const yearRange = useMemo(
+    () => Array.from({ length: 12 }, (_, idx) => yearPageStart + idx),
+    [yearPageStart]
+  );
+
+  const handleHeaderPrev = () => {
+    if (viewMode === "days") handlePrevMonth();
+    else if (viewMode === "months") setViewYear((y) => y - 1);
+    else setYearPageStart((y) => y - 12);
+  };
+
+  const handleHeaderNext = () => {
+    if (viewMode === "days") handleNextMonth();
+    else if (viewMode === "months") setViewYear((y) => y + 1);
+    else setYearPageStart((y) => y + 12);
+  };
+
+  const handleHeaderCycleMode = () => {
+    if (viewMode === "days") {
+      setViewMode("months");
+    } else if (viewMode === "months") {
+      setYearPageStart(Math.floor(viewYear / 12) * 12);
+      setViewMode("years");
+    } else {
+      setViewMode("days");
+    }
+  };
 
   return (
     <div
       ref={wrapperRef}
-      className={`custom-date-picker ${isOpen ? "is-open" : ""} ${hasError ? "has-error" : ""} ${isRtl ? "is-rtl" : ""} ${className}`}
+      className={`custom-date-picker ${isOpen ? "is-open" : ""} ${locked ? "is-locked" : ""} ${hasError ? "has-error" : ""} ${isRtl ? "is-rtl" : ""} ${className}`}
     >
       <button
         id={id}
         type="button"
         className="custom-date-trigger"
         onClick={toggleOpen}
-        disabled={disabled}
+        disabled={isDisabledOrLocked}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
       >
-        <CalendarMonthOutlinedIcon className="date-trigger-icon" />
+        <TriggerIcon className="date-trigger-icon" />
         <span className={`date-trigger-value ${!formattedDisplay ? "is-placeholder" : ""}`}>
           {formattedDisplay || placeholder || translations.pleaseselectdate}
         </span>
-        {value && !disabled && (
+        {(locked || (value && !isDisabledOrLocked)) && (
           <span className="date-trigger-actions">
-            <span
-              role="button"
-              tabIndex={-1}
-              className="date-clear-icon-btn"
-              onClick={handleClear}
-              aria-label={translations.clear}
-              title={translations.clear}
-            >
-              <CloseIcon fontSize="inherit" />
-            </span>
+            {locked ? (
+              <LockOutlinedIcon className="date-lock-icon" />
+            ) : (
+              <span
+                role="button"
+                tabIndex={-1}
+                className="date-clear-icon-btn"
+                onClick={handleClear}
+                aria-label={translations.clear}
+                title={translations.clear}
+              >
+                <CloseIcon fontSize="inherit" />
+              </span>
+            )}
           </span>
         )}
       </button>
@@ -293,7 +334,7 @@ const CustomDatePicker = ({
             <button
               type="button"
               className="cdp-nav-btn"
-              onClick={viewMode === "days" ? handlePrevMonth : () => setViewYear((y) => y - 1)}
+              onClick={handleHeaderPrev}
               aria-label={translations.previous}
             >
               {isRtl ? <ChevronRightIcon fontSize="small" /> : <ChevronLeftIcon fontSize="small" />}
@@ -302,18 +343,22 @@ const CustomDatePicker = ({
             <button
               type="button"
               className="cdp-period-btn"
-              onClick={() => setViewMode((m) => (m === "days" ? "months" : "days"))}
+              onClick={handleHeaderCycleMode}
             >
-              {viewMode === "days" ? monthYearLabel : viewYear}
+              {viewMode === "days"
+                ? monthYearLabel
+                : viewMode === "months"
+                  ? viewYear
+                  : `${yearPageStart} – ${yearPageStart + 11}`}
               <KeyboardArrowDownIcon
-                className={`cdp-period-arrow ${viewMode === "months" ? "open" : ""}`}
+                className={`cdp-period-arrow ${viewMode !== "days" ? "open" : ""}`}
               />
             </button>
 
             <button
               type="button"
               className="cdp-nav-btn"
-              onClick={viewMode === "days" ? handleNextMonth : () => setViewYear((y) => y + 1)}
+              onClick={handleHeaderNext}
               aria-label={translations.next}
             >
               {isRtl ? <ChevronLeftIcon fontSize="small" /> : <ChevronRightIcon fontSize="small" />}
@@ -348,14 +393,18 @@ const CustomDatePicker = ({
                 })}
               </div>
             </>
-          ) : (
+          ) : viewMode === "months" ? (
             <div className="cdp-months-grid">
               {monthShortLabels.map((label, mIdx) => {
                 const isSelectedMonth = mIdx === viewMonth;
+                const isMonthDisabled =
+                  (parsedMin && (viewYear < parsedMin.year || (viewYear === parsedMin.year && mIdx < parsedMin.monthIndex))) ||
+                  (parsedMax && (viewYear > parsedMax.year || (viewYear === parsedMax.year && mIdx > parsedMax.monthIndex)));
                 return (
                   <button
                     key={`${label}-${mIdx}`}
                     type="button"
+                    disabled={Boolean(isMonthDisabled)}
                     className={`cdp-month-cell ${isSelectedMonth ? "is-selected" : ""}`}
                     onClick={() => {
                       setViewMonth(mIdx);
@@ -363,6 +412,29 @@ const CustomDatePicker = ({
                     }}
                   >
                     {label}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="cdp-months-grid">
+              {yearRange.map((yr) => {
+                const isSelectedYear = yr === viewYear;
+                const isYearDisabled =
+                  (parsedMin && yr < parsedMin.year) ||
+                  (parsedMax && yr > parsedMax.year);
+                return (
+                  <button
+                    key={yr}
+                    type="button"
+                    disabled={Boolean(isYearDisabled)}
+                    className={`cdp-month-cell ${isSelectedYear ? "is-selected" : ""}`}
+                    onClick={() => {
+                      setViewYear(yr);
+                      setViewMode("months");
+                    }}
+                  >
+                    {yr}
                   </button>
                 );
               })}
