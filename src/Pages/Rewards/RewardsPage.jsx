@@ -138,13 +138,21 @@ const RewardsPage = () => {
                     <span>{business?.businessname || translations.loyaltyrewards}</span>
                   </div>
                   {selectedBranch?.branchname ? (
-                    <span className="hero-branch-pill">{selectedBranch.branchname}</span>
+                    <span className="hero-branch-pill">
+                      {selectedBranch.branchname}
+                      {programData?.hasMultipleCurrencies && selectedBranch?.currency
+                        ? ` (${selectedBranch.currency})`
+                        : ""}
+                    </span>
                   ) : null}
                 </div>
                 <h1 className="hero-balance-val">
                   {availablePoints} {translations.loyaltypointsabbr}
                 </h1>
                 <p className="hero-balance-sub">{translations.loyaltyavailablebalance}</p>
+                {programData?.hasMultipleCurrencies && translations.switchbranchhint ? (
+                  <p className="hero-branch-switch-hint">{translations.switchbranchhint}</p>
+                ) : null}
 
                 <div className="hero-stats-row">
                   <div className="hero-stat">
