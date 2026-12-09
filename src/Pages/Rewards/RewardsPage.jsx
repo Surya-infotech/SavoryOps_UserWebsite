@@ -119,7 +119,7 @@ const RewardsPage = () => {
         ) : (
           <>
             <div className="rewards-hero-card">
-              <div>
+              <div className="hero-primary-col">
                 <div className="hero-badge-row">
                   <div className="hero-badge-pill">
                     <StarsIcon className="hero-badge-stars-icon" />
@@ -141,16 +141,16 @@ const RewardsPage = () => {
                 {programData?.hasMultipleCurrencies && translations.switchbranchhint ? (
                   <p className="hero-branch-switch-hint">{translations.switchbranchhint}</p>
                 ) : null}
+              </div>
 
-                <div className="hero-stats-row">
-                  <div className="hero-stat">
-                    <span>{translations.loyaltylifetimeearned}</span>
-                    <strong>{account?.lifetimeEarned || 0} {translations.loyaltypointsabbr}</strong>
-                  </div>
-                  <div className="hero-stat">
-                    <span>{translations.loyaltylifetimeredeemed}</span>
-                    <strong>{account?.lifetimeRedeemed || 0} {translations.loyaltypointsabbr}</strong>
-                  </div>
+              <div className="hero-stats-row">
+                <div className="hero-stat">
+                  <span>{translations.loyaltylifetimeearned}</span>
+                  <strong>{account?.lifetimeEarned || 0} {translations.loyaltypointsabbr}</strong>
+                </div>
+                <div className="hero-stat">
+                  <span>{translations.loyaltylifetimeredeemed}</span>
+                  <strong>{account?.lifetimeRedeemed || 0} {translations.loyaltypointsabbr}</strong>
                 </div>
               </div>
             </div>
