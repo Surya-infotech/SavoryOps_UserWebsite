@@ -137,7 +137,7 @@ const CashbackWalletPage = () => {
               </div>
             </div>
 
-            {walletAccounts.length > 1 && (
+            {walletAccounts.length > 0 && (
               <div className="gc-card-panel">
                 <h3 className="gc-section-title">
                   <AccountBalanceWalletOutlinedIcon fontSize="small" className="gc-title-icon" />

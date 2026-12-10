@@ -709,16 +709,24 @@ const GiftCardsPage = () => {
                 <span>{translations.gcissuedcards}</span>
               </h3>
               <div className="gc-cards-gallery">
-                {myCards.map((c) => (
-                  <div key={c._id || c.giftCardId} className="gc-saved-card">
-                    <div className="gc-saved-code">{c.maskedCode}</div>
-                    <div>{translations.currentbalance}: <strong>{fmt(c.currentBalance)}</strong></div>
-                    <small className="gc-saved-status">
-                      {translations.status}:{" "}
-                      {translations[String(c.status || "").toLowerCase().replace(/_/g, "")] || c.status}
-                    </small>
-                  </div>
-                ))}
+                {myCards.map((c) => {
+                  const cardFmt = (val) =>
+                    formatPriceFromBranch(val || 0, {
+                      ...(selectedBranch || configData?.currencyDetails || {}),
+                      currencysymbol: c.currencysymbol || selectedBranch?.currencysymbol || configData?.currencyDetails?.currencysymbol || "$",
+                      decimal: c.decimal ?? selectedBranch?.decimal ?? configData?.currencyDetails?.decimal ?? 2,
+                    });
+                  return (
+                    <div key={c._id || c.giftCardId} className="gc-saved-card">
+                      <div className="gc-saved-code">{c.maskedCode}</div>
+                      <div>{translations.currentbalance}: <strong>{cardFmt(c.currentBalance)}</strong></div>
+                      <small className="gc-saved-status">
+                        {translations.status}:{" "}
+                        {translations[String(c.status || "").toLowerCase().replace(/_/g, "")] || c.status}
+                      </small>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

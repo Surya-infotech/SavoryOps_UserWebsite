@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Sold după",
   "loyaltyblockedbycoupon": "Punctele de fidelitate nu pot fi cumulate cu un cupon activ.",
   "loyaltyblockedbymembership": "Punctele de fidelitate nu pot fi cumulate cu un abonament de membru activ.",
-  "loyaltyclaimreward": "Revendică recompensa",
   "loyaltycompleteordertoearn": "Finalizează comanda pentru a câștiga",
   "loyaltyearnrules": "Reguli de acumulare",
   "loyaltyexpirydays": "Perioadă de valabilitate (zile)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Total valorificat",
   "loyaltyminpointstoredeem": "Puncte minime pentru valorificare",
   "loyaltyminspendtoearn": "Sumă minimă a comenzii pentru acumulare",
-  "loyaltyneededtounlock": "în plus pentru a debloca această recompensă",
   "loyaltynotactive": "Programul de fidelitate nu este activ pentru acest restaurant.",
   "loyaltypointsabbr": "pct",
   "loyaltypointsdelta": "Modificare puncte",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Valorifică puncte de fidelitate",
   "loyaltyredemptionrules": "Reguli de valorificare și cumulare",
   "loyaltyrewardapplied": "Recompensa de fidelitate a fost aplicată comenzii.",
-  "loyaltyrewardcatalog": "Catalog de recompense",
   "loyaltyrewards": "Recompense de fidelitate",
-  "loyaltyrewardunlocked": "Recompensă deblocată și gata de revendicare!",
   "loyaltysignintoredeem": "Autentifică-te pentru a vedea și utiliza punctele tale.",
   "loyaltysignupbonus": "Puncte bonus la înregistrare",
   "loyaltyupdatedbalance": "Sold actualizat de puncte",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Corporativ",
   "gcoccasion_anniversary": "Aniversare",
   "gcoccasion_general": "General",
-  "cbwalletledgeremptyhint": "Câștigurile cashback și tranzacțiile din portofel pentru comenzile dvs. vor apărea aici."
+  "cbwalletledgeremptyhint": "Câștigurile cashback și tranzacțiile din portofel pentru comenzile dvs. vor apărea aici.",
+  "depleted": "Epuizat",
+  "frozen": "Înghețat"
 }

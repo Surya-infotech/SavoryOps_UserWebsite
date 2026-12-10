@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Saldo daarna",
   "loyaltyblockedbycoupon": "Loyaliteitspunten kunnen niet worden gecombineerd met een actieve kortingsbon.",
   "loyaltyblockedbymembership": "Loyaliteitspunten kunnen niet worden gecombineerd met een actief lidmaatschap.",
-  "loyaltyclaimreward": "Beloning claimen",
   "loyaltycompleteordertoearn": "Voltooi bestelling en verdien",
   "loyaltyearnrules": "Spaarregels",
   "loyaltyexpirydays": "Geldigheidsduur (dagen)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Totaal ingewisseld",
   "loyaltyminpointstoredeem": "Min. punten om in te wisselen",
   "loyaltyminspendtoearn": "Min. bestelbedrag om te sparen",
-  "loyaltyneededtounlock": "meer nodig om deze beloning te ontgrendelen",
   "loyaltynotactive": "Het loyaliteitsprogramma is momenteel niet actief voor dit restaurant.",
   "loyaltypointsabbr": "ptn",
   "loyaltypointsdelta": "Puntenwijziging",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Loyaliteitspunten inwisselen",
   "loyaltyredemptionrules": "Inwissel- & Combinatieregels",
   "loyaltyrewardapplied": "Loyaliteitsbeloning toegepast op je bestelling.",
-  "loyaltyrewardcatalog": "Beloningscatalogus",
   "loyaltyrewards": "Loyaliteitsbeloningen",
-  "loyaltyrewardunlocked": "Beloning ontgrendeld en klaar om in te wisselen!",
   "loyaltysignintoredeem": "Log in om je loyaliteitspunten te bekijken en in te wisselen.",
   "loyaltysignupbonus": "Registratiebonuspunten",
   "loyaltyupdatedbalance": "Bijgewerkt puntensaldo",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Zakelijk",
   "gcoccasion_anniversary": "Jubileum",
   "gcoccasion_general": "Algemeen",
-  "cbwalletledgeremptyhint": "Cashback-inkomsten en portemonneetransacties van uw bestellingen verschijnen hier."
+  "cbwalletledgeremptyhint": "Cashback-inkomsten en portemonneetransacties van uw bestellingen verschijnen hier.",
+  "depleted": "Opgebruikt",
+  "frozen": "Bevroren"
 }

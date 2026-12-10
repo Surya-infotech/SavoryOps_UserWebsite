@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Saldo pärast",
   "loyaltyblockedbycoupon": "Püsikliendipunkte ei saa kombineerida aktiivse kupongiga.",
   "loyaltyblockedbymembership": "Püsikliendipunkte ei saa kombineerida aktiivse liikmesusega.",
-  "loyaltyclaimreward": "Lunasta preemia",
   "loyaltycompleteordertoearn": "Täida tellimus ja teeni",
   "loyaltyearnrules": "Teenimisreeglid",
   "loyaltyexpirydays": "Kehtivusaeg (päevades)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Kokku lunastatud",
   "loyaltyminpointstoredeem": "Minimaalselt punkte lunastamiseks",
   "loyaltyminspendtoearn": "Minimaalne tellimuse summa teenimiseks",
-  "loyaltyneededtounlock": "veel vaja selle preemia avamiseks",
   "loyaltynotactive": "Püsikliendiprogramm pole selles restoranis praegu aktiivne.",
   "loyaltypointsabbr": "pkt",
   "loyaltypointsdelta": "Punktide muutus",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Lunasta püsikliendipunktid",
   "loyaltyredemptionrules": "Lunastus- ja kombineerimisreeglid",
   "loyaltyrewardapplied": "Püsikliendipreemia rakendati tellimusele.",
-  "loyaltyrewardcatalog": "Preemiate kataloog",
   "loyaltyrewards": "Püsikliendipreemiad",
-  "loyaltyrewardunlocked": "Preemia avatud ja lunastamiseks valmis!",
   "loyaltysignintoredeem": "Logi sisse, et oma püsikliendipunkte vaadata ja lunastada.",
   "loyaltysignupbonus": "Registreerimise boonuspunktid",
   "loyaltyupdatedbalance": "Uuendatud punktisaldo",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Ettevõtte",
   "gcoccasion_anniversary": "Aastapäev",
   "gcoccasion_general": "Üldine",
-  "cbwalletledgeremptyhint": "Teie tellimuste rahatagastuse tulud ja rahakoti tehingud kuvatakse siin."
+  "cbwalletledgeremptyhint": "Teie tellimuste rahatagastuse tulud ja rahakoti tehingud kuvatakse siin.",
+  "depleted": "Amortiseerunud",
+  "frozen": "Külmutatud"
 }

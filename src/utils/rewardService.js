@@ -63,7 +63,6 @@ export const fetchWebsiteRewardProgramAndBalance = async ({
   branchId = null,
   customerId = null,
   phone = "",
-  orderType = "",
 } = {}) => {
   if (!adminPanelBackendPath || !subdomain) {
     return { enabled: false, eligible: false, availablePoints: 0, program: null, account: null };
@@ -72,7 +71,6 @@ export const fetchWebsiteRewardProgramAndBalance = async ({
   if (branchId) params.set("branchId", String(branchId));
   if (customerId) params.set("customerId", String(customerId));
   if (phone) params.set("phone", String(phone));
-  if (orderType) params.set("ordertype", String(orderType));
   const qs = params.toString();
   const res = await fetch(`${adminPanelBackendPath}/Website/Rewards/GetProgramAndBalance${qs ? `?${qs}` : ""}`, {
     method: "GET",
@@ -119,7 +117,6 @@ export const validateWebsiteRewardForCart = async ({
   branchId = null,
   customerId = null,
   phone = "",
-  orderType = "",
   subtotalprice = 0,
   subtotalAfterCouponAndMember = null,
   items = [],
@@ -137,7 +134,6 @@ export const validateWebsiteRewardForCart = async ({
       branchId,
       customerId,
       phone,
-      ordertype: orderType,
       subtotalprice: Number(subtotalprice) || 0,
       subtotalAfterCouponAndMember:
         subtotalAfterCouponAndMember != null ? Number(subtotalAfterCouponAndMember) : undefined,

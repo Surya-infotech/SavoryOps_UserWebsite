@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "調整後餘額",
   "loyaltyblockedbycoupon": "會員積分不可與目前優惠券疊加使用。",
   "loyaltyblockedbymembership": "會員積分不可與目前會員權益疊加使用。",
-  "loyaltyclaimreward": "兌換獎勵",
   "loyaltycompleteordertoearn": "完成訂單即可賺取",
   "loyaltyearnrules": "積分獲得規則",
   "loyaltyexpirydays": "有效期（天）",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "累計兌換",
   "loyaltyminpointstoredeem": "最低兌換積分",
   "loyaltyminspendtoearn": "獲得積分的最低訂單金額",
-  "loyaltyneededtounlock": "還需更多積分即可解鎖此獎勵",
   "loyaltynotactive": "該餐廳目前未啟用積分獎勵計畫。",
   "loyaltypointsabbr": "積分",
   "loyaltypointsdelta": "積分變動",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "兌換會員積分",
   "loyaltyredemptionrules": "兌換與疊加規則",
   "loyaltyrewardapplied": "已將積分獎勵套用至您的訂單。",
-  "loyaltyrewardcatalog": "獎勵目錄",
   "loyaltyrewards": "會員積分獎勵",
-  "loyaltyrewardunlocked": "獎勵已解鎖，可立即兌換！",
   "loyaltysignintoredeem": "請登入以檢視並兌換您的積分。",
   "loyaltysignupbonus": "註冊獎勵積分",
   "loyaltyupdatedbalance": "更新後積分餘額",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "企業",
   "gcoccasion_anniversary": "週年紀念",
   "gcoccasion_general": "通用",
-  "cbwalletledgeremptyhint": "您訂單的現金回饋收益和錢包交易紀錄將顯示在此處。"
+  "cbwalletledgeremptyhint": "您訂單的現金回饋收益和錢包交易紀錄將顯示在此處。",
+  "depleted": "已用完",
+  "frozen": "已凍結"
 }

@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Balance After",
   "loyaltyblockedbycoupon": "Loyalty points cannot be stacked with active coupon.",
   "loyaltyblockedbymembership": "Loyalty points cannot be stacked with active membership.",
-  "loyaltyclaimreward": "Claim Reward",
   "loyaltycompleteordertoearn": "Complete order to earn",
   "loyaltyearnrules": "Earn Rules",
   "loyaltyexpirydays": "Validity Period (Days)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Lifetime Redeemed",
   "loyaltyminpointstoredeem": "Minimum Points to Redeem",
   "loyaltyminspendtoearn": "Minimum Order Amount to Earn",
-  "loyaltyneededtounlock": "more needed to unlock this reward",
   "loyaltynotactive": "Loyalty rewards program is currently not active for this restaurant.",
   "loyaltypointsabbr": "pts",
   "loyaltypointsdelta": "Points Change",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Redeem Loyalty Points",
   "loyaltyredemptionrules": "Redemption & Stacking Rules",
   "loyaltyrewardapplied": "Loyalty reward applied to your order.",
-  "loyaltyrewardcatalog": "Reward Catalog",
   "loyaltyrewards": "Loyalty Rewards",
-  "loyaltyrewardunlocked": "Reward unlocked and ready to redeem!",
   "loyaltysignintoredeem": "Please sign in to view and redeem your loyalty points.",
   "loyaltysignupbonus": "Signup Bonus Points",
   "loyaltyupdatedbalance": "Updated Points Balance",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Corporate",
   "gcoccasion_anniversary": "Anniversary",
   "gcoccasion_general": "General",
-  "cbwalletledgeremptyhint": "Cashback earnings and wallet transactions from your orders will appear here."
+  "cbwalletledgeremptyhint": "Cashback earnings and wallet transactions from your orders will appear here.",
+  "depleted": "Depleted",
+  "frozen": "Frozen"
 }

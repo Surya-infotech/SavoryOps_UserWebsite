@@ -560,15 +560,10 @@ const CartPage = () => {
       return;
     }
     let cancelled = false;
-    const orderTypeLabel =
-      typeof selectedOrderType === "object" && selectedOrderType !== null
-        ? selectedOrderType.ordertypename || selectedOrderType.name || ""
-        : selectedOrderType || "";
     fetchWebsiteRewardProgramAndBalance({
       subdomain: cartSubdomain,
       branchId: activeBranchIdForCoupon,
       customerId: cartCustomerId,
-      orderType: orderTypeLabel,
     })
       .then((res) => {
         if (!cancelled) setRewardInfo(res);
@@ -577,7 +572,7 @@ const CartPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [rewardsEnabled, currentOrderNo, cartItems.length, cartSubdomain, activeBranchIdForCoupon, cartCustomerId, selectedOrderType]);
+  }, [rewardsEnabled, currentOrderNo, cartItems.length, cartSubdomain, activeBranchIdForCoupon, cartCustomerId]);
 
   useEffect(() => {
     if (!appliedReward) return;
@@ -591,15 +586,6 @@ const CartPage = () => {
       String(appliedReward.branchId) !== String(activeBranchIdForCoupon)
     ) {
       clearRewardSessionState();
-      return;
-    }
-    if (appliedReward.freeItemId != null) {
-      const stillInCart = cartItems.some(
-        (it) => Number(it.itemid ?? it.itemId ?? it.id) === Number(appliedReward.freeItemId)
-      );
-      if (!stillInCart) {
-        clearRewardSessionState();
-      }
     }
   }, [appliedReward, rewardsEnabled, currentOrderNo, cartItems, billingSummary?.subtotal, activeBranchIdForCoupon]);
 

@@ -441,8 +441,6 @@ export const computeCartBilling = (
         ? {
           pointsRedeemed: Number(appliedReward.pointsToRedeem || 0),
           discountAmount: loyaltyPointsDiscount,
-          rewardId: appliedReward.rewardId || "",
-          rewardTitle: appliedReward.rewardTitle || "",
         }
         : null,
     beforeTaxCharges,

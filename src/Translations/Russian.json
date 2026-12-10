@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Баланс после",
   "loyaltyblockedbycoupon": "Бонусные баллы нельзя совмещать с активным купоном.",
   "loyaltyblockedbymembership": "Бонусные баллы нельзя совмещать с активным членством.",
-  "loyaltyclaimreward": "Получить награду",
   "loyaltycompleteordertoearn": "Завершите заказ и получите",
   "loyaltyearnrules": "Правила начисления",
   "loyaltyexpirydays": "Срок действия (дней)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Списано за всё время",
   "loyaltyminpointstoredeem": "Минимум баллов для списания",
   "loyaltyminspendtoearn": "Мин. сумма заказа для начисления",
-  "loyaltyneededtounlock": "ещё нужно для получения награды",
   "loyaltynotactive": "Программа лояльности сейчас не активна для этого ресторана.",
   "loyaltypointsabbr": "бал.",
   "loyaltypointsdelta": "Изменение баллов",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Списать бонусные баллы",
   "loyaltyredemptionrules": "Правила списания и совмещения",
   "loyaltyrewardapplied": "Награда лояльности применена к вашему заказу.",
-  "loyaltyrewardcatalog": "Каталог наград",
   "loyaltyrewards": "Бонусные награды",
-  "loyaltyrewardunlocked": "Награда разблокирована и готова к получению!",
   "loyaltysignintoredeem": "Войдите, чтобы просматривать и тратить баллы лояльности.",
   "loyaltysignupbonus": "Приветственный бонус за регистрацию",
   "loyaltyupdatedbalance": "Обновлённый баланс баллов",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Корпоративный",
   "gcoccasion_anniversary": "Годовщина",
   "gcoccasion_general": "Общий",
-  "cbwalletledgeremptyhint": "Начисления кэшбэка и операции по кошельку по вашим заказам будут отображаться здесь."
+  "cbwalletledgeremptyhint": "Начисления кэшбэка и операции по кошельку по вашим заказам будут отображаться здесь.",
+  "depleted": "Исчерпана",
+  "frozen": "Заморожена"
 }

@@ -156,47 +156,6 @@
     }
   }
 
-  .catalog-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 0.9rem;
-    margin-bottom: 1.5rem;
-
-    .catalog-item-card {
-      border: 1px solid #e2e8f0;
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-
-      &.unlocked {
-        border-color: #86efac;
-        background: #f0fdf4;
-      }
-
-      .catalog-item-title {
-        font-weight: 700;
-        color: #0f172a;
-        font-size: 0.95rem;
-      }
-
-      .catalog-item-desc {
-        font-size: 0.8rem;
-        color: #64748b;
-      }
-
-      .catalog-item-pts {
-        margin-top: auto;
-        padding-top: 6px;
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: #028802;
-      }
-    }
-  }
-
   .ledger-toolbar {
     display: flex;
     justify-content: space-between;
@@ -393,14 +352,6 @@
 
   .rule-icon-amber {
     color: #d97706;
-  }
-
-  .rewards-catalog-card {
-    margin-bottom: 1.5rem;
-  }
-
-  .catalog-grid.is-flush {
-    margin-bottom: 0;
   }
 
   .ledger-toolbar-title {

@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Saldo po operacji",
   "loyaltyblockedbycoupon": "Punktów lojalnościowych nie można łączyć z aktywnym kuponem.",
   "loyaltyblockedbymembership": "Punktów lojalnościowych nie można łączyć z aktywnym członkostwem.",
-  "loyaltyclaimreward": "Odbierz nagrodę",
   "loyaltycompleteordertoearn": "Złóż zamówienie, aby zdobyć",
   "loyaltyearnrules": "Zasady zdobywania punktów",
   "loyaltyexpirydays": "Okres ważności (dni)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Łącznie wykorzystane",
   "loyaltyminpointstoredeem": "Minimalna liczba punktów do wykorzystania",
   "loyaltyminspendtoearn": "Minimalna kwota zamówienia do naliczenia",
-  "loyaltyneededtounlock": "więcej, aby odblokować tę nagrodę",
   "loyaltynotactive": "Program lojalnościowy nie jest obecnie aktywny w tej restauracji.",
   "loyaltypointsabbr": "pkt",
   "loyaltypointsdelta": "Zmiana punktów",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Wykorzystaj punkty lojalnościowe",
   "loyaltyredemptionrules": "Zasady realizacji i łączenia",
   "loyaltyrewardapplied": "Nagroda lojalnościowa została zastosowana do zamówienia.",
-  "loyaltyrewardcatalog": "Katalog nagród",
   "loyaltyrewards": "Nagrody lojalnościowe",
-  "loyaltyrewardunlocked": "Nagroda odblokowana i gotowa do odbioru!",
   "loyaltysignintoredeem": "Zaloguj się, aby zobaczyć i wykorzystać swoje punkty.",
   "loyaltysignupbonus": "Punkty bonusowe za rejestrację",
   "loyaltyupdatedbalance": "Zaktualizowane saldo punktów",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Firmowy",
   "gcoccasion_anniversary": "Rocznica",
   "gcoccasion_general": "Ogólny",
-  "cbwalletledgeremptyhint": "Zwroty cashback i transakcje portfela z Twoich zamówień pojawią się tutaj."
+  "cbwalletledgeremptyhint": "Zwroty cashback i transakcje portfela z Twoich zamówień pojawią się tutaj.",
+  "depleted": "Wyczerpana",
+  "frozen": "Zamrożona"
 }

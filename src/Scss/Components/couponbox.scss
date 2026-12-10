@@ -1318,66 +1318,6 @@
     }
   }
 
-  .reward-catalog-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    max-height: 300px;
-    overflow-y: auto;
-
-    .reward-catalog-item {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-
-      &.is-unaffordable {
-        opacity: 0.6;
-      }
-
-      .reward-catalog-item-title {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-weight: 700;
-        font-size: 0.9rem;
-        color: #0f172a;
-      }
-
-      .reward-catalog-gift-icon {
-        font-size: 15px;
-        color: #d97706;
-      }
-
-      .reward-catalog-item-cost {
-        font-size: 0.78rem;
-        color: #64748b;
-        margin-top: 2px;
-      }
-
-      .reward-catalog-claim-btn {
-        padding: 0.45rem 0.9rem;
-        border-radius: 9px;
-        border: none;
-        background: #028802;
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 0.8rem;
-        cursor: pointer;
-        flex-shrink: 0;
-
-        &:disabled {
-          background: #cbd5e1;
-          cursor: not-allowed;
-        }
-      }
-    }
-  }
-
   .reward-error-msg {
     color: #dc2626;
     font-size: 0.82rem;

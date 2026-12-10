@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Saldo successivo",
   "loyaltyblockedbycoupon": "I punti fedeltà non sono cumulabili con un coupon attivo.",
   "loyaltyblockedbymembership": "I punti fedeltà non sono cumulabili con un abbonamento attivo.",
-  "loyaltyclaimreward": "Riscatta premio",
   "loyaltycompleteordertoearn": "Completa l'ordine per guadagnare",
   "loyaltyearnrules": "Regole di accumulo",
   "loyaltyexpirydays": "Periodo di validità (giorni)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Totale riscattato",
   "loyaltyminpointstoredeem": "Punti minimi per il riscatto",
   "loyaltyminspendtoearn": "Importo minimo ordine per accumulare",
-  "loyaltyneededtounlock": "ancora necessari per sbloccare questo premio",
   "loyaltynotactive": "Il programma fedeltà non è attualmente attivo per questo ristorante.",
   "loyaltypointsabbr": "pt",
   "loyaltypointsdelta": "Variazione punti",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Riscatta punti fedeltà",
   "loyaltyredemptionrules": "Regole di riscatto e cumulabilità",
   "loyaltyrewardapplied": "Premio fedeltà applicato al tuo ordine.",
-  "loyaltyrewardcatalog": "Catalogo premi",
   "loyaltyrewards": "Premi fedeltà",
-  "loyaltyrewardunlocked": "Premio sbloccato e pronto per il riscatto!",
   "loyaltysignintoredeem": "Accedi per visualizzare e riscattare i tuoi punti fedeltà.",
   "loyaltysignupbonus": "Punti bonus iscrizione",
   "loyaltyupdatedbalance": "Saldo punti aggiornato",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Aziendale",
   "gcoccasion_anniversary": "Anniversario",
   "gcoccasion_general": "Generale",
-  "cbwalletledgeremptyhint": "I guadagni cashback e le transazioni del portafoglio dei tuoi ordini appariranno qui."
+  "cbwalletledgeremptyhint": "I guadagni cashback e le transazioni del portafoglio dei tuoi ordini appariranno qui.",
+  "depleted": "Esaurita",
+  "frozen": "Bloccata"
 }

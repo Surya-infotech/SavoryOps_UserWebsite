@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Solde après opération",
   "loyaltyblockedbycoupon": "Les points de fidélité ne peuvent pas être cumulés avec un coupon actif.",
   "loyaltyblockedbymembership": "Les points de fidélité ne peuvent pas être cumulés avec une adhésion active.",
-  "loyaltyclaimreward": "Réclamer la récompense",
   "loyaltycompleteordertoearn": "Finalisez la commande pour gagner",
   "loyaltyearnrules": "Règles d'acquisition",
   "loyaltyexpirydays": "Période de validité (jours)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Total utilisé",
   "loyaltyminpointstoredeem": "Points minimum pour l'utilisation",
   "loyaltyminspendtoearn": "Montant minimum de commande pour gagner",
-  "loyaltyneededtounlock": "de plus pour débloquer cette récompense",
   "loyaltynotactive": "Le programme de fidélité n'est pas actif pour ce restaurant.",
   "loyaltypointsabbr": "pts",
   "loyaltypointsdelta": "Variation de points",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Utiliser des points de fidélité",
   "loyaltyredemptionrules": "Règles d'utilisation et de cumul",
   "loyaltyrewardapplied": "Récompense fidélité appliquée à votre commande.",
-  "loyaltyrewardcatalog": "Catalogue de récompenses",
   "loyaltyrewards": "Récompenses de fidélité",
-  "loyaltyrewardunlocked": "Récompense débloquée et prête à être utilisée !",
   "loyaltysignintoredeem": "Veuillez vous connecter pour consulter et utiliser vos points.",
   "loyaltysignupbonus": "Points bonus d'inscription",
   "loyaltyupdatedbalance": "Solde de points mis à jour",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Entreprise",
   "gcoccasion_anniversary": "Anniversaire de mariage",
   "gcoccasion_general": "Général",
-  "cbwalletledgeremptyhint": "Les gains de cashback et les transactions du portefeuille de vos commandes apparaîtront ici."
+  "cbwalletledgeremptyhint": "Les gains de cashback et les transactions du portefeuille de vos commandes apparaîtront ici.",
+  "depleted": "Épuisée",
+  "frozen": "Gelée"
 }

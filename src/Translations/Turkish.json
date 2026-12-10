@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "İşlem Sonrası Bakiye",
   "loyaltyblockedbycoupon": "Sadakat puanları aktif kuponla birleştirilemez.",
   "loyaltyblockedbymembership": "Sadakat puanları aktif üyelikle birleştirilemez.",
-  "loyaltyclaimreward": "Ödülü Al",
   "loyaltycompleteordertoearn": "Siparişi tamamlayın ve kazanın:",
   "loyaltyearnrules": "Kazanım Kuralları",
   "loyaltyexpirydays": "Geçerlilik Süresi (Gün)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Toplam Kullanılan",
   "loyaltyminpointstoredeem": "Kullanım İçin Minimum Puan",
   "loyaltyminspendtoearn": "Puan Kazanmak İçin Minimum Sipariş Tutarı",
-  "loyaltyneededtounlock": "bu ödülü açmak için daha gerekiyor",
   "loyaltynotactive": "Sadakat puan programı şu anda bu restoran için aktif değil.",
   "loyaltypointsabbr": "puan",
   "loyaltypointsdelta": "Puan Değişimi",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Sadakat Puanı Kullan",
   "loyaltyredemptionrules": "Kullanım ve Birleştirme Kuralları",
   "loyaltyrewardapplied": "Sadakat ödülü siparişinize uygulandı.",
-  "loyaltyrewardcatalog": "Ödül Kataloğu",
   "loyaltyrewards": "Sadakat Ödülleri",
-  "loyaltyrewardunlocked": "Ödül açıldı ve kullanılmaya hazır!",
   "loyaltysignintoredeem": "Sadakat puanlarınızı görmek ve kullanmak için giriş yapın.",
   "loyaltysignupbonus": "Kayıt Bonus Puanları",
   "loyaltyupdatedbalance": "Güncellenmiş Puan Bakiyesi",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Kurumsal",
   "gcoccasion_anniversary": "Yıl Dönümü",
   "gcoccasion_general": "Genel",
-  "cbwalletledgeremptyhint": "Siparişlerinizden elde edilen nakit iade kazançları ve cüzdan işlemleri burada görünecektir."
+  "cbwalletledgeremptyhint": "Siparişlerinizden elde edilen nakit iade kazançları ve cüzdan işlemleri burada görünecektir.",
+  "depleted": "Tükendi",
+  "frozen": "Donduruldu"
 }

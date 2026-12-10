@@ -506,15 +506,6 @@ const CheckoutPage = () => {
       String(appliedReward.branchId) !== String(checkoutBranchId)
     ) {
       clearRewardSessionState();
-      return;
-    }
-    if (appliedReward.freeItemId != null) {
-      const stillInCart = cartItems.some(
-        (it) => Number(it.itemid ?? it.itemId ?? it.id) === Number(appliedReward.freeItemId)
-      );
-      if (!stillInCart) {
-        clearRewardSessionState();
-      }
     }
   }, [appliedReward, rewardsEnabled, isUpdatingExistingOrder, cartItems, billingSummary?.subtotal, checkoutBranchId]);
   const checkoutCustomerId = localStorage.getItem(customerIdName) || null;
@@ -573,7 +564,6 @@ const CheckoutPage = () => {
       subdomain: checkoutSubdomain,
       branchId: checkoutBranchId,
       customerId: checkoutCustomerId,
-      orderType: resolvedOrderTypeName,
     })
       .then((res) => {
         if (!cancelled) setRewardInfo(res);
@@ -582,7 +572,7 @@ const CheckoutPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [rewardsEnabled, isUpdatingExistingOrder, cartItems.length, checkoutBranchId, checkoutSubdomain, checkoutCustomerId, resolvedOrderTypeName]);
+  }, [rewardsEnabled, isUpdatingExistingOrder, cartItems.length, checkoutBranchId, checkoutSubdomain, checkoutCustomerId]);
 
   const estimatedEarnPoints = useMemo(() => {
     if (!rewardsEnabled || !rewardInfo?.eligible || !rewardInfo?.program || isUpdatingExistingOrder) return 0;

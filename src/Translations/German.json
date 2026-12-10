@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Guthaben danach",
   "loyaltyblockedbycoupon": "Treuepunkte können nicht mit einem aktiven Gutschein kombiniert werden.",
   "loyaltyblockedbymembership": "Treuepunkte können nicht mit einer aktiven Mitgliedschaft kombiniert werden.",
-  "loyaltyclaimreward": "Prämie einlösen",
   "loyaltycompleteordertoearn": "Bestellung abschließen & verdienen:",
   "loyaltyearnrules": "Sammelregeln",
   "loyaltyexpirydays": "Gültigkeitsdauer (Tage)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Insgesamt eingelöst",
   "loyaltyminpointstoredeem": "Mindestpunkte zum Einlösen",
   "loyaltyminspendtoearn": "Mindestbestellwert zum Sammeln",
-  "loyaltyneededtounlock": "mehr benötigt, um diese Prämie freizuschalten",
   "loyaltynotactive": "Das Treueprogramm ist für dieses Restaurant derzeit nicht aktiv.",
   "loyaltypointsabbr": "Pkt.",
   "loyaltypointsdelta": "Punkteänderung",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Treuepunkte einlösen",
   "loyaltyredemptionrules": "Einlöse- & Kombinationsregeln",
   "loyaltyrewardapplied": "Treueprämie auf Ihre Bestellung angewendet.",
-  "loyaltyrewardcatalog": "Prämienkatalog",
   "loyaltyrewards": "Treueprämien",
-  "loyaltyrewardunlocked": "Prämie freigeschaltet und einlösbar!",
   "loyaltysignintoredeem": "Bitte melden Sie sich an, um Treuepunkte anzusehen und einzulösen.",
   "loyaltysignupbonus": "Registrierungs-Bonuspunkte",
   "loyaltyupdatedbalance": "Aktualisiertes Punkteguthaben",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Geschäftlich",
   "gcoccasion_anniversary": "Jubiläum",
   "gcoccasion_general": "Allgemein",
-  "cbwalletledgeremptyhint": "Cashback-Gutschriften und Wallet-Transaktionen aus Ihren Bestellungen werden hier angezeigt."
+  "cbwalletledgeremptyhint": "Cashback-Gutschriften und Wallet-Transaktionen aus Ihren Bestellungen werden hier angezeigt.",
+  "depleted": "Aufgebraucht",
+  "frozen": "Gesperrt"
 }

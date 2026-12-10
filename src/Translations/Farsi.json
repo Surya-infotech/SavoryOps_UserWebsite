@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "موجودی پس از تغییر",
   "loyaltyblockedbycoupon": "امتیاز وفاداری با کوپن فعال قابل ترکیب نیست.",
   "loyaltyblockedbymembership": "امتیاز وفاداری با عضویت فعال باشگاه مشتریان قابل ترکیب نیست.",
-  "loyaltyclaimreward": "دریافت پاداش",
   "loyaltycompleteordertoearn": "سفارش را تکمیل کنید تا دریافت کنید",
   "loyaltyearnrules": "قوانین کسب امتیاز",
   "loyaltyexpirydays": "دوره اعتبار (روز)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "کل امتیازهای استفاده‌شده",
   "loyaltyminpointstoredeem": "حداقل امتیاز برای استفاده",
   "loyaltyminspendtoearn": "حداقل مبلغ سفارش برای کسب امتیاز",
-  "loyaltyneededtounlock": "امتیاز بیشتر برای باز کردن این جایزه نیاز است",
   "loyaltynotactive": "برنامه امتیاز وفاداری در حال حاضر برای این رستوران فعال نیست.",
   "loyaltypointsabbr": "امتیاز",
   "loyaltypointsdelta": "تغییر امتیاز",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "استفاده از امتیاز وفاداری",
   "loyaltyredemptionrules": "قوانین استفاده و ترکیب تخفیف",
   "loyaltyrewardapplied": "پاداش وفاداری روی سفارش شما اعمال شد.",
-  "loyaltyrewardcatalog": "کاتالوگ پاداش‌ها",
   "loyaltyrewards": "پاداش‌های وفاداری",
-  "loyaltyrewardunlocked": "پاداش باز شد و آماده استفاده است!",
   "loyaltysignintoredeem": "لطفاً برای مشاهده و استفاده از امتیاز وفاداری وارد شوید.",
   "loyaltysignupbonus": "امتیاز هدیه ثبت‌نام",
   "loyaltyupdatedbalance": "موجودی به‌روزشده امتیاز",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "سازمانی",
   "gcoccasion_anniversary": "سالگرد",
   "gcoccasion_general": "عمومی",
-  "cbwalletledgeremptyhint": "درآمدهای بازگشت وجه و تراکنش‌های کیف پول از سفارش‌های شما در اینجا نمایش داده می‌شود."
+  "cbwalletledgeremptyhint": "درآمدهای بازگشت وجه و تراکنش‌های کیف پول از سفارش‌های شما در اینجا نمایش داده می‌شود.",
+  "depleted": "مصرف‌شده",
+  "frozen": "مسدودشده"
 }

@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "调整后余额",
   "loyaltyblockedbycoupon": "忠诚度积分不可与当前优惠券叠加使用。",
   "loyaltyblockedbymembership": "忠诚度积分不可与当前会员权益叠加使用。",
-  "loyaltyclaimreward": "兑换奖励",
   "loyaltycompleteordertoearn": "完成订单即可赚取",
   "loyaltyearnrules": "积分获取规则",
   "loyaltyexpirydays": "有效期（天）",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "累计兑换",
   "loyaltyminpointstoredeem": "最低兑换积分",
   "loyaltyminspendtoearn": "获取积分的最低订单金额",
-  "loyaltyneededtounlock": "还需更多积分即可解锁此奖励",
   "loyaltynotactive": "该餐厅当前未启用积分奖励计划。",
   "loyaltypointsabbr": "积分",
   "loyaltypointsdelta": "积分变动",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "兑换忠诚度积分",
   "loyaltyredemptionrules": "兑换与叠加规则",
   "loyaltyrewardapplied": "已将积分奖励应用到您的订单。",
-  "loyaltyrewardcatalog": "奖励目录",
   "loyaltyrewards": "忠诚度奖励",
-  "loyaltyrewardunlocked": "奖励已解锁，可立即兑换！",
   "loyaltysignintoredeem": "请登录以查看并兑换您的积分。",
   "loyaltysignupbonus": "注册奖励积分",
   "loyaltyupdatedbalance": "更新后积分余额",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "企业",
   "gcoccasion_anniversary": "周年纪念",
   "gcoccasion_general": "通用",
-  "cbwalletledgeremptyhint": "您订单的返现收益和钱包交易记录将显示在此处。"
+  "cbwalletledgeremptyhint": "您订单的返现收益和钱包交易记录将显示在此处。",
+  "depleted": "已用完",
+  "frozen": "已冻结"
 }

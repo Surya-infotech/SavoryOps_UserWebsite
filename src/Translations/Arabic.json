@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "الرصيد بعد التعديل",
   "loyaltyblockedbycoupon": "لا يمكن دمج نقاط الولاء مع قسيمة خصم نشطة.",
   "loyaltyblockedbymembership": "لا يمكن دمج نقاط الولاء مع عضوية نشطة.",
-  "loyaltyclaimreward": "استبدال المكافأة",
   "loyaltycompleteordertoearn": "أكمل الطلب لكسب",
   "loyaltyearnrules": "قواعد الكسب",
   "loyaltyexpirydays": "فترة الصلاحية (بالأيام)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "إجمالي النقاط المستبدلة",
   "loyaltyminpointstoredeem": "الحد الأدنى للنقاط للاستبدال",
   "loyaltyminspendtoearn": "الحد الأدنى لمبلغ الطلب لكسب النقاط",
-  "loyaltyneededtounlock": "نقطة إضافية لفتح هذه المكافأة",
   "loyaltynotactive": "برنامج نقاط الولاء غير مفعل حالياً لهذا المطعم.",
   "loyaltypointsabbr": "نقطة",
   "loyaltypointsdelta": "تغيير النقاط",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "استبدال نقاط الولاء",
   "loyaltyredemptionrules": "قواعد الاستبدال والدمج",
   "loyaltyrewardapplied": "تم تطبيق مكافأة الولاء على طلبك.",
-  "loyaltyrewardcatalog": "كتالوج المكافآت",
   "loyaltyrewards": "مكافآت الولاء",
-  "loyaltyrewardunlocked": "المكافأة متاحة وجاهزة للاستبدال!",
   "loyaltysignintoredeem": "يرجى تسجيل الدخول لعرض واستبدال نقاط الولاء الخاصة بك.",
   "loyaltysignupbonus": "نقاط مكافأة التسجيل",
   "loyaltyupdatedbalance": "رصيد النقاط المحدّث",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "شركات",
   "gcoccasion_anniversary": "ذكرى سنوية",
   "gcoccasion_general": "عام",
-  "cbwalletledgeremptyhint": "ستظهر أرباح الاسترداد النقدي ومعاملات المحفظة من طلباتك هنا."
+  "cbwalletledgeremptyhint": "ستظهر أرباح الاسترداد النقدي ومعاملات المحفظة من طلباتك هنا.",
+  "depleted": "مستنفدة",
+  "frozen": "مجمدة"
 }

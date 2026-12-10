@@ -21,7 +21,6 @@ const RewardRedeemBox = ({
   selectedBranch = null,
   branchId = null,
   customerId = null,
-  orderType = "",
   subtotal = 0,
   remainingAfterCouponAndMember = 0,
   hasCoupon = false,
@@ -95,7 +94,6 @@ const RewardRedeemBox = ({
         subdomain,
         branchId,
         customerId,
-        orderType,
         subtotalprice: subtotal,
         subtotalAfterCouponAndMember: remainingAfterCouponAndMember,
         items: (items || []).map((it) => ({

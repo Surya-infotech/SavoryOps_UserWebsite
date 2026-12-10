@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Υπόλοιπο μετά",
   "loyaltyblockedbycoupon": "Οι πόντοι επιβράβευσης δεν μπορούν να συνδυαστούν με ενεργό κουπόνι.",
   "loyaltyblockedbymembership": "Οι πόντοι επιβράβευσης δεν μπορούν να συνδυαστούν με ενεργή συνδρομή.",
-  "loyaltyclaimreward": "Εξαργύρωση επιβράβευσης",
   "loyaltycompleteordertoearn": "Ολοκληρώστε την παραγγελία για να κερδίσετε",
   "loyaltyearnrules": "Κανόνες συλλογής",
   "loyaltyexpirydays": "Περίοδος ισχύος (ημέρες)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Συνολικά εξαργυρωμένοι",
   "loyaltyminpointstoredeem": "Ελάχιστοι πόντοι για εξαργύρωση",
   "loyaltyminspendtoearn": "Ελάχιστο ποσό παραγγελίας για συλλογή",
-  "loyaltyneededtounlock": "περισσότεροι για ξεκλείδωμα αυτής της ανταμοιβής",
   "loyaltynotactive": "Το πρόγραμμα επιβράβευσης δεν είναι ενεργό για αυτό το εστιατόριο.",
   "loyaltypointsabbr": "π.",
   "loyaltypointsdelta": "Μεταβολή πόντων",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Εξαργύρωση πόντων επιβράβευσης",
   "loyaltyredemptionrules": "Κανόνες εξαργύρωσης & συνδυασμού",
   "loyaltyrewardapplied": "Η ανταμοιβή επιβράβευσης εφαρμόστηκε στην παραγγελία σας.",
-  "loyaltyrewardcatalog": "Κατάλογος επιβραβεύσεων",
   "loyaltyrewards": "Επιβραβεύσεις πίστης",
-  "loyaltyrewardunlocked": "Η ανταμοιβή ξεκλειδώθηκε και είναι έτοιμη για εξαργύρωση!",
   "loyaltysignintoredeem": "Συνδεθείτε για να δείτε και να εξαργυρώσετε τους πόντους σας.",
   "loyaltysignupbonus": "Μπόνους πόντων εγγραφής",
   "loyaltyupdatedbalance": "Ενημερωμένο υπόλοιπο πόντων",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Εταιρικό",
   "gcoccasion_anniversary": "Επέτειος",
   "gcoccasion_general": "Γενικό",
-  "cbwalletledgeremptyhint": "Τα κέρδη επιστροφής μετρητών και οι συναλλαγές πορτοφολιού από τις παραγγελίες σας θα εμφανίζονται εδώ."
+  "cbwalletledgeremptyhint": "Τα κέρδη επιστροφής μετρητών και οι συναλλαγές πορτοφολιού από τις παραγγελίες σας θα εμφανίζονται εδώ.",
+  "depleted": "Εξαντλημένη",
+  "frozen": "Παγωμένη"
 }

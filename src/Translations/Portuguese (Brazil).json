@@ -877,7 +877,6 @@
   "loyaltybalanceafter": "Saldo Posterior",
   "loyaltyblockedbycoupon": "Os pontos de fidelidade não podem ser acumulados com um cupom ativo.",
   "loyaltyblockedbymembership": "Os pontos de fidelidade não podem ser acumulados com uma assinatura ativa.",
-  "loyaltyclaimreward": "Resgatar Recompensa",
   "loyaltycompleteordertoearn": "Conclua o pedido para ganhar",
   "loyaltyearnrules": "Regras de Acúmulo",
   "loyaltyexpirydays": "Período de Validade (Dias)",
@@ -888,7 +887,6 @@
   "loyaltylifetimeredeemed": "Total Resgatado",
   "loyaltyminpointstoredeem": "Mínimo de Pontos para Resgatar",
   "loyaltyminspendtoearn": "Valor Mínimo do Pedido para Ganhar",
-  "loyaltyneededtounlock": "a mais para desbloquear esta recompensa",
   "loyaltynotactive": "O programa de fidelidade não está ativo para este restaurante no momento.",
   "loyaltypointsabbr": "pts",
   "loyaltypointsdelta": "Alteração de Pontos",
@@ -901,9 +899,7 @@
   "loyaltyredeempoints": "Resgatar Pontos de Fidelidade",
   "loyaltyredemptionrules": "Regras de Resgate e Acúmulo",
   "loyaltyrewardapplied": "Recompensa de fidelidade aplicada ao seu pedido.",
-  "loyaltyrewardcatalog": "Catálogo de Recompensas",
   "loyaltyrewards": "Programa de Fidelidade",
-  "loyaltyrewardunlocked": "Recompensa desbloqueada e pronta para resgate!",
   "loyaltysignintoredeem": "Faça login para visualizar e resgatar seus pontos de fidelidade.",
   "loyaltysignupbonus": "Pontos de Bônus de Cadastro",
   "loyaltyupdatedbalance": "Saldo de Pontos Atualizado",
@@ -978,5 +974,7 @@
   "gcoccasion_corporate": "Corporativo",
   "gcoccasion_anniversary": "Data Comemorativa",
   "gcoccasion_general": "Geral",
-  "cbwalletledgeremptyhint": "Ganhos de cashback e transações da carteira dos seus pedidos aparecerão aqui."
+  "cbwalletledgeremptyhint": "Ganhos de cashback e transações da carteira dos seus pedidos aparecerão aqui.",
+  "depleted": "Esgotado",
+  "frozen": "Congelado"
 }

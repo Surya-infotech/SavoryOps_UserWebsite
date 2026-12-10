@@ -27,6 +27,7 @@ const GiftCardWalletCheckoutBox = ({
   const [walletAccount, setWalletAccount] = useState(null);
   const [codeInput, setCodeInput] = useState("");
   const [pinInput, setPinInput] = useState("");
+  const [pendingSavedCard, setPendingSavedCard] = useState(null);
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
@@ -38,15 +39,20 @@ const GiftCardWalletCheckoutBox = ({
     let cancelled = false;
     fetchMyGiftCardsAndWallet({ subdomain, branchId }).then((res) => {
       if (cancelled || !res) return;
+      const targetCurr = String(selectedBranch?.currency || "").trim().toUpperCase();
       setSavedCards(
-        (res.giftCards || []).filter((c) => c.status === "active" && Number(c.currentBalance || 0) > 0)
+        (res.giftCards || []).filter((c) => {
+          if (c.status !== "active" || Number(c.currentBalance || 0) <= 0) return false;
+          const cardCurr = String(c.currency || "").trim().toUpperCase();
+          return !targetCurr || !cardCurr || cardCurr === targetCurr;
+        })
       );
       setWalletAccount(res.walletAccount || null);
     });
     return () => {
       cancelled = true;
     };
-  }, [giftCardsEnabled, cashbackEnabled, subdomain, branchId]);
+  }, [giftCardsEnabled, cashbackEnabled, subdomain, branchId, selectedBranch?.currency]);
 
   const giftCardTotal = useMemo(
     () => roundMoney(appliedGiftCards.reduce((sum, c) => sum + Math.max(0, Number(c.amount || 0)), 0)),
@@ -88,8 +94,37 @@ const GiftCardWalletCheckoutBox = ({
     });
   };
 
+  const handleSavedCardPress = async (sc) => {
+    if (disabled || checking || afterGiftCardDue <= 0) return;
+    setChecking(true);
+    try {
+      const { ok, data } = await checkWebsiteGiftCardBalance({
+        subdomain,
+        businessId,
+        branchId,
+        giftCardId: sc.giftCardId,
+        qrToken: sc.qrToken || "",
+        pin: pinInput.trim(),
+      });
+      if (!ok || !data?.giftCard) {
+        setPendingSavedCard(sc);
+        showSnackbar?.(data?.message || translations.servererror, "info");
+        return;
+      }
+      setPendingSavedCard(null);
+      applyCardEntry(data.giftCard, sc.qrToken || "", pinInput.trim());
+      setPinInput("");
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const handleCheckAddCode = async () => {
     const code = codeInput.trim();
+    if (!code && pendingSavedCard) {
+      await handleSavedCardPress(pendingSavedCard);
+      return;
+    }
     if (!code) {
       showSnackbar?.(translations.gcentercoderequired, "warning");
       return;
@@ -107,6 +142,7 @@ const GiftCardWalletCheckoutBox = ({
         showSnackbar?.(data?.message || translations.servererror, "error");
         return;
       }
+      setPendingSavedCard(null);
       applyCardEntry(data.giftCard, code, pinInput.trim());
       setCodeInput("");
       setPinInput("");
@@ -155,18 +191,19 @@ const GiftCardWalletCheckoutBox = ({
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {savedCards.map((sc) => {
                 const isApplied = appliedGiftCards.some((x) => Number(x.giftCardId) === Number(sc.giftCardId));
+                const isPendingPin = pendingSavedCard && Number(pendingSavedCard.giftCardId) === Number(sc.giftCardId);
                 return (
                   <button
                     key={sc.giftCardId}
                     type="button"
-                    disabled={disabled || isApplied || afterGiftCardDue <= 0}
-                    onClick={() => applyCardEntry(sc, sc.qrToken || "", "")}
+                    disabled={disabled || isApplied || checking || afterGiftCardDue <= 0}
+                    onClick={() => handleSavedCardPress(sc)}
                     style={{
                       padding: "5px 10px",
                       borderRadius: 999,
                       border: "1px solid var(--primary-color, #028802)",
-                      background: isApplied ? "var(--primary-color, #028802)" : "#fff",
-                      color: isApplied ? "#fff" : "var(--primary-color, #028802)",
+                      background: (isApplied || isPendingPin) ? "var(--primary-color, #028802)" : "#fff",
+                      color: (isApplied || isPendingPin) ? "#fff" : "var(--primary-color, #028802)",
                       fontSize: 12,
                       fontWeight: 600,
                       cursor: "pointer",
