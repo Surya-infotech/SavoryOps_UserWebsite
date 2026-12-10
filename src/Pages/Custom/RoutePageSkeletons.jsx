@@ -1364,7 +1364,7 @@ export const DetailSkeleton = () => (
 export const GiftCardsSkeleton = ({ showBreadcrumb = true }) => (
   <PageShell showBreadcrumb={showBreadcrumb} breadcrumbWidth={190}>
     <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.25, mb: 3 }}>
-      {[155, 175, 165].map((w, idx) => (
+      {[155, 175].map((w, idx) => (
         <Skeleton
           key={idx}
           animation="wave"
@@ -1433,6 +1433,30 @@ export const GiftCardsSkeleton = ({ showBreadcrumb = true }) => (
         <Skeleton animation="wave" variant="rounded" width={210} height={44} sx={{ borderRadius: "12px" }} />
       </Box>
     </SurfaceCard>
+  </PageShell>
+);
+
+/**
+ * Cashback & Wallet (/cashback) skeleton matching wallet hero card, cashback rules, and ledger panel.
+ */
+export const CashbackWalletSkeleton = ({ showBreadcrumb = true }) => (
+  <PageShell showBreadcrumb={showBreadcrumb} breadcrumbWidth={210}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+      <Skeleton
+        animation="wave"
+        variant="rounded"
+        height={132}
+        sx={{ borderRadius: "20px" }}
+      />
+      <SurfaceCard radius="20px" sx={{ p: 3 }}>
+        <Skeleton animation="wave" variant="text" width={160} height={26} sx={{ mb: 2 }} />
+        <Skeleton animation="wave" variant="rounded" height={96} sx={{ borderRadius: "14px" }} />
+      </SurfaceCard>
+      <SurfaceCard radius="20px" sx={{ p: 3 }}>
+        <Skeleton animation="wave" variant="text" width={150} height={26} sx={{ mb: 2 }} />
+        <Skeleton animation="wave" variant="rounded" height={160} sx={{ borderRadius: "14px" }} />
+      </SurfaceCard>
+    </Box>
   </PageShell>
 );
 

@@ -35,6 +35,7 @@ import { clearMembershipSessionState } from "../../utils/membershipService.js";
 import { clearRewardSessionState } from "../../utils/rewardService.js";
 import { clearGiftCardWalletSession } from "../../utils/giftCardService.js";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import { clearStorageOnLogout, logoutCustomerApi } from "../../utils/authUtils.js";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { clearSelectedTable } from "../../utils/qrTableService.js";
@@ -1152,8 +1153,11 @@ const Navbar = () => {
     ...(rewardsEnabled
       ? [{ label: translations.loyaltyrewards, path: "/rewards", icon: <StarsIcon fontSize="inherit" /> }]
       : []),
-    ...(giftCardsEnabled || cashbackEnabled
-      ? [{ label: giftCardsEnabled ? translations.giftcards : translations.cashback, path: "/giftcards", icon: <CardGiftcardIcon fontSize="inherit" /> }]
+    ...(giftCardsEnabled
+      ? [{ label: translations.giftcards, path: "/giftcards", icon: <CardGiftcardIcon fontSize="inherit" /> }]
+      : []),
+    ...(cashbackEnabled
+      ? [{ label: translations.cashback, path: "/cashback", icon: <AccountBalanceWalletOutlinedIcon fontSize="inherit" /> }]
       : []),
   ];
 

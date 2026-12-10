@@ -1,0 +1,210 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
+import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
+import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
+import { useLanguage } from "../../Context/useLanguage.js";
+import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { getActiveBranch, formatPriceFromBranch } from "../../utils/formatCurrency.js";
+import {
+  fetchMyGiftCardsAndWallet,
+  fetchWebsiteGiftCardConfig,
+} from "../../utils/giftCardService.js";
+import "../../Scss/Pages/GiftCards/giftcardspage.scss";
+
+const CashbackWalletPage = () => {
+  const { translations = {}, isRtl } = useLanguage();
+  const { business } = useWebsiteStatus();
+
+  const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
+  const selectedBranchRef = useRef(selectedBranch);
+  useEffect(() => {
+    selectedBranchRef.current = selectedBranch;
+  }, [selectedBranch]);
+
+  const subdomain = getWebsiteSubdomain();
+  const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
+  const businessId = business?.businessid || selectedBranch?.businessid || null;
+  const tokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
+  const isLoggedIn = typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName));
+
+  const [loading, setLoading] = useState(true);
+  const [configData, setConfigData] = useState(null);
+  const [myData, setMyData] = useState(null);
+
+  const syncBranch = useCallback((nextBranch) => {
+    const resolved = nextBranch || getActiveBranch();
+    if (!resolved) return;
+    const prevId = selectedBranchRef.current?._id || selectedBranchRef.current?.branchid;
+    const nextId = resolved?._id || resolved?.branchid;
+    if (String(prevId || "") !== String(nextId || "")) {
+      setLoading(true);
+    }
+    setSelectedBranch(resolved);
+  }, []);
+
+  useEffect(() => {
+    const handleBranchChange = (e) => syncBranch(e?.detail);
+    const handleBranchesLoaded = (e) => syncBranch(e?.detail?.branch);
+
+    window.addEventListener("branchChange", handleBranchChange);
+    window.addEventListener("branchesLoaded", handleBranchesLoaded);
+    return () => {
+      window.removeEventListener("branchChange", handleBranchChange);
+      window.removeEventListener("branchesLoaded", handleBranchesLoaded);
+    };
+  }, [syncBranch]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      fetchWebsiteGiftCardConfig({ subdomain, businessId, branchId }),
+      isLoggedIn ? fetchMyGiftCardsAndWallet({ subdomain, branchId }) : Promise.resolve(null),
+    ])
+      .then(([cfg, my]) => {
+        if (cancelled) return;
+        setConfigData(cfg);
+        setMyData(my);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [subdomain, businessId, branchId, isLoggedIn]);
+
+  useEffect(() => {
+    if (translations.cashback) {
+      document.title = business?.businessname
+        ? `${translations.cashback} | ${business.businessname}`
+        : translations.cashback;
+    }
+  }, [translations.cashback, business?.businessname]);
+
+  const fmt = (val) => formatPriceFromBranch(val || 0, selectedBranch || configData?.currencyDetails);
+
+  const cashbackEnabled = Boolean(configData?.cashbackEnabled);
+  const walletAccount = myData?.walletAccount || null;
+  const walletLedger = Array.isArray(myData?.walletLedger) ? myData.walletLedger : [];
+  const activeRules = Array.isArray(configData?.activeCashbackRules) ? configData.activeCashbackRules : [];
+
+  return (
+    <div className={`giftcards-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
+      <Breadcrumbs
+        items={[
+          { label: translations.home, path: "/" },
+          { label: translations.cashback },
+        ]}
+      />
+
+      <div className="giftcards-container">
+        {loading ? (
+          <LoadingSpinner type="cashback" showBreadcrumb={false} />
+        ) : !cashbackEnabled ? (
+          <div className="giftcards-empty-state">
+            <div className="empty-icon-wrap">
+              <AccountBalanceWalletOutlinedIcon className="empty-icon" />
+            </div>
+            <h2 className="empty-title">{translations.cashback}</h2>
+            <Link to="/menu" className="empty-add-btn">
+              <RestaurantMenuIcon fontSize="small" />
+              <span>{translations.exploremenu}</span>
+            </Link>
+          </div>
+        ) : (
+          <div className="gc-sections-stack">
+            <div className="gc-wallet-hero">
+              <div>
+                <div className="hero-label">{translations.walletbalance}</div>
+                <div className="hero-balance">{fmt(walletAccount?.availableBalance || 0)}</div>
+              </div>
+              <div className="gc-wallet-stats">
+                <div className="hero-stat">
+                  <span>{translations.cbtotalearned}</span>
+                  <strong>{fmt(walletAccount?.lifetimeCashbackEarned || 0)}</strong>
+                </div>
+                <div className="hero-stat">
+                  <span>{translations.gctotalredeemed}</span>
+                  <strong>{fmt(walletAccount?.lifetimeRedeemed || 0)}</strong>
+                </div>
+              </div>
+            </div>
+
+            {activeRules.length > 0 && (
+              <div className="gc-card-panel">
+                <h3 className="gc-section-title">
+                  <AccountBalanceWalletOutlinedIcon fontSize="small" className="gc-title-icon" />
+                  <span>{translations.cbrules}</span>
+                </h3>
+                <div className="gc-cards-gallery">
+                  {activeRules.map((rule) => (
+                    <div key={rule.ruleId} className="gc-saved-card">
+                      <strong>{rule.title}</strong>
+                      <div className="gc-rule-reward">
+                        {rule.rewardType === "percentage" ? `${rule.rewardValue}%` : fmt(rule.rewardValue)}
+                      </div>
+                      {rule.minOrderAmount > 0 && (
+                        <small>{translations.cbminorder}: {fmt(rule.minOrderAmount)}</small>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="gc-card-panel">
+              <h3 className="gc-section-title">
+                <ReceiptLongOutlinedIcon fontSize="small" className="gc-title-icon" />
+                <span>{translations.cbwalletledger}</span>
+              </h3>
+              {walletLedger.length === 0 ? (
+                <div className="giftcards-empty-state is-inline">
+                  <div className="empty-icon-wrap">
+                    <ReceiptLongOutlinedIcon className="empty-icon" />
+                  </div>
+                  <h2 className="empty-title">{translations.norecordsfound}</h2>
+                  <Link to="/menu" className="empty-add-btn">
+                    <RestaurantMenuIcon fontSize="small" />
+                    <span>{translations.exploremenu}</span>
+                  </Link>
+                </div>
+              ) : (
+                <div className="gc-ledger-table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>{translations.date}</th>
+                        <th>{translations.type}</th>
+                        <th>{translations.amount}</th>
+                        <th>{translations.balanceafter}</th>
+                        <th>{translations.note}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {walletLedger.map((row) => (
+                        <tr key={row._id || row.ledgerId}>
+                          <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
+                          <td>
+                            <span className="gc-type-pill">{row.transactionType}</span>
+                          </td>
+                          <td>{fmt(row.amount)}</td>
+                          <td>{fmt(row.balanceAfter)}</td>
+                          <td>{row.reason || (row.orderid ? `#${row.orderid}` : "-")}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default CashbackWalletPage;

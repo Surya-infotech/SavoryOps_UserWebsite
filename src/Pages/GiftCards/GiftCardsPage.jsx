@@ -4,12 +4,10 @@ import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import CustomCountrySelect from "../../Components/Common/CustomCountrySelect.jsx";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
-import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import RedeemIcon from "@mui/icons-material/Redeem";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
-import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
@@ -65,7 +63,7 @@ const GiftCardsPage = () => {
   const [loading, setLoading] = useState(true);
   const [configData, setConfigData] = useState(null);
   const [myData, setMyData] = useState(null);
-  const [activeTab, setActiveTab] = useState("buy"); // "buy" | "claim" | "wallet"
+  const [activeTab, setActiveTab] = useState("buy"); // "buy" | "claim"
 
   // Buy Form State
   const [selectedDesignId, setSelectedDesignId] = useState("");
@@ -100,11 +98,6 @@ const GiftCardsPage = () => {
     setSelectedProvider((prev) =>
       prev && gws.some((g) => String(g.id) === String(prev)) ? prev : (gws[0]?.id || "")
     );
-    if (cfg && !cfg.giftCardsEnabled && cfg.cashbackEnabled) {
-      setActiveTab("wallet");
-    } else if (cfg?.giftCardsEnabled) {
-      setActiveTab((prev) => (!cfg.cashbackEnabled && prev === "wallet" ? "buy" : prev));
-    }
   }, []);
 
   const selectedBranchRef = useRef(selectedBranch);
@@ -353,7 +346,6 @@ const GiftCardsPage = () => {
   };
 
   const giftCardsEnabled = Boolean(configData?.giftCardsEnabled);
-  const cashbackEnabled = Boolean(configData?.cashbackEnabled);
   const designs = Array.isArray(configData?.config?.designs) ? configData.config.designs : [];
   const presets = Array.isArray(configData?.config?.presetAmounts) && configData.config.presetAmounts.length > 0
     ? configData.config.presetAmounts
@@ -363,10 +355,7 @@ const GiftCardsPage = () => {
     ...g,
     displayLabel: translations[String(g.id || "").toLowerCase()] || g.name || g.id,
   }));
-  const walletAccount = myData?.walletAccount || null;
-  const walletLedger = Array.isArray(myData?.walletLedger) ? myData.walletLedger : [];
   const myCards = Array.isArray(myData?.giftCards) ? myData.giftCards : [];
-  const activeRules = Array.isArray(configData?.activeCashbackRules) ? configData.activeCashbackRules : [];
 
   return (
     <div className={`giftcards-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
@@ -380,7 +369,7 @@ const GiftCardsPage = () => {
       <div className="giftcards-container">
         {loading ? (
           <LoadingSpinner type="giftcards" showBreadcrumb={false} />
-        ) : !giftCardsEnabled && !cashbackEnabled ? (
+        ) : !giftCardsEnabled ? (
           <div className="giftcards-empty-state">
             <div className="empty-icon-wrap">
               <CardGiftcardIcon className="empty-icon" />
@@ -394,36 +383,22 @@ const GiftCardsPage = () => {
         ) : (
           <>
             <div className="gc-tabs-bar">
-              {giftCardsEnabled && (
-                <>
-                  <button
-                    type="button"
-                    className={`gc-tab-btn ${activeTab === "buy" ? "active" : ""}`}
-                    onClick={() => setActiveTab("buy")}
-                  >
-                    <CardGiftcardIcon fontSize="small" />
-                    <span>{translations.gcissuecard}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`gc-tab-btn ${activeTab === "claim" ? "active" : ""}`}
-                    onClick={() => setActiveTab("claim")}
-                  >
-                    <RedeemIcon fontSize="small" />
-                    <span>{translations.gccheckbalance}</span>
-                  </button>
-                </>
-              )}
-              {cashbackEnabled && (
-                <button
-                  type="button"
-                  className={`gc-tab-btn ${activeTab === "wallet" ? "active" : ""}`}
-                  onClick={() => setActiveTab("wallet")}
-                >
-                  <AccountBalanceWalletOutlinedIcon fontSize="small" />
-                  <span>{translations.cashback}</span>
-                </button>
-              )}
+              <button
+                type="button"
+                className={`gc-tab-btn ${activeTab === "buy" ? "active" : ""}`}
+                onClick={() => setActiveTab("buy")}
+              >
+                <CardGiftcardIcon fontSize="small" />
+                <span>{translations.gcissuecard}</span>
+              </button>
+              <button
+                type="button"
+                className={`gc-tab-btn ${activeTab === "claim" ? "active" : ""}`}
+                onClick={() => setActiveTab("claim")}
+              >
+                <RedeemIcon fontSize="small" />
+                <span>{translations.gccheckbalance}</span>
+              </button>
             </div>
 
       {activeTab === "buy" && giftCardsEnabled && (
@@ -747,95 +722,6 @@ const GiftCardsPage = () => {
               </div>
             </div>
           )}
-        </div>
-      )}
-
-      {activeTab === "wallet" && cashbackEnabled && (
-        <div className="gc-sections-stack">
-          <div className="gc-wallet-hero">
-            <div>
-              <div className="hero-label">{translations.walletbalance}</div>
-              <div className="hero-balance">{fmt(walletAccount?.availableBalance || 0)}</div>
-            </div>
-            <div className="gc-wallet-stats">
-              <div className="hero-stat">
-                <span>{translations.cbtotalearned}</span>
-                <strong>{fmt(walletAccount?.lifetimeCashbackEarned || 0)}</strong>
-              </div>
-              <div className="hero-stat">
-                <span>{translations.gctotalredeemed}</span>
-                <strong>{fmt(walletAccount?.lifetimeRedeemed || 0)}</strong>
-              </div>
-            </div>
-          </div>
-
-          {activeRules.length > 0 && (
-            <div className="gc-card-panel">
-              <h3 className="gc-section-title">
-                <AccountBalanceWalletOutlinedIcon fontSize="small" className="gc-title-icon" />
-                <span>{translations.cbrules}</span>
-              </h3>
-              <div className="gc-cards-gallery">
-                {activeRules.map((rule) => (
-                  <div key={rule.ruleId} className="gc-saved-card">
-                    <strong>{rule.title}</strong>
-                    <div className="gc-rule-reward">
-                      {rule.rewardType === "percentage" ? `${rule.rewardValue}%` : fmt(rule.rewardValue)}
-                    </div>
-                    {rule.minOrderAmount > 0 && (
-                      <small>{translations.cbminorder}: {fmt(rule.minOrderAmount)}</small>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="gc-card-panel">
-            <h3 className="gc-section-title">
-              <ReceiptLongOutlinedIcon fontSize="small" className="gc-title-icon" />
-              <span>{translations.cbwalletledger}</span>
-            </h3>
-            {walletLedger.length === 0 ? (
-              <div className="giftcards-empty-state is-inline">
-                <div className="empty-icon-wrap">
-                  <ReceiptLongOutlinedIcon className="empty-icon" />
-                </div>
-                <h2 className="empty-title">{translations.norecordsfound}</h2>
-                <Link to="/menu" className="empty-add-btn">
-                  <RestaurantMenuIcon fontSize="small" />
-                  <span>{translations.exploremenu}</span>
-                </Link>
-              </div>
-            ) : (
-              <div className="gc-ledger-table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>{translations.date}</th>
-                      <th>{translations.type}</th>
-                      <th>{translations.amount}</th>
-                      <th>{translations.balanceafter}</th>
-                      <th>{translations.note}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {walletLedger.map((row) => (
-                      <tr key={row._id || row.ledgerId}>
-                        <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
-                        <td>
-                          <span className="gc-type-pill">{row.transactionType}</span>
-                        </td>
-                        <td>{fmt(row.amount)}</td>
-                        <td>{fmt(row.balanceAfter)}</td>
-                        <td>{row.reason || (row.orderid ? `#${row.orderid}` : "-")}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
         </div>
       )}
           </>
