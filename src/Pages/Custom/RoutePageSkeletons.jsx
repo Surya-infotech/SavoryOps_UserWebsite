@@ -1359,6 +1359,84 @@ export const DetailSkeleton = () => (
 );
 
 /**
+ * Gift Cards & Wallet (/giftcards) skeleton matching tabs, design cards, amount presets & form panel.
+ */
+export const GiftCardsSkeleton = ({ showBreadcrumb = true }) => (
+  <PageShell showBreadcrumb={showBreadcrumb} breadcrumbWidth={190}>
+    <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.25, mb: 3 }}>
+      {[155, 175, 165].map((w, idx) => (
+        <Skeleton
+          key={idx}
+          animation="wave"
+          variant="rounded"
+          width={w}
+          height={42}
+          sx={{ borderRadius: "9999px" }}
+        />
+      ))}
+    </Box>
+
+    <SurfaceCard radius="20px" sx={{ p: 3 }}>
+      <Skeleton animation="wave" variant="text" width={140} height={26} sx={{ mb: 1.75 }} />
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: 1.5,
+          mb: 3,
+        }}
+      >
+        {[0, 1, 2, 3].map((idx) => (
+          <Skeleton
+            key={idx}
+            animation="wave"
+            variant="rounded"
+            height={92}
+            sx={{ borderRadius: "14px" }}
+          />
+        ))}
+      </Box>
+
+      <Skeleton animation="wave" variant="text" width={110} height={26} sx={{ mb: 1.25 }} />
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2.5 }}>
+        {[88, 88, 96, 96, 96].map((w, idx) => (
+          <Skeleton
+            key={idx}
+            animation="wave"
+            variant="rounded"
+            width={w}
+            height={38}
+            sx={{ borderRadius: "10px" }}
+          />
+        ))}
+      </Box>
+
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
+          gap: 2.25,
+          mb: 2.5,
+        }}
+      >
+        {[0, 1].map((idx) => (
+          <Box key={idx}>
+            <Skeleton animation="wave" variant="text" width={120} height={18} sx={{ mb: 0.75 }} />
+            <Skeleton animation="wave" variant="rounded" height={44} sx={{ borderRadius: "12px" }} />
+          </Box>
+        ))}
+      </Box>
+
+      <Skeleton animation="wave" variant="rounded" width={190} height={40} sx={{ borderRadius: "12px", mb: 2.5 }} />
+
+      <Box sx={{ display: "flex", justifyContent: "flex-end", pt: 2, borderTop: "1px solid #f1f5f9" }}>
+        <Skeleton animation="wave" variant="rounded" width={210} height={44} sx={{ borderRadius: "12px" }} />
+      </Box>
+    </SurfaceCard>
+  </PageShell>
+);
+
+/**
  * Fallback skeleton for miscellaneous or unknown routes.
  */
 export const DefaultPageSkeleton = () => (

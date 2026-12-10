@@ -16,6 +16,7 @@ export const getSkeletonTypeForPath = (pathname = "/", search = "") => {
   if (normalized === "/menu") return "menu";
   if (normalized === "/offers") return "offers";
   if (normalized === "/membership" || normalized === "/membershiphistory" || normalized === "/rewards") return "offers";
+  if (normalized === "/giftcards") return "giftcards";
   if (normalized === "/cart") return "cart";
   if (normalized === "/checkout") return "checkout";
   if (normalized === "/profile") return "profile";

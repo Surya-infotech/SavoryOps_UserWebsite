@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
@@ -55,7 +55,7 @@ const GiftCardsPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [selectedBranch] = useState(getActiveBranch);
+  const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
   const subdomain = getWebsiteSubdomain();
   const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
   const businessId = business?.businessid || selectedBranch?.businessid || null;
@@ -91,15 +91,52 @@ const GiftCardsPage = () => {
     setConfigData(cfg);
     setMyData(my);
     const designs = Array.isArray(cfg?.config?.designs) ? cfg.config.designs : [];
-    if (designs.length > 0 && !selectedDesignId) setSelectedDesignId(designs[0].designId);
+    setSelectedDesignId((prev) =>
+      prev && designs.some((d) => d.designId === prev) ? prev : (designs[0]?.designId || "")
+    );
     const presets = Array.isArray(cfg?.config?.presetAmounts) ? cfg.config.presetAmounts : [];
-    if (presets.length > 0) setAmount(String(presets[0]));
+    setAmount(presets.length > 0 ? String(presets[0]) : "50");
     const gws = extractGatewayList(cfg?.paymentGateways);
-    if (gws.length > 0) setSelectedProvider(gws[0].id);
+    setSelectedProvider((prev) =>
+      prev && gws.some((g) => String(g.id) === String(prev)) ? prev : (gws[0]?.id || "")
+    );
     if (cfg && !cfg.giftCardsEnabled && cfg.cashbackEnabled) {
       setActiveTab("wallet");
+    } else if (cfg?.giftCardsEnabled) {
+      setActiveTab((prev) => (!cfg.cashbackEnabled && prev === "wallet" ? "buy" : prev));
     }
-  }, [selectedDesignId]);
+  }, []);
+
+  const selectedBranchRef = useRef(selectedBranch);
+  useEffect(() => {
+    selectedBranchRef.current = selectedBranch;
+  }, [selectedBranch]);
+
+  useEffect(() => {
+    const syncBranch = (nextBranch) => {
+      const resolved = nextBranch || getActiveBranch();
+      if (!resolved) return;
+      const prevId = selectedBranchRef.current?._id || selectedBranchRef.current?.branchid;
+      const nextId = resolved?._id || resolved?.branchid;
+      if (String(prevId || "") !== String(nextId || "")) {
+        setLoading(true);
+        setSelectedDesignId("");
+        setSelectedProvider("");
+        setCheckedCard(null);
+        setPurchasedCard(null);
+      }
+      setSelectedBranch(resolved);
+    };
+    const handleBranchChange = (e) => syncBranch(e?.detail);
+    const handleBranchesLoaded = (e) => syncBranch(e?.detail?.branch);
+
+    window.addEventListener("branchChange", handleBranchChange);
+    window.addEventListener("branchesLoaded", handleBranchesLoaded);
+    return () => {
+      window.removeEventListener("branchChange", handleBranchChange);
+      window.removeEventListener("branchesLoaded", handleBranchesLoaded);
+    };
+  }, []);
 
   const loadAll = useCallback(async () => {
     try {
@@ -342,7 +379,7 @@ const GiftCardsPage = () => {
 
       <div className="giftcards-container">
         {loading ? (
-          <LoadingSpinner type="spinner" showBreadcrumb={false} />
+          <LoadingSpinner type="giftcards" showBreadcrumb={false} />
         ) : !giftCardsEnabled && !cashbackEnabled ? (
           <div className="giftcards-empty-state">
             <div className="empty-icon-wrap">

@@ -17,6 +17,7 @@ import {
   PolicySkeleton,
   SigninSkeleton,
   DetailSkeleton,
+  GiftCardsSkeleton,
   DefaultPageSkeleton,
 } from "./RoutePageSkeletons.jsx";
 
@@ -72,6 +73,8 @@ const LoadingSpinner = ({ type = "page", size = 36, showBreadcrumb = true }) => 
       return <SigninSkeleton />;
     case "detail":
       return <DetailSkeleton />;
+    case "giftcards":
+      return <GiftCardsSkeleton showBreadcrumb={showBreadcrumb} />;
     default:
       return <DefaultPageSkeleton />;
   }
