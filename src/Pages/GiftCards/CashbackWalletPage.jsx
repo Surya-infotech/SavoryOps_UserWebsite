@@ -88,6 +88,7 @@ const CashbackWalletPage = () => {
 
   const cashbackEnabled = Boolean(configData?.cashbackEnabled);
   const walletAccount = myData?.walletAccount || null;
+  const walletAccounts = Array.isArray(myData?.walletAccounts) ? myData.walletAccounts : [];
   const walletLedger = Array.isArray(myData?.walletLedger) ? myData.walletLedger : [];
   const activeRules = Array.isArray(configData?.activeCashbackRules) ? configData.activeCashbackRules : [];
 
@@ -118,7 +119,10 @@ const CashbackWalletPage = () => {
           <div className="gc-sections-stack">
             <div className="gc-wallet-hero">
               <div>
-                <div className="hero-label">{translations.walletbalance}</div>
+                <div className="hero-label">
+                  {translations.walletbalance}
+                  {selectedBranch?.currency ? ` (${selectedBranch.currency})` : ""}
+                </div>
                 <div className="hero-balance">{fmt(walletAccount?.availableBalance || 0)}</div>
               </div>
               <div className="gc-wallet-stats">
@@ -132,6 +136,27 @@ const CashbackWalletPage = () => {
                 </div>
               </div>
             </div>
+
+            {walletAccounts.length > 1 && (
+              <div className="gc-card-panel">
+                <h3 className="gc-section-title">
+                  <AccountBalanceWalletOutlinedIcon fontSize="small" className="gc-title-icon" />
+                  <span>{translations.cashback}</span>
+                </h3>
+                <div className="gc-cards-gallery">
+                  {walletAccounts.map((acc) => {
+                    const rowFmt = (v) => formatPriceFromBranch(v || 0, acc.currencyDetails || selectedBranch);
+                    return (
+                      <div key={acc._id || acc.accountId} className="gc-saved-card">
+                        <strong>{acc.currency || acc.currencyDetails?.currency}</strong>
+                        <div className="gc-rule-reward">{rowFmt(acc.availableBalance || 0)}</div>
+                        <small>{translations.cbtotalearned}: {rowFmt(acc.lifetimeCashbackEarned || 0)}</small>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {activeRules.length > 0 && (
               <div className="gc-card-panel">
@@ -188,11 +213,11 @@ const CashbackWalletPage = () => {
                         <tr key={row._id || row.ledgerId}>
                           <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
                           <td>
-                            <span className="gc-type-pill">{row.transactionType}</span>
+                            <span className="gc-type-pill">{row.type || row.transactionType}</span>
                           </td>
-                          <td>{fmt(row.amount)}</td>
+                          <td>{fmt(row.amountDelta ?? row.amount)}</td>
                           <td>{fmt(row.balanceAfter)}</td>
-                          <td>{row.reason || (row.orderid ? `#${row.orderid}` : "-")}</td>
+                          <td>{row.reason || (row.orderno ? `#${row.orderno}` : (row.orderid ? `#${row.orderid}` : "-"))}</td>
                         </tr>
                       ))}
                     </tbody>
