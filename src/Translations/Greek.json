@@ -971,5 +971,11 @@
   "birthday": "Ημερομηνία γέννησης",
   "birthdaylockedhint": "Η ημερομηνία γέννησης δεν μπορεί να αλλάξει μετά την αποθήκευση.",
   "birthdaylocksetnote": "Χρησιμοποιείται για επιβραβεύσεις γενεθλίων και κλειδώνει μετά την αποθήκευση.",
-  "invalidbirthday": "Παρακαλούμε εισάγετε μια έγκυρη ημερομηνία γέννησης."
+  "invalidbirthday": "Παρακαλούμε εισάγετε μια έγκυρη ημερομηνία γέννησης.",
+  "gcoccasion_birthday": "Γενέθλια",
+  "gcoccasion_thankyou": "Ευχαριστώ",
+  "gcoccasion_holiday": "Εορτές",
+  "gcoccasion_corporate": "Εταιρικό",
+  "gcoccasion_anniversary": "Επέτειος",
+  "gcoccasion_general": "Γενικό"
 }

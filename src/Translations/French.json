@@ -971,5 +971,11 @@
   "birthday": "Date de naissance",
   "birthdaylockedhint": "La date de naissance ne peut plus être modifiée après enregistrement.",
   "birthdaylocksetnote": "Utilisée pour les récompenses d’anniversaire et verrouillée après enregistrement.",
-  "invalidbirthday": "Veuillez saisir une date de naissance valide."
+  "invalidbirthday": "Veuillez saisir une date de naissance valide.",
+  "gcoccasion_birthday": "Anniversaire",
+  "gcoccasion_thankyou": "Merci",
+  "gcoccasion_holiday": "Fêtes",
+  "gcoccasion_corporate": "Entreprise",
+  "gcoccasion_anniversary": "Anniversaire de mariage",
+  "gcoccasion_general": "Général"
 }

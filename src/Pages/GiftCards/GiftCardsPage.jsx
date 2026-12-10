@@ -38,6 +38,16 @@ import "../../Scss/Pages/GiftCards/giftcardspage.scss";
 const extractGatewayList = (raw) =>
   Array.isArray(raw) ? raw : Array.isArray(raw?.gateways) ? raw.gateways : [];
 
+const formatOccasionLabel = (occasion, translations = {}) => {
+  const raw = String(occasion || "").trim();
+  if (!raw) return "";
+  const normalizedKey = `gcoccasion_${raw.toLowerCase().replace(/[\s_-]+/g, "")}`;
+  if (translations[normalizedKey]) return translations[normalizedKey];
+  return raw
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+};
+
 const GiftCardsPage = () => {
   const { translations = {}, isRtl } = useLanguage();
   const { showSnackbar } = useSnackbar();
@@ -417,7 +427,7 @@ const GiftCardsPage = () => {
                       onClick={() => setSelectedDesignId(d.designId)}
                     >
                       <strong>{d.title}</strong>
-                      <small>{d.occasion}</small>
+                      <small>{formatOccasionLabel(d.occasion, translations)}</small>
                     </div>
                   ))}
                 </div>

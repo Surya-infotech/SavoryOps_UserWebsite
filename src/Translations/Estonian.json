@@ -971,5 +971,11 @@
   "birthday": "Sünnikuupäev",
   "birthdaylockedhint": "Sünnikuupäeva ei saa pärast salvestamist muuta.",
   "birthdaylocksetnote": "Kasutatakse sünnipäevapreemiate jaoks ja lukustatakse pärast salvestamist.",
-  "invalidbirthday": "Palun sisestage kehtiv sünnikuupäev."
+  "invalidbirthday": "Palun sisestage kehtiv sünnikuupäev.",
+  "gcoccasion_birthday": "Sünnipäev",
+  "gcoccasion_thankyou": "Tänan",
+  "gcoccasion_holiday": "Pühad",
+  "gcoccasion_corporate": "Ettevõtte",
+  "gcoccasion_anniversary": "Aastapäev",
+  "gcoccasion_general": "Üldine"
 }

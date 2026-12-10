@@ -971,5 +971,11 @@
   "birthday": "Data de nascimento",
   "birthdaylockedhint": "A data de nascimento não pode ser alterada após salvar.",
   "birthdaylocksetnote": "Usada para recompensas de aniversário e bloqueada após salvar.",
-  "invalidbirthday": "Informe uma data de nascimento válida."
+  "invalidbirthday": "Informe uma data de nascimento válida.",
+  "gcoccasion_birthday": "Aniversário",
+  "gcoccasion_thankyou": "Obrigado",
+  "gcoccasion_holiday": "Feriado",
+  "gcoccasion_corporate": "Corporativo",
+  "gcoccasion_anniversary": "Data Comemorativa",
+  "gcoccasion_general": "Geral"
 }

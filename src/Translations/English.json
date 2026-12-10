@@ -971,5 +971,11 @@
   "birthday": "Date of Birth",
   "birthdaylockedhint": "Date of birth cannot be changed once saved.",
   "birthdaylocksetnote": "Used for birthday loyalty rewards and locked once saved.",
-  "invalidbirthday": "Please enter a valid date of birth."
+  "invalidbirthday": "Please enter a valid date of birth.",
+  "gcoccasion_birthday": "Birthday",
+  "gcoccasion_thankyou": "Thank You",
+  "gcoccasion_holiday": "Holiday",
+  "gcoccasion_corporate": "Corporate",
+  "gcoccasion_anniversary": "Anniversary",
+  "gcoccasion_general": "General"
 }

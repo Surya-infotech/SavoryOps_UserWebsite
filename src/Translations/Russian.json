@@ -971,5 +971,11 @@
   "birthday": "Дата рождения",
   "birthdaylockedhint": "Дату рождения нельзя изменить после сохранения.",
   "birthdaylocksetnote": "Используется для бонусов ко дню рождения и блокируется после сохранения.",
-  "invalidbirthday": "Пожалуйста, введите корректную дату рождения."
+  "invalidbirthday": "Пожалуйста, введите корректную дату рождения.",
+  "gcoccasion_birthday": "День рождения",
+  "gcoccasion_thankyou": "Благодарность",
+  "gcoccasion_holiday": "Праздник",
+  "gcoccasion_corporate": "Корпоративный",
+  "gcoccasion_anniversary": "Годовщина",
+  "gcoccasion_general": "Общий"
 }

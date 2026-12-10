@@ -971,5 +971,11 @@
   "birthday": "出生日期",
   "birthdaylockedhint": "保存后无法更改出生日期。",
   "birthdaylocksetnote": "用于生日积分奖励，保存后即锁定。",
-  "invalidbirthday": "请输入有效的出生日期。"
+  "invalidbirthday": "请输入有效的出生日期。",
+  "gcoccasion_birthday": "生日",
+  "gcoccasion_thankyou": "感谢",
+  "gcoccasion_holiday": "节日",
+  "gcoccasion_corporate": "企业",
+  "gcoccasion_anniversary": "周年纪念",
+  "gcoccasion_general": "通用"
 }

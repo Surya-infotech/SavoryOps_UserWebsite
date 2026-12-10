@@ -971,5 +971,11 @@
   "birthday": "تاريخ الميلاد",
   "birthdaylockedhint": "لا يمكن تغيير تاريخ الميلاد بعد حفظه.",
   "birthdaylocksetnote": "يُستخدم لمكافآت الولاء في عيد الميلاد ويُقفل بعد الحفظ.",
-  "invalidbirthday": "يرجى إدخال تاريخ ميلاد صالح."
+  "invalidbirthday": "يرجى إدخال تاريخ ميلاد صالح.",
+  "gcoccasion_birthday": "عيد ميلاد",
+  "gcoccasion_thankyou": "شكراً لك",
+  "gcoccasion_holiday": "عطلة",
+  "gcoccasion_corporate": "شركات",
+  "gcoccasion_anniversary": "ذكرى سنوية",
+  "gcoccasion_general": "عام"
 }

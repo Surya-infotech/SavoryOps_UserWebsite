@@ -971,5 +971,11 @@
   "birthday": "Data nașterii",
   "birthdaylockedhint": "Data nașterii nu poate fi modificată după salvare.",
   "birthdaylocksetnote": "Folosită pentru recompense de ziua de naștere și blocată după salvare.",
-  "invalidbirthday": "Introduceți o dată de naștere validă."
+  "invalidbirthday": "Introduceți o dată de naștere validă.",
+  "gcoccasion_birthday": "Zi de naștere",
+  "gcoccasion_thankyou": "Mulțumire",
+  "gcoccasion_holiday": "Sărbători",
+  "gcoccasion_corporate": "Corporativ",
+  "gcoccasion_anniversary": "Aniversare",
+  "gcoccasion_general": "General"
 }

@@ -971,5 +971,11 @@
   "birthday": "Data urodzenia",
   "birthdaylockedhint": "Daty urodzenia nie można zmienić po zapisaniu.",
   "birthdaylocksetnote": "Używana do nagród urodzinowych i blokowana po zapisaniu.",
-  "invalidbirthday": "Wprowadź prawidłową datę urodzenia."
+  "invalidbirthday": "Wprowadź prawidłową datę urodzenia.",
+  "gcoccasion_birthday": "Urodziny",
+  "gcoccasion_thankyou": "Podziękowanie",
+  "gcoccasion_holiday": "Święta",
+  "gcoccasion_corporate": "Firmowy",
+  "gcoccasion_anniversary": "Rocznica",
+  "gcoccasion_general": "Ogólny"
 }

@@ -971,5 +971,11 @@
   "birthday": "Geburtsdatum",
   "birthdaylockedhint": "Das Geburtsdatum kann nach dem Speichern nicht geändert werden.",
   "birthdaylocksetnote": "Wird für Geburtstagsprämien verwendet und nach dem Speichern gesperrt.",
-  "invalidbirthday": "Bitte geben Sie ein gültiges Geburtsdatum ein."
+  "invalidbirthday": "Bitte geben Sie ein gültiges Geburtsdatum ein.",
+  "gcoccasion_birthday": "Geburtstag",
+  "gcoccasion_thankyou": "Dankeschön",
+  "gcoccasion_holiday": "Feiertag",
+  "gcoccasion_corporate": "Geschäftlich",
+  "gcoccasion_anniversary": "Jubiläum",
+  "gcoccasion_general": "Allgemein"
 }

@@ -971,5 +971,11 @@
   "birthday": "Doğum Tarihi",
   "birthdaylockedhint": "Doğum tarihi kaydedildikten sonra değiştirilemez.",
   "birthdaylocksetnote": "Doğum günü sadakat ödülleri için kullanılır ve kaydedilince kilitlenir.",
-  "invalidbirthday": "Lütfen geçerli bir doğum tarihi girin."
+  "invalidbirthday": "Lütfen geçerli bir doğum tarihi girin.",
+  "gcoccasion_birthday": "Doğum Günü",
+  "gcoccasion_thankyou": "Teşekkürler",
+  "gcoccasion_holiday": "Tatil",
+  "gcoccasion_corporate": "Kurumsal",
+  "gcoccasion_anniversary": "Yıl Dönümü",
+  "gcoccasion_general": "Genel"
 }

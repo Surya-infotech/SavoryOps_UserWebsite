@@ -971,5 +971,11 @@
   "birthday": "تاریخ تولد",
   "birthdaylockedhint": "تاریخ تولد پس از ذخیره قابل تغییر نیست.",
   "birthdaylocksetnote": "برای امتیاز هدیه تولد استفاده می‌شود و پس از ذخیره قفل می‌گردد.",
-  "invalidbirthday": "لطفاً یک تاریخ تولد معتبر وارد کنید."
+  "invalidbirthday": "لطفاً یک تاریخ تولد معتبر وارد کنید.",
+  "gcoccasion_birthday": "تولد",
+  "gcoccasion_thankyou": "سپاسگزارم",
+  "gcoccasion_holiday": "تعطیلات",
+  "gcoccasion_corporate": "سازمانی",
+  "gcoccasion_anniversary": "سالگرد",
+  "gcoccasion_general": "عمومی"
 }
