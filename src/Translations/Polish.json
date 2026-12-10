@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "Święta",
   "gcoccasion_corporate": "Firmowy",
   "gcoccasion_anniversary": "Rocznica",
-  "gcoccasion_general": "Ogólny"
+  "gcoccasion_general": "Ogólny",
+  "cbwalletledgeremptyhint": "Zwroty cashback i transakcje portfela z Twoich zamówień pojawią się tutaj."
 }

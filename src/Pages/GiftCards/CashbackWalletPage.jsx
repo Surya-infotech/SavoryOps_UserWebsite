@@ -186,15 +186,12 @@ const CashbackWalletPage = () => {
                 <span>{translations.cbwalletledger}</span>
               </h3>
               {walletLedger.length === 0 ? (
-                <div className="giftcards-empty-state is-inline">
+                <div className="gc-ledger-empty-state">
                   <div className="empty-icon-wrap">
                     <ReceiptLongOutlinedIcon className="empty-icon" />
                   </div>
-                  <h2 className="empty-title">{translations.norecordsfound}</h2>
-                  <Link to="/menu" className="empty-add-btn">
-                    <RestaurantMenuIcon fontSize="small" />
-                    <span>{translations.exploremenu}</span>
-                  </Link>
+                  <h4 className="empty-title">{translations.norecordsfound}</h4>
+                  <p className="empty-subtitle">{translations.cbwalletledgeremptyhint}</p>
                 </div>
               ) : (
                 <div className="gc-ledger-table-wrap">

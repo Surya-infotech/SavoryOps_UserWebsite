@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "عطلة",
   "gcoccasion_corporate": "شركات",
   "gcoccasion_anniversary": "ذكرى سنوية",
-  "gcoccasion_general": "عام"
+  "gcoccasion_general": "عام",
+  "cbwalletledgeremptyhint": "ستظهر أرباح الاسترداد النقدي ومعاملات المحفظة من طلباتك هنا."
 }

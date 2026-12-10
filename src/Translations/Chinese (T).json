@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "節日",
   "gcoccasion_corporate": "企業",
   "gcoccasion_anniversary": "週年紀念",
-  "gcoccasion_general": "通用"
+  "gcoccasion_general": "通用",
+  "cbwalletledgeremptyhint": "您訂單的現金回饋收益和錢包交易紀錄將顯示在此處。"
 }

@@ -692,6 +692,50 @@
     }
   }
 
+  .gc-ledger-empty-state {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 2.25rem 1.25rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    .empty-icon-wrap {
+      width: 56px;
+      height: 56px;
+      margin-bottom: 0.85rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(2, 136, 2, 0.08) 0%, rgba(34, 197, 94, 0.16) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .empty-icon,
+      svg {
+        font-size: 1.65rem !important;
+        color: #028802;
+      }
+    }
+
+    .empty-title {
+      margin: 0 0 0.35rem;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .empty-subtitle {
+      margin: 0;
+      font-size: 0.84rem;
+      color: #64748b;
+      max-width: 380px;
+      line-height: 1.45;
+    }
+  }
+
   /* Empty / Inactive State matching RewardsPage, MembershipPage & OrdersPage */
   .giftcards-empty-state {
     background: #ffffff;
@@ -706,18 +750,6 @@
 
     @media (max-width: 768px) {
       padding: 3rem 1.5rem;
-    }
-
-    &.is-inline {
-      border: none;
-      box-shadow: none;
-      background: transparent;
-      border-radius: 0;
-      padding: 2.25rem 1.25rem 1.75rem;
-
-      @media (max-width: 768px) {
-        padding: 1.75rem 1rem 1.25rem;
-      }
     }
 
     .empty-icon-wrap {

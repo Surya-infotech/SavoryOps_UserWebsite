@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "Holiday",
   "gcoccasion_corporate": "Corporate",
   "gcoccasion_anniversary": "Anniversary",
-  "gcoccasion_general": "General"
+  "gcoccasion_general": "General",
+  "cbwalletledgeremptyhint": "Cashback earnings and wallet transactions from your orders will appear here."
 }

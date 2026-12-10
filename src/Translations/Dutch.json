@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "Feestdagen",
   "gcoccasion_corporate": "Zakelijk",
   "gcoccasion_anniversary": "Jubileum",
-  "gcoccasion_general": "Algemeen"
+  "gcoccasion_general": "Algemeen",
+  "cbwalletledgeremptyhint": "Cashback-inkomsten en portemonneetransacties van uw bestellingen verschijnen hier."
 }

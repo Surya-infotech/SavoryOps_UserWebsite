@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "Feriado",
   "gcoccasion_corporate": "Corporativo",
   "gcoccasion_anniversary": "Data Comemorativa",
-  "gcoccasion_general": "Geral"
+  "gcoccasion_general": "Geral",
+  "cbwalletledgeremptyhint": "Ganhos de cashback e transações da carteira dos seus pedidos aparecerão aqui."
 }

@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "Feiertag",
   "gcoccasion_corporate": "Geschäftlich",
   "gcoccasion_anniversary": "Jubiläum",
-  "gcoccasion_general": "Allgemein"
+  "gcoccasion_general": "Allgemein",
+  "cbwalletledgeremptyhint": "Cashback-Gutschriften und Wallet-Transaktionen aus Ihren Bestellungen werden hier angezeigt."
 }

@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "Tatil",
   "gcoccasion_corporate": "Kurumsal",
   "gcoccasion_anniversary": "Yıl Dönümü",
-  "gcoccasion_general": "Genel"
+  "gcoccasion_general": "Genel",
+  "cbwalletledgeremptyhint": "Siparişlerinizden elde edilen nakit iade kazançları ve cüzdan işlemleri burada görünecektir."
 }

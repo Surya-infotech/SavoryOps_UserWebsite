@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "تعطیلات",
   "gcoccasion_corporate": "سازمانی",
   "gcoccasion_anniversary": "سالگرد",
-  "gcoccasion_general": "عمومی"
+  "gcoccasion_general": "عمومی",
+  "cbwalletledgeremptyhint": "درآمدهای بازگشت وجه و تراکنش‌های کیف پول از سفارش‌های شما در اینجا نمایش داده می‌شود."
 }

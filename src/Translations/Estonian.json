@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "Pühad",
   "gcoccasion_corporate": "Ettevõtte",
   "gcoccasion_anniversary": "Aastapäev",
-  "gcoccasion_general": "Üldine"
+  "gcoccasion_general": "Üldine",
+  "cbwalletledgeremptyhint": "Teie tellimuste rahatagastuse tulud ja rahakoti tehingud kuvatakse siin."
 }

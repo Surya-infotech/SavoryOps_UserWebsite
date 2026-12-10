@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "Εορτές",
   "gcoccasion_corporate": "Εταιρικό",
   "gcoccasion_anniversary": "Επέτειος",
-  "gcoccasion_general": "Γενικό"
+  "gcoccasion_general": "Γενικό",
+  "cbwalletledgeremptyhint": "Τα κέρδη επιστροφής μετρητών και οι συναλλαγές πορτοφολιού από τις παραγγελίες σας θα εμφανίζονται εδώ."
 }

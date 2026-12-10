@@ -977,5 +977,6 @@
   "gcoccasion_holiday": "Fêtes",
   "gcoccasion_corporate": "Entreprise",
   "gcoccasion_anniversary": "Anniversaire de mariage",
-  "gcoccasion_general": "Général"
+  "gcoccasion_general": "Général",
+  "cbwalletledgeremptyhint": "Les gains de cashback et les transactions du portefeuille de vos commandes apparaîtront ici."
 }
