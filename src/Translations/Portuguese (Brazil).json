@@ -976,5 +976,7 @@
   "gcoccasion_general": "Geral",
   "cbwalletledgeremptyhint": "Ganhos de cashback e transações da carteira dos seus pedidos aparecerão aqui.",
   "depleted": "Esgotado",
-  "frozen": "Congelado"
+  "frozen": "Congelado",
+  "loyaltytype_cashback_earn": "Cashback Recebido",
+  "loyaltytype_refund_credit": "Crédito de Reembolso"
 }

@@ -976,5 +976,7 @@
   "gcoccasion_general": "Genel",
   "cbwalletledgeremptyhint": "Siparişlerinizden elde edilen nakit iade kazançları ve cüzdan işlemleri burada görünecektir.",
   "depleted": "Tükendi",
-  "frozen": "Donduruldu"
+  "frozen": "Donduruldu",
+  "loyaltytype_cashback_earn": "Kazanılan Nakit İade",
+  "loyaltytype_refund_credit": "İade Kredisi"
 }

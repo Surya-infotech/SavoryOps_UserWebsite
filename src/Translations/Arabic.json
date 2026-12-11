@@ -976,5 +976,7 @@
   "gcoccasion_general": "عام",
   "cbwalletledgeremptyhint": "ستظهر أرباح الاسترداد النقدي ومعاملات المحفظة من طلباتك هنا.",
   "depleted": "مستنفدة",
-  "frozen": "مجمدة"
+  "frozen": "مجمدة",
+  "loyaltytype_cashback_earn": "استرداد نقدي مكتسب",
+  "loyaltytype_refund_credit": "رصيد مسترد"
 }

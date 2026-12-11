@@ -976,5 +976,7 @@
   "gcoccasion_general": "General",
   "cbwalletledgeremptyhint": "Câștigurile cashback și tranzacțiile din portofel pentru comenzile dvs. vor apărea aici.",
   "depleted": "Epuizat",
-  "frozen": "Înghețat"
+  "frozen": "Înghețat",
+  "loyaltytype_cashback_earn": "Cashback câștigat",
+  "loyaltytype_refund_credit": "Credit rambursat"
 }

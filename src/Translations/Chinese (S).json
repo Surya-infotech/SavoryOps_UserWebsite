@@ -976,5 +976,7 @@
   "gcoccasion_general": "通用",
   "cbwalletledgeremptyhint": "您订单的返现收益和钱包交易记录将显示在此处。",
   "depleted": "已用完",
-  "frozen": "已冻结"
+  "frozen": "已冻结",
+  "loyaltytype_cashback_earn": "获得返现",
+  "loyaltytype_refund_credit": "退款入账"
 }

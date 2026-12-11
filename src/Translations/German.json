@@ -976,5 +976,7 @@
   "gcoccasion_general": "Allgemein",
   "cbwalletledgeremptyhint": "Cashback-Gutschriften und Wallet-Transaktionen aus Ihren Bestellungen werden hier angezeigt.",
   "depleted": "Aufgebraucht",
-  "frozen": "Gesperrt"
+  "frozen": "Gesperrt",
+  "loyaltytype_cashback_earn": "Cashback erhalten",
+  "loyaltytype_refund_credit": "Erstattungsguthaben"
 }

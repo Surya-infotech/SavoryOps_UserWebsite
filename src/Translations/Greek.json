@@ -976,5 +976,7 @@
   "gcoccasion_general": "Γενικό",
   "cbwalletledgeremptyhint": "Τα κέρδη επιστροφής μετρητών και οι συναλλαγές πορτοφολιού από τις παραγγελίες σας θα εμφανίζονται εδώ.",
   "depleted": "Εξαντλημένη",
-  "frozen": "Παγωμένη"
+  "frozen": "Παγωμένη",
+  "loyaltytype_cashback_earn": "Επιστροφή μετρητών",
+  "loyaltytype_refund_credit": "Πίστωση επιστροφής"
 }

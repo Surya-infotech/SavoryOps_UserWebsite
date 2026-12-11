@@ -976,5 +976,7 @@
   "gcoccasion_general": "Ogólny",
   "cbwalletledgeremptyhint": "Zwroty cashback i transakcje portfela z Twoich zamówień pojawią się tutaj.",
   "depleted": "Wyczerpana",
-  "frozen": "Zamrożona"
+  "frozen": "Zamrożona",
+  "loyaltytype_cashback_earn": "Zdobyty cashback",
+  "loyaltytype_refund_credit": "Zwrot na saldo"
 }

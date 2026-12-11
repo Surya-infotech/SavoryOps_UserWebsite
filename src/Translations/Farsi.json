@@ -976,5 +976,7 @@
   "gcoccasion_general": "عمومی",
   "cbwalletledgeremptyhint": "درآمدهای بازگشت وجه و تراکنش‌های کیف پول از سفارش‌های شما در اینجا نمایش داده می‌شود.",
   "depleted": "مصرف‌شده",
-  "frozen": "مسدودشده"
+  "frozen": "مسدودشده",
+  "loyaltytype_cashback_earn": "بازگشت وجه کسب‌شده",
+  "loyaltytype_refund_credit": "اعتبار بازپرداخت"
 }

@@ -976,5 +976,7 @@
   "gcoccasion_general": "Üldine",
   "cbwalletledgeremptyhint": "Teie tellimuste rahatagastuse tulud ja rahakoti tehingud kuvatakse siin.",
   "depleted": "Amortiseerunud",
-  "frozen": "Külmutatud"
+  "frozen": "Külmutatud",
+  "loyaltytype_cashback_earn": "Teenitud cashback",
+  "loyaltytype_refund_credit": "Tagasimakse krediit"
 }

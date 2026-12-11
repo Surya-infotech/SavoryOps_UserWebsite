@@ -976,5 +976,7 @@
   "gcoccasion_general": "Общий",
   "cbwalletledgeremptyhint": "Начисления кэшбэка и операции по кошельку по вашим заказам будут отображаться здесь.",
   "depleted": "Исчерпана",
-  "frozen": "Заморожена"
+  "frozen": "Заморожена",
+  "loyaltytype_cashback_earn": "Начисленный кешбэк",
+  "loyaltytype_refund_credit": "Возврат на баланс"
 }

@@ -976,5 +976,7 @@
   "gcoccasion_general": "General",
   "cbwalletledgeremptyhint": "Cashback earnings and wallet transactions from your orders will appear here.",
   "depleted": "Depleted",
-  "frozen": "Frozen"
+  "frozen": "Frozen",
+  "loyaltytype_cashback_earn": "Cashback Earned",
+  "loyaltytype_refund_credit": "Refund Credit"
 }
