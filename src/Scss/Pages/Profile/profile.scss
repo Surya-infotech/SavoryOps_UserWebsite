@@ -351,23 +351,6 @@
       }
     }
 
-    &.is-locked {
-      background: #f8fafc;
-      border-color: #e2e8f0;
-
-      .text-input {
-        padding-right: 2.3rem;
-      }
-
-      .field-lock-icon {
-        position: absolute;
-        right: 12px;
-        color: #64748b;
-        font-size: 1.05rem;
-        pointer-events: none;
-      }
-    }
-
     &:focus-within {
       border-color: #028802;
       box-shadow: 0 0 0 3px rgba(2, 136, 2, 0.15);
