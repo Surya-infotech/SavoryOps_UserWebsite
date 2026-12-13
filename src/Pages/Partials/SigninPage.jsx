@@ -27,8 +27,9 @@ const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 30;
 
-const DEMO_PHONE = "+12125550101";
-const DEFAULT_DEMO_OTP = "123456";
+const IS_DEMO_ENABLED = import.meta.env.DEV;
+const DEMO_PHONE = IS_DEMO_ENABLED ? "+12125550101" : "";
+const DEFAULT_DEMO_OTP = IS_DEMO_ENABLED ? "123456" : "";
 
 const maskPhone = (phoneStr) => {
   if (!phoneStr) return "";
@@ -68,8 +69,8 @@ const SigninPage = () => {
   useEffect(() => {
     if (typeof window !== "undefined" && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
-        () => {},
-        () => {},
+        () => { },
+        () => { },
         { enableHighAccuracy: true, timeout: 5000, maximumAge: 300000 }
       );
     }
@@ -162,7 +163,7 @@ const SigninPage = () => {
       if (response.ok) {
         setStep("otp");
         setResendTimer(RESEND_COOLDOWN_SECONDS);
-        if (phoneNumber === DEMO_PHONE) {
+        if (IS_DEMO_ENABLED && phoneNumber === DEMO_PHONE) {
           setOtpValues(DEFAULT_DEMO_OTP.split(""));
         } else {
           setOtpValues(Array(OTP_LENGTH).fill(""));
@@ -180,7 +181,7 @@ const SigninPage = () => {
   };
 
   const handleDemoLogin = async () => {
-    if (isSubmitting || isDemoLoggingIn) return;
+    if (!IS_DEMO_ENABLED || !DEFAULT_DEMO_OTP || isSubmitting || isDemoLoggingIn) return;
     setPhoneError("");
     setOtpError("");
     setPhoneNumber(DEMO_PHONE);
@@ -325,7 +326,7 @@ const SigninPage = () => {
       "Notification" in window &&
       Notification.permission === "default"
     ) {
-      Notification.requestPermission().catch(() => {});
+      Notification.requestPermission().catch(() => { });
     }
 
     const fullOtp = otpValues.join("");
@@ -542,26 +543,28 @@ const SigninPage = () => {
                   )}
                 </div>
 
-                {/* Quick Demo Fill Helper */}
-                <div className="demo-fill-strip">
-                  <span className="demo-label">{translations.testingdemo}</span>
-                  <button
-                    type="button"
-                    className="demo-chip-btn"
-                    onClick={handleDemoLogin}
-                    disabled={isSubmitting || isDemoLoggingIn}
-                    id="signin-demo-phone-chip"
-                  >
-                    {isDemoLoggingIn ? (
-                      <>
-                        <CircularProgress size={12} color="inherit" />
-                        <span>{translations.loading}</span>
-                      </>
-                    ) : (
-                      <span>{translations.usedemo}</span>
-                    )}
-                  </button>
-                </div>
+                {/* Quick Demo Fill Helper (dev only) */}
+                {IS_DEMO_ENABLED && (
+                  <div className="demo-fill-strip">
+                    <span className="demo-label">{translations.testingdemo}</span>
+                    <button
+                      type="button"
+                      className="demo-chip-btn"
+                      onClick={handleDemoLogin}
+                      disabled={isSubmitting || isDemoLoggingIn}
+                      id="signin-demo-phone-chip"
+                    >
+                      {isDemoLoggingIn ? (
+                        <>
+                          <CircularProgress size={12} color="inherit" />
+                          <span>{translations.loading}</span>
+                        </>
+                      ) : (
+                        <span>{translations.usedemo}</span>
+                      )}
+                    </button>
+                  </div>
+                )}
 
                 {/* Submit Action */}
                 <button
@@ -624,7 +627,7 @@ const SigninPage = () => {
                   )}
                 </div>
 
-                {phoneNumber === DEMO_PHONE && (
+                {IS_DEMO_ENABLED && phoneNumber === DEMO_PHONE && (
                   <div className="demo-fill-strip is-centered-otp">
                     <span className="demo-label">{translations.testingdemo}</span>
                     <button

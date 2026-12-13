@@ -1,4 +1,5 @@
 import { useMemo, useEffect } from "react";
+import DOMPurify from "dompurify";
 import { Link, useParams } from "react-router-dom";
 import PolicyOutlinedIcon from "@mui/icons-material/PolicyOutlined";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
@@ -102,7 +103,7 @@ const PolicyPage = () => {
     let html = currentPolicy.content;
     // Replace non-breaking spaces (&nbsp; and \u00a0) with regular spaces so text wraps properly
     html = html.replace(/&nbsp;/gi, " ").replace(/\u00a0/g, " ");
-    return html;
+    return DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
   }, [currentPolicy?.content]);
 
   return (

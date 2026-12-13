@@ -1,26 +1,26 @@
-import CryptoJS from "crypto-js";
 import { isDineInOrderType } from "../Pages/Orders/orderHelpers.js";
 
-const QR_ENCRYPTION_SECRET =
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_QR_SECRET_KEY) ||
-  "SavoryopsTableQR25";
 const adminPanelBackendPath =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_BACKEND_URL) || "";
 
 /**
- * Decrypt AES encrypted data string using the shared secret key.
+ * Verifies a scanned table QR token or encrypted string with the backend.
  */
-const decryptQrData = (encryptedData, secret = QR_ENCRYPTION_SECRET) => {
-  if (!encryptedData || typeof encryptedData !== "string") return null;
+const verifyTableQrWithBackend = async (rawQrData) => {
+  if (!adminPanelBackendPath || !rawQrData || typeof rawQrData !== "string") return null;
   try {
-    const raw = encryptedData.trim();
-    const bytes = CryptoJS.AES.decrypt(raw, secret);
-    const decryptedText = bytes.toString(CryptoJS.enc.Utf8);
-    if (!decryptedText) {
-      return null;
-    }
-    return decryptedText;
-  } catch {
+    const response = await fetch(`${adminPanelBackendPath}/Customer/Home/VerifyTableQR`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-user": "admin",
+      },
+      body: JSON.stringify({ qrData: rawQrData.trim() }),
+    });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch (error) {
+    console.error("Error verifying table QR with backend:", error);
     return null;
   }
 };
@@ -228,15 +228,35 @@ export const processTableQrCode = async (scannedText, translations = {}) => {
     // Not a parseable URL, continue
   }
 
-  // Step B: Attempt decryption of payload or raw string
-  const candidateEncrypted = encryptedPayload || trimmed;
-  let decryptedString = decryptQrData(candidateEncrypted);
-  if (!decryptedString && candidateEncrypted !== trimmed) {
-    decryptedString = decryptQrData(trimmed);
+  // Step B: Verify signed/encrypted QR token on the backend (no client-side secret)
+  const candidateToken = encryptedPayload || trimmed;
+  let verifiedApiData = null;
+  if (candidateToken && !trimmed.includes("&")) {
+    verifiedApiData = await verifyTableQrWithBackend(trimmed);
+    if (!verifiedApiData && encryptedPayload) {
+      verifiedApiData = await verifyTableQrWithBackend(encryptedPayload);
+    }
   }
 
-  // Step C: Check if decrypted string (or candidate string) matches ownerId&branchId&tableId
-  const candidatePayload = decryptedString || (trimmed.includes("&") ? trimmed : null);
+  if (verifiedApiData && verifiedApiData.tableDetails) {
+    const applied = applyTableAndBranchSettings({
+      branchDetails: verifiedApiData.branchDetails,
+      tableDetails: verifiedApiData.tableDetails,
+      owner_id: verifiedApiData.ownerId,
+    });
+
+    return {
+      success: true,
+      tableNo: applied.tableno,
+      tableId: applied.tableid,
+      ownerId: applied.ownerId,
+      branch: applied.branch,
+      branchName: applied.branch?.branchname || "",
+    };
+  }
+
+  // Step C: Check explicit 3-part plain payload ownerId&branchId&tableId if present
+  const candidatePayload = trimmed.includes("&") ? trimmed : null;
   if (candidatePayload && candidatePayload.includes("&")) {
     const parts = candidatePayload.split("&").map((p) => p.trim());
     if (parts.length === 3) {
