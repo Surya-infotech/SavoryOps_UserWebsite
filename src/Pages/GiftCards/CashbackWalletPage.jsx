@@ -206,17 +206,23 @@ const CashbackWalletPage = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {walletLedger.map((row) => (
-                        <tr key={row._id || row.ledgerId}>
-                          <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
-                          <td>
-                            <span className="gc-type-pill">{row.type || row.transactionType}</span>
-                          </td>
-                          <td>{fmt(row.amountDelta ?? row.amount)}</td>
-                          <td>{fmt(row.balanceAfter)}</td>
-                          <td>{row.reason || (row.orderno ? `#${row.orderno}` : (row.orderid ? `#${row.orderid}` : "-"))}</td>
-                        </tr>
-                      ))}
+                      {walletLedger.map((row) => {
+                        const rawType = row.type || row.transactionType;
+                        const typeLabel =
+                          translations[`loyaltytype_${String(rawType || "").toLowerCase().trim()}`] ||
+                          rawType;
+                        return (
+                          <tr key={row._id || row.ledgerId}>
+                            <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
+                            <td>
+                              <span className="gc-type-pill">{typeLabel}</span>
+                            </td>
+                            <td>{fmt(row.amountDelta ?? row.amount)}</td>
+                            <td>{fmt(row.balanceAfter)}</td>
+                            <td>{row.reason || (row.orderno ? `#${row.orderno}` : (row.orderid ? `#${row.orderid}` : "-"))}</td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
