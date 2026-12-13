@@ -12,10 +12,28 @@
  * - Grand Total
  */
 
+const isWeightedOrderItem = (item) => item?.pricingMode === "weight";
+
+const getOrderItemBaseLineAmount = (item, useExactEmbeddedPrice = true) => {
+  const rawQty = Number(item?.quantity ?? item?.qty);
+  const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
+  const price = Number(item?.price || 0);
+  if (
+    isWeightedOrderItem(item) &&
+    useExactEmbeddedPrice &&
+    item?.scaleEmbeddedPrice != null &&
+    Number.isFinite(Number(item.scaleEmbeddedPrice))
+  ) {
+    return Number(item.scaleEmbeddedPrice);
+  }
+  return price * qty;
+};
+
 const resolveActiveCharges = (payload) => {
   if (!payload) return { activeCharges: [], isSpecialDay: false };
   const now = new Date();
-  const todayDayName = now.toLocaleDateString("en-US", { weekday: "long" });
+  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const todayDayName = dayNames[now.getUTCDay()];
 
   const getYmd = (d) => {
     if (!d) return "";
@@ -25,34 +43,47 @@ const resolveActiveCharges = (payload) => {
     }
     const dt = new Date(d);
     if (isNaN(dt.getTime())) return "";
-    const y = dt.getFullYear();
-    const m = String(dt.getMonth() + 1).padStart(2, "0");
-    const day = String(dt.getDate()).padStart(2, "0");
+    const y = dt.getUTCFullYear();
+    const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(dt.getUTCDate()).padStart(2, "0");
     return `${y}-${m}-${day}`;
   };
 
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(now.getUTCDate()).padStart(2, "0");
   const todayYmd = `${y}-${m}-${d}`;
+
+  const dedupeCharges = (list) => {
+    const map = new Map();
+    for (const c of list) {
+      if (!c) continue;
+      const name = String(c.name || c.chargename || c.eventname || "").trim();
+      const key = (c.chargeid || c.specialdayid || c.id || c._id || name).toString().toLowerCase();
+      if (key && !map.has(key)) {
+        map.set(key, c);
+      }
+    }
+    return Array.from(map.values());
+  };
 
   const activeSpecialDay = (payload?.specialDayCharges || []).filter((c) => {
     if (!c.status) return false;
-    const startYmd = getYmd(c.startDate);
-    const endYmd = getYmd(c.endDate) || startYmd;
+    const startYmd = getYmd(c.startDate ?? c.startdate);
+    const endYmd = getYmd(c.endDate ?? c.enddate) || startYmd;
     if (!startYmd) return false;
     return todayYmd >= startYmd && todayYmd <= endYmd;
   });
 
   if (activeSpecialDay.length > 0) {
-    return { activeCharges: activeSpecialDay, isSpecialDay: true };
+    return { activeCharges: dedupeCharges(activeSpecialDay), isSpecialDay: true };
   }
 
   const activeAdditional = (payload?.additionalCharges || []).filter(
     (c) => c.status && Array.isArray(c.applicableDays) && c.applicableDays.includes(todayDayName)
   );
 
-  return { activeCharges: activeAdditional, isSpecialDay: false };
+  return { activeCharges: dedupeCharges(activeAdditional), isSpecialDay: false };
 };
 
 const computeCouponDiscount = (coupon, subtotal, decimalPlaces = 2) => {
@@ -118,14 +149,17 @@ export const computeCartBilling = (
   }
 
   // STAGE 1: Cart Subtotal
+  const useExactEmbeddedPrice = payload?.scaleBarcodeConfig?.useExactEmbeddedPrice !== false;
   const subtotal = roundToDec(items.reduce((sum, item) => {
-    const itemPrice = Number(item.price) || 0;
-    const itemQty = Number(item.quantity) || 1;
+    const rawQty = Number(item.quantity ?? item.qty);
+    const itemQty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
+    const baseAmount = getOrderItemBaseLineAmount(item, useExactEmbeddedPrice);
+    const addonMultiplier = isWeightedOrderItem(item) ? 1 : itemQty;
     const addonsTotal = (item.addons || []).reduce((aSum, a) => {
-      if (a && a.selected !== false) return aSum + (Number(a.price) || 0) * itemQty;
+      if (a && a.selected !== false) return aSum + (Number(a.price ?? a.addonprice) || 0) * addonMultiplier;
       return aSum;
     }, 0);
-    return sum + itemPrice * itemQty + addonsTotal;
+    return sum + baseAmount + addonsTotal;
   }, 0));
 
   // STAGE 1B: Pre-Tax Membership & Coupon Discount Resolution
@@ -182,25 +216,39 @@ export const computeCartBilling = (
       ...baseMembership,
       allowanceSavings: Number(activeMemberObj?.allowanceSavings ?? baseMembership.allowanceSavings ?? 0),
       orderDiscount: Number(activeMemberObj?.orderDiscount ?? baseMembership.discountamount ?? 0),
+      freeDeliveryApplied: Boolean(activeMemberObj?.freeDeliveryApplied ?? baseMembership.freeDeliveryApplied),
+      freeDeliverySaved: Number(activeMemberObj?.freeDeliverySaved ?? baseMembership.freeDeliverySaved ?? 0),
     }
     : null;
+
+  const waiveDelivery = Boolean(
+    activeMemberObj &&
+    subtotal > 0 &&
+    (activeMemberObj?.freeDeliveryApplied ?? activeMemberObj?.membership?.freeDeliveryApplied) &&
+    String(typeof selectedOrderType === "object" ? (selectedOrderType?.ordertypename || "") : (selectedOrderType || "")).toLowerCase().includes("delivery")
+  );
 
   // STAGE 2: Priority Charges & BEFORE TAX Charges (percentage computed against netSubtotal)
   const { activeCharges, isSpecialDay } = resolveActiveCharges(payload);
   let totalBeforeTaxChargeAmount = 0;
+  let waivedBeforeTaxDelivery = 0;
   const beforeTaxCharges = activeCharges
     .filter((c) => (c.applicationtiming || "before_tax") === "before_tax")
     .map((c) => {
       const val = Number(c.chargevalue ?? c.chargeValue ?? c.val ?? c.value ?? c.price ?? c.amount) || 0;
       const isPct = String(c.chargetype || c.chargeType || c.type || c.charge_type || "percentage").toLowerCase().trim() === "percentage";
-      const amount = roundToDec(isPct ? (netSubtotal * val) / 100 : val);
-      totalBeforeTaxChargeAmount = roundToDec(totalBeforeTaxChargeAmount + amount);
       const id = isSpecialDay
         ? (c.specialdayid || c._id || c.id || c.eventname || c.chargename)
         : (c.chargeid || c._id || c.id || c.chargename || c.name);
       const name = isSpecialDay
         ? (c.eventname || c.chargename || c.name || "")
         : (c.chargename || c.name || "");
+      let amount = roundToDec(isPct ? (netSubtotal * val) / 100 : val);
+      if (waiveDelivery && /delivery/i.test(name)) {
+        waivedBeforeTaxDelivery = roundToDec(waivedBeforeTaxDelivery + amount);
+        amount = 0;
+      }
+      totalBeforeTaxChargeAmount = roundToDec(totalBeforeTaxChargeAmount + amount);
       return {
         ...c,
         id,
@@ -303,8 +351,14 @@ export const computeCartBilling = (
 
   for (const item of items) {
     const itemTaxes = Array.isArray(item.taxes) ? item.taxes : [];
-    const itemQty = Number(item.quantity) || 1;
-    const lineSub = roundToDec((Number(item.price) || 0) * itemQty + (item.addons || []).reduce((aSum, a) => (a && a.selected !== false) ? aSum + (Number(a.price) || 0) * itemQty : aSum, 0));
+    const rawQty = Number(item.quantity ?? item.qty);
+    const itemQty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
+    const isWeightItem = isWeightedOrderItem(item);
+    const addonMultiplier = isWeightItem ? 1 : itemQty;
+    const lineSub = roundToDec(
+      getOrderItemBaseLineAmount(item, useExactEmbeddedPrice) +
+      (item.addons || []).reduce((aSum, a) => (a && a.selected !== false) ? aSum + (Number(a.price ?? a.addonprice) || 0) * addonMultiplier : aSum, 0)
+    );
 
     let applicableTaxes;
     if (mode === "branch_level") {
@@ -337,27 +391,33 @@ export const computeCartBilling = (
     const discountedLineSub = lineSub * discountFactor;
     const lineTaxableBase = discountedLineSub + lineRatio * totalBeforeTaxChargeAmount;
 
+    const taxQtyMultiplier = isWeightItem ? 1 : itemQty;
     dedupedTaxes.forEach((tax) => {
-      addTaxBreakdown(tax, lineTaxableBase, tax.taxLevel, itemQty);
+      addTaxBreakdown(tax, lineTaxableBase, tax.taxLevel, taxQtyMultiplier);
     });
   }
 
   // STAGE 4: AFTER TAX Charges
   const afterTaxBase = roundToDec(netSubtotal + totalBeforeTaxChargeAmount + totalExclusiveTax);
   let totalAfterTaxChargeAmount = 0;
+  let waivedAfterTaxDelivery = 0;
   const afterTaxCharges = activeCharges
     .filter((c) => c.applicationtiming === "after_tax")
     .map((c) => {
       const val = Number(c.chargevalue ?? c.chargeValue ?? c.val ?? c.value ?? c.price ?? c.amount) || 0;
       const isPct = String(c.chargetype || c.chargeType || c.type || c.charge_type || "percentage").toLowerCase().trim() === "percentage";
-      const amount = roundToDec(isPct ? (afterTaxBase * val) / 100 : val);
-      totalAfterTaxChargeAmount = roundToDec(totalAfterTaxChargeAmount + amount);
       const id = isSpecialDay
         ? (c.specialdayid || c._id || c.id || c.eventname || c.chargename)
         : (c.chargeid || c._id || c.id || c.chargename || c.name);
       const name = isSpecialDay
         ? (c.eventname || c.chargename || c.name || "")
         : (c.chargename || c.name || "");
+      let amount = roundToDec(isPct ? (afterTaxBase * val) / 100 : val);
+      if (waiveDelivery && /delivery/i.test(name)) {
+        waivedAfterTaxDelivery = roundToDec(waivedAfterTaxDelivery + amount);
+        amount = 0;
+      }
+      totalAfterTaxChargeAmount = roundToDec(totalAfterTaxChargeAmount + amount);
       return {
         ...c,
         id,
@@ -397,10 +457,10 @@ export const computeCartBilling = (
       grandTotal = Math.floor(rawGrand);
     } else if (rawRoundType === "nearest_05" || rawRoundType.includes("05") || rawRoundType.includes("0.05") || rawRoundType.includes("5 cent")) {
       rType = "nearest_05";
-      grandTotal = Math.round(Math.ceil(rawGrand / 0.05) * 0.05 * 100) / 100;
+      grandTotal = Math.round(rawGrand / 0.05) * 0.05;
     } else if (rawRoundType === "nearest_10" || rawRoundType.includes("10") || rawRoundType.includes("0.10") || rawRoundType.includes("10 cent")) {
       rType = "nearest_10";
-      grandTotal = Math.round(Math.ceil(rawGrand / 0.10) * 0.10 * 100) / 100;
+      grandTotal = Math.round(rawGrand / 0.10) * 0.10;
     } else if (rawRoundType === "nearest_integer" || rawRoundType === "nearest" || rawRoundType.includes("whole") || rawRoundType.includes("integer")) {
       rType = "nearest_integer";
       grandTotal = Math.round(rawGrand);
@@ -409,7 +469,8 @@ export const computeCartBilling = (
       grandTotal = Math.ceil(rawGrand);
     }
 
-    grandTotal = roundToDec(grandTotal);
+    const scaleFactor = Math.pow(10, decimalPlaces);
+    grandTotal = roundToDec(Math.round(grandTotal * scaleFactor) / scaleFactor);
     const roundedDiff = roundToDec(grandTotal - rawGrand);
 
     roundoffObj = {
@@ -421,6 +482,17 @@ export const computeCartBilling = (
   }
 
   const rows = Array.from(taxSummaryMap.values());
+
+  const totalWaivedDelivery = roundToDec(waivedBeforeTaxDelivery + waivedAfterTaxDelivery);
+  const updatedMembershipSnap = membershipSnapshot
+    ? {
+      ...membershipSnapshot,
+      freeDeliveryApplied: waiveDelivery,
+      freeDeliverySaved: waiveDelivery
+        ? (totalWaivedDelivery > 0 ? totalWaivedDelivery : membershipSnapshot.freeDeliverySaved)
+        : 0,
+    }
+    : null;
 
   return {
     subtotal,
@@ -435,7 +507,7 @@ export const computeCartBilling = (
     loyaltyBlocked,
     netSubtotal,
     coupon: couponSnapshot,
-    membership: membershipSnapshot,
+    membership: updatedMembershipSnap,
     loyalty:
       appliedReward && appliedReward.valid && !loyaltyBlocked && loyaltyPointsDiscount > 0
         ? {
