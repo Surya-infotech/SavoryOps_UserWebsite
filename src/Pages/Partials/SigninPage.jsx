@@ -27,7 +27,7 @@ const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 30;
 
-const IS_DEMO_ENABLED = import.meta.env.DEV;
+const IS_DEMO_ENABLED = true;
 const DEMO_PHONE = IS_DEMO_ENABLED ? "+12125550101" : "";
 const DEFAULT_DEMO_OTP = IS_DEMO_ENABLED ? "123456" : "";
 
