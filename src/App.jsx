@@ -8,6 +8,7 @@ import RestaurantIcon from "@mui/icons-material/Restaurant";
 import Navbar from "./Pages/Partials/Navbar.jsx";
 import Footer from "./Pages/Partials/Footer.jsx";
 import LoadingSpinner from "./Pages/Custom/LoadingSpinner.jsx";
+import ErrorBoundary from "./Pages/Custom/ErrorBoundary.jsx";
 import { getSkeletonTypeForPath } from "./utils/routeSkeleton.js";
 import { useLanguage } from "./Context/useLanguage.js";
 import { processTableQrCode } from "./utils/qrTableService.js";
@@ -212,16 +213,18 @@ const WebsiteGuard = () => {
 
 const App = () => {
   return (
-    <ThemeProvider theme={muiTheme}>
-      <CssBaseline />
-      <BrowserRouter>
-        <SnackbarProvider>
-          <WebsiteStatusProvider>
-            <WebsiteGuard />
-          </WebsiteStatusProvider>
-        </SnackbarProvider>
-      </BrowserRouter>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider theme={muiTheme}>
+        <CssBaseline />
+        <BrowserRouter>
+          <SnackbarProvider>
+            <WebsiteStatusProvider>
+              <WebsiteGuard />
+            </WebsiteStatusProvider>
+          </SnackbarProvider>
+        </BrowserRouter>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 };
 
