@@ -27,15 +27,16 @@ export const logoutCustomerApi = async (token, customerId) => {
   }
 
   try {
-    if (token) {
+    if (token || customerId) {
       await fetch(`${adminPanelBackendPath}/Website/General/Logout`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           "x-user": "customer",
-          Authorization: `Bearer ${token}`,
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ token, customerId, fcmToken }),
+        body: JSON.stringify({ ...(token ? { token } : {}), customerId, fcmToken }),
       });
     } else if (fcmToken) {
       await fetch(`${adminPanelBackendPath}/Website/General/remove-fcm-token`, {
@@ -67,8 +68,15 @@ export const clearStorageOnLogout = () => {
     localStorage.getItem(key),
   ]);
 
-  // 2. Clear all storage
+  // 2. Clear all storage (including session-scoped token key)
   localStorage.clear();
+  const customerTokenKey = import.meta.env.VITE_CUSTOMERTOKEN_NAME || "savoryopscustomer_token";
+  try {
+    localStorage.removeItem(customerTokenKey);
+    window.sessionStorage?.removeItem(customerTokenKey);
+  } catch {
+    /* ignore */
+  }
 
   // 3. Restore preserved keys
   for (const [key, value] of preservedEntries) {

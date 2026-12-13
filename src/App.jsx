@@ -53,6 +53,8 @@ const LoadingSplash = ({ business }) => {
 };
 
 const customerTokenKey = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
+const customerIdKey = import.meta.env.VITE_CUSTOMERID_NAME;
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
 const readStoredTableDetails = () => {
   if (typeof localStorage === "undefined") return null;
@@ -112,6 +114,27 @@ const AppContent = () => {
     };
 
     syncCustomerPush();
+
+    if (customerTokenKey && backendUrl && !localStorage.getItem(customerTokenKey)) {
+      fetch(`${backendUrl}/Website/General/verify-token`, {
+        method: "GET",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "x-user": "customer" },
+      })
+        .then((res) => (res.ok ? res.json().catch(() => null) : null))
+        .then((data) => {
+          if (data?.authenticated && data?.id) {
+            localStorage.setItem(customerTokenKey, "cookie_session");
+            if (customerIdKey) localStorage.setItem(customerIdKey, String(data.id));
+            window.dispatchEvent(
+              new CustomEvent("customerAuthChange", {
+                detail: { isLoggedIn: true, customerId: String(data.id) },
+              })
+            );
+          }
+        })
+        .catch(() => {});
+    }
 
     const handleAuthChange = (event) => {
       if (event?.detail?.isLoggedIn) {
