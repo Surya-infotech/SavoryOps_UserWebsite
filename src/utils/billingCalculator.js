@@ -216,22 +216,12 @@ export const computeCartBilling = (
       ...baseMembership,
       allowanceSavings: Number(activeMemberObj?.allowanceSavings ?? baseMembership.allowanceSavings ?? 0),
       orderDiscount: Number(activeMemberObj?.orderDiscount ?? baseMembership.discountamount ?? 0),
-      freeDeliveryApplied: Boolean(activeMemberObj?.freeDeliveryApplied ?? baseMembership.freeDeliveryApplied),
-      freeDeliverySaved: Number(activeMemberObj?.freeDeliverySaved ?? baseMembership.freeDeliverySaved ?? 0),
     }
     : null;
-
-  const waiveDelivery = Boolean(
-    activeMemberObj &&
-    subtotal > 0 &&
-    (activeMemberObj?.freeDeliveryApplied ?? activeMemberObj?.membership?.freeDeliveryApplied) &&
-    String(typeof selectedOrderType === "object" ? (selectedOrderType?.ordertypename || "") : (selectedOrderType || "")).toLowerCase().includes("delivery")
-  );
 
   // STAGE 2: Priority Charges & BEFORE TAX Charges (percentage computed against netSubtotal)
   const { activeCharges, isSpecialDay } = resolveActiveCharges(payload);
   let totalBeforeTaxChargeAmount = 0;
-  let waivedBeforeTaxDelivery = 0;
   const beforeTaxCharges = activeCharges
     .filter((c) => (c.applicationtiming || "before_tax") === "before_tax")
     .map((c) => {
@@ -243,11 +233,7 @@ export const computeCartBilling = (
       const name = isSpecialDay
         ? (c.eventname || c.chargename || c.name || "")
         : (c.chargename || c.name || "");
-      let amount = roundToDec(isPct ? (netSubtotal * val) / 100 : val);
-      if (waiveDelivery && /delivery/i.test(name)) {
-        waivedBeforeTaxDelivery = roundToDec(waivedBeforeTaxDelivery + amount);
-        amount = 0;
-      }
+      const amount = roundToDec(isPct ? (netSubtotal * val) / 100 : val);
       totalBeforeTaxChargeAmount = roundToDec(totalBeforeTaxChargeAmount + amount);
       return {
         ...c,
@@ -400,7 +386,6 @@ export const computeCartBilling = (
   // STAGE 4: AFTER TAX Charges
   const afterTaxBase = roundToDec(netSubtotal + totalBeforeTaxChargeAmount + totalExclusiveTax);
   let totalAfterTaxChargeAmount = 0;
-  let waivedAfterTaxDelivery = 0;
   const afterTaxCharges = activeCharges
     .filter((c) => c.applicationtiming === "after_tax")
     .map((c) => {
@@ -412,11 +397,7 @@ export const computeCartBilling = (
       const name = isSpecialDay
         ? (c.eventname || c.chargename || c.name || "")
         : (c.chargename || c.name || "");
-      let amount = roundToDec(isPct ? (afterTaxBase * val) / 100 : val);
-      if (waiveDelivery && /delivery/i.test(name)) {
-        waivedAfterTaxDelivery = roundToDec(waivedAfterTaxDelivery + amount);
-        amount = 0;
-      }
+      const amount = roundToDec(isPct ? (afterTaxBase * val) / 100 : val);
       totalAfterTaxChargeAmount = roundToDec(totalAfterTaxChargeAmount + amount);
       return {
         ...c,
@@ -483,17 +464,6 @@ export const computeCartBilling = (
 
   const rows = Array.from(taxSummaryMap.values());
 
-  const totalWaivedDelivery = roundToDec(waivedBeforeTaxDelivery + waivedAfterTaxDelivery);
-  const updatedMembershipSnap = membershipSnapshot
-    ? {
-      ...membershipSnapshot,
-      freeDeliveryApplied: waiveDelivery,
-      freeDeliverySaved: waiveDelivery
-        ? (totalWaivedDelivery > 0 ? totalWaivedDelivery : membershipSnapshot.freeDeliverySaved)
-        : 0,
-    }
-    : null;
-
   return {
     subtotal,
     discountAmount,
@@ -507,7 +477,7 @@ export const computeCartBilling = (
     loyaltyBlocked,
     netSubtotal,
     coupon: couponSnapshot,
-    membership: updatedMembershipSnap,
+    membership: membershipSnapshot,
     loyalty:
       appliedReward && appliedReward.valid && !loyaltyBlocked && loyaltyPointsDiscount > 0
         ? {

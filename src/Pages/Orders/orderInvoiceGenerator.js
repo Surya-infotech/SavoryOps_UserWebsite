@@ -978,12 +978,12 @@ const generateInvoiceBodyHTML = (
       </div>
     `
     : "";
-  const showMembershipRow = memberDiscountVal > 0 || Number(memberObj?.freeDeliverySaved || 0) > 0;
+  const showMembershipRow = memberDiscountVal > 0;
   const membershipRow = showMembershipRow
     ? `
       <div class="summary-row" style="color: #028802; font-weight: 600;">
         <span>${escapeHtml(getTranslation("membership"))}${memberCodeLabel}</span>
-        <span>${memberDiscountVal > 0 ? `- ${formatPrice(memberDiscountVal)}` : escapeHtml(getTranslation("freedelivery"))}</span>
+        <span>- ${formatPrice(memberDiscountVal)}</span>
       </div>
       ${membershipBreakdownSub}
     `

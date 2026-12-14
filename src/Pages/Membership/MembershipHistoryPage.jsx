@@ -664,16 +664,7 @@ const MembershipHistoryPage = () => {
                               : translations.unlimited}
                           </span>
                         </div>
-                        <div className="history-detail-cell">
-                          <span className="detail-k">{translations.freedeliverybenefit}</span>
-                          <span className="detail-v">
-                            {benefits.freeDelivery
-                              ? Number(benefits.freeDeliveryMinOrder || 0) > 0
-                                ? `${translations.yes} (${translations.minprefix} ${formatAmt(benefits.freeDeliveryMinOrder, m)})`
-                                : translations.yes
-                              : translations.no}
-                          </span>
-                        </div>
+                        {/* Priority Reservation */}
                         <div className="history-detail-cell">
                           <span className="detail-k">{translations.priorityreservation}</span>
                           <span className="detail-v">{benefits.priorityReservation ? translations.yes : translations.no}</span>
@@ -779,7 +770,6 @@ const MembershipHistoryPage = () => {
                             {redemptionRows.map((log, idx) => {
                               const savedTotal =
                                 Number(log.discountamount || 0) +
-                                Number(log.freeDeliverySaved || 0) +
                                 Number(log.allowanceSavings || 0);
                               const logBranch =
                                 log.branchid != null

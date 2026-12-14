@@ -166,19 +166,6 @@ export const buildPlanPerks = (plan, formatAmt, { compact = false, translations 
     });
   }
 
-  if (benefits.freeDelivery) {
-    perks.push({
-      key: "free-delivery",
-      text: translations.freedeliveryoneligible,
-    });
-    if (Number(benefits.freeDeliveryMinOrder || 0) > 0) {
-      perks.push({
-        key: "free-delivery-min",
-        text: `${translations.freedeliveryminordercolon} ${formatAmt(benefits.freeDeliveryMinOrder, plan)}`,
-      });
-    }
-  }
-
   if (benefits.priorityReservation) {
     perks.push({ key: "priority-res", text: translations.priorityreservation });
   }

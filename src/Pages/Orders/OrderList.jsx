@@ -366,13 +366,11 @@ const OrderList = ({ onSelectOrder }) => {
                       const memDisc = explicitMem > 0
                         ? explicitMem
                         : ((Number(memObj?.discountamount || 0) + Number(memObj?.allowanceSavings || 0)) || 0);
-                      const freeDeliv = memObj?.freeDeliveryApplied ? Number(memObj?.freeDeliverySaved || 0) : 0;
-                      const totalMemberSaved = memDisc + freeDeliv;
-                      if (totalMemberSaved <= 0 && !memObj?.memberCode) return null;
+                      if (memDisc <= 0 && !memObj?.memberCode) return null;
                       return (
                         <div className="order-member-saved-tag">
                           {memObj?.badgeText || "VIP"}
-                          {totalMemberSaved > 0 ? ` · ${translations.saved} ${formatOrderPrice(totalMemberSaved, order)}` : ` · ${translations.freedelivery}`}
+                          {memDisc > 0 ? ` · ${translations.saved} ${formatOrderPrice(memDisc, order)}` : ""}
                         </div>
                       );
                     })()}

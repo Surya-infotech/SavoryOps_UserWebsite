@@ -3,7 +3,6 @@ import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
 import MembershipPlanIcon from "../../Pages/Membership/MembershipPlanIcon.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
@@ -44,9 +43,7 @@ const MembershipPerkBox = ({
       discType === "percentage" && planDiscVal > 0
         ? `${translations.plandiscount} (${planDiscVal}%)`
         : translations.planorderdiscount;
-    const freeDeliverySaved = Number(membershipState.freeDeliverySaved || 0);
-    const hasBreakdown =
-      orderDiscApplied > 0 || redeemed.length > 0 || Boolean(membershipState.freeDeliveryApplied);
+    const hasBreakdown = orderDiscApplied > 0 || redeemed.length > 0;
 
     return (
       <div className="website-membership-box">
@@ -118,20 +115,6 @@ const MembershipPerkBox = ({
                   </span>
                 </div>
               ))}
-
-              {membershipState.freeDeliveryApplied && (
-                <div className="membership-breakdown-row">
-                  <span className="breakdown-label">
-                    <LocalShippingOutlinedIcon style={{ fontSize: 13 }} />
-                    <span>{translations.freedelivery}</span>
-                  </span>
-                  <span className="breakdown-amt">
-                    {freeDeliverySaved > 0
-                      ? `-${formatPriceFromBranch(freeDeliverySaved, selectedBranch)}`
-                      : translations.applied}
-                  </span>
-                </div>
-              )}
             </div>
           )}
 

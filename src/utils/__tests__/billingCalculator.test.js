@@ -58,7 +58,7 @@ describe("UserWebsite billingCalculator", () => {
         expect(res.grandTotal).toBe(27.5);
     });
 
-    it("enforces membership coupon stacking rules and waives delivery charges when eligible", () => {
+    it("enforces membership coupon stacking rules and deduplicates delivery charges", () => {
         const items = [{ itemid: 10, itemname: "Pasta", price: 20, quantity: 1 }];
         const payload = {
             decimal: 2,
@@ -106,22 +106,20 @@ describe("UserWebsite billingCalculator", () => {
             memberCode: "GOLD01",
             membershipDiscountAmount: 4,
             allowCouponStacking: false,
-            freeDeliveryApplied: true,
         };
 
         const blockedRes = computeCartBilling(items, payload, "Delivery", coupon, memberNoStack);
         expect(blockedRes.couponBlockedByMembership).toBe(true);
         expect(blockedRes.discountAmount).toBe(0);
-        expect(blockedRes.membership.freeDeliveryApplied).toBe(true);
-        expect(blockedRes.membership.freeDeliverySaved).toBe(5);
-        // Net = 20 - 4 = 16; duplicate Delivery Fee deduplicated & waived
-        expect(blockedRes.grandTotal).toBe(16);
+        // Net = 20 - 4 = 16; duplicate Delivery Fee deduplicated to single 5 => 21
+        expect(blockedRes.grandTotal).toBe(21);
 
         const memberStack = { ...memberNoStack, allowCouponStacking: true };
         const stackedRes = computeCartBilling(items, payload, "Delivery", coupon, memberStack);
         expect(stackedRes.couponBlockedByMembership).toBe(false);
         expect(stackedRes.discountAmount).toBe(5);
-        expect(stackedRes.grandTotal).toBe(11);
+        // Net = 20 - 4 - 5 = 11; single deduplicated Delivery Fee 5 => 16
+        expect(stackedRes.grandTotal).toBe(16);
     });
 
     it("supports weighted scale items, 3-decimal currencies, and nearest_05 roundoff", () => {

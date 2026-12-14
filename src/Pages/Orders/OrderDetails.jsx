@@ -1485,9 +1485,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                     orderDiscountAmount -
                     orderLoyaltyDiscountAmount
                   );
-                  const showMembershipRow =
-                    orderMembershipDiscountAmount > 0 ||
-                    Number(orderMembership?.freeDeliverySaved || 0) > 0;
+                  const showMembershipRow = orderMembershipDiscountAmount > 0;
 
                   return (
                     <>
@@ -1503,9 +1501,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                               )}
                             </span>
                             <span className="value">
-                              {orderMembershipDiscountAmount > 0
-                                ? `- ${formatOrderPrice(orderMembershipDiscountAmount, order)}`
-                                : translations.freedelivery}
+                              {`- ${formatOrderPrice(orderMembershipDiscountAmount, order)}`}
                             </span>
                           </div>
                           {allowSave > 0 && planSave > 0 && (
