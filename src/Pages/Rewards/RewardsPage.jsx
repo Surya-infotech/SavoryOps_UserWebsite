@@ -138,9 +138,6 @@ const RewardsPage = () => {
                   {availablePoints} {translations.loyaltypointsabbr}
                 </h1>
                 <p className="hero-balance-sub">{translations.loyaltyavailablebalance}</p>
-                {programData?.hasMultipleCurrencies && translations.switchbranchhint ? (
-                  <p className="hero-branch-switch-hint">{translations.switchbranchhint}</p>
-                ) : null}
               </div>
 
               <div className="hero-stats-row">
