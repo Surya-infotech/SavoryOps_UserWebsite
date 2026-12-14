@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Συνδυασμός με προωθητικά κουπόνια",
   "loyaltyallowstackmembership": "Συνδυασμός με προνόμια συνδρομής",
   "loyaltymaxpointsperorder": "Μέγιστοι πόντοι ανά παραγγελία",
-  "loyaltyeveryorders": "Κάθε {{count}} παραγγελίες"
+  "loyaltyeveryorders": "Κάθε {{count}} παραγγελίες",
+  "loyaltyprogramrules": "Κανόνες προγράμματος",
+  "loyaltyapproxvalue": "Αξίας {{value}}"
 }

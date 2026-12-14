@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "امکان ترکیب با کوپن تخفیف",
   "loyaltyallowstackmembership": "امکان ترکیب با مزایای باشگاه مشتریان",
   "loyaltymaxpointsperorder": "حداکثر امتیاز در هر سفارش",
-  "loyaltyeveryorders": "هر {{count}} سفارش"
+  "loyaltyeveryorders": "هر {{count}} سفارش",
+  "loyaltyprogramrules": "قوانین برنامه",
+  "loyaltyapproxvalue": "به ارزش {{value}}"
 }

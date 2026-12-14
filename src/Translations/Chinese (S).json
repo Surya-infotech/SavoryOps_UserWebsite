@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "与促销优惠券叠加使用",
   "loyaltyallowstackmembership": "与会员权益叠加使用",
   "loyaltymaxpointsperorder": "每笔订单最高使用积分",
-  "loyaltyeveryorders": "每 {{count}} 笔订单"
+  "loyaltyeveryorders": "每 {{count}} 笔订单",
+  "loyaltyprogramrules": "计划规则",
+  "loyaltyapproxvalue": "约值 {{value}}"
 }

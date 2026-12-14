@@ -72,11 +72,31 @@
       font-weight: 700;
     }
 
+    .hero-balance-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin: 0 0 0.35rem;
+    }
+
     .hero-balance-val {
       font-size: 2.35rem;
       font-weight: 800;
       line-height: 1.1;
-      margin: 0 0 0.35rem;
+      margin: 0;
+    }
+
+    .hero-worth-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ffffff;
     }
 
     .hero-balance-sub {
@@ -108,28 +128,165 @@
     }
   }
 
-  .rewards-grid-2 {
+  .rewards-dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin-bottom: 1.5rem;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 1.5rem;
+    align-items: start;
 
-    @media (max-width: 768px) {
+    @media (max-width: 992px) {
       grid-template-columns: 1fr;
     }
+  }
 
-    > .rewards-card:last-child:nth-child(odd) {
-      grid-column: 1 / -1;
+  .rewards-main-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+  }
 
-      .rule-rows-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 2.25rem;
+  .rewards-sidebar-col {
+    min-width: 0;
 
-        @media (max-width: 768px) {
-          grid-template-columns: 1fr;
+    @media (min-width: 993px) {
+      position: sticky;
+      top: 96px;
+    }
+  }
+
+  .bonus-perks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.85rem;
+
+    .bonus-perk-tile {
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+
+      .bonus-perk-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .bonus-perk-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .bonus-perk-pts {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #0f172a;
+      }
+
+      .bonus-perk-label {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1.3;
+      }
+
+      .bonus-perk-sub {
+        font-size: 0.76rem;
+        color: #64748b;
+        font-weight: 600;
+      }
+
+      &.tone-emerald {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+
+        .bonus-perk-icon {
+          background: rgba(2, 136, 2, 0.12);
+          color: #028802;
+        }
+
+        .bonus-perk-pts {
+          color: #15803d;
         }
       }
+
+      &.tone-amber {
+        background: #fffbeb;
+        border-color: #fde68a;
+
+        .bonus-perk-icon {
+          background: rgba(217, 119, 6, 0.12);
+          color: #d97706;
+        }
+
+        .bonus-perk-pts {
+          color: #b45309;
+        }
+      }
+
+      &.tone-purple {
+        background: #faf5ff;
+        border-color: #e9d5ff;
+
+        .bonus-perk-icon {
+          background: rgba(124, 58, 237, 0.12);
+          color: #7c3aed;
+        }
+
+        .bonus-perk-pts {
+          color: #6d28d9;
+        }
+      }
+
+      &.tone-blue {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+
+        .bonus-perk-icon {
+          background: rgba(37, 99, 235, 0.12);
+          color: #2563eb;
+        }
+
+        .bonus-perk-pts {
+          color: #1d4ed8;
+        }
+      }
+    }
+  }
+
+  .rewards-rules-sidebar {
+    .rules-section {
+      &+.rules-section {
+        margin-top: 1.15rem;
+        padding-top: 1.1rem;
+        border-top: 1px solid #f1f5f9;
+      }
+    }
+
+    .rules-subhead {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #64748b;
+      margin-bottom: 0.5rem;
+    }
+
+    .rules-stacking-footer {
+      margin-top: 1.1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid #f1f5f9;
     }
   }
 

@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "الدمج مع القسائم الترويجية",
   "loyaltyallowstackmembership": "الدمج مع مزايا العضوية",
   "loyaltymaxpointsperorder": "الحد الأقصى للنقاط لكل طلب",
-  "loyaltyeveryorders": "كل {{count}} طلبات"
+  "loyaltyeveryorders": "كل {{count}} طلبات",
+  "loyaltyprogramrules": "قواعد البرنامج",
+  "loyaltyapproxvalue": "بقيمة {{value}}"
 }

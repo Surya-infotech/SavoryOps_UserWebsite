@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Combineren met actiecoupons",
   "loyaltyallowstackmembership": "Combineren met lidmaatschapsvoordelen",
   "loyaltymaxpointsperorder": "Max. punten per bestelling",
-  "loyaltyeveryorders": "Elke {{count}} bestellingen"
+  "loyaltyeveryorders": "Elke {{count}} bestellingen",
+  "loyaltyprogramrules": "Programmaregels",
+  "loyaltyapproxvalue": "Waarde {{value}}"
 }

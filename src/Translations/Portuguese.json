@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Acumular com Cupões Promocionais",
   "loyaltyallowstackmembership": "Acumular com Benefícios de Membro",
   "loyaltymaxpointsperorder": "Máx. de pontos por pedido",
-  "loyaltyeveryorders": "A cada {{count}} pedidos"
+  "loyaltyeveryorders": "A cada {{count}} pedidos",
+  "loyaltyprogramrules": "Regras do programa",
+  "loyaltyapproxvalue": "Vale {{value}}"
 }

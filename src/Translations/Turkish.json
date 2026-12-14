@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Promosyon Kuponlarıyla Birleştir",
   "loyaltyallowstackmembership": "Üyelik Avantajlarıyla Birleştir",
   "loyaltymaxpointsperorder": "Sipariş başına maks. puan",
-  "loyaltyeveryorders": "Her {{count}} siparişte"
+  "loyaltyeveryorders": "Her {{count}} siparişte",
+  "loyaltyprogramrules": "Program Kuralları",
+  "loyaltyapproxvalue": "{{value}} değerinde"
 }

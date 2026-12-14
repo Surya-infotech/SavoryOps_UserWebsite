@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Łącz z kuponami promocyjnymi",
   "loyaltyallowstackmembership": "Łącz z korzyściami członkostwa",
   "loyaltymaxpointsperorder": "Maks. punktów na zamówienie",
-  "loyaltyeveryorders": "Co {{count}} zamówień"
+  "loyaltyeveryorders": "Co {{count}} zamówień",
+  "loyaltyprogramrules": "Zasady programu",
+  "loyaltyapproxvalue": "Wartość {{value}}"
 }

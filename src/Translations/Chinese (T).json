@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "與促銷優惠券疊加使用",
   "loyaltyallowstackmembership": "與會員權益疊加使用",
   "loyaltymaxpointsperorder": "每筆訂單最高使用積分",
-  "loyaltyeveryorders": "每 {{count}} 筆訂單"
+  "loyaltyeveryorders": "每 {{count}} 筆訂單",
+  "loyaltyprogramrules": "計畫規則",
+  "loyaltyapproxvalue": "約值 {{value}}"
 }

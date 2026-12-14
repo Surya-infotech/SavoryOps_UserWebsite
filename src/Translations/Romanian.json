@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Cumulează cu cupoane promoționale",
   "loyaltyallowstackmembership": "Cumulează cu beneficiile de membru",
   "loyaltymaxpointsperorder": "Maxim puncte per comandă",
-  "loyaltyeveryorders": "La fiecare {{count}} comenzi"
+  "loyaltyeveryorders": "La fiecare {{count}} comenzi",
+  "loyaltyprogramrules": "Regulile programului",
+  "loyaltyapproxvalue": "Valoare {{value}}"
 }

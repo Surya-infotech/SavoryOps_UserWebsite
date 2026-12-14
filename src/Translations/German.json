@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Mit Aktionsgutscheinen kombinieren",
   "loyaltyallowstackmembership": "Mit Mitgliedschaftsvorteilen kombinieren",
   "loyaltymaxpointsperorder": "Max. Punkte pro Bestellung",
-  "loyaltyeveryorders": "Alle {{count}} Bestellungen"
+  "loyaltyeveryorders": "Alle {{count}} Bestellungen",
+  "loyaltyprogramrules": "Programmregeln",
+  "loyaltyapproxvalue": "Wert {{value}}"
 }

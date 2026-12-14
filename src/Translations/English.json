@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Stack with Promo Coupons",
   "loyaltyallowstackmembership": "Stack with Membership Benefits",
   "loyaltymaxpointsperorder": "Max Points per Order",
-  "loyaltyeveryorders": "Every {{count}} orders"
+  "loyaltyeveryorders": "Every {{count}} orders",
+  "loyaltyprogramrules": "Program Rules",
+  "loyaltyapproxvalue": "Worth {{value}}"
 }

@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Cumula con coupon promozionali",
   "loyaltyallowstackmembership": "Cumula con i vantaggi dell'abbonamento",
   "loyaltymaxpointsperorder": "Punti max per ordine",
-  "loyaltyeveryorders": "Ogni {{count}} ordini"
+  "loyaltyeveryorders": "Ogni {{count}} ordini",
+  "loyaltyprogramrules": "Regole del programma",
+  "loyaltyapproxvalue": "Valore {{value}}"
 }

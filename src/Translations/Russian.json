@@ -983,5 +983,7 @@
   "loyaltyallowstackcoupon": "Совмещать с промокупонами",
   "loyaltyallowstackmembership": "Совмещать с привилегиями членства",
   "loyaltymaxpointsperorder": "Макс. баллов на заказ",
-  "loyaltyeveryorders": "Каждые {{count}} заказов"
+  "loyaltyeveryorders": "Каждые {{count}} заказов",
+  "loyaltyprogramrules": "Правила программы",
+  "loyaltyapproxvalue": "На сумму {{value}}"
 }
