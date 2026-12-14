@@ -4,6 +4,7 @@ import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { saveScrollPosition } from "../../utils/scrollRestoration.js";
 import "../../Scss/Pages/Orders/orderspage.scss";
 
 const OrderList = lazy(() => import("./OrderList.jsx"));
@@ -32,23 +33,24 @@ const OrdersPage = () => {
   }, [selectedOrderId, translations, businessDisplayName]);
 
   const handleSelectOrder = (id) => {
+    saveScrollPosition("/orders");
     navigate(`/orderdetails/${id}`);
   };
 
   const handleBackToList = () => {
-    navigate("/orders");
+    navigate("/orders", { state: { restoreScroll: true } });
   };
 
   const breadcrumbItems = selectedOrderId
     ? [
-        { label: translations.home, path: "/" },
-        { label: translations.orders, path: "/orders" },
-        { label: translations.orderdetails },
-      ]
+      { label: translations.home, path: "/" },
+      { label: translations.orders, path: "/orders" },
+      { label: translations.orderdetails },
+    ]
     : [
-        { label: translations.home, path: "/" },
-        { label: translations.orders },
-      ];
+      { label: translations.home, path: "/" },
+      { label: translations.orders },
+    ];
 
   return (
     <div className={`orders-page-wrapper ${isRtl ? "is-rtl" : ""}`}>

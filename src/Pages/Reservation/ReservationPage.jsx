@@ -12,6 +12,7 @@ import {
 } from "./reservationHelpers.js";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
+import { saveScrollPosition } from "../../utils/scrollRestoration.js";
 import "../../Scss/Pages/Reservation/reservationpage.scss";
 
 const ReservationList = lazy(() => import("./ReservationList.jsx"));
@@ -195,6 +196,7 @@ const ReservationPage = () => {
   }, [searchParams, setSearchParams, showSnackbar, fetchReservations, translations]);
 
   const handleSelectReservation = (reservation) => {
+    saveScrollPosition("/reservation");
     setSelectedReservation(reservation);
     const id = reservation?._id || reservation?.reservationid;
     navigate(`/reservationdetails/${id}`);
@@ -202,7 +204,7 @@ const ReservationPage = () => {
 
   const handleBackToList = () => {
     setSelectedReservation(null);
-    navigate("/reservation");
+    navigate("/reservation", { state: { restoreScroll: true } });
   };
 
   const matchedReservation =

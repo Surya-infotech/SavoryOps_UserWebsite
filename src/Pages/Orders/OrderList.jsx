@@ -30,6 +30,7 @@ import {
 import OrderStatusIcon from "./OrderStatusIcon.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
+import { useRestoreScrollPosition } from "../../utils/scrollRestoration.js";
 import "../../Scss/Pages/Orders/orderspage.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -91,6 +92,7 @@ const OrderList = ({ onSelectOrder }) => {
   const [filteredOrders, setFilteredOrders] = useState(cachedOrders || []);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(!cachedOrders);
+  useRestoreScrollPosition("/orders", !loading);
 
   const dateFormat = localStorage.getItem("DateFormat") || "DD/MM/YYYY";
   const timeFormat = localStorage.getItem("TimeFormat") || "hh:mm A";

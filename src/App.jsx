@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { Box, CssBaseline, ThemeProvider } from "@mui/material";
 import { muiTheme } from "./theme/muiTheme.js";
 import { SnackbarProvider } from "./Context/SnackbarContext.jsx";
@@ -13,6 +13,7 @@ import { getSkeletonTypeForPath } from "./utils/routeSkeleton.js";
 import { useLanguage } from "./Context/useLanguage.js";
 import { processTableQrCode } from "./utils/qrTableService.js";
 import RequestWaiterModal, { CallWaiterFab } from "./Components/Common/RequestWaiterModal.jsx";
+import { clearSavedScrollPosition, hasSavedScrollPosition } from "./utils/scrollRestoration.js";
 
 const HomeRouter = lazy(() => import("./Router/Home.jsx"));
 import {
@@ -73,6 +74,7 @@ const readStoredTableDetails = () => {
 
 const AppContent = () => {
   const location = useLocation();
+  const navigationType = useNavigationType();
   const { translations = {} } = useLanguage();
   const translationsRef = useRef(translations);
   useEffect(() => {
@@ -133,7 +135,7 @@ const AppContent = () => {
             );
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     const handleAuthChange = (event) => {
@@ -148,10 +150,19 @@ const AppContent = () => {
     };
   }, []);
 
-  // Automatically scroll to the top of the page on route change
+  // Scroll to top on new forward routes; preserve scroll when returning Back to a saved list position
   useEffect(() => {
+    const shouldRestore =
+      (navigationType === "POP" || Boolean(location.state?.restoreScroll)) &&
+      hasSavedScrollPosition(location.pathname);
+
+    if (shouldRestore) {
+      return;
+    }
+
+    clearSavedScrollPosition(location.pathname);
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [location.pathname]);
+  }, [location.pathname, navigationType, location.state]);
 
   // Handle QR code query parameters (e.g. ?data=... or ?table=...) on direct page load
   useEffect(() => {

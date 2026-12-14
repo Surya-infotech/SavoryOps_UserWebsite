@@ -17,6 +17,7 @@ import {
   formatReservationDate,
   formatReservationTime,
 } from "./reservationHelpers.js";
+import { useRestoreScrollPosition } from "../../utils/scrollRestoration.js";
 import "../../Scss/Pages/Reservation/reservationpage.scss";
 
 const StatusBadgeIcon = ({ iconType, fontSize = "inherit" }) => {
@@ -65,6 +66,7 @@ const ReservationList = ({
   onOpenAddModal,
 }) => {
   const { translations = {} } = useLanguage();
+  useRestoreScrollPosition("/reservation", !loading);
 
   return (
     <div className="reservations-list-wrapper">
