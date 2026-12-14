@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import HistoryIcon from "@mui/icons-material/History";
@@ -59,6 +59,7 @@ import OrderStatusHistoryModal from "./OrderStatusHistoryModal.jsx";
 import OrderReviewModal from "./OrderReviewModal.jsx";
 import RequestWaiterModal from "../../Components/Common/RequestWaiterModal.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 
@@ -193,9 +194,12 @@ const OrderDetails = ({ orderId, onBack }) => {
   const { translations = {}, isRtl } = useLanguage();
   const { showSnackbar } = useSnackbar();
 
-  const [order, setOrder] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const cacheKey = orderId ? `orderDetail:${orderId}` : "";
+  const cachedOrder = cacheKey ? getSwrCache(cacheKey) : undefined;
+  const [order, setOrder] = useState(cachedOrder || null);
+  const [loading, setLoading] = useState(!cachedOrder);
   const [refreshing, setRefreshing] = useState(false);
+  const loadedOrderIdRef = useRef(cachedOrder ? orderId : null);
   const [isInvoicePrinting, setIsInvoicePrinting] = useState(false);
 
   // Modals state
@@ -269,18 +273,29 @@ const OrderDetails = ({ orderId, onBack }) => {
         );
         const data = await response.json();
         if (response.ok && data) {
-          setOrder((prev) => (prev ? { ...prev, review: data } : prev));
+          setOrder((prev) => {
+            if (!prev) return prev;
+            const updated = { ...prev, review: data };
+            if (cacheKey) setSwrCache(cacheKey, updated);
+            return updated;
+          });
         }
       } catch (err) {
         console.error("Error fetching order review:", err);
       }
     },
-    []
+    [cacheKey]
   );
 
   const fetchOrderDetail = useCallback(async () => {
     if (!orderId) return;
-    setLoading(true);
+    const cached = cacheKey ? getSwrCache(cacheKey) : undefined;
+    if (loadedOrderIdRef.current !== orderId) {
+      setOrder(cached || null);
+      setLoading(!cached);
+    } else if (!cached) {
+      setLoading(true);
+    }
 
     try {
       const response = await fetch(
@@ -646,6 +661,8 @@ const OrderDetails = ({ orderId, onBack }) => {
           customerName: customerName || null,
         };
 
+        loadedOrderIdRef.current = orderId;
+        if (cacheKey) setSwrCache(cacheKey, formattedOrder);
         setOrder(formattedOrder);
         if (isEligibleForOrderReview(formattedOrder)) {
           await fetchOrderReview(data._id);
@@ -655,7 +672,7 @@ const OrderDetails = ({ orderId, onBack }) => {
           translations.orderdetilsnotfound,
           "error"
         );
-        setOrder(null);
+        if (!cached) setOrder(null);
       }
     } catch (err) {
       console.error("Error fetching order detail:", err);
@@ -663,12 +680,12 @@ const OrderDetails = ({ orderId, onBack }) => {
         translations.orderdetilsnotfound,
         "error"
       );
-      setOrder(null);
+      if (!cached) setOrder(null);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [orderId, fetchOrderReview, showSnackbar, translations]);
+  }, [orderId, cacheKey, fetchOrderReview, showSnackbar, translations]);
 
   useEffect(() => {
     fetchOrderDetail();

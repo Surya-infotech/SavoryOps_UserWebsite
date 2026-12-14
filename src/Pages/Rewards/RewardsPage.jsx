@@ -23,6 +23,7 @@ import {
   fetchWebsiteRewardProgramAndBalance,
   fetchWebsiteRewardHistory,
 } from "../../utils/rewardService.js";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Rewards/rewardspage.scss";
 
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
@@ -53,9 +54,12 @@ const RewardsPage = () => {
   const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
   const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
 
-  const [loading, setLoading] = useState(true);
-  const [ledgerLoading, setLedgerLoading] = useState(Boolean(customerId));
-  const [programData, setProgramData] = useState(null);
+  const programCacheKey = `rewardsProgram:${subdomain || ""}:${branchId || ""}:${customerId || ""}`;
+  const cachedProgram = getSwrCache(programCacheKey);
+
+  const [loading, setLoading] = useState(!cachedProgram);
+  const [ledgerLoading, setLedgerLoading] = useState(false);
+  const [programData, setProgramData] = useState(cachedProgram || null);
   const [ledger, setLedger] = useState([]);
   const [pagination, setPagination] = useState({ totalRecords: 0, currentPage: 1, totalPages: 1 });
   const [typeFilter, setTypeFilter] = useState("all");
@@ -66,9 +70,10 @@ const RewardsPage = () => {
     const syncBranch = (nextBranch) => {
       const resolved = nextBranch || getActiveBranch();
       if (!resolved) return;
-      setLoading(true);
-      setLedgerLoading(Boolean(customerId));
-      setPage(1);
+      const nextId = resolved?._id || resolved?.branchid;
+      if (String(nextId || "") !== String(branchId || "")) {
+        setPage(1);
+      }
       setSelectedBranch(resolved);
     };
     const handleBranchChange = (e) => syncBranch(e?.detail);
@@ -80,7 +85,7 @@ const RewardsPage = () => {
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("branchesLoaded", handleBranchesLoaded);
     };
-  }, [customerId]);
+  }, [branchId]);
 
   useEffect(() => {
     const titleBase = translations.loyaltyrewards;
@@ -93,17 +98,31 @@ const RewardsPage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetchWebsiteRewardProgramAndBalance({ subdomain, branchId, customerId })
-      .then((progRes) => {
-        if (!cancelled) setProgramData(progRes);
-      })
-      .finally(() => {
+    const loadProgram = async () => {
+      const cached = getSwrCache(programCacheKey);
+      if (cached) {
+        if (!cancelled) {
+          setProgramData(cached);
+          setLoading(false);
+        }
+      } else if (!cancelled) {
+        setLoading(true);
+      }
+      try {
+        const progRes = await fetchWebsiteRewardProgramAndBalance({ subdomain, branchId, customerId });
+        if (cancelled) return;
+        setSwrCache(programCacheKey, progRes);
+        setProgramData(progRes);
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    };
+    const timer = setTimeout(loadProgram, 0);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [subdomain, branchId, customerId]);
+  }, [programCacheKey, subdomain, branchId, customerId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -112,24 +131,41 @@ const RewardsPage = () => {
         cancelled = true;
       };
     }
-    fetchWebsiteRewardHistory({
-      subdomain,
-      branchId,
-      customerId,
-      type: typeFilter,
-      page,
-      limit: rowsPerPage,
-    })
-      .then((histRes) => {
+    const ledgerKey = `rewardsLedger:${subdomain || ""}:${branchId || ""}:${customerId}:${typeFilter}:${page}:${rowsPerPage}`;
+    const loadLedger = async () => {
+      const cachedLedger = getSwrCache(ledgerKey);
+      if (cachedLedger) {
+        if (!cancelled) {
+          setLedger(cachedLedger.ledger || []);
+          setPagination(cachedLedger.pagination || { totalRecords: 0, currentPage: 1, totalPages: 1 });
+          setLedgerLoading(false);
+        }
+      } else if (!cancelled) {
+        setLedgerLoading(true);
+      }
+      try {
+        const histRes = await fetchWebsiteRewardHistory({
+          subdomain,
+          branchId,
+          customerId,
+          type: typeFilter,
+          page,
+          limit: rowsPerPage,
+        });
         if (cancelled) return;
-        setLedger(histRes?.ledger || []);
-        setPagination(histRes?.pagination || { totalRecords: 0, currentPage: 1, totalPages: 1 });
-      })
-      .finally(() => {
+        const nextLedger = histRes?.ledger || [];
+        const nextPagination = histRes?.pagination || { totalRecords: 0, currentPage: 1, totalPages: 1 };
+        setSwrCache(ledgerKey, { ledger: nextLedger, pagination: nextPagination });
+        setLedger(nextLedger);
+        setPagination(nextPagination);
+      } finally {
         if (!cancelled) setLedgerLoading(false);
-      });
+      }
+    };
+    const timer = setTimeout(loadLedger, 0);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [subdomain, branchId, customerId, typeFilter, page, rowsPerPage]);
 

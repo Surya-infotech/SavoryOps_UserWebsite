@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
@@ -12,6 +12,7 @@ import {
   fetchMyGiftCardsAndWallet,
   fetchWebsiteGiftCardConfig,
 } from "../../utils/giftCardService.js";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/GiftCards/giftcardspage.scss";
 
 const CashbackWalletPage = () => {
@@ -19,10 +20,6 @@ const CashbackWalletPage = () => {
   const { business } = useWebsiteStatus();
 
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
-  const selectedBranchRef = useRef(selectedBranch);
-  useEffect(() => {
-    selectedBranchRef.current = selectedBranch;
-  }, [selectedBranch]);
 
   const subdomain = getWebsiteSubdomain();
   const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
@@ -30,18 +27,15 @@ const CashbackWalletPage = () => {
   const tokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
   const isLoggedIn = typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName));
 
-  const [loading, setLoading] = useState(true);
-  const [configData, setConfigData] = useState(null);
-  const [myData, setMyData] = useState(null);
+  const cacheKey = `cashback:${subdomain || ""}:${businessId || ""}:${branchId || ""}:${isLoggedIn ? "1" : "0"}`;
+  const initialCached = getSwrCache(cacheKey);
+  const [loading, setLoading] = useState(!initialCached);
+  const [configData, setConfigData] = useState(initialCached?.configData || null);
+  const [myData, setMyData] = useState(initialCached?.myData || null);
 
   const syncBranch = useCallback((nextBranch) => {
     const resolved = nextBranch || getActiveBranch();
     if (!resolved) return;
-    const prevId = selectedBranchRef.current?._id || selectedBranchRef.current?.branchid;
-    const nextId = resolved?._id || resolved?.branchid;
-    if (String(prevId || "") !== String(nextId || "")) {
-      setLoading(true);
-    }
     setSelectedBranch(resolved);
   }, []);
 
@@ -59,22 +53,36 @@ const CashbackWalletPage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      fetchWebsiteGiftCardConfig({ subdomain, businessId, branchId }),
-      isLoggedIn ? fetchMyGiftCardsAndWallet({ subdomain, branchId }) : Promise.resolve(null),
-    ])
-      .then(([cfg, my]) => {
+    const loadCashbackData = async () => {
+      const cached = getSwrCache(cacheKey);
+      if (cached) {
+        if (!cancelled) {
+          setConfigData(cached.configData || null);
+          setMyData(cached.myData || null);
+          setLoading(false);
+        }
+      } else if (!cancelled) {
+        setLoading(true);
+      }
+      try {
+        const [cfg, my] = await Promise.all([
+          fetchWebsiteGiftCardConfig({ subdomain, businessId, branchId }),
+          isLoggedIn ? fetchMyGiftCardsAndWallet({ subdomain, branchId }) : Promise.resolve(null),
+        ]);
         if (cancelled) return;
+        setSwrCache(cacheKey, { configData: cfg, myData: my });
         setConfigData(cfg);
         setMyData(my);
-      })
-      .finally(() => {
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    };
+    const timer = setTimeout(loadCashbackData, 0);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [subdomain, businessId, branchId, isLoggedIn]);
+  }, [cacheKey, subdomain, businessId, branchId, isLoggedIn]);
 
   useEffect(() => {
     if (translations.cashback) {

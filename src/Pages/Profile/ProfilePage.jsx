@@ -21,6 +21,7 @@ import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Profile/profile.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -34,20 +35,24 @@ const ProfilePage = () => {
   const { business } = useWebsiteStatus();
   const businessDisplayName = business?.businessname;
 
+  const initialCustomerId =
+    typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
+  const cachedProfile = initialCustomerId ? getSwrCache(`profile:${initialCustomerId}`) : undefined;
+
   // Form Fields State
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [mobileNumber, setMobileNumber] = useState("");
-  const [gender, setGender] = useState("Male");
-  const [birthday, setBirthday] = useState("");
-  const [savedBirthday, setSavedBirthday] = useState("");
-  const [address, setAddress] = useState("");
+  const [firstName, setFirstName] = useState(cachedProfile?.firstName || "");
+  const [lastName, setLastName] = useState(cachedProfile?.lastName || "");
+  const [email, setEmail] = useState(cachedProfile?.email || "");
+  const [mobileNumber, setMobileNumber] = useState(cachedProfile?.mobileNumber || "");
+  const [gender, setGender] = useState(cachedProfile?.gender || "Male");
+  const [birthday, setBirthday] = useState(cachedProfile?.birthday || "");
+  const [savedBirthday, setSavedBirthday] = useState(cachedProfile?.savedBirthday || "");
+  const [address, setAddress] = useState(cachedProfile?.address || "");
 
   // Country, State, City State
-  const [country, setCountry] = useState("");
-  const [state, setState] = useState("");
-  const [city, setCity] = useState("");
+  const [country, setCountry] = useState(cachedProfile?.country || "");
+  const [state, setState] = useState(cachedProfile?.state || "");
+  const [city, setCity] = useState(cachedProfile?.city || "");
   // Countries list memo
   const countries = useMemo(() => {
     return Country.getAllCountries().map((c) => ({
@@ -74,13 +79,13 @@ const ProfilePage = () => {
   }, [country, state]);
 
   // Profile Image State
-  const [profileImage, setProfileImage] = useState("");
+  const [profileImage, setProfileImage] = useState(cachedProfile?.profileImage || "");
   const [previewImage, setPreviewImage] = useState("");
   const [selectedImageFile, setSelectedImageFile] = useState(null);
   const fileInputRef = useRef(null);
 
   // Status & Validation Errors
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!cachedProfile);
   const [isUpdating, setIsUpdating] = useState(false);
   const [firstNameError, setFirstNameError] = useState("");
   const [lastNameError, setLastNameError] = useState("");
@@ -114,8 +119,11 @@ const ProfilePage = () => {
       return;
     }
 
+    const profileCacheKey = `profile:${customerId}`;
     const fetchCustomerProfile = async () => {
-      setIsLoading(true);
+      if (!getSwrCache(profileCacheKey)) {
+        setIsLoading(true);
+      }
       try {
         const response = await fetch(
           `${adminPanelBackendPath}/Website/General/GetCustomerDetails/${customerId}`, {
@@ -169,6 +177,20 @@ const ProfilePage = () => {
             setCountry(countryIsoCode);
             setState(stateIsoCode);
             setCity(data.cityname || "");
+            setSwrCache(profileCacheKey, {
+              firstName: data.customerfirstname || "",
+              lastName: data.customerlastname || "",
+              email: data.email || "",
+              mobileNumber: data.phone || "",
+              gender: data.gender || "Male",
+              birthday: loadedBirthday,
+              savedBirthday: loadedBirthday,
+              address: data.address || "",
+              profileImage: data.profileurl || "",
+              country: countryIsoCode,
+              state: stateIsoCode,
+              city: data.cityname || "",
+            });
           }
         }
       } catch (error) {

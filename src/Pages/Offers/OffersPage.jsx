@@ -12,6 +12,7 @@ import DishCard, { DishDetailModal, DishAddonModal } from "../../Components/Comm
 import { getActiveBranch } from "../../utils/formatCurrency.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
 import { addItemToCart, getItemQuantitiesMap } from "../../utils/cartService.js";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Offers/offerspage.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -23,15 +24,24 @@ const OffersPage = () => {
   const { business } = useWebsiteStatus();
   const businessDisplayName = business?.businessname;
 
-  const [loading, setLoading] = useState(true);
-  const [rawDealsBundles, setRawDealsBundles] = useState([]);
-  const [branchCurrencySymbol, setBranchCurrencySymbol] = useState("");
+  const initialSubdomain = getWebsiteSubdomain() || "";
+  const initialBranchId =
+    (typeof localStorage !== "undefined" ? localStorage.getItem("selectedBranchId") : null) ||
+    (typeof window !== "undefined" ? window.__selectedBranch?._id : null) ||
+    "";
+  const initialCachedOffers = initialBranchId
+    ? getSwrCache(`offers:${initialSubdomain}:${initialBranchId}`)
+    : undefined;
+
+  const [loading, setLoading] = useState(!initialCachedOffers);
+  const [rawDealsBundles, setRawDealsBundles] = useState(initialCachedOffers?.bundles || []);
+  const [branchCurrencySymbol, setBranchCurrencySymbol] = useState(initialCachedOffers?.symbol || "");
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
   const [selectedOrderType, setSelectedOrderType] = useState(() => {
     return localStorage.getItem("selectedOrderType");
   });
   const [posPayload, setPosPayload] = useState(() => {
-    return typeof window !== "undefined" ? window.__branchSetting : null;
+    return initialCachedOffers?.branchSetting || (typeof window !== "undefined" ? window.__branchSetting : null);
   });
 
   // Cart Quantities Tracking (reactive to cartUpdated events)
@@ -111,7 +121,19 @@ const OffersPage = () => {
 
     lastBranchIdRef.current = String(branchId);
     isFetchingRef.current = true;
-    setLoading(true);
+    const key = `offers:${currentSubdomain}:${branchId}`;
+    const cached = getSwrCache(key);
+    if (cached) {
+      setRawDealsBundles(cached.bundles || []);
+      setBranchCurrencySymbol(cached.symbol || "");
+      if (cached.branchSetting) {
+        setPosPayload(cached.branchSetting);
+        if (typeof window !== "undefined") window.__branchSetting = cached.branchSetting;
+      }
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
 
     try {
       const response = await fetch(
@@ -127,7 +149,7 @@ const OffersPage = () => {
       );
 
       if (!response.ok) {
-        setRawDealsBundles([]);
+        if (!cached) setRawDealsBundles([]);
         return;
       }
 
@@ -146,9 +168,14 @@ const OffersPage = () => {
         symbol = bundles[0].currencysymbol;
       }
       setBranchCurrencySymbol(symbol);
+      setSwrCache(key, {
+        bundles,
+        symbol,
+        branchSetting: data.branchSetting || data,
+      });
     } catch (err) {
       console.error("Error fetching offers details for website:", err);
-      setRawDealsBundles([]);
+      if (!cached) setRawDealsBundles([]);
     } finally {
       isFetchingRef.current = false;
       setLoading(false);

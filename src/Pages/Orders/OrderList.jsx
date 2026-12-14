@@ -29,6 +29,7 @@ import {
 } from "./orderHelpers.js";
 import OrderStatusIcon from "./OrderStatusIcon.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Orders/orderspage.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -82,12 +83,15 @@ const OrderList = ({ onSelectOrder }) => {
   const { translations = {}, isRtl } = useLanguage();
   const { showSnackbar } = useSnackbar();
 
-  const [orders, setOrders] = useState([]);
-  const [filteredOrders, setFilteredOrders] = useState([]);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-
   const customerId = localStorage.getItem(customerIdName);
+  const cacheKey = customerId ? `orders:${customerId}` : "";
+  const cachedOrders = cacheKey ? getSwrCache(cacheKey) : undefined;
+
+  const [orders, setOrders] = useState(cachedOrders || []);
+  const [filteredOrders, setFilteredOrders] = useState(cachedOrders || []);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(!cachedOrders);
+
   const dateFormat = localStorage.getItem("DateFormat") || "DD/MM/YYYY";
   const timeFormat = localStorage.getItem("TimeFormat") || "hh:mm A";
   const timeZone = localStorage.getItem("TimeZone") || "Asia/Kolkata";
@@ -96,6 +100,10 @@ const OrderList = ({ onSelectOrder }) => {
     if (!customerId) {
       setLoading(false);
       return;
+    }
+
+    if (!getSwrCache(cacheKey)) {
+      setLoading(true);
     }
 
     try {
@@ -117,9 +125,10 @@ const OrderList = ({ onSelectOrder }) => {
       }
 
       if (response.ok && Array.isArray(data)) {
+        setSwrCache(cacheKey, data);
         setOrders(data);
         setFilteredOrders(data);
-      } else {
+      } else if (!getSwrCache(cacheKey)) {
         setOrders([]);
         setFilteredOrders([]);
       }
@@ -129,12 +138,14 @@ const OrderList = ({ onSelectOrder }) => {
         translations.somethingWentWrong,
         "error"
       );
-      setOrders([]);
-      setFilteredOrders([]);
+      if (!getSwrCache(cacheKey)) {
+        setOrders([]);
+        setFilteredOrders([]);
+      }
     } finally {
       setLoading(false);
     }
-  }, [customerId, showSnackbar, translations]);
+  }, [customerId, cacheKey, showSnackbar, translations]);
 
   useEffect(() => {
     fetchOrders();

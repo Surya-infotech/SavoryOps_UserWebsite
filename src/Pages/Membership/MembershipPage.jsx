@@ -34,6 +34,7 @@ import {
 } from "../../utils/membershipDisplay.js";
 import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
 import MembershipPlanIcon from "./MembershipPlanIcon.jsx";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Membership/membershippage.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -134,13 +135,19 @@ const MembershipPage = () => {
   const navigate = useNavigate();
 
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
-  const [loading, setLoading] = useState(true);
-  const [plans, setPlans] = useState([]);
-  const [activeMembership, setActiveMembership] = useState(null);
-  const [scheduledMembership, setScheduledMembership] = useState(null);
-  const [hasPriorMembership, setHasPriorMembership] = useState(false);
-  const [currencyMeta, setCurrencyMeta] = useState(null);
-  const [gatewaysInfo, setGatewaysInfo] = useState({ onlineEnabled: false, gateways: [] });
+  const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : "";
+  const subdomain = getWebsiteSubdomain();
+  const activeBranchKeyInitial = selectedBranch?._id || selectedBranch?.branchid || "";
+  const membershipCacheKey = `membership:${subdomain || ""}:${activeBranchKeyInitial}:${customerId || ""}`;
+  const initialCached = getSwrCache(membershipCacheKey);
+
+  const [loading, setLoading] = useState(!initialCached);
+  const [plans, setPlans] = useState(initialCached?.plans || []);
+  const [activeMembership, setActiveMembership] = useState(initialCached?.activeMembership || null);
+  const [scheduledMembership, setScheduledMembership] = useState(initialCached?.scheduledMembership || null);
+  const [hasPriorMembership, setHasPriorMembership] = useState(Boolean(initialCached?.hasPriorMembership));
+  const [currencyMeta, setCurrencyMeta] = useState(initialCached?.currencyMeta || null);
+  const [gatewaysInfo, setGatewaysInfo] = useState(initialCached?.gatewaysInfo || { onlineEnabled: false, gateways: [] });
 
   const [detailPlan, setDetailPlan] = useState(null);
   const [checkoutPlan, setCheckoutPlan] = useState(null);
@@ -148,8 +155,6 @@ const MembershipPage = () => {
   const [processingPayment, setProcessingPayment] = useState(false);
   const handledReturnTxnsRef = useRef(new Set());
 
-  const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : "";
-  const subdomain = getWebsiteSubdomain();
   const branchId = selectedBranch?.branchid ?? selectedBranch?._id ?? currencyMeta?.branchId ?? "";
 
   const formatAmt = useMemo(
@@ -159,12 +164,25 @@ const MembershipPage = () => {
 
   const loadMembershipData = useCallback(async () => {
     if (!subdomain) return;
-    setLoading(true);
+    const activeBranchKey = selectedBranch?._id || selectedBranch?.branchid || null;
+    const key = `membership:${subdomain || ""}:${activeBranchKey || ""}:${customerId || ""}`;
+    const cached = getSwrCache(key);
+    if (cached) {
+      setPlans(cached.plans || []);
+      if (cached.currencyMeta) setCurrencyMeta(cached.currencyMeta);
+      if (cached.gatewaysInfo) setGatewaysInfo(cached.gatewaysInfo);
+      setActiveMembership(cached.activeMembership || null);
+      setScheduledMembership(cached.scheduledMembership || null);
+      setHasPriorMembership(Boolean(cached.hasPriorMembership));
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     try {
-      const activeBranchKey = selectedBranch?._id || selectedBranch?.branchid || null;
       const plansRes = await fetchWebsiteMembershipPlans({ subdomain, branchId: activeBranchKey });
 
-      setPlans(Array.isArray(plansRes?.plans) ? plansRes.plans : []);
+      const nextPlans = Array.isArray(plansRes?.plans) ? plansRes.plans : [];
+      setPlans(nextPlans);
       if (plansRes?.currencyMeta) setCurrencyMeta(plansRes.currencyMeta);
 
       const resolvedBranchId = selectedBranch?._id || selectedBranch?.branchid || plansRes?.currencyMeta?.branchId;
@@ -177,32 +195,46 @@ const MembershipPage = () => {
           : Promise.resolve(null),
       ]);
 
+      let nextGatewaysInfo = { onlineEnabled: false, gateways: [] };
       if (gwRes) {
-        setGatewaysInfo(gwRes || { onlineEnabled: false, gateways: [] });
+        nextGatewaysInfo = gwRes || { onlineEnabled: false, gateways: [] };
+        setGatewaysInfo(nextGatewaysInfo);
         if (Array.isArray(gwRes?.gateways) && gwRes.gateways.length > 0) {
           const firstProvider = gwRes.gateways[0].provider || gwRes.gateways[0].id || "";
           setSelectedProvider((prev) => prev || firstProvider);
         }
       }
 
+      let nextActive = null;
+      let nextScheduled = null;
+      let nextHasPrior = false;
       if (historyRes) {
         const list = Array.isArray(historyRes?.memberships) ? historyRes.memberships : [];
-        const active =
+        nextActive =
           (historyRes?.activeMembership?.status === "active" ? historyRes.activeMembership : null) ||
           list.find((m) => m.status === "active") ||
           null;
-        const scheduled =
+        nextScheduled =
           historyRes?.scheduledMembership ||
           list.find((m) => m.status === "scheduled") ||
           null;
-        setActiveMembership(active);
-        setScheduledMembership(scheduled);
-        setHasPriorMembership(list.length > 0);
+        nextHasPrior = list.length > 0;
+        setActiveMembership(nextActive);
+        setScheduledMembership(nextScheduled);
+        setHasPriorMembership(nextHasPrior);
       } else {
         setActiveMembership(null);
         setScheduledMembership(null);
         setHasPriorMembership(false);
       }
+      setSwrCache(key, {
+        plans: nextPlans,
+        currencyMeta: plansRes?.currencyMeta || null,
+        gatewaysInfo: nextGatewaysInfo,
+        activeMembership: nextActive,
+        scheduledMembership: nextScheduled,
+        hasPriorMembership: nextHasPrior,
+      });
     } catch (err) {
       console.error("Failed loading website membership data:", err);
     } finally {

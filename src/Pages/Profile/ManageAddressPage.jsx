@@ -17,6 +17,7 @@ import { useLanguage } from "../../Context/useLanguage.js";
 import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Profile/manageaddress.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -55,8 +56,13 @@ const ManageAddressPage = () => {
   const { business } = useWebsiteStatus();
   const businessDisplayName = business?.businessname;
 
-  const [addresses, setAddresses] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCustomerId =
+    typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
+  const initialCacheKey = initialCustomerId ? `addresses:${initialCustomerId}` : "";
+  const cachedAddresses = initialCacheKey ? getSwrCache(initialCacheKey) : undefined;
+
+  const [addresses, setAddresses] = useState(cachedAddresses || []);
+  const [loading, setLoading] = useState(!cachedAddresses);
 
   // Modal State for Add / Edit
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -128,7 +134,9 @@ const ManageAddressPage = () => {
       return;
     }
 
-    setLoading(true);
+    const key = `addresses:${customerId}`;
+    const hasCached = Boolean(getSwrCache(key));
+    if (!hasCached) setLoading(true);
     try {
       // Calls website profile route (reusing manageaddress-controller)
       const response = await fetch(
@@ -150,14 +158,16 @@ const ManageAddressPage = () => {
       }
 
       if (response.ok) {
-        setAddresses(Array.isArray(data) ? data : []);
-      } else {
+        const list = Array.isArray(data) ? data : [];
+        setSwrCache(key, list);
+        setAddresses(list);
+      } else if (!hasCached) {
         setAddresses([]);
       }
     } catch (err) {
       console.error("Error fetching addresses:", err);
       showSnackbar(translations.failedtoloadaddresses, "error");
-      setAddresses([]);
+      if (!hasCached) setAddresses([]);
     } finally {
       setLoading(false);
     }

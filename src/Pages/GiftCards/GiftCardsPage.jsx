@@ -31,6 +31,7 @@ import {
   fetchWebsiteGiftCardConfig,
   verifyWebsiteGiftCardPayment,
 } from "../../utils/giftCardService.js";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/GiftCards/giftcardspage.scss";
 
 const extractGatewayList = (raw) =>
@@ -60,9 +61,11 @@ const GiftCardsPage = () => {
   const tokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
   const isLoggedIn = typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName));
 
-  const [loading, setLoading] = useState(true);
-  const [configData, setConfigData] = useState(null);
-  const [myData, setMyData] = useState(null);
+  const cacheKey = `giftcards:${subdomain || ""}:${businessId || ""}:${branchId || ""}:${isLoggedIn ? "1" : "0"}`;
+  const initialCached = getSwrCache(cacheKey);
+  const [loading, setLoading] = useState(!initialCached);
+  const [configData, setConfigData] = useState(initialCached?.configData || null);
+  const [myData, setMyData] = useState(initialCached?.myData || null);
   const [activeTab, setActiveTab] = useState("buy"); // "buy" | "claim"
 
   // Buy Form State
@@ -112,7 +115,6 @@ const GiftCardsPage = () => {
       const prevId = selectedBranchRef.current?._id || selectedBranchRef.current?.branchid;
       const nextId = resolved?._id || resolved?.branchid;
       if (String(prevId || "") !== String(nextId || "")) {
-        setLoading(true);
         setSelectedDesignId("");
         setSelectedProvider("");
         setCheckedCard(null);
@@ -137,28 +139,44 @@ const GiftCardsPage = () => {
         fetchWebsiteGiftCardConfig({ subdomain, businessId, branchId }),
         isLoggedIn ? fetchMyGiftCardsAndWallet({ subdomain, branchId }) : Promise.resolve(null),
       ]);
+      setSwrCache(cacheKey, { configData: cfg, myData: my });
       applyFetchedData(cfg, my);
     } finally {
       setLoading(false);
     }
-  }, [subdomain, businessId, branchId, isLoggedIn, applyFetchedData]);
+  }, [cacheKey, subdomain, businessId, branchId, isLoggedIn, applyFetchedData]);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      fetchWebsiteGiftCardConfig({ subdomain, businessId, branchId }),
-      isLoggedIn ? fetchMyGiftCardsAndWallet({ subdomain, branchId }) : Promise.resolve(null),
-    ])
-      .then(([cfg, my]) => {
-        if (!cancelled) applyFetchedData(cfg, my);
-      })
-      .finally(() => {
+    const loadInitial = async () => {
+      const cached = getSwrCache(cacheKey);
+      if (cached) {
+        if (!cancelled) {
+          applyFetchedData(cached.configData, cached.myData);
+          setLoading(false);
+        }
+      } else if (!cancelled) {
+        setLoading(true);
+      }
+      try {
+        const [cfg, my] = await Promise.all([
+          fetchWebsiteGiftCardConfig({ subdomain, businessId, branchId }),
+          isLoggedIn ? fetchMyGiftCardsAndWallet({ subdomain, branchId }) : Promise.resolve(null),
+        ]);
+        if (!cancelled) {
+          setSwrCache(cacheKey, { configData: cfg, myData: my });
+          applyFetchedData(cfg, my);
+        }
+      } finally {
         if (!cancelled) setLoading(false);
-      });
+      }
+    };
+    const timer = setTimeout(loadInitial, 0);
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [subdomain, businessId, branchId, isLoggedIn, applyFetchedData]);
+  }, [cacheKey, subdomain, businessId, branchId, isLoggedIn, applyFetchedData]);
 
   // Verify redirect return from Stripe/PayPal
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
@@ -38,6 +38,7 @@ import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
 import ReservationStatusHistoryModal from "./ReservationStatusHistoryModal.jsx";
 import ReservationCancelModal from "./ReservationCancelModal.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Reservation/reservationdetails.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -120,8 +121,11 @@ const ReservationDetails = ({
   const { translations = {}, isRtl } = useLanguage();
   const { showSnackbar } = useSnackbar();
 
-  const [reservation, setReservation] = useState(initialReservation);
-  const [loading, setLoading] = useState(!initialReservation && Boolean(reservationId));
+  const cacheKey = reservationId ? `reservationDetail:${reservationId}` : "";
+  const cachedReservation = cacheKey ? getSwrCache(cacheKey) : undefined;
+  const [reservation, setReservation] = useState(initialReservation || cachedReservation || null);
+  const [loading, setLoading] = useState(!(initialReservation || cachedReservation) && Boolean(reservationId));
+  const loadedReservationIdRef = useRef((initialReservation || cachedReservation) ? reservationId : null);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -141,7 +145,14 @@ const ReservationDetails = ({
   // Fetch full details
   const fetchDetails = useCallback(async () => {
     if (!reservationId) return;
-    setLoading(true);
+    const cached = cacheKey ? getSwrCache(cacheKey) : undefined;
+    const seed = initialReservation || cached;
+    if (loadedReservationIdRef.current !== reservationId) {
+      setReservation(seed || null);
+      setLoading(!seed);
+    } else if (!seed) {
+      setLoading(true);
+    }
     try {
       const response = await fetch(
         `${adminPanelBackendPath}/Website/Profile/GetTableReservationDetails/${reservationId}`,
@@ -161,6 +172,8 @@ const ReservationDetails = ({
       }
 
       if (response.ok) {
+        loadedReservationIdRef.current = reservationId;
+        if (cacheKey && data) setSwrCache(cacheKey, data);
         setReservation(data);
       } else {
         showSnackbar(
@@ -177,7 +190,7 @@ const ReservationDetails = ({
     } finally {
       setLoading(false);
     }
-  }, [reservationId, showSnackbar, translations]);
+  }, [reservationId, cacheKey, initialReservation, showSnackbar, translations]);
 
   const loadPendingDepositOptions = useCallback(async (resObj) => {
     if (!resObj?.ownerid || !resObj?.branchid) return;

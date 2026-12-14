@@ -30,6 +30,7 @@ import {
   resolvePlanAccent,
 } from "../../utils/membershipDisplay.js";
 import MembershipPlanIcon from "./MembershipPlanIcon.jsx";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Membership/membershippage.scss";
 
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
@@ -68,18 +69,22 @@ const MembershipHistoryPage = () => {
   const navigate = useNavigate();
 
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
-  const [loading, setLoading] = useState(true);
-  const [memberships, setMemberships] = useState([]);
-  const [branchMap, setBranchMap] = useState({});
-  const [currencyMeta, setCurrencyMeta] = useState(null);
+  const subdomain = getWebsiteSubdomain();
+  const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
+  const activeBranchIdInitial = selectedBranch?._id || selectedBranch?.branchid || "";
+  const historyCacheKey = `membershipHistory:${subdomain || ""}:${activeBranchIdInitial}:${customerId || ""}`;
+  const initialCached = getSwrCache(historyCacheKey);
+
+  const [loading, setLoading] = useState(!initialCached);
+  const [memberships, setMemberships] = useState(initialCached?.memberships || []);
+  const [branchMap, setBranchMap] = useState(initialCached?.branchMap || {});
+  const [currencyMeta, setCurrencyMeta] = useState(initialCached?.currencyMeta || null);
 
   const [branchFilter, setBranchFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMembership, setSelectedMembership] = useState(null);
   const [detailTab, setDetailTab] = useState("overview");
 
-  const subdomain = getWebsiteSubdomain();
-  const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
   const branchId = selectedBranch?._id || selectedBranch?.branchid || currencyMeta?.branchId || null;
 
   const formatAmt = useMemo(
@@ -92,7 +97,17 @@ const MembershipHistoryPage = () => {
       setLoading(false);
       return;
     }
-    setLoading(true);
+    const activeBranchKey = selectedBranch?._id || selectedBranch?.branchid || "";
+    const key = `membershipHistory:${subdomain || ""}:${activeBranchKey}:${customerId}`;
+    const cached = getSwrCache(key);
+    if (cached) {
+      setBranchMap(cached.branchMap || {});
+      setMemberships(cached.memberships || []);
+      if (cached.currencyMeta) setCurrencyMeta(cached.currencyMeta);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     try {
       const [plansRes, myRes] = await Promise.all([
         fetchWebsiteMembershipPlans({ subdomain, branchId, allCurrencies: true }),
@@ -117,13 +132,18 @@ const MembershipHistoryPage = () => {
       });
       setBranchMap(nextBranchMap);
       setMemberships(list);
+      setSwrCache(key, {
+        branchMap: nextBranchMap,
+        memberships: list,
+        currencyMeta: plansRes?.currencyMeta || null,
+      });
     } catch (err) {
       console.error("Failed loading membership history:", err);
       showSnackbar(translations.unabletoloadmembershiphistory, "error");
     } finally {
       setLoading(false);
     }
-  }, [subdomain, customerId, branchId, showSnackbar, translations]);
+  }, [subdomain, customerId, selectedBranch, branchId, showSnackbar, translations]);
 
   useEffect(() => {
     document.title = `${translations.mymemberships} | ${business?.businessname || translations.businessname}`;

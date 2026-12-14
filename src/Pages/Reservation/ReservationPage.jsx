@@ -11,6 +11,7 @@ import {
   getStoredTimeZone,
 } from "./reservationHelpers.js";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Reservation/reservationpage.scss";
 
 const ReservationList = lazy(() => import("./ReservationList.jsx"));
@@ -33,8 +34,13 @@ const ReservationPage = () => {
   // Selected reservation id from param or query param
   const selectedReservationId = paramReservationId || searchParams.get("id") || null;
 
-  const [reservations, setReservations] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCustomerId =
+    typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
+  const cachedReservations = initialCustomerId
+    ? getSwrCache(`reservations:${initialCustomerId}`)
+    : undefined;
+  const [reservations, setReservations] = useState(cachedReservations || []);
+  const [loading, setLoading] = useState(!cachedReservations);
 
   // Date and Time formats from user preferences/localStorage
   const [dateFormat, setDateFormat] = useState(getStoredDateFormat);
@@ -90,7 +96,9 @@ const ReservationPage = () => {
       return;
     }
 
-    setLoading(true);
+    const key = `reservations:${customerId}`;
+    const hasCached = Boolean(getSwrCache(key));
+    if (!hasCached) setLoading(true);
     try {
       const response = await fetch(
         `${adminPanelBackendPath}/Website/Profile/GetTableReservation/${customerId}`,
@@ -111,6 +119,7 @@ const ReservationPage = () => {
 
       if (response.ok) {
         const list = Array.isArray(data) ? data : [];
+        setSwrCache(key, list);
         setReservations(list);
         const dtSettings = list[0]?.dateTimeSettings;
         if (dtSettings) {
@@ -118,12 +127,12 @@ const ReservationPage = () => {
           if (dtSettings.timeformat) setTimeFormat(dtSettings.timeformat);
           if (dtSettings.timezone) setTimeZone(dtSettings.timezone);
         }
-      } else {
+      } else if (!hasCached) {
         setReservations([]);
       }
     } catch (err) {
       console.error("Error fetching reservations:", err);
-      setReservations([]);
+      if (!hasCached) setReservations([]);
     } finally {
       setLoading(false);
     }

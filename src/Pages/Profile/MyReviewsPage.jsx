@@ -12,6 +12,7 @@ import FormatQuoteRoundedIcon from "@mui/icons-material/FormatQuoteRounded";
 
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
@@ -87,8 +88,12 @@ const MyReviewsPage = () => {
     };
   }, [translations, businessDisplayName, business?.imageUrl]);
 
-  const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialCustomerId =
+    typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
+  const cachedReviews = initialCustomerId ? getSwrCache(`reviews:${initialCustomerId}`) : undefined;
+
+  const [reviews, setReviews] = useState(cachedReviews || []);
+  const [loading, setLoading] = useState(!cachedReviews);
 
   // Date and Time formats from user preferences/storage
   const dateFormat = localStorage.getItem("DateFormat") || "DD/MM/YYYY";
@@ -126,7 +131,9 @@ const MyReviewsPage = () => {
       }
 
       if (response.ok) {
-        setReviews(Array.isArray(data) ? data : []);
+        const list = Array.isArray(data) ? data : [];
+        setSwrCache(`reviews:${customerId}`, list);
+        setReviews(list);
       } else {
         showSnackbar(
           translations.somethingWentWrong,

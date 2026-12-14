@@ -13,6 +13,7 @@ import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import { getActiveBranch } from "../../utils/formatCurrency.js";
 import { addItemToCart, getItemQuantitiesMap } from "../../utils/cartService.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
+import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Menu/menupage.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -24,18 +25,27 @@ const MenuPage = () => {
   const { business } = useWebsiteStatus();
   const businessDisplayName = business?.businessname;
 
-  const [loading, setLoading] = useState(true);
+  const initialSubdomain = getWebsiteSubdomain() || "";
+  const initialBranchId =
+    (typeof localStorage !== "undefined" ? localStorage.getItem("selectedBranchId") : null) ||
+    (typeof window !== "undefined" ? window.__selectedBranch?._id : null) ||
+    "";
+  const initialCachedMenu = initialBranchId
+    ? getSwrCache(`menu:${initialSubdomain}:${initialBranchId}`)
+    : undefined;
+
+  const [loading, setLoading] = useState(!initialCachedMenu);
   const [addedItems, setAddedItems] = useState(getItemQuantitiesMap);
 
   // Raw API data from owner database
-  const [rawCategories, setRawCategories] = useState([]);
-  const [branchCurrencySymbol, setBranchCurrencySymbol] = useState("");
+  const [rawCategories, setRawCategories] = useState(initialCachedMenu?.categories || []);
+  const [branchCurrencySymbol, setBranchCurrencySymbol] = useState(initialCachedMenu?.symbol || "");
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
   const [selectedOrderType, setSelectedOrderType] = useState(() => {
     return localStorage.getItem("selectedOrderType");
   });
   const [posPayload, setPosPayload] = useState(() => {
-    return typeof window !== "undefined" ? window.__branchSetting : null;
+    return initialCachedMenu?.branchSetting || (typeof window !== "undefined" ? window.__branchSetting : null);
   });
 
   useEffect(() => {
@@ -80,7 +90,19 @@ const MenuPage = () => {
 
     lastBranchIdRef.current = String(branchId);
     isFetchingRef.current = true;
-    setLoading(true);
+    const key = `menu:${currentSubdomain}:${branchId}`;
+    const cached = getSwrCache(key);
+    if (cached) {
+      setRawCategories(cached.categories || []);
+      setBranchCurrencySymbol(cached.symbol || "");
+      if (cached.branchSetting) {
+        setPosPayload(cached.branchSetting);
+        if (typeof window !== "undefined") window.__branchSetting = cached.branchSetting;
+      }
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     try {
       const response = await fetch(`${adminPanelBackendPath}/Website/Menu/GetItemcategory/${branchId}`, {
         method: "GET",
@@ -92,7 +114,7 @@ const MenuPage = () => {
       });
 
       if (!response.ok) {
-        setRawCategories([]);
+        if (!cached) setRawCategories([]);
         return;
       }
 
@@ -120,9 +142,14 @@ const MenuPage = () => {
         if (symbol) break;
       }
       setBranchCurrencySymbol(symbol);
+      setSwrCache(key, {
+        categories,
+        symbol,
+        branchSetting: data.branchSetting || data,
+      });
     } catch (err) {
       console.error("Error fetching menu details for website:", err);
-      setRawCategories([]);
+      if (!cached) setRawCategories([]);
     } finally {
       isFetchingRef.current = false;
       setLoading(false);
