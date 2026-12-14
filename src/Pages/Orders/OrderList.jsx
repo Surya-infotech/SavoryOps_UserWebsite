@@ -373,20 +373,6 @@ const OrderList = ({ onSelectOrder }) => {
                     <span className="total-val">
                       {formatOrderPrice(order.totalprice, order)}
                     </span>
-                    {(() => {
-                      const memObj = order?.membership || null;
-                      const explicitMem = Number(order?.membershipDiscountAmount || 0) || 0;
-                      const memDisc = explicitMem > 0
-                        ? explicitMem
-                        : ((Number(memObj?.discountamount || 0) + Number(memObj?.allowanceSavings || 0)) || 0);
-                      if (memDisc <= 0 && !memObj?.memberCode) return null;
-                      return (
-                        <div className="order-member-saved-tag">
-                          {memObj?.badgeText || "VIP"}
-                          {memDisc > 0 ? ` · ${translations.saved} ${formatOrderPrice(memDisc, order)}` : ""}
-                        </div>
-                      );
-                    })()}
                   </div>
 
                   <div className="order-action-circle" title={translations.viewdetails}>
