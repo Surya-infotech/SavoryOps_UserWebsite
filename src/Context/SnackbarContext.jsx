@@ -10,7 +10,6 @@ import "../Scss/Components/snackbar.scss";
 
 const SnackbarContext = createContext({
   showSnackbar: () => {},
-  hideSnackbar: () => {},
 });
 
 export const useSnackbar = () => useContext(SnackbarContext);
@@ -34,7 +33,7 @@ export const SnackbarProvider = ({ children }) => {
     });
   }, []);
 
-  const hideSnackbar = useCallback((event, reason) => {
+  const hideSnackbar = useCallback((_event, reason) => {
     if (reason === "clickaway") return;
     setSnackbarState((prev) => ({ ...prev, open: false }));
   }, []);
@@ -69,7 +68,7 @@ export const SnackbarProvider = ({ children }) => {
   };
 
   return (
-    <SnackbarContext.Provider value={{ showSnackbar, hideSnackbar }}>
+    <SnackbarContext.Provider value={{ showSnackbar }}>
       {children}
 
       {/* Centralized Global Snackbar */}

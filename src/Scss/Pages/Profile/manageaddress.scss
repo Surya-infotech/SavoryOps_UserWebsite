@@ -50,19 +50,6 @@
     }
   }
 
-  /* Loading State */
-  .address-loading-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 320px;
-    gap: 1rem;
-    color: #64748b;
-    font-size: 0.95rem;
-    font-weight: 500;
-  }
-
   /* Empty State Card */
   .address-empty-card {
     outline: none;

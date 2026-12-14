@@ -371,20 +371,6 @@
         box-shadow: 0 6px 18px rgba(2, 136, 2, 0.35);
         color: #ffffff;
       }
-
-      &.secondary {
-        background: #ffffff;
-        border: 1.5px solid #cbd5e1;
-        color: #334155;
-        box-shadow: none;
-
-        &:hover {
-          background: #f8fafc;
-          border-color: #028802;
-          color: #028802;
-          transform: translateY(-2px);
-        }
-      }
     }
 
     @media (max-width: 640px) {
