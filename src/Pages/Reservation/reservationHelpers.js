@@ -48,7 +48,7 @@ export const getReservationStatusConfig = (status, translations = {}) => {
         bgColor: "#ffedd5",
         borderColor: "#fed7aa",
         dotColor: "#f97316",
-        iconType: "schedule",
+        iconType: "payments",
       };
     case "expired":
       return {
@@ -57,7 +57,7 @@ export const getReservationStatusConfig = (status, translations = {}) => {
         bgColor: "#f3f4f6",
         borderColor: "#e5e7eb",
         dotColor: "#9ca3af",
-        iconType: "cancel",
+        iconType: "expired",
       };
     case "confirmed":
       return {
@@ -77,7 +77,17 @@ export const getReservationStatusConfig = (status, translations = {}) => {
         dotColor: "#3b82f6",
         iconType: "seat",
       };
+    case "completed":
+      return {
+        label: translations.Completed,
+        color: "#0f766e",
+        bgColor: "#ccfbf1",
+        borderColor: "#99f6e4",
+        dotColor: "#14b8a6",
+        iconType: "completed",
+      };
     case "cancelled":
+    case "canceled":
       return {
         label: translations.cancelled,
         color: "#dc2626",

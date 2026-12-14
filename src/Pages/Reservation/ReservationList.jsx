@@ -5,11 +5,6 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import AddIcon from "@mui/icons-material/Add";
 import EventSeatIcon from "@mui/icons-material/EventSeat";
-import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
-import ScheduleIcon from "@mui/icons-material/Schedule";
-import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
-import PersonOffOutlinedIcon from "@mui/icons-material/PersonOffOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 
 import { useLanguage } from "../../Context/useLanguage.js";
 import {
@@ -18,24 +13,8 @@ import {
   formatReservationTime,
 } from "./reservationHelpers.js";
 import { useRestoreScrollPosition } from "../../utils/scrollRestoration.js";
+import ReservationStatusIcon from "./ReservationStatusIcon.jsx";
 import "../../Scss/Pages/Reservation/reservationpage.scss";
-
-const StatusBadgeIcon = ({ iconType, fontSize = "inherit" }) => {
-  switch (iconType) {
-    case "schedule":
-      return <ScheduleIcon fontSize={fontSize} />;
-    case "check":
-      return <CheckCircleOutlinedIcon fontSize={fontSize} />;
-    case "seat":
-      return <EventSeatIcon fontSize={fontSize} />;
-    case "cancel":
-      return <CancelOutlinedIcon fontSize={fontSize} />;
-    case "person_off":
-      return <PersonOffOutlinedIcon fontSize={fontSize} />;
-    default:
-      return <InfoOutlinedIcon fontSize={fontSize} />;
-  }
-};
 
 const ShimmerCard = () => (
   <div className="reservation-card-tile shimmer-tile">
@@ -152,7 +131,7 @@ const ReservationList = ({
                         borderColor: statusConfig.borderColor,
                       }}
                     >
-                      <StatusBadgeIcon iconType={statusConfig.iconType} />
+                      <ReservationStatusIcon iconType={statusConfig.iconType} />
                       <span>{statusConfig.label}</span>
                     </span>
                   </div>

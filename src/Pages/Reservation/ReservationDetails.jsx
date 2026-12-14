@@ -11,11 +11,7 @@ import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import PublicIcon from "@mui/icons-material/Public";
 import HistoryIcon from "@mui/icons-material/History";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
-import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
-import ScheduleIcon from "@mui/icons-material/Schedule";
 import EventSeatIcon from "@mui/icons-material/EventSeat";
-import PersonOffOutlinedIcon from "@mui/icons-material/PersonOffOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import CloseIcon from "@mui/icons-material/Close";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -37,29 +33,13 @@ import {
 import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
 import ReservationStatusHistoryModal from "./ReservationStatusHistoryModal.jsx";
 import ReservationCancelModal from "./ReservationCancelModal.jsx";
+import ReservationStatusIcon from "./ReservationStatusIcon.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Reservation/reservationdetails.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
-
-const StatusIcon = ({ iconType, fontSize = "inherit" }) => {
-  switch (iconType) {
-    case "schedule":
-      return <ScheduleIcon fontSize={fontSize} />;
-    case "check":
-      return <CheckCircleOutlinedIcon fontSize={fontSize} />;
-    case "seat":
-      return <EventSeatIcon fontSize={fontSize} />;
-    case "cancel":
-      return <CancelOutlinedIcon fontSize={fontSize} />;
-    case "person_off":
-      return <PersonOffOutlinedIcon fontSize={fontSize} />;
-    default:
-      return <InfoOutlinedIcon fontSize={fontSize} />;
-  }
-};
 
 /**
  * Modern Skeleton Shimmer for Reservation Details
@@ -559,7 +539,7 @@ const ReservationDetails = ({
                   borderColor: `${statusConfig.color}40`,
                 }}
               >
-                <StatusIcon iconType={statusConfig.iconType} />
+                <ReservationStatusIcon iconType={statusConfig.iconType} />
                 <span>{statusConfig.label}</span>
               </span>
 
