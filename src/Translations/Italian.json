@@ -973,5 +973,7 @@
   "depleted": "Esaurita",
   "frozen": "Bloccata",
   "loyaltytype_cashback_earn": "Cashback guadagnato",
-  "loyaltytype_refund_credit": "Credito di rimborso"
+  "loyaltytype_refund_credit": "Credito di rimborso",
+  "rowsperpage": "Righe per pagina",
+  "showingentries": "Visualizzazione {{start}}–{{end}} di {{total}}"
 }

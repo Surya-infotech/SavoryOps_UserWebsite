@@ -973,5 +973,7 @@
   "depleted": "Epuizat",
   "frozen": "Înghețat",
   "loyaltytype_cashback_earn": "Cashback câștigat",
-  "loyaltytype_refund_credit": "Credit rambursat"
+  "loyaltytype_refund_credit": "Credit rambursat",
+  "rowsperpage": "Rânduri pe pagină",
+  "showingentries": "Se afișează {{start}}–{{end}} din {{total}}"
 }

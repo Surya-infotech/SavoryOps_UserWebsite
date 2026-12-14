@@ -5,7 +5,11 @@ import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import Skeleton from "@mui/material/Skeleton";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
+import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
@@ -19,28 +23,46 @@ import "../../Scss/Pages/Rewards/rewardspage.scss";
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 
 const LEDGER_FILTER_TYPES = ["all", "earn", "bonus", "redeem", "release", "expire", "clawback", "manual_adjust"];
+const ROW_LIMIT_OPTIONS = [10, 15, 25, 50].map((n) => ({ value: n, label: String(n) }));
+
+const buildPageNumbers = (currentPage, totalPages) => {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const pages = [1];
+  const left = Math.max(2, currentPage - 1);
+  const right = Math.min(totalPages - 1, currentPage + 1);
+  if (left > 2) pages.push("ellipsis-left");
+  for (let p = left; p <= right; p += 1) pages.push(p);
+  if (right < totalPages - 1) pages.push("ellipsis-right");
+  pages.push(totalPages);
+  return pages;
+};
 
 const RewardsPage = () => {
   const { translations = {}, isRtl } = useLanguage();
   const { business } = useWebsiteStatus();
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
 
+  const subdomain = getWebsiteSubdomain();
+  const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
+  const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
+
   const [loading, setLoading] = useState(true);
+  const [ledgerLoading, setLedgerLoading] = useState(Boolean(customerId));
   const [programData, setProgramData] = useState(null);
   const [ledger, setLedger] = useState([]);
   const [pagination, setPagination] = useState({ totalRecords: 0, currentPage: 1, totalPages: 1 });
   const [typeFilter, setTypeFilter] = useState("all");
   const [page, setPage] = useState(1);
-
-  const subdomain = getWebsiteSubdomain();
-  const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
-  const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
+  const [rowsPerPage, setRowsPerPage] = useState(15);
 
   useEffect(() => {
     const syncBranch = (nextBranch) => {
       const resolved = nextBranch || getActiveBranch();
       if (!resolved) return;
       setLoading(true);
+      setLedgerLoading(Boolean(customerId));
       setPage(1);
       setSelectedBranch(resolved);
     };
@@ -53,7 +75,7 @@ const RewardsPage = () => {
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("branchesLoaded", handleBranchesLoaded);
     };
-  }, []);
+  }, [customerId]);
 
   useEffect(() => {
     const titleBase = translations.loyaltyrewards;
@@ -66,17 +88,9 @@ const RewardsPage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      fetchWebsiteRewardProgramAndBalance({ subdomain, branchId, customerId }),
-      customerId
-        ? fetchWebsiteRewardHistory({ subdomain, branchId, customerId, type: typeFilter, page, limit: 15 })
-        : Promise.resolve({ ledger: [], pagination: { totalRecords: 0, currentPage: 1, totalPages: 1 } }),
-    ])
-      .then(([progRes, histRes]) => {
-        if (cancelled) return;
-        setProgramData(progRes);
-        setLedger(histRes?.ledger || []);
-        setPagination(histRes?.pagination || { totalRecords: 0, currentPage: 1, totalPages: 1 });
+    fetchWebsiteRewardProgramAndBalance({ subdomain, branchId, customerId })
+      .then((progRes) => {
+        if (!cancelled) setProgramData(progRes);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -84,11 +98,73 @@ const RewardsPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [subdomain, branchId, customerId, typeFilter, page]);
+  }, [subdomain, branchId, customerId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!customerId) {
+      return () => {
+        cancelled = true;
+      };
+    }
+    fetchWebsiteRewardHistory({
+      subdomain,
+      branchId,
+      customerId,
+      type: typeFilter,
+      page,
+      limit: rowsPerPage,
+    })
+      .then((histRes) => {
+        if (cancelled) return;
+        setLedger(histRes?.ledger || []);
+        setPagination(histRes?.pagination || { totalRecords: 0, currentPage: 1, totalPages: 1 });
+      })
+      .finally(() => {
+        if (!cancelled) setLedgerLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [subdomain, branchId, customerId, typeFilter, page, rowsPerPage]);
+
+  const handleTypeChange = (tp) => {
+    if (tp === typeFilter && page === 1) return;
+    if (customerId) setLedgerLoading(true);
+    setTypeFilter(tp);
+    setPage(1);
+  };
+
+  const handlePageChange = (nextPage) => {
+    if (nextPage === page || nextPage < 1 || nextPage > totalPages) return;
+    if (customerId) setLedgerLoading(true);
+    setPage(nextPage);
+  };
+
+  const handleRowsPerPageChange = (val) => {
+    const nextLimit = Number(val) || 15;
+    if (nextLimit === rowsPerPage && page === 1) return;
+    if (customerId) setLedgerLoading(true);
+    setRowsPerPage(nextLimit);
+    setPage(1);
+  };
 
   const availablePoints = Number(programData?.availablePoints || 0);
   const account = programData?.account || null;
   const program = programData?.program || null;
+
+  const totalRecords = Number(pagination?.totalRecords ?? ledger.length ?? 0);
+  const totalPages = Math.max(
+    1,
+    Number(pagination?.totalPages ?? Math.ceil(totalRecords / rowsPerPage)) || 1
+  );
+  const startEntry = totalRecords === 0 ? 0 : (page - 1) * rowsPerPage + 1;
+  const endEntry = totalRecords === 0 ? 0 : Math.min(page * rowsPerPage, totalRecords);
+  const rangeSummary = (translations.showingentries || "")
+    .replace("{{start}}", String(startEntry))
+    .replace("{{end}}", String(endEntry))
+    .replace("{{total}}", String(totalRecords));
+  const pageItems = buildPageNumbers(page, totalPages);
 
   const getTypeLabel = (t) => translations[`loyaltytype_${t}`] || t;
 
@@ -224,10 +300,8 @@ const RewardsPage = () => {
                       key={tp}
                       type="button"
                       className={typeFilter === tp ? "active" : ""}
-                      onClick={() => {
-                        setTypeFilter(tp);
-                        setPage(1);
-                      }}
+                      disabled={ledgerLoading}
+                      onClick={() => handleTypeChange(tp)}
                     >
                       {tp === "all" ? translations.all : getTypeLabel(tp)}
                     </button>
@@ -237,13 +311,55 @@ const RewardsPage = () => {
 
               {!customerId ? (
                 <p className="rewards-muted-msg">{translations.loyaltysignintoredeem}</p>
+              ) : ledgerLoading ? (
+                <>
+                  <div className="ledger-table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{translations.datetime}</th>
+                          <th>{translations.type}</th>
+                          <th>{translations.loyaltypointsdelta}</th>
+                          <th>{translations.loyaltybalanceafter}</th>
+                          <th>{translations.loyaltyauditreason}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Array.from({ length: Math.min(rowsPerPage, 6) }).map((_, idx) => (
+                          <tr key={idx}>
+                            <td><Skeleton animation="wave" variant="text" width={125} height={20} /></td>
+                            <td><Skeleton animation="wave" variant="rounded" width={88} height={24} sx={{ borderRadius: "999px" }} /></td>
+                            <td><Skeleton animation="wave" variant="text" width={48} height={20} /></td>
+                            <td><Skeleton animation="wave" variant="text" width={48} height={20} /></td>
+                            <td><Skeleton animation="wave" variant="text" width="80%" height={20} /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="ledger-mobile-list">
+                    {Array.from({ length: 4 }).map((_, idx) => (
+                      <div key={idx} className="ledger-mobile-item">
+                        <div className="ledger-mobile-top">
+                          <Skeleton animation="wave" variant="rounded" width={88} height={24} sx={{ borderRadius: "999px" }} />
+                          <Skeleton animation="wave" variant="text" width={64} height={20} />
+                        </div>
+                        <Skeleton animation="wave" variant="text" width="75%" height={18} />
+                        <div className="ledger-mobile-meta">
+                          <Skeleton animation="wave" variant="text" width={110} height={16} />
+                          <Skeleton animation="wave" variant="text" width={72} height={16} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
               ) : ledger.length === 0 ? (
                 <p className="rewards-empty-ledger-msg">
                   {translations.norecordsfound}
                 </p>
               ) : (
                 <>
-                  <div className="ledger-table-wrap">
+                  <div className={`ledger-table-wrap ${rowsPerPage > 15 ? "is-scrollable" : ""}`}>
                     <table>
                       <thead>
                         <tr>
@@ -275,26 +391,91 @@ const RewardsPage = () => {
                     </table>
                   </div>
 
-                  {pagination.totalPages > 1 && (
+                  <div className="ledger-mobile-list">
+                    {ledger.map((row) => {
+                      const d = Number(row.pointsDelta || 0);
+                      return (
+                        <div key={row._id || row.ledgerId} className="ledger-mobile-item">
+                          <div className="ledger-mobile-top">
+                            <span className="type-pill">{getTypeLabel(row.type)}</span>
+                            <span className={d >= 0 ? "delta-pos" : "delta-neg"}>
+                              {d > 0 ? `+${d}` : d} {translations.loyaltypointsabbr}
+                            </span>
+                          </div>
+                          <div className="ledger-mobile-reason">
+                            {row.rewardTitle || row.reason || "-"}
+                          </div>
+                          <div className="ledger-mobile-meta">
+                            <span>{row.createdAtFormatted || row.createdAt}</span>
+                            <span>
+                              {translations.loyaltybalanceafter}: <strong>{row.balanceAfter ?? 0}</strong>
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {totalRecords > 0 && (
                     <div className="ledger-pagination">
-                      <span>
-                        {page} / {pagination.totalPages}
-                      </span>
-                      <div className="pg-btns">
-                        <button
-                          type="button"
-                          disabled={page <= 1}
-                          onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        >
-                          {translations.previous}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={page >= pagination.totalPages}
-                          onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                        >
-                          {translations.next}
-                        </button>
+                      <span className="ledger-range-text">{rangeSummary}</span>
+
+                      <div className="ledger-pagination-controls">
+                        <div className="ledger-rows-control">
+                          <span className="ledger-rows-label">{translations.rowsperpage}</span>
+                          <Dropdown
+                            className="ledger-rows-dropdown"
+                            options={ROW_LIMIT_OPTIONS}
+                            selectedValue={rowsPerPage}
+                            onValueChange={handleRowsPerPageChange}
+                            showSearch={false}
+                            direction="up"
+                          />
+                        </div>
+
+                        {totalPages > 1 && (
+                          <div className="pg-btns">
+                            <button
+                              type="button"
+                              className="pg-nav-btn"
+                              disabled={page <= 1 || ledgerLoading}
+                              onClick={() => handlePageChange(page - 1)}
+                            >
+                              <ChevronLeftIcon fontSize="small" className="pg-nav-icon" />
+                              <span>{translations.previous}</span>
+                            </button>
+
+                            <div className="pg-numbers">
+                              {pageItems.map((item) =>
+                                typeof item === "string" ? (
+                                  <span key={item} className="pg-ellipsis">
+                                    ...
+                                  </span>
+                                ) : (
+                                  <button
+                                    key={item}
+                                    type="button"
+                                    className={`pg-num-btn ${item === page ? "active" : ""}`}
+                                    disabled={ledgerLoading}
+                                    onClick={() => handlePageChange(item)}
+                                  >
+                                    {item}
+                                  </button>
+                                )
+                              )}
+                            </div>
+
+                            <button
+                              type="button"
+                              className="pg-nav-btn"
+                              disabled={page >= totalPages || ledgerLoading}
+                              onClick={() => handlePageChange(page + 1)}
+                            >
+                              <span>{translations.next}</span>
+                              <ChevronRightIcon fontSize="small" className="pg-nav-icon" />
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}

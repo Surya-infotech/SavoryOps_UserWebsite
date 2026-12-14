@@ -973,5 +973,7 @@
   "depleted": "Depleted",
   "frozen": "Frozen",
   "loyaltytype_cashback_earn": "Cashback Earned",
-  "loyaltytype_refund_credit": "Refund Credit"
+  "loyaltytype_refund_credit": "Refund Credit",
+  "rowsperpage": "Rows per page",
+  "showingentries": "Showing {{start}}–{{end}} of {{total}}"
 }

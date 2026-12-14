@@ -973,5 +973,7 @@
   "depleted": "Aufgebraucht",
   "frozen": "Gesperrt",
   "loyaltytype_cashback_earn": "Cashback erhalten",
-  "loyaltytype_refund_credit": "Erstattungsguthaben"
+  "loyaltytype_refund_credit": "Erstattungsguthaben",
+  "rowsperpage": "Zeilen pro Seite",
+  "showingentries": "{{start}}–{{end}} von {{total}} angezeigt"
 }

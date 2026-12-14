@@ -973,5 +973,7 @@
   "depleted": "مستنفدة",
   "frozen": "مجمدة",
   "loyaltytype_cashback_earn": "استرداد نقدي مكتسب",
-  "loyaltytype_refund_credit": "رصيد مسترد"
+  "loyaltytype_refund_credit": "رصيد مسترد",
+  "rowsperpage": "صفوف لكل صفحة",
+  "showingentries": "عرض {{start}}–{{end}} من {{total}}"
 }

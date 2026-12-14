@@ -973,5 +973,7 @@
   "depleted": "Amortiseerunud",
   "frozen": "Külmutatud",
   "loyaltytype_cashback_earn": "Teenitud cashback",
-  "loyaltytype_refund_credit": "Tagasimakse krediit"
+  "loyaltytype_refund_credit": "Tagasimakse krediit",
+  "rowsperpage": "Ridu lehel",
+  "showingentries": "Kuvatakse {{start}}–{{end}} / {{total}}"
 }

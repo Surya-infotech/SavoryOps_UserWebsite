@@ -973,5 +973,7 @@
   "depleted": "Tükendi",
   "frozen": "Donduruldu",
   "loyaltytype_cashback_earn": "Kazanılan Nakit İade",
-  "loyaltytype_refund_credit": "İade Kredisi"
+  "loyaltytype_refund_credit": "İade Kredisi",
+  "rowsperpage": "Sayfa başına satır",
+  "showingentries": "{{total}} kayıttan {{start}}–{{end}} arası gösteriliyor"
 }

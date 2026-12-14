@@ -973,5 +973,7 @@
   "depleted": "已用完",
   "frozen": "已冻结",
   "loyaltytype_cashback_earn": "获得返现",
-  "loyaltytype_refund_credit": "退款入账"
+  "loyaltytype_refund_credit": "退款入账",
+  "rowsperpage": "每页行数",
+  "showingentries": "显示第 {{start}}–{{end}} 条，共 {{total}} 条"
 }

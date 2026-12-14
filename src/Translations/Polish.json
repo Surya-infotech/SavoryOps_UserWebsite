@@ -973,5 +973,7 @@
   "depleted": "Wyczerpana",
   "frozen": "Zamrożona",
   "loyaltytype_cashback_earn": "Zdobyty cashback",
-  "loyaltytype_refund_credit": "Zwrot na saldo"
+  "loyaltytype_refund_credit": "Zwrot na saldo",
+  "rowsperpage": "Wiersze na stronę",
+  "showingentries": "Wyświetlanie {{start}}–{{end}} z {{total}}"
 }

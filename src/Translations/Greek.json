@@ -973,5 +973,7 @@
   "depleted": "Εξαντλημένη",
   "frozen": "Παγωμένη",
   "loyaltytype_cashback_earn": "Επιστροφή μετρητών",
-  "loyaltytype_refund_credit": "Πίστωση επιστροφής"
+  "loyaltytype_refund_credit": "Πίστωση επιστροφής",
+  "rowsperpage": "Γραμμές ανά σελίδα",
+  "showingentries": "Εμφάνιση {{start}}–{{end}} από {{total}}"
 }

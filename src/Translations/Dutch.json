@@ -973,5 +973,7 @@
   "depleted": "Opgebruikt",
   "frozen": "Bevroren",
   "loyaltytype_cashback_earn": "Cashback verdiend",
-  "loyaltytype_refund_credit": "Terugbetalingstegoed"
+  "loyaltytype_refund_credit": "Terugbetalingstegoed",
+  "rowsperpage": "Rijen per pagina",
+  "showingentries": "{{start}}–{{end}} van {{total}} weergegeven"
 }

@@ -973,5 +973,7 @@
   "depleted": "已用完",
   "frozen": "已凍結",
   "loyaltytype_cashback_earn": "獲得現金回饋",
-  "loyaltytype_refund_credit": "退款入帳"
+  "loyaltytype_refund_credit": "退款入帳",
+  "rowsperpage": "每頁行數",
+  "showingentries": "顯示第 {{start}}–{{end}} 筆，共 {{total}} 筆"
 }

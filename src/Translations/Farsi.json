@@ -973,5 +973,7 @@
   "depleted": "مصرف‌شده",
   "frozen": "مسدودشده",
   "loyaltytype_cashback_earn": "بازگشت وجه کسب‌شده",
-  "loyaltytype_refund_credit": "اعتبار بازپرداخت"
+  "loyaltytype_refund_credit": "اعتبار بازپرداخت",
+  "rowsperpage": "ردیف در هر صفحه",
+  "showingentries": "نمایش {{start}}–{{end}} از {{total}}"
 }

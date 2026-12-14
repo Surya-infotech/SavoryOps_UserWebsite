@@ -973,5 +973,7 @@
   "depleted": "Исчерпана",
   "frozen": "Заморожена",
   "loyaltytype_cashback_earn": "Начисленный кешбэк",
-  "loyaltytype_refund_credit": "Возврат на баланс"
+  "loyaltytype_refund_credit": "Возврат на баланс",
+  "rowsperpage": "Строк на странице",
+  "showingentries": "Показано {{start}}–{{end}} из {{total}}"
 }

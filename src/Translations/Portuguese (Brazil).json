@@ -973,5 +973,7 @@
   "depleted": "Esgotado",
   "frozen": "Congelado",
   "loyaltytype_cashback_earn": "Cashback Recebido",
-  "loyaltytype_refund_credit": "Crédito de Reembolso"
+  "loyaltytype_refund_credit": "Crédito de Reembolso",
+  "rowsperpage": "Linhas por página",
+  "showingentries": "Exibindo {{start}}–{{end}} de {{total}}"
 }
