@@ -33,12 +33,10 @@ const OrdersPage = () => {
 
   const handleSelectOrder = (id) => {
     navigate(`/orderdetails/${id}`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleBackToList = () => {
     navigate("/orders");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const breadcrumbItems = selectedOrderId

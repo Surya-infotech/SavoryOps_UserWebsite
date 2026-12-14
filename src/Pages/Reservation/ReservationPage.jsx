@@ -198,13 +198,11 @@ const ReservationPage = () => {
     setSelectedReservation(reservation);
     const id = reservation?._id || reservation?.reservationid;
     navigate(`/reservationdetails/${id}`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleBackToList = () => {
     setSelectedReservation(null);
     navigate("/reservation");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const matchedReservation =
