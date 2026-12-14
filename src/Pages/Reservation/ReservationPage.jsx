@@ -223,6 +223,7 @@ const ReservationPage = () => {
       {
         label: translations.tablereservation,
         path: "/reservation",
+        state: { restoreScroll: true },
       },
       { label: translations.reservationdetails },
     ]

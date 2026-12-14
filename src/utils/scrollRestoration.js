@@ -9,8 +9,13 @@ const normalizePath = (pathname = "/") =>
 export const saveScrollPosition = (pathname) => {
   if (typeof window === "undefined") return;
   const key = normalizePath(pathname);
+  const currentY =
+    window.scrollY ||
+    document.documentElement?.scrollTop ||
+    document.body?.scrollTop ||
+    0;
   try {
-    sessionStorage.setItem(`${STORAGE_PREFIX}${key}`, String(window.scrollY || 0));
+    sessionStorage.setItem(`${STORAGE_PREFIX}${key}`, String(currentY));
   } catch {
     // ignore storage errors
   }
@@ -66,9 +71,9 @@ export const useRestoreScrollPosition = (pathname, ready = true) => {
       return undefined;
     }
 
-    restoredForKeyRef.current = visitId;
-
+    let finished = false;
     let rafId = 0;
+    let clearTimerId = 0;
     let attempts = 0;
     const maxAttempts = 20;
 
@@ -81,15 +86,21 @@ export const useRestoreScrollPosition = (pathname, ready = true) => {
       window.scrollTo({ top: targetY, left: 0, behavior: "instant" });
 
       if (maxScroll >= targetY || attempts >= maxAttempts) {
-        clearSavedScrollPosition(key);
+        finished = true;
+        restoredForKeyRef.current = visitId;
+        clearTimerId = window.setTimeout(() => clearSavedScrollPosition(key), 250);
         return;
       }
       rafId = window.requestAnimationFrame(tryRestore);
     };
 
-    rafId = window.requestAnimationFrame(tryRestore);
+    tryRestore();
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (clearTimerId) window.clearTimeout(clearTimerId);
+      if (!finished && restoredForKeyRef.current === visitId) {
+        restoredForKeyRef.current = null;
+      }
     };
   }, [pathname, ready, navigationType, location.key, location.pathname, location.state]);
 };

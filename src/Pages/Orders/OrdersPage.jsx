@@ -44,7 +44,7 @@ const OrdersPage = () => {
   const breadcrumbItems = selectedOrderId
     ? [
       { label: translations.home, path: "/" },
-      { label: translations.orders, path: "/orders" },
+      { label: translations.orders, path: "/orders", state: { restoreScroll: true } },
       { label: translations.orderdetails },
     ]
     : [

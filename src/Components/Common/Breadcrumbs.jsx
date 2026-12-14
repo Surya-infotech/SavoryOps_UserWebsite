@@ -69,7 +69,7 @@ const Breadcrumbs = ({
                   <span>{item.label}</span>
                 </span>
               ) : (
-                <Link to={item.path} className="breadcrumb-link">
+                <Link to={item.path} state={item.state} className="breadcrumb-link">
                   {isFirst && showHomeIcon && (
                     <HomeOutlinedIcon className="breadcrumb-home-icon" />
                   )}
