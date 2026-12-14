@@ -103,7 +103,7 @@ const RewardsPage = () => {
 
       <div className="rewards-container">
         {loading ? (
-          <LoadingSpinner type="spinner" showBreadcrumb={false} />
+          <LoadingSpinner type="rewards" showBreadcrumb={false} />
         ) : !programData?.enabled || !program ? (
           <div className="rewards-empty-state">
             <div className="empty-icon-wrap">

@@ -1461,6 +1461,80 @@ export const CashbackWalletSkeleton = ({ showBreadcrumb = true }) => (
 );
 
 /**
+ * Loyalty Rewards (/rewards) skeleton matching hero balance banner, earn/redemption rule cards, and ledger history panel.
+ */
+export const RewardsSkeleton = ({ showBreadcrumb = true }) => (
+  <PageShell showBreadcrumb={showBreadcrumb} breadcrumbWidth={195}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+      <Skeleton
+        animation="wave"
+        variant="rounded"
+        height={172}
+        sx={{ borderRadius: "20px", bgcolor: "rgba(2, 136, 2, 0.14)" }}
+      />
+
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" },
+          gap: 2.5,
+        }}
+      >
+        {[0, 1].map((cardIdx) => (
+          <SurfaceCard key={cardIdx} radius="18px" sx={{ p: 2.75 }}>
+            <Skeleton animation="wave" variant="text" width={180} height={26} sx={{ mb: 1.5 }} />
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
+              {[0, 1, 2].map((rowIdx) => (
+                <Box
+                  key={rowIdx}
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    py: 0.5,
+                  }}
+                >
+                  <Skeleton animation="wave" variant="text" width="52%" height={18} />
+                  <Skeleton animation="wave" variant="text" width="24%" height={18} />
+                </Box>
+              ))}
+            </Box>
+          </SurfaceCard>
+        ))}
+      </Box>
+
+      <SurfaceCard radius="18px" sx={{ p: 2.75 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 1.5,
+            mb: 2,
+          }}
+        >
+          <Skeleton animation="wave" variant="text" width={165} height={26} />
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+            {[56, 72, 74, 82, 82].map((w, idx) => (
+              <Skeleton
+                key={idx}
+                animation="wave"
+                variant="rounded"
+                width={w}
+                height={32}
+                sx={{ borderRadius: "9999px" }}
+              />
+            ))}
+          </Box>
+        </Box>
+        <Skeleton animation="wave" variant="rounded" height={170} sx={{ borderRadius: "14px" }} />
+      </SurfaceCard>
+    </Box>
+  </PageShell>
+);
+
+/**
  * Fallback skeleton for miscellaneous or unknown routes.
  */
 export const DefaultPageSkeleton = () => (

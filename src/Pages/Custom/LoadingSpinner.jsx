@@ -19,6 +19,7 @@ import {
   DetailSkeleton,
   GiftCardsSkeleton,
   CashbackWalletSkeleton,
+  RewardsSkeleton,
   DefaultPageSkeleton,
 } from "./RoutePageSkeletons.jsx";
 
@@ -78,6 +79,8 @@ const LoadingSpinner = ({ type = "page", size = 36, showBreadcrumb = true }) => 
       return <GiftCardsSkeleton showBreadcrumb={showBreadcrumb} />;
     case "cashback":
       return <CashbackWalletSkeleton showBreadcrumb={showBreadcrumb} />;
+    case "rewards":
+      return <RewardsSkeleton showBreadcrumb={showBreadcrumb} />;
     default:
       return <DefaultPageSkeleton />;
   }
