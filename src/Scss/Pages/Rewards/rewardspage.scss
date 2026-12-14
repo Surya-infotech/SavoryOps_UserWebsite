@@ -120,6 +120,16 @@
 
     > .rewards-card:last-child:nth-child(odd) {
       grid-column: 1 / -1;
+
+      .rule-rows-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 2.25rem;
+
+        @media (max-width: 768px) {
+          grid-template-columns: 1fr;
+        }
+      }
     }
   }
 
@@ -544,10 +554,6 @@
 
   .rule-icon-purple {
     color: #7c3aed;
-  }
-
-  .rule-icon-blue {
-    color: #2563eb;
   }
 
   .ledger-toolbar-title {

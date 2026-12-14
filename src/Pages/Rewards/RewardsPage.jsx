@@ -6,7 +6,6 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
-import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Skeleton from "@mui/material/Skeleton";
@@ -26,23 +25,6 @@ const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 
 const LEDGER_FILTER_TYPES = ["all", "earn", "bonus", "redeem", "release", "expire", "clawback", "manual_adjust"];
 const ROW_LIMIT_OPTIONS = [10, 15, 25, 50].map((n) => ({ value: n, label: String(n) }));
-
-const EARN_ROUNDING_KEYS = {
-  floor: "loyaltyroundingfloor",
-  round: "loyaltyroundingnearest",
-  ceil: "loyaltyroundingceil",
-};
-
-const EARN_BASIS_KEYS = {
-  subtotal_after_discount: "loyaltybasissubtotalafter",
-  subtotal: "loyaltybasissubtotal",
-  grand_total: "loyaltybasisgrandtotal",
-};
-
-const EXPIRY_MODE_KEYS = {
-  per_earn_batch: "loyaltyexpiryperearn",
-  inactivity: "loyaltyexpiryinactivity",
-};
 
 const buildPageNumbers = (currentPage, totalPages) => {
   if (totalPages <= 7) {
@@ -261,26 +243,12 @@ const RewardsPage = () => {
                     {formatPriceFromBranch(program.currencyUnitAmount || 1, selectedBranch)}
                   </strong>
                 </div>
-                {program.earnRounding && EARN_ROUNDING_KEYS[program.earnRounding] && (
+                {Number(program.minOrderAmountToEarn || 0) > 0 && (
                   <div className="rule-row">
-                    <span>{translations.loyaltyearnrounding}</span>
-                    <strong>{translations[EARN_ROUNDING_KEYS[program.earnRounding]]}</strong>
+                    <span>{translations.loyaltyminspendtoearn}</span>
+                    <strong>{formatPriceFromBranch(program.minOrderAmountToEarn, selectedBranch)}</strong>
                   </div>
                 )}
-                {program.earnBasis && EARN_BASIS_KEYS[program.earnBasis] && (
-                  <div className="rule-row">
-                    <span>{translations.loyaltyearnbasis}</span>
-                    <strong>{translations[EARN_BASIS_KEYS[program.earnBasis]]}</strong>
-                  </div>
-                )}
-                <div className="rule-row">
-                  <span>{translations.loyaltyminspendtoearn}</span>
-                  <strong>
-                    {Number(program.minOrderAmountToEarn || 0) > 0
-                      ? formatPriceFromBranch(program.minOrderAmountToEarn, selectedBranch)
-                      : translations.none}
-                  </strong>
-                </div>
               </div>
 
               {/* 2. Milestone & Bonus Points */}
@@ -289,126 +257,104 @@ const RewardsPage = () => {
                 Number(program.birthdayBonusPoints || 0) > 0 ||
                 (Number(program.visitMilestoneEveryNOrders || 0) > 0 &&
                   Number(program.visitMilestoneBonusPoints || 0) > 0)) && (
-                <div className="rewards-card">
-                  <h3>
-                    <AutoAwesomeOutlinedIcon fontSize="small" className="rule-icon-purple" />
-                    <span>{translations.loyaltybonusrules}</span>
-                  </h3>
-                  {Number(program.signupBonusPoints || 0) > 0 && (
-                    <div className="rule-row">
-                      <span>{translations.loyaltysignupbonus}</span>
-                      <strong>+{program.signupBonusPoints} {translations.loyaltypointsabbr}</strong>
-                    </div>
-                  )}
-                  {Number(program.firstOrderBonusPoints || 0) > 0 && (
-                    <div className="rule-row">
-                      <span>{translations.loyaltyfirstorderbonus}</span>
-                      <strong>+{program.firstOrderBonusPoints} {translations.loyaltypointsabbr}</strong>
-                    </div>
-                  )}
-                  {Number(program.birthdayBonusPoints || 0) > 0 && (
-                    <div className="rule-row">
-                      <span>{translations.loyaltybirthdaybonus}</span>
-                      <strong>+{program.birthdayBonusPoints} {translations.loyaltypointsabbr}</strong>
-                    </div>
-                  )}
-                  {Number(program.visitMilestoneEveryNOrders || 0) > 0 &&
-                    Number(program.visitMilestoneBonusPoints || 0) > 0 && (
+                  <div className="rewards-card">
+                    <h3>
+                      <AutoAwesomeOutlinedIcon fontSize="small" className="rule-icon-purple" />
+                      <span>{translations.loyaltybonusrules}</span>
+                    </h3>
+                    {Number(program.signupBonusPoints || 0) > 0 && (
                       <div className="rule-row">
-                        <span>{translations.loyaltymilestonebonuspoints}</span>
-                        <strong>
-                          +{program.visitMilestoneBonusPoints} {translations.loyaltypointsabbr} (
-                          {(translations.loyaltyeveryorders || "").replace(
-                            "{{count}}",
-                            String(program.visitMilestoneEveryNOrders)
-                          )}
-                          )
-                        </strong>
+                        <span>{translations.loyaltysignupbonus}</span>
+                        <strong>+{program.signupBonusPoints} {translations.loyaltypointsabbr}</strong>
                       </div>
                     )}
-                </div>
-              )}
+                    {Number(program.firstOrderBonusPoints || 0) > 0 && (
+                      <div className="rule-row">
+                        <span>{translations.loyaltyfirstorderbonus}</span>
+                        <strong>+{program.firstOrderBonusPoints} {translations.loyaltypointsabbr}</strong>
+                      </div>
+                    )}
+                    {Number(program.birthdayBonusPoints || 0) > 0 && (
+                      <div className="rule-row">
+                        <span>{translations.loyaltybirthdaybonus}</span>
+                        <strong>+{program.birthdayBonusPoints} {translations.loyaltypointsabbr}</strong>
+                      </div>
+                    )}
+                    {Number(program.visitMilestoneEveryNOrders || 0) > 0 &&
+                      Number(program.visitMilestoneBonusPoints || 0) > 0 && (
+                        <div className="rule-row">
+                          <span>{translations.loyaltymilestonebonuspoints}</span>
+                          <strong>
+                            +{program.visitMilestoneBonusPoints} {translations.loyaltypointsabbr} (
+                            {(translations.loyaltyeveryorders || "").replace(
+                              "{{count}}",
+                              String(program.visitMilestoneEveryNOrders)
+                            )}
+                            )
+                          </strong>
+                        </div>
+                      )}
+                  </div>
+                )}
 
               {/* 3. Redemption & Stacking Rules */}
-              <div className="rewards-card">
+              <div className="rewards-card rewards-card-redemption">
                 <h3>
                   <CardGiftcardIcon fontSize="small" className="rule-icon-amber" />
                   <span>{translations.loyaltyredemptionrules}</span>
                 </h3>
-                <div className="rule-row">
-                  <span>{translations.loyaltypointsperdiscountunit}</span>
-                  <strong>
-                    {program.pointsPerDiscountUnit} {translations.loyaltypointsabbr} ={" "}
-                    {formatPriceFromBranch(program.discountValuePerUnit || 0, selectedBranch)}
-                  </strong>
-                </div>
-                <div className="rule-row">
-                  <span>{translations.loyaltyminpointstoredeem}</span>
-                  <strong>
-                    {Number(program.minPointsToRedeem || 0) > 0
-                      ? `${program.minPointsToRedeem} ${translations.loyaltypointsabbr}`
-                      : translations.none}
-                  </strong>
-                </div>
-                <div className="rule-row">
-                  <span>{translations.loyaltymaxpointsperorder}</span>
-                  <strong>
-                    {Number(program.maxPointsPerOrder || 0) > 0
-                      ? `${program.maxPointsPerOrder} ${translations.loyaltypointsabbr}`
-                      : translations.unlimited}
-                  </strong>
-                </div>
-                {Number(program.maxDiscountPercentOfSubtotal ?? 50) > 0 && (
+                <div className="rule-rows-grid">
                   <div className="rule-row">
-                    <span>{translations.loyaltymaxdiscountpercent}</span>
-                    <strong>{Number(program.maxDiscountPercentOfSubtotal ?? 50)}%</strong>
+                    <span>{translations.loyaltypointsperdiscountunit}</span>
+                    <strong>
+                      {program.pointsPerDiscountUnit} {translations.loyaltypointsabbr} ={" "}
+                      {formatPriceFromBranch(program.discountValuePerUnit || 0, selectedBranch)}
+                    </strong>
                   </div>
-                )}
-                <div className="rule-row">
-                  <span>{translations.loyaltyallowstackcoupon}</span>
-                  <span
-                    className={`rule-badge ${program.allowStackWithCoupon ? "is-allowed" : "is-blocked"}`}
-                  >
-                    {program.allowStackWithCoupon ? translations.allowed : translations.notallowed}
-                  </span>
-                </div>
-                <div className="rule-row">
-                  <span>{translations.loyaltyallowstackmembership}</span>
-                  <span
-                    className={`rule-badge ${program.allowStackWithMembership !== false ? "is-allowed" : "is-blocked"}`}
-                  >
-                    {program.allowStackWithMembership !== false
-                      ? translations.allowed
-                      : translations.notallowed}
-                  </span>
-                </div>
-              </div>
-
-              {/* 4. Points Expiry */}
-              <div className="rewards-card">
-                <h3>
-                  <ScheduleOutlinedIcon fontSize="small" className="rule-icon-blue" />
-                  <span>{translations.loyaltypointsexpiry}</span>
-                </h3>
-                {program.expiryEnabled ? (
-                  <>
-                    {program.expiryMode && EXPIRY_MODE_KEYS[program.expiryMode] && (
+                  {Number(program.minPointsToRedeem || 0) > 0 && (
+                    <div className="rule-row">
+                      <span>{translations.loyaltyminpointstoredeem}</span>
+                      <strong>{program.minPointsToRedeem} {translations.loyaltypointsabbr}</strong>
+                    </div>
+                  )}
+                  {Number(program.maxPointsPerOrder || 0) > 0 && (
+                    <div className="rule-row">
+                      <span>{translations.loyaltymaxpointsperorder}</span>
+                      <strong>{program.maxPointsPerOrder} {translations.loyaltypointsabbr}</strong>
+                    </div>
+                  )}
+                  {Number(program.maxDiscountPercentOfSubtotal || 0) > 0 &&
+                    Number(program.maxDiscountPercentOfSubtotal || 0) < 100 && (
                       <div className="rule-row">
-                        <span>{translations.loyaltyexpirymode}</span>
-                        <strong>{translations[EXPIRY_MODE_KEYS[program.expiryMode]]}</strong>
+                        <span>{translations.loyaltymaxdiscountpercent}</span>
+                        <strong>{program.maxDiscountPercentOfSubtotal}%</strong>
                       </div>
                     )}
+                  <div className="rule-row">
+                    <span>{translations.loyaltyallowstackcoupon}</span>
+                    <span
+                      className={`rule-badge ${program.allowStackWithCoupon ? "is-allowed" : "is-blocked"}`}
+                    >
+                      {program.allowStackWithCoupon ? translations.allowed : translations.notallowed}
+                    </span>
+                  </div>
+                  <div className="rule-row">
+                    <span>{translations.loyaltyallowstackmembership}</span>
+                    <span
+                      className={`rule-badge ${program.allowStackWithMembership !== false ? "is-allowed" : "is-blocked"}`}
+                    >
+                      {program.allowStackWithMembership !== false
+                        ? translations.allowed
+                        : translations.notallowed}
+                    </span>
+                  </div>
+                  {program.expiryEnabled && (
                     <div className="rule-row">
                       <span>{translations.loyaltyexpirydays}</span>
                       <strong>{program.expiryDaysFromEarnOrActivity} {translations.days}</strong>
                     </div>
-                  </>
-                ) : (
-                  <div className="rule-row">
-                    <span>{translations.loyaltypointsexpiry}</span>
-                    <strong>{translations.loyaltynoexpiry}</strong>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </div>
 

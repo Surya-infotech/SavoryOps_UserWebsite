@@ -1484,7 +1484,7 @@ export const RewardsSkeleton = ({ showBreadcrumb = true }) => (
           <SurfaceCard key={cardIdx} radius="18px" sx={{ p: 2.75 }}>
             <Skeleton animation="wave" variant="text" width={180} height={26} sx={{ mb: 1.5 }} />
             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25 }}>
-              {[0, 1, 2, 3].map((rowIdx) => (
+              {[0, 1, 2].map((rowIdx) => (
                 <Box
                   key={rowIdx}
                   sx={{
