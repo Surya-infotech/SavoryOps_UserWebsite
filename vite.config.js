@@ -19,6 +19,16 @@ export default defineConfig(({ mode }) => {
       hmr: {
         host: env.VITE_HOST,
       },
+      proxy: env.VITE_BACKEND_URL
+        ? {
+          "/__api": {
+            target: env.VITE_BACKEND_URL,
+            changeOrigin: true,
+            cookieDomainRewrite: "",
+            rewrite: (p) => p.replace(/^\/__api/, ""),
+          },
+        }
+        : undefined,
     },
     build: {
       outDir: 'dist',

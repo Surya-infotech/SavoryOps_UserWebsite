@@ -14,6 +14,7 @@ import { useLanguage } from "./Context/useLanguage.js";
 import { processTableQrCode } from "./utils/qrTableService.js";
 import RequestWaiterModal, { CallWaiterFab } from "./Components/Common/RequestWaiterModal.jsx";
 import { clearSavedScrollPosition, hasSavedScrollPosition } from "./utils/scrollRestoration.js";
+import { waitForTabSessionSync } from "./utils/secureTokenStorage.js";
 
 const HomeRouter = lazy(() => import("./Router/Home.jsx"));
 import {
@@ -88,6 +89,9 @@ const AppContent = () => {
 
   const [tableDetails, setTableDetails] = useState(readStoredTableDetails);
   const [waiterModalOpen, setWaiterModalOpen] = useState(false);
+  const [authChecking, setAuthChecking] = useState(() =>
+    Boolean(customerTokenKey && !localStorage.getItem(customerTokenKey))
+  );
 
   useEffect(() => {
     const syncTableDetails = () => {
@@ -105,8 +109,10 @@ const AppContent = () => {
     };
   }, []);
 
-  // Register Web Push notification token for logged-in customer website sessions
+  // Register Web Push notification token and restore cross-tab / cookie customer session
   useEffect(() => {
+    let cancelled = false;
+
     const syncCustomerPush = () => {
       const token = customerTokenKey ? localStorage.getItem(customerTokenKey) : null;
       if (token) {
@@ -117,26 +123,38 @@ const AppContent = () => {
 
     syncCustomerPush();
 
-    if (customerTokenKey && backendUrl && !localStorage.getItem(customerTokenKey)) {
-      fetch(`${backendUrl}/Website/General/verify-token`, {
-        method: "GET",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", "x-user": "customer" },
-      })
-        .then((res) => (res.ok ? res.json().catch(() => null) : null))
-        .then((data) => {
-          if (data?.authenticated && data?.id) {
-            localStorage.setItem(customerTokenKey, "cookie_session");
-            if (customerIdKey) localStorage.setItem(customerIdKey, String(data.id));
-            window.dispatchEvent(
-              new CustomEvent("customerAuthChange", {
-                detail: { isLoggedIn: true, customerId: String(data.id) },
-              })
-            );
+    const restoreSession = async () => {
+      try {
+        if (customerTokenKey && !localStorage.getItem(customerTokenKey)) {
+          await waitForTabSessionSync(150);
+          if (cancelled) return;
+
+          if (!localStorage.getItem(customerTokenKey) && backendUrl) {
+            const res = await fetch(`${backendUrl}/Website/General/verify-token`, {
+              method: "GET",
+              credentials: "include",
+              headers: { "Content-Type": "application/json", "x-user": "customer" },
+            }).catch(() => null);
+            const data = res && res.ok ? await res.json().catch(() => null) : null;
+            if (!cancelled && data?.authenticated && data?.id) {
+              localStorage.setItem(customerTokenKey, "cookie_session");
+              if (customerIdKey) localStorage.setItem(customerIdKey, String(data.id));
+              window.dispatchEvent(
+                new CustomEvent("customerAuthChange", {
+                  detail: { isLoggedIn: true, customerId: String(data.id) },
+                })
+              );
+            }
           }
-        })
-        .catch(() => { });
-    }
+        }
+      } finally {
+        if (!cancelled) {
+          setAuthChecking(false);
+        }
+      }
+    };
+
+    restoreSession();
 
     const handleAuthChange = (event) => {
       if (event?.detail?.isLoggedIn) {
@@ -146,6 +164,7 @@ const AppContent = () => {
 
     window.addEventListener("customerAuthChange", handleAuthChange);
     return () => {
+      cancelled = true;
       window.removeEventListener("customerAuthChange", handleAuthChange);
     };
   }, []);
@@ -198,7 +217,7 @@ const AppContent = () => {
             />
           }
         >
-          <HomeRouter />
+          <HomeRouter authChecking={authChecking} />
         </Suspense>
       </Box>
 

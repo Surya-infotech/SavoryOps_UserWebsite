@@ -7,6 +7,7 @@ import { initSecureTokenStorage } from './utils/secureTokenStorage.js'
 
 initSecureTokenStorage({
   customerTokenKey: import.meta.env.VITE_CUSTOMERTOKEN_NAME || 'savoryopscustomer_token',
+  customerIdKey: import.meta.env.VITE_CUSTOMERID_NAME || 'CUSTOMER_ID',
   backendUrl: import.meta.env.VITE_BACKEND_URL || '',
 })
 
