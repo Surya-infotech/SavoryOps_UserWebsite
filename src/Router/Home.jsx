@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Route, Routes, Navigate, useLocation } from "react-router-dom";
 import LoadingSpinner from "../Pages/Custom/LoadingSpinner.jsx";
 import { getSkeletonTypeForPath } from "../utils/routeSkeleton.js";
+import { useWebsiteStatus } from "../Pages/Partials/UnderMaintenance.jsx";
 
 // Lazy-loaded route pages
 const HomePage = lazy(() => import("../Pages/Home/HomePage.jsx"));
@@ -41,6 +42,20 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+const RewardsProtectedRoute = ({ children }) => {
+  const { loading, rewardsEnabled } = useWebsiteStatus();
+
+  if (loading) {
+    return <LoadingSpinner type="rewards" />;
+  }
+
+  if (!rewardsEnabled) {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
+
 const withRouteSkeleton = (element, type, isProtected = false) => {
   const suspended = (
     <Suspense fallback={<LoadingSpinner type={type} />}>{element}</Suspense>
@@ -69,7 +84,14 @@ const HomeRouter = () => {
         <Route path="/offers" element={withRouteSkeleton(<OffersPage />, "offers")} />
         <Route path="/membership" element={withRouteSkeleton(<MembershipPage />, "offers")} />
         <Route path="/membershiphistory" element={withRouteSkeleton(<MembershipHistoryPage />, "offers", true)} />
-        <Route path="/rewards" element={withRouteSkeleton(<RewardsPage />, "offers", true)} />
+        <Route
+          path="/rewards"
+          element={
+            <RewardsProtectedRoute>
+              {withRouteSkeleton(<RewardsPage />, "rewards", true)}
+            </RewardsProtectedRoute>
+          }
+        />
         <Route path="/giftcards" element={withRouteSkeleton(<GiftCardsPage />, "giftcards", true)} />
         <Route path="/cashback" element={withRouteSkeleton(<CashbackWalletPage />, "cashback", true)} />
         <Route path="/wallet" element={withRouteSkeleton(<CashbackWalletPage />, "cashback", true)} />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import StarsIcon from "@mui/icons-material/Stars";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
@@ -20,6 +20,7 @@ import { useLanguage } from "../../Context/useLanguage.js";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { getActiveBranch, formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import {
+  clearRewardSessionState,
   fetchWebsiteRewardProgramAndBalance,
   fetchWebsiteRewardHistory,
 } from "../../utils/rewardService.js";
@@ -48,6 +49,7 @@ const buildPageNumbers = (currentPage, totalPages) => {
 const RewardsPage = () => {
   const { translations = {}, isRtl } = useLanguage();
   const { business } = useWebsiteStatus();
+  const navigate = useNavigate();
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
 
   const subdomain = getWebsiteSubdomain();
@@ -113,6 +115,20 @@ const RewardsPage = () => {
         if (cancelled) return;
         setSwrCache(programCacheKey, progRes);
         setProgramData(progRes);
+        const isProgramActive = Boolean(
+          progRes?.enabled && progRes?.eligible && progRes?.program
+        );
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("rewardsProgramStatusChange", {
+              detail: { enabled: isProgramActive },
+            })
+          );
+        }
+        if (!isProgramActive) {
+          clearRewardSessionState();
+          navigate("/", { replace: true });
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -122,7 +138,7 @@ const RewardsPage = () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [programCacheKey, subdomain, branchId, customerId]);
+  }, [programCacheKey, subdomain, branchId, customerId, navigate]);
 
   useEffect(() => {
     let cancelled = false;

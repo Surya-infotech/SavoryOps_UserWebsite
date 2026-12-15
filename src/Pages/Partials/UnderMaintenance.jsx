@@ -1,6 +1,10 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { LanguageDropdown } from "./LanguageDropdown.jsx";
+import {
+  clearRewardSessionState,
+  fetchWebsiteRewardProgramAndBalance,
+} from "../../utils/rewardService.js";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 import BuildCircleIcon from "@mui/icons-material/BuildCircle";
@@ -39,6 +43,7 @@ export const getWebsiteSubdomain = () => {
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 const POLL_INTERVAL_MS = 30000;
+const VISIBILITY_RECHECK_MS = 10000;
 
 export const WebsiteStatusProvider = ({ children }) => {
   const { translations = {} } = useLanguage();
@@ -62,6 +67,7 @@ export const WebsiteStatusProvider = ({ children }) => {
   const [error, setError] = useState(null);
   const [lastChecked, setLastChecked] = useState(null);
   const pollTimerRef = useRef(null);
+  const lastCheckedAtRef = useRef(0);
 
   // Sync document title and favicon dynamically whenever business details update
   useEffect(() => {
@@ -102,10 +108,13 @@ export const WebsiteStatusProvider = ({ children }) => {
     try {
       const url = `${adminPanelBackendPath}/Website/General/CheckWebsiteStatus`;
 
-      const response = await fetch(url, {
-        method: "GET",
-        headers: { "Content-Type": "application/json", "x-user": "admin", "x-subdomain": currentSubdomain },
-      });
+      const [response, rewardProgramRes] = await Promise.all([
+        fetch(url, {
+          method: "GET",
+          headers: { "Content-Type": "application/json", "x-user": "admin", "x-subdomain": currentSubdomain },
+        }),
+        fetchWebsiteRewardProgramAndBalance({ subdomain: currentSubdomain }).catch(() => null),
+      ]);
 
       const data = await response.json();
 
@@ -120,7 +129,14 @@ export const WebsiteStatusProvider = ({ children }) => {
         const nextModules = data.modules && typeof data.modules === "object" ? data.modules : {};
         const nextCouponEnabled = data.couponEnabled === true || nextModules.coupon === true;
         const nextMembershipEnabled = data.membershipEnabled === true || nextModules.membership === true;
-        const nextRewardsEnabled = nextModules.rewards === true;
+        const hasRewardsModule =
+          nextModules.rewards === true && data.rewardsEnabled !== false;
+        const hasActiveRewardProgram = Boolean(
+          rewardProgramRes?.enabled &&
+          rewardProgramRes?.eligible &&
+          rewardProgramRes?.program
+        );
+        const nextRewardsEnabled = hasRewardsModule && hasActiveRewardProgram;
         const nextGiftCardsEnabled = data.giftCardsEnabled === true || nextModules.giftcards === true;
         const nextCashbackEnabled = data.cashbackEnabled === true || nextModules.cashback === true;
         setModules(nextModules);
@@ -129,6 +145,9 @@ export const WebsiteStatusProvider = ({ children }) => {
         setRewardsEnabled(nextRewardsEnabled);
         setGiftCardsEnabled(nextGiftCardsEnabled);
         setCashbackEnabled(nextCashbackEnabled);
+        if (!nextRewardsEnabled) {
+          clearRewardSessionState();
+        }
         if (typeof window !== "undefined") {
           window.__modules = nextModules;
           window.__couponEnabled = nextCouponEnabled;
@@ -146,6 +165,7 @@ export const WebsiteStatusProvider = ({ children }) => {
       console.error("Error checking website status:", err);
       setError(err.message);
     } finally {
+      lastCheckedAtRef.current = Date.now();
       setLoading(false);
       if (isManualRefresh) setChecking(false);
       setLastChecked(new Date());
@@ -154,6 +174,34 @@ export const WebsiteStatusProvider = ({ children }) => {
 
   useEffect(() => {
     checkStatus();
+  }, [checkStatus]);
+
+  useEffect(() => {
+    const handleRewardsAvailabilityChange = (event) => {
+      if (typeof event?.detail?.enabled !== "boolean") return;
+      const nextEnabled = event.detail.enabled;
+      setRewardsEnabled(nextEnabled);
+      if (typeof window !== "undefined") {
+        window.__rewardsEnabled = nextEnabled;
+      }
+      if (!nextEnabled) {
+        clearRewardSessionState();
+      }
+    };
+
+    const handleVisibilityRecheck = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastCheckedAtRef.current >= VISIBILITY_RECHECK_MS) {
+        checkStatus(false);
+      }
+    };
+
+    window.addEventListener("rewardsProgramStatusChange", handleRewardsAvailabilityChange);
+    document.addEventListener("visibilitychange", handleVisibilityRecheck);
+    return () => {
+      window.removeEventListener("rewardsProgramStatusChange", handleRewardsAvailabilityChange);
+      document.removeEventListener("visibilitychange", handleVisibilityRecheck);
+    };
   }, [checkStatus]);
 
   useEffect(() => {
