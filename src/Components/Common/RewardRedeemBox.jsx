@@ -41,14 +41,32 @@ const RewardRedeemBox = ({
 
   const program = rewardInfo?.program || null;
   const availablePoints = Math.max(0, Number(rewardInfo?.availablePoints || 0));
+  const dec = Math.max(0, Number(selectedBranch?.decimal ?? 2));
+
+  // Match server rewardValidator cap: min(remainingSubtotal, maxDiscountPercentOfSubtotal% of subtotal)
+  const maxAllowedDiscount = useMemo(() => {
+    if (!program) return 0;
+    const rem = Math.max(0, Number(remainingAfterCouponAndMember || 0));
+    if (rem <= 0) return 0;
+    const sub = Math.max(0, Number(subtotal || 0));
+    const maxPct = Math.min(100, Math.max(0, Number(program.maxDiscountPercentOfSubtotal ?? 100)));
+    const maxCapByPercent = Number(((sub * maxPct) / 100).toFixed(dec));
+    return Number(Math.min(rem, maxCapByPercent).toFixed(dec));
+  }, [program, subtotal, remainingAfterCouponAndMember, dec]);
 
   const maxRedeemablePoints = useMemo(() => {
     if (!program || availablePoints <= 0) return 0;
     let cap = availablePoints;
     const maxOrder = Number(program.maxPointsPerOrder || 0);
     if (maxOrder > 0) cap = Math.min(cap, maxOrder);
+    const unitPts = Math.max(1, Number(program.pointsPerDiscountUnit || 100));
+    const unitVal = Math.max(0, Number(program.discountValuePerUnit || 0));
+    if (unitVal > 0) {
+      const capByDiscount = Math.ceil((maxAllowedDiscount / unitVal) * unitPts);
+      cap = Math.min(cap, capByDiscount);
+    }
     return Math.max(0, cap);
-  }, [program, availablePoints]);
+  }, [program, availablePoints, maxAllowedDiscount]);
 
   const openRedeemModal = () => {
     setErrorMsg("");
@@ -77,9 +95,7 @@ const RewardRedeemBox = ({
     const unitPts = Math.max(1, Number(program.pointsPerDiscountUnit || 100));
     const unitVal = Math.max(0, Number(program.discountValuePerUnit || 0));
     const raw = (selectedPoints / unitPts) * unitVal;
-    const maxPct = Math.min(100, Math.max(0, Number(program.maxDiscountPercentOfSubtotal ?? 100)));
-    const cap = (Number(subtotal || 0) * maxPct) / 100;
-    return Math.min(Number(remainingAfterCouponAndMember || 0), raw, cap);
+    return Math.min(raw, maxAllowedDiscount);
   })();
 
   const handleApplySelection = async ({ points = 0 }) => {
