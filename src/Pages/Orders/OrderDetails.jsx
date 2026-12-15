@@ -23,6 +23,7 @@ import CurrencyExchangeOutlinedIcon from "@mui/icons-material/CurrencyExchangeOu
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import StarIcon from "@mui/icons-material/Star";
 import StarBorderIcon from "@mui/icons-material/StarBorder";
+import StarsIcon from "@mui/icons-material/Stars";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -1759,26 +1760,54 @@ const OrderDetails = ({ orderId, onBack }) => {
                   );
                 })()}
 
-                {order.loyalty && (Number(order.loyalty.pointsEarned || 0) > 0 || Number(order.loyalty.pointsRedeemed || 0) > 0 || order.loyalty.availablePointsAfter != null) && (
-                  <div className="bill-row order-loyalty-summary-banner">
-                    {Number(order.loyalty.pointsRedeemed || 0) > 0 && (
-                      <span>
-                        {translations.loyaltypointsredeemed}: <strong>{order.loyalty.pointsRedeemed}</strong>
-                      </span>
-                    )}
-                    {Number(order.loyalty.pointsEarned || 0) > 0 && (
-                      <span className="loyalty-points-earned-text">
-                        {translations.loyaltypointsearned}: <strong>+{order.loyalty.pointsEarned}</strong>
-                      </span>
-                    )}
-                    {order.loyalty.availablePointsAfter != null && (
-                      <span>
-                        {translations.loyaltyupdatedbalance}:{" "}
-                        <strong>{order.loyalty.availablePointsAfter} {translations.loyaltypointsabbr}</strong>
-                      </span>
-                    )}
-                  </div>
-                )}
+                {order.loyalty &&
+                  (Number(order.loyalty.pointsEarned || 0) > 0 ||
+                    Number(order.loyalty.pointsRedeemed || 0) > 0 ||
+                    order.loyalty.availablePointsAfter != null) && (
+                    <div className="bill-loyalty-card">
+                      <div className="loyalty-card-header">
+                        <div className="loyalty-icon-wrap">
+                          <StarsIcon fontSize="small" />
+                        </div>
+                        <span className="loyalty-card-title">
+                          {translations.loyaltyrewards}
+                        </span>
+                      </div>
+
+                      <div className="loyalty-card-rows">
+                        {Number(order.loyalty.pointsRedeemed || 0) > 0 && (
+                          <div className="loyalty-card-row">
+                            <span className="loyalty-row-label">
+                              {translations.loyaltypointsredeemed}
+                            </span>
+                            <span className="loyalty-row-value redeemed">
+                              -{order.loyalty.pointsRedeemed} {translations.loyaltypointsabbr}
+                            </span>
+                          </div>
+                        )}
+                        {Number(order.loyalty.pointsEarned || 0) > 0 && (
+                          <div className="loyalty-card-row">
+                            <span className="loyalty-row-label">
+                              {translations.loyaltypointsearned}
+                            </span>
+                            <span className="loyalty-row-value earned">
+                              +{order.loyalty.pointsEarned} {translations.loyaltypointsabbr}
+                            </span>
+                          </div>
+                        )}
+                        {order.loyalty.availablePointsAfter != null && (
+                          <div className="loyalty-card-row balance">
+                            <span className="loyalty-row-label">
+                              {translations.loyaltyupdatedbalance}
+                            </span>
+                            <span className="loyalty-row-value">
+                              {order.loyalty.availablePointsAfter} {translations.loyaltypointsabbr}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
 
                 {/* Refund Amount Banner */}
                 {(() => {
