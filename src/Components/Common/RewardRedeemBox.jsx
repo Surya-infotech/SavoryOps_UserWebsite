@@ -150,13 +150,21 @@ const RewardRedeemBox = ({
   return (
     <div className="website-coupon-box website-reward-box">
       {appliedReward?.valid && !effectiveBlocked ? (
-        <div className="applied-coupon-banner reward-applied-banner">
+        <div className="reward-applied-banner">
           <div className="reward-banner-left">
-            <CheckCircleOutlinedIcon className="reward-banner-check-icon" />
-            <div>
-              <div className="reward-banner-title">
-                {appliedReward.rewardTitle ||
-                  `${appliedReward.pointsToRedeem} ${translations.loyaltypointsabbr}`}
+            <div className="reward-banner-icon-wrap">
+              <CheckCircleOutlinedIcon fontSize="small" />
+            </div>
+            <div className="reward-banner-info">
+              <div className="reward-banner-title-row">
+                <span className="reward-banner-title">
+                  {appliedReward.rewardTitle || translations.loyaltyrewards}
+                </span>
+                {Number(appliedReward.pointsToRedeem || 0) > 0 && (
+                  <span className="reward-banner-badge">
+                    {appliedReward.pointsToRedeem} {translations.loyaltypointsabbr}
+                  </span>
+                )}
               </div>
               <div className="reward-banner-subtitle">
                 {translations.yousaved}{" "}
@@ -169,8 +177,10 @@ const RewardRedeemBox = ({
             disabled={disabled}
             onClick={() => onRemoveReward?.()}
             className="reward-remove-btn"
+            aria-label={translations.remove}
+            title={translations.remove}
           >
-            {translations.remove}
+            <CloseIcon fontSize="small" />
           </button>
         </div>
       ) : (
