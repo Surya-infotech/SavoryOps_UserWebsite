@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "每笔订单最高使用积分",
   "loyaltyeveryorders": "每 {{count}} 笔订单",
   "loyaltyprogramrules": "计划规则",
-  "loyaltyapproxvalue": "约值 {{value}}"
+  "loyaltyapproxvalue": "约值 {{value}}",
+  "loyaltyordercapbelowmin": "兑换至少需要 {{min}} 积分，但此订单最多可使用 {{max}} 积分。"
 }

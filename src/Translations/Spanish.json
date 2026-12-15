@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Máx. de puntos por pedido",
   "loyaltyeveryorders": "Cada {{count}} pedidos",
   "loyaltyprogramrules": "Reglas del programa",
-  "loyaltyapproxvalue": "Valor de {{value}}"
+  "loyaltyapproxvalue": "Valor de {{value}}",
+  "loyaltyordercapbelowmin": "Se requiere un mínimo de {{min}} pts para canjear, pero este pedido permite hasta {{max}} pts."
 }

@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Max Points per Order",
   "loyaltyeveryorders": "Every {{count}} orders",
   "loyaltyprogramrules": "Program Rules",
-  "loyaltyapproxvalue": "Worth {{value}}"
+  "loyaltyapproxvalue": "Worth {{value}}",
+  "loyaltyordercapbelowmin": "Minimum {{min}} pts required to redeem, but this order allows up to {{max}} pts."
 }

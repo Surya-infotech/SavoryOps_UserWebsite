@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Points max par commande",
   "loyaltyeveryorders": "Toutes les {{count}} commandes",
   "loyaltyprogramrules": "Règles du programme",
-  "loyaltyapproxvalue": "Valeur {{value}}"
+  "loyaltyapproxvalue": "Valeur {{value}}",
+  "loyaltyordercapbelowmin": "Minimum de {{min}} pts requis pour échanger, mais cette commande permet jusqu'à {{max}} pts."
 }

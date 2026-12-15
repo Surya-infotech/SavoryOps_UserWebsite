@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Max. Punkte pro Bestellung",
   "loyaltyeveryorders": "Alle {{count}} Bestellungen",
   "loyaltyprogramrules": "Programmregeln",
-  "loyaltyapproxvalue": "Wert {{value}}"
+  "loyaltyapproxvalue": "Wert {{value}}",
+  "loyaltyordercapbelowmin": "Mindestens {{min}} Pkt. zum Einlösen erforderlich, aber diese Bestellung erlaubt maximal {{max}} Pkt."
 }

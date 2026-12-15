@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "حداکثر امتیاز در هر سفارش",
   "loyaltyeveryorders": "هر {{count}} سفارش",
   "loyaltyprogramrules": "قوانین برنامه",
-  "loyaltyapproxvalue": "به ارزش {{value}}"
+  "loyaltyapproxvalue": "به ارزش {{value}}",
+  "loyaltyordercapbelowmin": "حداقل {{min}} امتیاز برای بازخرید لازم است، اما این سفارش حداکثر تا {{max}} امتیاز مجاز است."
 }

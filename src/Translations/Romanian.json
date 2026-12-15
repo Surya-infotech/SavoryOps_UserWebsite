@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Maxim puncte per comandă",
   "loyaltyeveryorders": "La fiecare {{count}} comenzi",
   "loyaltyprogramrules": "Regulile programului",
-  "loyaltyapproxvalue": "Valoare {{value}}"
+  "loyaltyapproxvalue": "Valoare {{value}}",
+  "loyaltyordercapbelowmin": "Sunt necesare minimum {{min}} pct. pentru valorificare, dar această comandă permite până la {{max}} pct."
 }

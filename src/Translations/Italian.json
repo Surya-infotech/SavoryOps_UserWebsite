@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Punti max per ordine",
   "loyaltyeveryorders": "Ogni {{count}} ordini",
   "loyaltyprogramrules": "Regole del programma",
-  "loyaltyapproxvalue": "Valore {{value}}"
+  "loyaltyapproxvalue": "Valore {{value}}",
+  "loyaltyordercapbelowmin": "Sono necessari almeno {{min}} pt per il riscatto, ma questo ordine consente fino a {{max}} pt."
 }

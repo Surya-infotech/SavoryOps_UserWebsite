@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "每筆訂單最高使用積分",
   "loyaltyeveryorders": "每 {{count}} 筆訂單",
   "loyaltyprogramrules": "計畫規則",
-  "loyaltyapproxvalue": "約值 {{value}}"
+  "loyaltyapproxvalue": "約值 {{value}}",
+  "loyaltyordercapbelowmin": "兌換至少需要 {{min}} 積分，但此訂單最多可使用 {{max}} 積分。"
 }

@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Maks. punktów na zamówienie",
   "loyaltyeveryorders": "Co {{count}} zamówień",
   "loyaltyprogramrules": "Zasady programu",
-  "loyaltyapproxvalue": "Wartość {{value}}"
+  "loyaltyapproxvalue": "Wartość {{value}}",
+  "loyaltyordercapbelowmin": "Wymagane jest minimum {{min}} pkt do wymiany, ale to zamówienie pozwala na maksymalnie {{max}} pkt."
 }

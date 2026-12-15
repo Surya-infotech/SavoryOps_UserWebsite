@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Sipariş başına maks. puan",
   "loyaltyeveryorders": "Her {{count}} siparişte",
   "loyaltyprogramrules": "Program Kuralları",
-  "loyaltyapproxvalue": "{{value}} değerinde"
+  "loyaltyapproxvalue": "{{value}} değerinde",
+  "loyaltyordercapbelowmin": "Kullanım için en az {{min}} puan gerekir, ancak bu sipariş en fazla {{max}} puana izin verir."
 }

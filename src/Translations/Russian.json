@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Макс. баллов на заказ",
   "loyaltyeveryorders": "Каждые {{count}} заказов",
   "loyaltyprogramrules": "Правила программы",
-  "loyaltyapproxvalue": "На сумму {{value}}"
+  "loyaltyapproxvalue": "На сумму {{value}}",
+  "loyaltyordercapbelowmin": "Для списания требуется минимум {{min}} баллов, но для этого заказа доступно не более {{max}} баллов."
 }

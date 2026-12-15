@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "الحد الأقصى للنقاط لكل طلب",
   "loyaltyeveryorders": "كل {{count}} طلبات",
   "loyaltyprogramrules": "قواعد البرنامج",
-  "loyaltyapproxvalue": "بقيمة {{value}}"
+  "loyaltyapproxvalue": "بقيمة {{value}}",
+  "loyaltyordercapbelowmin": "الحد الأدنى للاسترداد هو {{min}} نقطة، ولكن هذا الطلب يسمح بحد أقصى {{max}} نقطة."
 }

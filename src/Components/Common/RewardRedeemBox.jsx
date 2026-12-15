@@ -270,46 +270,56 @@ const RewardRedeemBox = ({
                   </div>
                 ) : (
                   <div className="reward-modal-content-stack">
-                    {maxRedeemablePoints < Math.max(1, Number(program.minPointsToRedeem || 1)) ? (
-                      <div className="reward-auth-empty-card is-compact">
-                        <div className="reward-auth-icon-wrap">
-                          <StarsIcon className="reward-auth-lock-icon" />
+                    {(() => {
+                      const minPts = Math.max(1, Number(program.minPointsToRedeem || 1));
+                      if (maxRedeemablePoints < minPts) {
+                        const msg =
+                          availablePoints >= minPts
+                            ? String(translations.loyaltyordercapbelowmin || "")
+                              .replace("{{min}}", String(minPts))
+                              .replace("{{max}}", String(maxRedeemablePoints))
+                            : translations.loyaltyinsufficientbalance;
+                        return (
+                          <div className="reward-auth-empty-card is-compact">
+                            <div className="reward-auth-icon-wrap">
+                              <StarsIcon className="reward-auth-lock-icon" />
+                            </div>
+                            <p className="reward-auth-desc is-flush">{msg}</p>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="reward-points-slider-panel">
+                          <div className="reward-points-summary-row">
+                            <span>{translations.loyaltypointstoredeem}: {selectedPoints}</span>
+                            <span className="reward-discount-preview">-{formatPriceFromBranch(estimatedDiscount, selectedBranch)}</span>
+                          </div>
+                          <div className="reward-rate-hint">
+                            {translations.loyaltypointsperdiscountunit}:{" "}
+                            <strong>
+                              {program.pointsPerDiscountUnit || 100} {translations.loyaltypointsabbr} ={" "}
+                              {formatPriceFromBranch(program.discountValuePerUnit || 0, selectedBranch)}
+                            </strong>
+                          </div>
+                          <input
+                            type="range"
+                            className="reward-points-range"
+                            min={minPts}
+                            max={maxRedeemablePoints}
+                            value={selectedPoints}
+                            onChange={(e) => setSelectedPoints(Number(e.target.value))}
+                          />
+                          <button
+                            type="button"
+                            className="reward-apply-points-btn"
+                            disabled={validating || selectedPoints <= 0}
+                            onClick={() => handleApplySelection({ points: selectedPoints })}
+                          >
+                            {validating ? translations.loading : translations.apply}
+                          </button>
                         </div>
-                        <p className="reward-auth-desc is-flush">
-                          {translations.loyaltyinsufficientbalance}
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="reward-points-slider-panel">
-                        <div className="reward-points-summary-row">
-                          <span>{translations.loyaltypointstoredeem}: {selectedPoints}</span>
-                          <span className="reward-discount-preview">-{formatPriceFromBranch(estimatedDiscount, selectedBranch)}</span>
-                        </div>
-                        <div className="reward-rate-hint">
-                          {translations.loyaltypointsperdiscountunit}:{" "}
-                          <strong>
-                            {program.pointsPerDiscountUnit || 100} {translations.loyaltypointsabbr} ={" "}
-                            {formatPriceFromBranch(program.discountValuePerUnit || 0, selectedBranch)}
-                          </strong>
-                        </div>
-                        <input
-                          type="range"
-                          className="reward-points-range"
-                          min={Math.min(maxRedeemablePoints, Math.max(1, Number(program.minPointsToRedeem || 1)))}
-                          max={maxRedeemablePoints}
-                          value={selectedPoints}
-                          onChange={(e) => setSelectedPoints(Number(e.target.value))}
-                        />
-                        <button
-                          type="button"
-                          className="reward-apply-points-btn"
-                          disabled={validating || selectedPoints <= 0}
-                          onClick={() => handleApplySelection({ points: selectedPoints })}
-                        >
-                          {validating ? translations.loading : translations.apply}
-                        </button>
-                      </div>
-                    )}
+                      );
+                    })()}
 
                     {errorMsg ? (
                       <p className="reward-error-msg">

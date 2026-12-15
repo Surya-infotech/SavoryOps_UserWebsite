@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Max punkte tellimuse kohta",
   "loyaltyeveryorders": "Iga {{count}} tellimuse järel",
   "loyaltyprogramrules": "Programmi reeglid",
-  "loyaltyapproxvalue": "Väärtus {{value}}"
+  "loyaltyapproxvalue": "Väärtus {{value}}",
+  "loyaltyordercapbelowmin": "Lunastamiseks on vaja vähemalt {{min}} punkti, kuid see tellimus lubab kuni {{max}} punkti."
 }

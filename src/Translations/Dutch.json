@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Max. punten per bestelling",
   "loyaltyeveryorders": "Elke {{count}} bestellingen",
   "loyaltyprogramrules": "Programmaregels",
-  "loyaltyapproxvalue": "Waarde {{value}}"
+  "loyaltyapproxvalue": "Waarde {{value}}",
+  "loyaltyordercapbelowmin": "Minimaal {{min}} punten vereist om in te wisselen, maar deze bestelling staat maximaal {{max}} punten toe."
 }

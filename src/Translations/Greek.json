@@ -985,5 +985,6 @@
   "loyaltymaxpointsperorder": "Μέγιστοι πόντοι ανά παραγγελία",
   "loyaltyeveryorders": "Κάθε {{count}} παραγγελίες",
   "loyaltyprogramrules": "Κανόνες προγράμματος",
-  "loyaltyapproxvalue": "Αξίας {{value}}"
+  "loyaltyapproxvalue": "Αξίας {{value}}",
+  "loyaltyordercapbelowmin": "Απαιτούνται τουλάχιστον {{min}} πόντοι για εξαργύρωση, αλλά αυτή η παραγγελία επιτρέπει έως {{max}} πόντους."
 }
