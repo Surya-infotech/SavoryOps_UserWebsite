@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "發生未預期的顯示錯誤，請重新整理頁面以繼續。",
   "reloadpage": "重新整理頁面",
   "gccardcodeplaceholder": "輸入禮品卡代碼",
-  "emailplaceholder": "輸入電子郵件地址"
+  "emailplaceholder": "輸入電子郵件地址",
+  "expirydate": "到期日期",
+  "gcneverexpires": "永不過期",
+  "gcinitialamount": "初始金額"
 }

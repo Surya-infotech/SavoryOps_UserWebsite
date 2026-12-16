@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Ocorreu um erro de exibição inesperado. Recarregue a página para continuar.",
   "reloadpage": "Recarregar página",
   "gccardcodeplaceholder": "Digite o código do vale-presente",
-  "emailplaceholder": "Digite o endereço de e-mail"
+  "emailplaceholder": "Digite o endereço de e-mail",
+  "expirydate": "Data de Validade",
+  "gcneverexpires": "Nunca expira",
+  "gcinitialamount": "Valor inicial"
 }

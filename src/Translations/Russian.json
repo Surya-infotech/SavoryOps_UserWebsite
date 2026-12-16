@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Произошла непредвиденная ошибка отображения. Пожалуйста, перезагрузите страницу, чтобы продолжить.",
   "reloadpage": "Перезагрузить страницу",
   "gccardcodeplaceholder": "Введите код подарочной карты",
-  "emailplaceholder": "Введите адрес эл. почты"
+  "emailplaceholder": "Введите адрес эл. почты",
+  "expirydate": "Дата окончания",
+  "gcneverexpires": "Бессрочная",
+  "gcinitialamount": "Начальная сумма"
 }

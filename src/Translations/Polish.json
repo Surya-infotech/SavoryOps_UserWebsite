@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Wystąpił nieoczekiwany błąd wyświetlania. Odśwież stronę, aby kontynuować.",
   "reloadpage": "Odśwież stronę",
   "gccardcodeplaceholder": "Wpisz kod karty podarunkowej",
-  "emailplaceholder": "Wpisz adres e-mail"
+  "emailplaceholder": "Wpisz adres e-mail",
+  "expirydate": "Data wygaśnięcia",
+  "gcneverexpires": "Nigdy nie wygasa",
+  "gcinitialamount": "Kwota początkowa"
 }

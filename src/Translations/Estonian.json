@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Ilmnes ootamatu kuvamistõrge. Jätkamiseks laadige leht uuesti.",
   "reloadpage": "Laadi leht uuesti",
   "gccardcodeplaceholder": "Sisestage kinkekaardi kood",
-  "emailplaceholder": "Sisestage e-posti aadress"
+  "emailplaceholder": "Sisestage e-posti aadress",
+  "expirydate": "Aegumiskuupäev",
+  "gcneverexpires": "Ei aegu kunagi",
+  "gcinitialamount": "Algsaldo"
 }

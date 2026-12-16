@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Er is een onverwachte weergavefout opgetreden. Laad de pagina opnieuw om door te gaan.",
   "reloadpage": "Pagina opnieuw laden",
   "gccardcodeplaceholder": "Voer cadeauboncode in",
-  "emailplaceholder": "Voer e-mailadres in"
+  "emailplaceholder": "Voer e-mailadres in",
+  "expirydate": "Vervaldatum",
+  "gcneverexpires": "Verloopt nooit",
+  "gcinitialamount": "Startbedrag"
 }

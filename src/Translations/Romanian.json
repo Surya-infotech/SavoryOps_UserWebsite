@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "A apărut o eroare neașteptată de afișare. Reîncărcați pagina pentru a continua.",
   "reloadpage": "Reîncarcă pagina",
   "gccardcodeplaceholder": "Introduceți codul cardului cadou",
-  "emailplaceholder": "Introduceți adresa de e-mail"
+  "emailplaceholder": "Introduceți adresa de e-mail",
+  "expirydate": "Dată expirare",
+  "gcneverexpires": "Nu expiră niciodată",
+  "gcinitialamount": "Sumă inițială"
 }

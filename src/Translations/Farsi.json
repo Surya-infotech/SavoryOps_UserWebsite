@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "یک خطای غیرمنتظره نمایش رخ داد. لطفاً برای ادامه صفحه را بارگذاری مجدد کنید.",
   "reloadpage": "بارگذاری مجدد صفحه",
   "gccardcodeplaceholder": "کد کارت هدیه را وارد کنید",
-  "emailplaceholder": "آدرس ایمیل را وارد کنید"
+  "emailplaceholder": "آدرس ایمیل را وارد کنید",
+  "expirydate": "تاریخ انقضا",
+  "gcneverexpires": "بدون انقضا",
+  "gcinitialamount": "مبلغ اولیه"
 }

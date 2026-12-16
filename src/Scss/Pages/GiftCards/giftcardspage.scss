@@ -651,9 +651,15 @@
         color: #0f172a;
       }
 
+      .gc-saved-meta,
       .gc-saved-status {
         color: #475569;
+        font-size: 0.8rem;
         font-weight: 600;
+
+        strong {
+          color: #0f172a;
+        }
       }
 
       .gc-rule-reward {
@@ -716,6 +722,31 @@
       border-radius: 12px;
       padding: 6px;
       background: #ffffff;
+    }
+
+    .gc-qr-meta-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+
+      .gc-qr-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.82rem;
+        color: #475569;
+
+        strong {
+          color: #0f172a;
+          text-align: right;
+        }
+      }
     }
   }
 

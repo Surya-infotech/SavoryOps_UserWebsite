@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "发生意外的显示错误，请刷新页面以继续。",
   "reloadpage": "刷新页面",
   "gccardcodeplaceholder": "输入礼品卡代码",
-  "emailplaceholder": "输入电子邮箱地址"
+  "emailplaceholder": "输入电子邮箱地址",
+  "expirydate": "到期日期",
+  "gcneverexpires": "永不过期",
+  "gcinitialamount": "初始金额"
 }

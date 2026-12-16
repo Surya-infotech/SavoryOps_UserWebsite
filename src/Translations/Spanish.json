@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Se produjo un error de visualización inesperado. Recargue la página para continuar.",
   "reloadpage": "Recargar página",
   "gccardcodeplaceholder": "Ingrese el código de la tarjeta de regalo",
-  "emailplaceholder": "Ingrese el correo electrónico"
+  "emailplaceholder": "Ingrese el correo electrónico",
+  "expirydate": "Fecha de vencimiento",
+  "gcneverexpires": "No caduca nunca",
+  "gcinitialamount": "Importe inicial"
 }

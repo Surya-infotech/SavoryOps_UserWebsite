@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Une erreur d'affichage inattendue s'est produite. Veuillez recharger la page pour continuer.",
   "reloadpage": "Recharger la page",
   "gccardcodeplaceholder": "Entrez le code de la carte cadeau",
-  "emailplaceholder": "Entrez l'adresse e-mail"
+  "emailplaceholder": "Entrez l'adresse e-mail",
+  "expirydate": "Date d'expiration",
+  "gcneverexpires": "N'expire jamais",
+  "gcinitialamount": "Montant initial"
 }

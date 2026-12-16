@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Παρουσιάστηκε ένα μη αναμενόμενο σφάλμα εμφάνισης. Παρακαλούμε επαναφορτώστε τη σελίδα για να συνεχίσετε.",
   "reloadpage": "Επαναφόρτωση σελίδας",
   "gccardcodeplaceholder": "Εισαγάγετε τον κωδικό δωροκάρτας",
-  "emailplaceholder": "Εισαγάγετε διεύθυνση email"
+  "emailplaceholder": "Εισαγάγετε διεύθυνση email",
+  "expirydate": "Ημερομηνία λήξης",
+  "gcneverexpires": "Δεν λήγει ποτέ",
+  "gcinitialamount": "Αρχικό ποσό"
 }

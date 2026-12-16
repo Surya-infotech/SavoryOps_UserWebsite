@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "An unexpected display error occurred. Please reload the page to continue.",
   "reloadpage": "Reload Page",
   "gccardcodeplaceholder": "Enter gift card code",
-  "emailplaceholder": "Enter email address"
+  "emailplaceholder": "Enter email address",
+  "expirydate": "Expiry Date",
+  "gcneverexpires": "Never Expires",
+  "gcinitialamount": "Initial Amount"
 }

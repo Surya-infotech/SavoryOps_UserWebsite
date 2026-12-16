@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Beklenmeyen bir görüntüleme hatası oluştu. Devam etmek için lütfen sayfayı yenileyin.",
   "reloadpage": "Sayfayı Yenile",
   "gccardcodeplaceholder": "Hediye kartı kodunu girin",
-  "emailplaceholder": "E-posta adresini girin"
+  "emailplaceholder": "E-posta adresini girin",
+  "expirydate": "Bitiş Tarihi",
+  "gcneverexpires": "Süresiz",
+  "gcinitialamount": "Başlangıç Tutarı"
 }

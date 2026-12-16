@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Ocorreu um erro de exibição inesperado. Recarregue a página para continuar.",
   "reloadpage": "Recarregar página",
   "gccardcodeplaceholder": "Introduza o código do cartão oferta",
-  "emailplaceholder": "Introduza o endereço de e-mail"
+  "emailplaceholder": "Introduza o endereço de e-mail",
+  "expirydate": "Data de Validade",
+  "gcneverexpires": "Nunca expira",
+  "gcinitialamount": "Valor inicial"
 }

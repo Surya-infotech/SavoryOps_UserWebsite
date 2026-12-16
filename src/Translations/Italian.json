@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "Si è verificato un errore di visualizzazione imprevisto. Ricarica la pagina per continuare.",
   "reloadpage": "Ricarica pagina",
   "gccardcodeplaceholder": "Inserisci il codice della carta regalo",
-  "emailplaceholder": "Inserisci l'indirizzo email"
+  "emailplaceholder": "Inserisci l'indirizzo email",
+  "expirydate": "Data di scadenza",
+  "gcneverexpires": "Senza scadenza",
+  "gcinitialamount": "Importo iniziale"
 }

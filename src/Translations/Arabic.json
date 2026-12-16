@@ -980,5 +980,8 @@
   "unexpecteddisplayerror": "حدث خطأ غير متوقع في العرض. يرجى إعادة تحميل الصفحة للمتابعة.",
   "reloadpage": "إعادة تحميل الصفحة",
   "gccardcodeplaceholder": "أدخل رمز بطاقة الهدايا",
-  "emailplaceholder": "أدخل عنوان البريد الإلكتروني"
+  "emailplaceholder": "أدخل عنوان البريد الإلكتروني",
+  "expirydate": "تاريخ الانتهاء",
+  "gcneverexpires": "لا تنتهي صلاحيتها",
+  "gcinitialamount": "المبلغ الأولي"
 }
