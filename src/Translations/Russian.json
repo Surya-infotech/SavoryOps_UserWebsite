@@ -914,7 +914,6 @@
   "loyaltytype_release": "Возвращено",
   "loyaltytype_clawback": "Списание при отмене заказа",
   "loyaltytype_expire": "Сгорело",
-  "loyaltytype_manual_adjust": "Ручная корректировка",
   "addedtowallet": "добавлено в кошелёк",
   "balanceafter": "Остаток после",
   "cashback": "Кэшбэк и кошелёк",

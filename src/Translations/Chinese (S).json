@@ -914,7 +914,6 @@
   "loyaltytype_release": "已释放",
   "loyaltytype_clawback": "取消订单扣回",
   "loyaltytype_expire": "已过期",
-  "loyaltytype_manual_adjust": "手动调整",
   "addedtowallet": "已存入钱包",
   "balanceafter": "余额后",
   "cashback": "返现与钱包",

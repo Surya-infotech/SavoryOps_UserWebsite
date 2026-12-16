@@ -914,7 +914,6 @@
   "loyaltytype_release": "Liberados",
   "loyaltytype_clawback": "Reversión por cancelación de pedido",
   "loyaltytype_expire": "Vencidos",
-  "loyaltytype_manual_adjust": "Ajuste manual",
   "addedtowallet": "añadido al monedero",
   "balanceafter": "Saldo Posterior",
   "cashback": "Cashback y Billetera",

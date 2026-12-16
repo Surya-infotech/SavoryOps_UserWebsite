@@ -914,7 +914,6 @@
   "loyaltytype_release": "Zwolnione",
   "loyaltytype_clawback": "Cofnięcie za anulowanie zamówienia",
   "loyaltytype_expire": "Wygasłe",
-  "loyaltytype_manual_adjust": "Korekta ręczna",
   "addedtowallet": "dodano do portfela",
   "balanceafter": "Stan po",
   "cashback": "Cashback i portfel",

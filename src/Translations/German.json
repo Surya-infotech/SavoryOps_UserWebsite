@@ -914,7 +914,6 @@
   "loyaltytype_release": "Freigegeben",
   "loyaltytype_clawback": "Rückbuchung bei Stornierung",
   "loyaltytype_expire": "Verfallen",
-  "loyaltytype_manual_adjust": "Manuelle Anpassung",
   "addedtowallet": "zum Wallet hinzugefügt",
   "balanceafter": "Saldo danach",
   "cashback": "Cashback & Guthaben",

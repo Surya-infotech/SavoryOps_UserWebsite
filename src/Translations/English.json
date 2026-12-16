@@ -914,7 +914,6 @@
   "loyaltytype_release": "Released",
   "loyaltytype_clawback": "Order Cancel Clawback",
   "loyaltytype_expire": "Expired",
-  "loyaltytype_manual_adjust": "Manual Adjustment",
   "addedtowallet": "added to wallet",
   "balanceafter": "Balance After",
   "cashback": "Cashback & Wallet",

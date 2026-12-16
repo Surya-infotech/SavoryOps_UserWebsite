@@ -914,7 +914,6 @@
   "loyaltytype_release": "محررة",
   "loyaltytype_clawback": "استرداد نقاط بسبب إلغاء الطلب",
   "loyaltytype_expire": "منتهية الصلاحية",
-  "loyaltytype_manual_adjust": "تعديل يدوي",
   "addedtowallet": "تمت إضافته إلى المحفظة",
   "balanceafter": "الرصيد بعد",
   "cashback": "الاسترداد النقدي والمحفظة",
