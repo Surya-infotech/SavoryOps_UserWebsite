@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "Ogni {{count}} ordini",
   "loyaltyprogramrules": "Regole del programma",
   "loyaltyapproxvalue": "Valore {{value}}",
-  "loyaltyordercapbelowmin": "Sono necessari almeno {{min}} pt per il riscatto, ma questo ordine consente fino a {{max}} pt."
+  "loyaltyordercapbelowmin": "Sono necessari almeno {{min}} pt per il riscatto, ma questo ordine consente fino a {{max}} pt.",
+  "unexpecteddisplayerror": "Si è verificato un errore di visualizzazione imprevisto. Ricarica la pagina per continuare.",
+  "reloadpage": "Ricarica pagina",
+  "gccardcodeplaceholder": "Inserisci il codice della carta regalo",
+  "emailplaceholder": "Inserisci l'indirizzo email"
 }

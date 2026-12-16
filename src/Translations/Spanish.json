@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "Cada {{count}} pedidos",
   "loyaltyprogramrules": "Reglas del programa",
   "loyaltyapproxvalue": "Valor de {{value}}",
-  "loyaltyordercapbelowmin": "Se requiere un mínimo de {{min}} pts para canjear, pero este pedido permite hasta {{max}} pts."
+  "loyaltyordercapbelowmin": "Se requiere un mínimo de {{min}} pts para canjear, pero este pedido permite hasta {{max}} pts.",
+  "unexpecteddisplayerror": "Se produjo un error de visualización inesperado. Recargue la página para continuar.",
+  "reloadpage": "Recargar página",
+  "gccardcodeplaceholder": "Ingrese el código de la tarjeta de regalo",
+  "emailplaceholder": "Ingrese el correo electrónico"
 }

@@ -1,6 +1,8 @@
 import React from "react";
+import { LanguageContext } from "../../Context/languageContext.core.js";
 
 class ErrorBoundary extends React.Component {
+  static contextType = LanguageContext;
   constructor(props) {
     super(props);
     this.state = { hasError: false, error: null };
@@ -23,6 +25,7 @@ class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      const translations = this.context?.translations || {};
       return (
         <div
           style={{
@@ -37,10 +40,10 @@ class ErrorBoundary extends React.Component {
           }}
         >
           <h2 style={{ marginBottom: "8px", fontSize: "1.25rem", fontWeight: 700, color: "#111827" }}>
-            Something went wrong
+            {translations.somethingWentWrong}
           </h2>
           <p style={{ marginBottom: "20px", maxWidth: "420px", fontSize: "0.95rem", color: "#4b5563" }}>
-            An unexpected display error occurred. Please reload the page to continue.
+            {translations.unexpecteddisplayerror}
           </p>
           <button
             type="button"
@@ -56,7 +59,7 @@ class ErrorBoundary extends React.Component {
               cursor: "pointer",
             }}
           >
-            Reload Page
+            {translations.reloadpage}
           </button>
         </div>
       );

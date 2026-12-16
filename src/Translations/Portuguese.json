@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "A cada {{count}} pedidos",
   "loyaltyprogramrules": "Regras do programa",
   "loyaltyapproxvalue": "Vale {{value}}",
-  "loyaltyordercapbelowmin": "São necessários no mínimo {{min}} pts para resgatar, mas este pedido permite até {{max}} pts."
+  "loyaltyordercapbelowmin": "São necessários no mínimo {{min}} pts para resgatar, mas este pedido permite até {{max}} pts.",
+  "unexpecteddisplayerror": "Ocorreu um erro de exibição inesperado. Recarregue a página para continuar.",
+  "reloadpage": "Recarregar página",
+  "gccardcodeplaceholder": "Introduza o código do cartão oferta",
+  "emailplaceholder": "Introduza o endereço de e-mail"
 }

@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "La fiecare {{count}} comenzi",
   "loyaltyprogramrules": "Regulile programului",
   "loyaltyapproxvalue": "Valoare {{value}}",
-  "loyaltyordercapbelowmin": "Sunt necesare minimum {{min}} pct. pentru valorificare, dar această comandă permite până la {{max}} pct."
+  "loyaltyordercapbelowmin": "Sunt necesare minimum {{min}} pct. pentru valorificare, dar această comandă permite până la {{max}} pct.",
+  "unexpecteddisplayerror": "A apărut o eroare neașteptată de afișare. Reîncărcați pagina pentru a continua.",
+  "reloadpage": "Reîncarcă pagina",
+  "gccardcodeplaceholder": "Introduceți codul cardului cadou",
+  "emailplaceholder": "Introduceți adresa de e-mail"
 }

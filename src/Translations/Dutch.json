@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "Elke {{count}} bestellingen",
   "loyaltyprogramrules": "Programmaregels",
   "loyaltyapproxvalue": "Waarde {{value}}",
-  "loyaltyordercapbelowmin": "Minimaal {{min}} punten vereist om in te wisselen, maar deze bestelling staat maximaal {{max}} punten toe."
+  "loyaltyordercapbelowmin": "Minimaal {{min}} punten vereist om in te wisselen, maar deze bestelling staat maximaal {{max}} punten toe.",
+  "unexpecteddisplayerror": "Er is een onverwachte weergavefout opgetreden. Laad de pagina opnieuw om door te gaan.",
+  "reloadpage": "Pagina opnieuw laden",
+  "gccardcodeplaceholder": "Voer cadeauboncode in",
+  "emailplaceholder": "Voer e-mailadres in"
 }

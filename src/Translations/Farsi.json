@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "هر {{count}} سفارش",
   "loyaltyprogramrules": "قوانین برنامه",
   "loyaltyapproxvalue": "به ارزش {{value}}",
-  "loyaltyordercapbelowmin": "حداقل {{min}} امتیاز برای بازخرید لازم است، اما این سفارش حداکثر تا {{max}} امتیاز مجاز است."
+  "loyaltyordercapbelowmin": "حداقل {{min}} امتیاز برای بازخرید لازم است، اما این سفارش حداکثر تا {{max}} امتیاز مجاز است.",
+  "unexpecteddisplayerror": "یک خطای غیرمنتظره نمایش رخ داد. لطفاً برای ادامه صفحه را بارگذاری مجدد کنید.",
+  "reloadpage": "بارگذاری مجدد صفحه",
+  "gccardcodeplaceholder": "کد کارت هدیه را وارد کنید",
+  "emailplaceholder": "آدرس ایمیل را وارد کنید"
 }

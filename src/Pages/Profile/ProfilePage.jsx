@@ -706,7 +706,7 @@ const ProfilePage = () => {
                       type="email"
                       className="text-input"
                       autoComplete="off"
-                      placeholder="name@example.com"
+                      placeholder={translations.emailplaceholder}
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);

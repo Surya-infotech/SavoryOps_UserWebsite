@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "كل {{count}} طلبات",
   "loyaltyprogramrules": "قواعد البرنامج",
   "loyaltyapproxvalue": "بقيمة {{value}}",
-  "loyaltyordercapbelowmin": "الحد الأدنى للاسترداد هو {{min}} نقطة، ولكن هذا الطلب يسمح بحد أقصى {{max}} نقطة."
+  "loyaltyordercapbelowmin": "الحد الأدنى للاسترداد هو {{min}} نقطة، ولكن هذا الطلب يسمح بحد أقصى {{max}} نقطة.",
+  "unexpecteddisplayerror": "حدث خطأ غير متوقع في العرض. يرجى إعادة تحميل الصفحة للمتابعة.",
+  "reloadpage": "إعادة تحميل الصفحة",
+  "gccardcodeplaceholder": "أدخل رمز بطاقة الهدايا",
+  "emailplaceholder": "أدخل عنوان البريد الإلكتروني"
 }

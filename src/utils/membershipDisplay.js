@@ -42,7 +42,7 @@ export const computePlanCheckoutBreakdown = (plan, { hasPriorMembership = false 
 
     return {
       taxid: Number(tax?.taxid),
-      taxname: tax?.taxname || "Tax",
+      taxname: tax?.taxname || "",
       taxtype,
       taxcomputation,
       price,

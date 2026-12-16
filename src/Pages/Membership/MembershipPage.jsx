@@ -788,7 +788,7 @@ const MembershipPage = () => {
                       if (cardBreak.exclusiveTaxes.length > 0) {
                         return (
                           <div className="plan-tax-hint is-exclusive">
-                            + {formatAmt(cardBreak.exclusiveTaxAmount, plan)} {translations.tax} ({cardBreak.exclusiveTaxes.map((t) => `${t.taxname} ${t.taxtype === "fixed" ? formatAmt(t.price, plan) : `${t.price}%`}`).join(", ")})
+                            + {formatAmt(cardBreak.exclusiveTaxAmount, plan)} {translations.tax} ({cardBreak.exclusiveTaxes.map((t) => `${t.taxname || translations.tax} ${t.taxtype === "fixed" ? formatAmt(t.price, plan) : `${t.price}%`}`).join(", ")})
                           </div>
                         );
                       }

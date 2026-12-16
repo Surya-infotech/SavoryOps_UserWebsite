@@ -671,7 +671,7 @@ const GiftCardsPage = () => {
                     className="text-input"
                     value={claimCode}
                     onChange={(e) => setClaimCode(e.target.value)}
-                    placeholder="GC-XXXX-XXXX-XXXX"
+                    placeholder={translations.gccardcodeplaceholder}
                   />
                 </div>
               </div>

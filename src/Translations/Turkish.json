@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "Her {{count}} siparişte",
   "loyaltyprogramrules": "Program Kuralları",
   "loyaltyapproxvalue": "{{value}} değerinde",
-  "loyaltyordercapbelowmin": "Kullanım için en az {{min}} puan gerekir, ancak bu sipariş en fazla {{max}} puana izin verir."
+  "loyaltyordercapbelowmin": "Kullanım için en az {{min}} puan gerekir, ancak bu sipariş en fazla {{max}} puana izin verir.",
+  "unexpecteddisplayerror": "Beklenmeyen bir görüntüleme hatası oluştu. Devam etmek için lütfen sayfayı yenileyin.",
+  "reloadpage": "Sayfayı Yenile",
+  "gccardcodeplaceholder": "Hediye kartı kodunu girin",
+  "emailplaceholder": "E-posta adresini girin"
 }

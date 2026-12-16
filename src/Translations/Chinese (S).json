@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "每 {{count}} 笔订单",
   "loyaltyprogramrules": "计划规则",
   "loyaltyapproxvalue": "约值 {{value}}",
-  "loyaltyordercapbelowmin": "兑换至少需要 {{min}} 积分，但此订单最多可使用 {{max}} 积分。"
+  "loyaltyordercapbelowmin": "兑换至少需要 {{min}} 积分，但此订单最多可使用 {{max}} 积分。",
+  "unexpecteddisplayerror": "发生意外的显示错误，请刷新页面以继续。",
+  "reloadpage": "刷新页面",
+  "gccardcodeplaceholder": "输入礼品卡代码",
+  "emailplaceholder": "输入电子邮箱地址"
 }

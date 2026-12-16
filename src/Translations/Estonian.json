@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "Iga {{count}} tellimuse järel",
   "loyaltyprogramrules": "Programmi reeglid",
   "loyaltyapproxvalue": "Väärtus {{value}}",
-  "loyaltyordercapbelowmin": "Lunastamiseks on vaja vähemalt {{min}} punkti, kuid see tellimus lubab kuni {{max}} punkti."
+  "loyaltyordercapbelowmin": "Lunastamiseks on vaja vähemalt {{min}} punkti, kuid see tellimus lubab kuni {{max}} punkti.",
+  "unexpecteddisplayerror": "Ilmnes ootamatu kuvamistõrge. Jätkamiseks laadige leht uuesti.",
+  "reloadpage": "Laadi leht uuesti",
+  "gccardcodeplaceholder": "Sisestage kinkekaardi kood",
+  "emailplaceholder": "Sisestage e-posti aadress"
 }

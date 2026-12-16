@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "每 {{count}} 筆訂單",
   "loyaltyprogramrules": "計畫規則",
   "loyaltyapproxvalue": "約值 {{value}}",
-  "loyaltyordercapbelowmin": "兌換至少需要 {{min}} 積分，但此訂單最多可使用 {{max}} 積分。"
+  "loyaltyordercapbelowmin": "兌換至少需要 {{min}} 積分，但此訂單最多可使用 {{max}} 積分。",
+  "unexpecteddisplayerror": "發生未預期的顯示錯誤，請重新整理頁面以繼續。",
+  "reloadpage": "重新整理頁面",
+  "gccardcodeplaceholder": "輸入禮品卡代碼",
+  "emailplaceholder": "輸入電子郵件地址"
 }

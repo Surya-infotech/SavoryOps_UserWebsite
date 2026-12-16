@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "Co {{count}} zamówień",
   "loyaltyprogramrules": "Zasady programu",
   "loyaltyapproxvalue": "Wartość {{value}}",
-  "loyaltyordercapbelowmin": "Wymagane jest minimum {{min}} pkt do wymiany, ale to zamówienie pozwala na maksymalnie {{max}} pkt."
+  "loyaltyordercapbelowmin": "Wymagane jest minimum {{min}} pkt do wymiany, ale to zamówienie pozwala na maksymalnie {{max}} pkt.",
+  "unexpecteddisplayerror": "Wystąpił nieoczekiwany błąd wyświetlania. Odśwież stronę, aby kontynuować.",
+  "reloadpage": "Odśwież stronę",
+  "gccardcodeplaceholder": "Wpisz kod karty podarunkowej",
+  "emailplaceholder": "Wpisz adres e-mail"
 }

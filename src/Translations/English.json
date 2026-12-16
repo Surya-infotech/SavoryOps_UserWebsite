@@ -983,5 +983,9 @@
   "loyaltyeveryorders": "Every {{count}} orders",
   "loyaltyprogramrules": "Program Rules",
   "loyaltyapproxvalue": "Worth {{value}}",
-  "loyaltyordercapbelowmin": "Minimum {{min}} pts required to redeem, but this order allows up to {{max}} pts."
+  "loyaltyordercapbelowmin": "Minimum {{min}} pts required to redeem, but this order allows up to {{max}} pts.",
+  "unexpecteddisplayerror": "An unexpected display error occurred. Please reload the page to continue.",
+  "reloadpage": "Reload Page",
+  "gccardcodeplaceholder": "Enter gift card code",
+  "emailplaceholder": "Enter email address"
 }
