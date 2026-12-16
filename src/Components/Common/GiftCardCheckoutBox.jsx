@@ -22,8 +22,6 @@ const GiftCardCheckoutBox = ({
   const { translations = {} } = useLanguage();
   const [savedCards, setSavedCards] = useState([]);
   const [codeInput, setCodeInput] = useState("");
-  const [pinInput, setPinInput] = useState("");
-  const [pendingSavedCard, setPendingSavedCard] = useState(null);
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
@@ -57,7 +55,7 @@ const GiftCardCheckoutBox = ({
 
   if (!giftCardsEnabled) return null;
 
-  const applyCardEntry = (gc, rawCode = "", pin = "") => {
+  const applyCardEntry = (gc, rawCode = "") => {
     const avail = Number(gc.currentBalance || 0);
     if (avail <= 0) {
       showSnackbar?.(translations.gczerobalance, "warning");
@@ -75,7 +73,6 @@ const GiftCardCheckoutBox = ({
         maskedCode: gc.maskedCode,
         code: rawCode || undefined,
         qrToken: gc.qrToken || undefined,
-        pin: pin || undefined,
         availableBalance: avail,
         amount: amt,
       },
@@ -92,16 +89,12 @@ const GiftCardCheckoutBox = ({
         branchId,
         giftCardId: sc.giftCardId,
         qrToken: sc.qrToken || "",
-        pin: pinInput.trim(),
       });
       if (!ok || !data?.giftCard) {
-        setPendingSavedCard(sc);
-        showSnackbar?.(data?.message || translations.servererror, "info");
+        showSnackbar?.(data?.message || translations.servererror, "error");
         return;
       }
-      setPendingSavedCard(null);
-      applyCardEntry(data.giftCard, sc.qrToken || "", pinInput.trim());
-      setPinInput("");
+      applyCardEntry(data.giftCard, sc.qrToken || "");
     } finally {
       setChecking(false);
     }
@@ -109,31 +102,25 @@ const GiftCardCheckoutBox = ({
 
   const handleCheckAddCode = async () => {
     const code = codeInput.trim();
-    if (!code && pendingSavedCard) {
-      await handleSavedCardPress(pendingSavedCard);
-      return;
-    }
     if (!code) {
       showSnackbar?.(translations.gcentercoderequired, "warning");
       return;
     }
+    const isQrToken = code.startsWith("GC1.");
     setChecking(true);
     try {
       const { ok, data } = await checkWebsiteGiftCardBalance({
         subdomain,
         businessId,
         branchId,
-        code,
-        pin: pinInput.trim(),
+        ...(isQrToken ? { qrToken: code } : { code }),
       });
       if (!ok || !data?.giftCard) {
         showSnackbar?.(data?.message || translations.servererror, "error");
         return;
       }
-      setPendingSavedCard(null);
-      applyCardEntry(data.giftCard, code, pinInput.trim());
+      applyCardEntry(data.giftCard, code);
       setCodeInput("");
-      setPinInput("");
     } finally {
       setChecking(false);
     }
@@ -169,7 +156,6 @@ const GiftCardCheckoutBox = ({
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           {savedCards.map((sc) => {
             const isApplied = appliedGiftCards.some((x) => Number(x.giftCardId) === Number(sc.giftCardId));
-            const isPendingPin = pendingSavedCard && Number(pendingSavedCard.giftCardId) === Number(sc.giftCardId);
             return (
               <button
                 key={sc.giftCardId}
@@ -180,8 +166,8 @@ const GiftCardCheckoutBox = ({
                   padding: "5px 10px",
                   borderRadius: 999,
                   border: "1px solid var(--primary-color, #028802)",
-                  background: isApplied || isPendingPin ? "var(--primary-color, #028802)" : "#fff",
-                  color: isApplied || isPendingPin ? "#fff" : "var(--primary-color, #028802)",
+                  background: isApplied ? "var(--primary-color, #028802)" : "#fff",
+                  color: isApplied ? "#fff" : "var(--primary-color, #028802)",
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: "pointer",
@@ -200,15 +186,6 @@ const GiftCardCheckoutBox = ({
           value={codeInput}
           onChange={(e) => setCodeInput(e.target.value)}
           placeholder={translations.gcapplyplaceholder}
-          disabled={disabled || checking}
-        />
-        <input
-          type="password"
-          maxLength={6}
-          style={{ maxWidth: 92 }}
-          value={pinInput}
-          onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ""))}
-          placeholder={translations.gcpin}
           disabled={disabled || checking}
         />
         <button

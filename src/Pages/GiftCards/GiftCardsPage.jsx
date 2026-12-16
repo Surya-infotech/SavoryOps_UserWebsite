@@ -12,7 +12,10 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
-import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import QrCode2Icon from "@mui/icons-material/QrCode2";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
+import CloseIcon from "@mui/icons-material/Close";
 import CircularProgress from "@mui/material/CircularProgress";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import CustomDatePicker from "../../Components/Common/CustomDatePicker.jsx";
@@ -29,6 +32,7 @@ import {
   createWebsiteGiftCardPaymentSession,
   fetchMyGiftCards,
   fetchWebsiteGiftCardConfig,
+  revealWebsiteGiftCardCode,
   verifyWebsiteGiftCardPayment,
 } from "../../utils/giftCardService.js";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
@@ -83,10 +87,13 @@ const GiftCardsPage = () => {
 
   // Claim / Check State
   const [claimCode, setClaimCode] = useState("");
-  const [claimPin, setClaimPin] = useState("");
   const [checkingBalance, setCheckingBalance] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [checkedCard, setCheckedCard] = useState(null);
+  const [revealedCodes, setRevealedCodes] = useState({});
+  const [visibleCodes, setVisibleCodes] = useState({});
+  const [revealingCardId, setRevealingCardId] = useState(null);
+  const [qrModalCard, setQrModalCard] = useState(null);
 
   const applyFetchedData = useCallback((cfg, my) => {
     setConfigData(cfg);
@@ -307,18 +314,19 @@ const GiftCardsPage = () => {
   };
 
   const handleCheckBalance = async () => {
-    if (!claimCode.trim()) {
+    const raw = claimCode.trim();
+    if (!raw) {
       showSnackbar(translations.gcentercoderequired, "warning");
       return;
     }
+    const isQrToken = raw.startsWith("GC1.");
     setCheckingBalance(true);
     try {
       const { ok, data } = await checkWebsiteGiftCardBalance({
         subdomain,
         businessId,
         branchId,
-        code: claimCode.trim(),
-        pin: claimPin.trim(),
+        ...(isQrToken ? { qrToken: raw } : { code: raw }),
       });
       if (!ok || !data?.giftCard) {
         showSnackbar(data?.message || translations.servererror, "error");
@@ -336,18 +344,19 @@ const GiftCardsPage = () => {
       navigate("/signin", { state: { from: "/giftcards" } });
       return;
     }
-    if (!claimCode.trim()) {
+    const raw = claimCode.trim();
+    if (!raw) {
       showSnackbar(translations.gcentercoderequired, "warning");
       return;
     }
+    const isQrToken = raw.startsWith("GC1.");
     setClaiming(true);
     try {
       const { ok, data } = await claimWebsiteGiftCard({
         subdomain,
         businessId,
         branchId,
-        code: claimCode.trim(),
-        pin: claimPin.trim(),
+        ...(isQrToken ? { qrToken: raw } : { code: raw }),
       });
       if (!ok) {
         showSnackbar(data?.message || translations.servererror, "error");
@@ -355,11 +364,40 @@ const GiftCardsPage = () => {
       }
       showSnackbar(translations.updatedsuccessfully, "success");
       setClaimCode("");
-      setClaimPin("");
       setCheckedCard(null);
       loadAll();
     } finally {
       setClaiming(false);
+    }
+  };
+
+  const handleToggleReveal = async (card) => {
+    const id = card?.giftCardId;
+    if (!id || revealingCardId === id) return;
+    if (visibleCodes[id]) {
+      setVisibleCodes((prev) => ({ ...prev, [id]: false }));
+      return;
+    }
+    if (revealedCodes[id]) {
+      setVisibleCodes((prev) => ({ ...prev, [id]: true }));
+      return;
+    }
+    setRevealingCardId(id);
+    try {
+      const { ok, data } = await revealWebsiteGiftCardCode({
+        subdomain,
+        giftCardId: id,
+        businessId,
+        branchId,
+      });
+      if (!ok || !data?.formattedCode) {
+        showSnackbar(data?.message || translations.servererror, "info");
+        return;
+      }
+      setRevealedCodes((prev) => ({ ...prev, [id]: data.formattedCode }));
+      setVisibleCodes((prev) => ({ ...prev, [id]: true }));
+    } finally {
+      setRevealingCardId(null);
     }
   };
 
@@ -659,7 +697,7 @@ const GiftCardsPage = () => {
               <span>{translations.gccheckbalance}</span>
             </h3>
             <div className="gc-form-grid">
-              <div className="form-group">
+              <div className="form-group gc-field-full">
                 <label className="form-label" htmlFor="gc-claim-code">
                   {translations.gccardcode} <span className="req">*</span>
                 </label>
@@ -671,24 +709,7 @@ const GiftCardsPage = () => {
                     className="text-input"
                     value={claimCode}
                     onChange={(e) => setClaimCode(e.target.value)}
-                    placeholder={translations.gccardcodeplaceholder}
-                  />
-                </div>
-              </div>
-              <div className="form-group">
-                <label className="form-label" htmlFor="gc-claim-pin">
-                  {translations.gcpin}
-                </label>
-                <div className="input-field-wrap">
-                  <LockOutlinedIcon className="field-icon" />
-                  <input
-                    id="gc-claim-pin"
-                    type="password"
-                    className="text-input"
-                    maxLength={6}
-                    placeholder={translations.gcpin}
-                    value={claimPin}
-                    onChange={(e) => setClaimPin(e.target.value.replace(/\D/g, ""))}
+                    placeholder={translations.gcapplyplaceholder || translations.gccardcodeplaceholder}
                   />
                 </div>
               </div>
@@ -736,7 +757,55 @@ const GiftCardsPage = () => {
                     });
                   return (
                     <div key={c._id || c.giftCardId} className="gc-saved-card">
-                      <div className="gc-saved-code">{c.maskedCode}</div>
+                      <div className="gc-saved-card-head">
+                        <div className="gc-saved-code">
+                          {visibleCodes[c.giftCardId] && revealedCodes[c.giftCardId]
+                            ? revealedCodes[c.giftCardId]
+                            : c.maskedCode}
+                        </div>
+                        <div className="gc-saved-actions">
+                          {c.canRevealCode && (
+                            <button
+                              type="button"
+                              className="gc-icon-btn"
+                              onClick={() => handleToggleReveal(c)}
+                              disabled={revealingCardId === c.giftCardId}
+                              aria-label={visibleCodes[c.giftCardId] ? translations.hide : translations.show}
+                            >
+                              {revealingCardId === c.giftCardId ? (
+                                <CircularProgress size={14} />
+                              ) : visibleCodes[c.giftCardId] ? (
+                                <VisibilityOffOutlinedIcon fontSize="small" />
+                              ) : (
+                                <VisibilityOutlinedIcon fontSize="small" />
+                              )}
+                            </button>
+                          )}
+                          {visibleCodes[c.giftCardId] && revealedCodes[c.giftCardId] && (
+                            <button
+                              type="button"
+                              className="gc-icon-btn"
+                              onClick={() => {
+                                navigator.clipboard?.writeText(revealedCodes[c.giftCardId]);
+                                showSnackbar(translations.copied, "success");
+                              }}
+                              aria-label={translations.copy}
+                            >
+                              <ContentCopyIcon fontSize="small" />
+                            </button>
+                          )}
+                          {(c.qrCodeDataUrl || c.qrToken) && (
+                            <button
+                              type="button"
+                              className="gc-icon-btn qr"
+                              onClick={() => setQrModalCard(c)}
+                              aria-label="QR"
+                            >
+                              <QrCode2Icon fontSize="small" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
                       <div>{translations.currentbalance}: <strong>{cardFmt(c.currentBalance)}</strong></div>
                       <small className="gc-saved-status">
                         {translations.status}:{" "}
@@ -753,6 +822,60 @@ const GiftCardsPage = () => {
           </>
         )}
       </div>
+
+      {qrModalCard && (
+        <div
+          className="gc-qr-modal-backdrop"
+          role="presentation"
+          onClick={() => setQrModalCard(null)}
+        >
+          <div
+            className="gc-qr-modal"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="gc-qr-modal-head">
+              <strong>
+                {visibleCodes[qrModalCard.giftCardId] && revealedCodes[qrModalCard.giftCardId]
+                  ? revealedCodes[qrModalCard.giftCardId]
+                  : qrModalCard.maskedCode}
+              </strong>
+              <button
+                type="button"
+                className="gc-icon-btn"
+                onClick={() => setQrModalCard(null)}
+                aria-label={translations.close}
+              >
+                <CloseIcon fontSize="small" />
+              </button>
+            </div>
+            {qrModalCard.qrCodeDataUrl ? (
+              <img
+                src={qrModalCard.qrCodeDataUrl}
+                alt={qrModalCard.maskedCode || "Gift Card QR"}
+                className="gc-qr-modal-img"
+              />
+            ) : null}
+            {qrModalCard.qrToken && (
+              <div className="gc-qr-token-row">
+                <code>{qrModalCard.qrToken}</code>
+                <button
+                  type="button"
+                  className="gc-copy-btn"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(qrModalCard.qrToken);
+                    showSnackbar(translations.copied, "success");
+                  }}
+                >
+                  <ContentCopyIcon fontSize="small" />
+                  <span>{translations.copy}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
