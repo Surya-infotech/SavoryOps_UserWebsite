@@ -754,7 +754,7 @@ const GiftCardsPage = () => {
                               <ContentCopyIcon fontSize="small" />
                             </button>
                           )}
-                          {(c.qrCodeDataUrl || c.qrToken) && (
+                          {c.qrCodeDataUrl && (
                             <button
                               type="button"
                               className="gc-icon-btn qr"
@@ -813,26 +813,10 @@ const GiftCardsPage = () => {
             {qrModalCard.qrCodeDataUrl ? (
               <img
                 src={qrModalCard.qrCodeDataUrl}
-                alt={qrModalCard.maskedCode || "Gift Card QR"}
+                alt={qrModalCard.maskedCode || translations.giftcards}
                 className="gc-qr-modal-img"
               />
             ) : null}
-            {qrModalCard.qrToken && (
-              <div className="gc-qr-token-row">
-                <code>{qrModalCard.qrToken}</code>
-                <button
-                  type="button"
-                  className="gc-copy-btn"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(qrModalCard.qrToken);
-                    showSnackbar(translations.copied, "success");
-                  }}
-                >
-                  <ContentCopyIcon fontSize="small" />
-                  <span>{translations.copy}</span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       )}

@@ -717,41 +717,6 @@
       padding: 6px;
       background: #ffffff;
     }
-
-    .gc-qr-token-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 8px 10px;
-
-      code {
-        font-size: 0.72rem;
-        color: #475569;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .gc-copy-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        border: none;
-        background: #028802;
-        color: #ffffff;
-        padding: 5px 10px;
-        border-radius: 8px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-        flex-shrink: 0;
-      }
-    }
   }
 
   .gc-ledger-table-wrap {
