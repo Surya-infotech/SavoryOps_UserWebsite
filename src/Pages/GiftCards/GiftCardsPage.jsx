@@ -41,16 +41,6 @@ import "../../Scss/Pages/GiftCards/giftcardspage.scss";
 const extractGatewayList = (raw) =>
   Array.isArray(raw) ? raw : Array.isArray(raw?.gateways) ? raw.gateways : [];
 
-const formatOccasionLabel = (occasion, translations = {}) => {
-  const raw = String(occasion || "").trim();
-  if (!raw) return "";
-  const normalizedKey = `gcoccasion_${raw.toLowerCase().replace(/[\s_-]+/g, "")}`;
-  if (translations[normalizedKey]) return translations[normalizedKey];
-  return raw
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (ch) => ch.toUpperCase());
-};
-
 const GiftCardsPage = () => {
   const { translations = {}, isRtl } = useLanguage();
   const { showSnackbar } = useSnackbar();
@@ -73,7 +63,6 @@ const GiftCardsPage = () => {
   const [activeTab, setActiveTab] = useState("buy"); // "buy" | "claim"
 
   // Buy Form State
-  const [selectedDesignId, setSelectedDesignId] = useState("");
   const [amount, setAmount] = useState("50");
   const [isGiftForSomeoneElse, setIsGiftForSomeoneElse] = useState(false);
   const [recipientName, setRecipientName] = useState("");
@@ -98,10 +87,6 @@ const GiftCardsPage = () => {
   const applyFetchedData = useCallback((cfg, my) => {
     setConfigData(cfg);
     setMyData(my);
-    const designs = Array.isArray(cfg?.config?.designs) ? cfg.config.designs : [];
-    setSelectedDesignId((prev) =>
-      prev && designs.some((d) => d.designId === prev) ? prev : (designs[0]?.designId || "")
-    );
     const presets = Array.isArray(cfg?.config?.presetAmounts) ? cfg.config.presetAmounts : [];
     setAmount(presets.length > 0 ? String(presets[0]) : "50");
     const gws = extractGatewayList(cfg?.paymentGateways);
@@ -122,7 +107,6 @@ const GiftCardsPage = () => {
       const prevId = selectedBranchRef.current?._id || selectedBranchRef.current?.branchid;
       const nextId = resolved?._id || resolved?.branchid;
       if (String(prevId || "") !== String(nextId || "")) {
-        setSelectedDesignId("");
         setSelectedProvider("");
         setCheckedCard(null);
         setPurchasedCard(null);
@@ -253,7 +237,6 @@ const GiftCardsPage = () => {
         branchId,
         amount: amt,
         provider: selectedProvider,
-        designId: selectedDesignId || undefined,
         isGiftForSomeoneElse,
         ...(isGiftForSomeoneElse
           ? { recipientName, recipientEmail, recipientPhone, personalMessage, ...(scheduledSendAt ? { scheduledSendAt } : {}) }
@@ -402,7 +385,6 @@ const GiftCardsPage = () => {
   };
 
   const giftCardsEnabled = Boolean(configData?.giftCardsEnabled);
-  const designs = Array.isArray(configData?.config?.designs) ? configData.config.designs : [];
   const presets = Array.isArray(configData?.config?.presetAmounts) && configData.config.presetAmounts.length > 0
     ? configData.config.presetAmounts
     : [25, 50, 100, 200];
@@ -480,28 +462,6 @@ const GiftCardsPage = () => {
           )}
 
           <form onSubmit={handleBuySubmit} className="gc-buy-form">
-            {designs.length > 0 && (
-              <div className="gc-form-section">
-                <h3 className="gc-section-title">
-                  <CardGiftcardIcon fontSize="small" className="gc-title-icon" />
-                  <span>{translations.gcdesign}</span>
-                </h3>
-                <div className="gc-design-grid">
-                  {designs.map((d) => (
-                    <div
-                      key={d.designId}
-                      className={`gc-art-tile ${selectedDesignId === d.designId ? "selected" : ""}`}
-                      style={d.accentColor ? { background: d.accentColor } : undefined}
-                      onClick={() => setSelectedDesignId(d.designId)}
-                    >
-                      <strong>{d.title}</strong>
-                      <small>{formatOccasionLabel(d.occasion, translations)}</small>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <div className="gc-form-section">
               <h3 className="gc-section-title">
                 <PaymentOutlinedIcon fontSize="small" className="gc-title-icon" />
