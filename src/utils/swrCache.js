@@ -24,18 +24,6 @@ export function setSwrCache(key, value) {
   store.set(key, value);
 }
 
-export function clearSwrCache(prefix = "") {
-  if (!prefix) {
-    store.clear();
-    return;
-  }
-  for (const key of store.keys()) {
-    if (key.startsWith(prefix)) {
-      store.delete(key);
-    }
-  }
-}
-
 if (typeof window !== "undefined") {
   window.addEventListener("customerAuthChange", () => {
     store.clear();
