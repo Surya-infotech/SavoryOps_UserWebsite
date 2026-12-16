@@ -273,10 +273,10 @@ const CouponBox = ({
             className="remove-coupon-btn"
             onClick={handleRemove}
             disabled={disabled}
-            title={translations.removecoupon}
+            aria-label={translations.removecoupon || translations.remove}
+            title={translations.removecoupon || translations.remove}
           >
             <CloseIcon fontSize="small" />
-            <span>{translations.remove}</span>
           </button>
         </div>
       ) : (
