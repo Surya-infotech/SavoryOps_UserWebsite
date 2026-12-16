@@ -54,22 +54,11 @@ const MembershipPerkBox = ({
                 <MembershipPlanIcon icon={m.icon || "crown"} fontSize="small" />
               </div>
               <div className="applied-membership-info">
-                <div className="applied-membership-title-row">
-                  <span className="applied-membership-name">{m.planname}</span>
+                <span className="applied-membership-name">{m.planname}</span>
+                <div className="applied-membership-badges-row">
                   <span className="applied-membership-badge">{m.badgeText || "VIP"}</span>
                   {m.memberCode && (
                     <span className="applied-membership-code">{m.memberCode}</span>
-                  )}
-                </div>
-                <div className="applied-membership-savings">
-                  {membershipDiscountAmount > 0 ? (
-                    <span>
-                      {translations.yousaved}{" "}
-                      <strong>{formatPriceFromBranch(membershipDiscountAmount, selectedBranch)}</strong>{" "}
-                      {translations.withmembership}
-                    </span>
-                  ) : (
-                    <span>{translations.activemembershipperksapplied}</span>
                   )}
                 </div>
               </div>
@@ -80,11 +69,23 @@ const MembershipPerkBox = ({
                 type="button"
                 className="remove-membership-btn"
                 onClick={onRemove}
-                title={translations.removemembershipperkstitle}
+                aria-label={translations.removemembershipperkstitle || translations.remove}
+                title={translations.removemembershipperkstitle || translations.remove}
               >
                 <CloseIcon fontSize="small" />
-                <span>{translations.remove}</span>
               </button>
+            )}
+          </div>
+
+          <div className="applied-membership-savings">
+            {membershipDiscountAmount > 0 ? (
+              <span>
+                {translations.yousaved}{" "}
+                <strong>{formatPriceFromBranch(membershipDiscountAmount, selectedBranch)}</strong>{" "}
+                {translations.withmembership}
+              </span>
+            ) : (
+              <span>{translations.activemembershipperksapplied}</span>
             )}
           </div>
 
