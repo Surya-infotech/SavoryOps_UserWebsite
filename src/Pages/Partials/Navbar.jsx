@@ -33,7 +33,8 @@ import { getCartTotalCount } from "../../utils/cartService.js";
 import { clearAppliedCoupon } from "../../utils/couponService.js";
 import { clearMembershipSessionState } from "../../utils/membershipService.js";
 import { clearRewardSessionState } from "../../utils/rewardService.js";
-import { clearGiftCardWalletSession } from "../../utils/giftCardService.js";
+import { clearWebsiteGiftCardSession } from "../../utils/giftCardService.js";
+import { clearWebsiteWalletSession } from "../../utils/cashbackService.js";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import { clearStorageOnLogout, logoutCustomerApi } from "../../utils/authUtils.js";
@@ -769,7 +770,8 @@ const useCustomerAuth = () => {
     await logoutCustomerApi(token, customerId);
     clearMembershipSessionState();
     clearRewardSessionState();
-    clearGiftCardWalletSession();
+    clearWebsiteGiftCardSession();
+    clearWebsiteWalletSession();
     clearStorageOnLogout();
     window.dispatchEvent(
       new CustomEvent("cartUpdated", {

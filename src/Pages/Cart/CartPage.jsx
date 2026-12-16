@@ -54,12 +54,18 @@ import {
   getAppliedWebsiteReward,
   saveAppliedWebsiteReward,
 } from "../../utils/rewardService.js";
-import GiftCardWalletCheckoutBox from "../../Components/Common/GiftCardWalletCheckoutBox.jsx";
+import GiftCardCheckoutBox from "../../Components/Common/GiftCardCheckoutBox.jsx";
+import CashbackWalletCheckoutBox from "../../Components/Common/CashbackWalletCheckoutBox.jsx";
 import {
-  clearGiftCardWalletSession,
-  getWebsiteGiftCardWalletSession,
-  saveWebsiteGiftCardWalletSession,
+  clearWebsiteGiftCardSession,
+  getWebsiteGiftCardSession,
+  saveWebsiteGiftCardSession,
 } from "../../utils/giftCardService.js";
+import {
+  clearWebsiteWalletSession,
+  getWebsiteWalletSession,
+  saveWebsiteWalletSession,
+} from "../../utils/cashbackService.js";
 import "../../Scss/Pages/GiftCards/giftcardspage.scss";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
 import { computeCartBilling } from "../../utils/billingCalculator.js";
@@ -143,7 +149,8 @@ const CartPage = () => {
   const rewardsEnabled = Boolean(ctxRewardsEnabled || branchRewardsEnabled);
   const giftCardsEnabled = Boolean(ctxGiftCardsEnabled || branchGiftCardsEnabled);
   const cashbackEnabled = Boolean(ctxCashbackEnabled || branchCashbackEnabled);
-  const [gcWalletSession, setGcWalletSession] = useState(getWebsiteGiftCardWalletSession);
+  const [appliedGiftCards, setAppliedGiftCards] = useState(getWebsiteGiftCardSession);
+  const [walletAmountUsed, setWalletAmountUsed] = useState(getWebsiteWalletSession);
   const [membershipState, setMembershipState] = useState(null);
   const [membershipRemoved, setMembershipRemoved] = useState(isMembershipOptedOut);
   const [rewardInfo, setRewardInfo] = useState(null);
@@ -186,19 +193,24 @@ const CartPage = () => {
     const handleRewardUpdated = () => {
       setAppliedReward(getAppliedWebsiteReward());
     };
-    const handleGcWalletUpdated = () => {
-      setGcWalletSession(getWebsiteGiftCardWalletSession());
+    const handleGiftCardSessionUpdated = () => {
+      setAppliedGiftCards(getWebsiteGiftCardSession());
+    };
+    const handleWalletUpdated = () => {
+      setWalletAmountUsed(getWebsiteWalletSession());
     };
 
     window.addEventListener("cartUpdated", handleCartUpdated);
     window.addEventListener("couponUpdated", handleCouponUpdated);
     window.addEventListener("rewardUpdated", handleRewardUpdated);
-    window.addEventListener("giftCardWalletUpdated", handleGcWalletUpdated);
+    window.addEventListener("giftCardSessionUpdated", handleGiftCardSessionUpdated);
+    window.addEventListener("cashbackWalletUpdated", handleWalletUpdated);
     return () => {
       window.removeEventListener("cartUpdated", handleCartUpdated);
       window.removeEventListener("couponUpdated", handleCouponUpdated);
       window.removeEventListener("rewardUpdated", handleRewardUpdated);
-      window.removeEventListener("giftCardWalletUpdated", handleGcWalletUpdated);
+      window.removeEventListener("giftCardSessionUpdated", handleGiftCardSessionUpdated);
+      window.removeEventListener("cashbackWalletUpdated", handleWalletUpdated);
     };
   }, []);
 
@@ -777,7 +789,7 @@ const CartPage = () => {
           removeMembership: Boolean(membershipRemoved),
           loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
           pointsToRedeem: !billingSummary.loyaltyBlocked && activeCartReward ? Number(activeCartReward.pointsToRedeem || 0) : 0,
-          giftCards: (gcWalletSession.appliedGiftCards || [])
+          giftCards: (appliedGiftCards || [])
             .filter((c) => Number(c.amount || 0) > 0)
             .map((c) => ({
               giftCardId: c.giftCardId,
@@ -786,7 +798,7 @@ const CartPage = () => {
               pin: c.pin,
               amount: Number(c.amount || 0),
             })),
-          walletAmount: Number(gcWalletSession.walletAmountUsed || 0) > 0 ? Number(gcWalletSession.walletAmountUsed) : 0,
+          walletAmount: Number(walletAmountUsed || 0) > 0 ? Number(walletAmountUsed) : 0,
           channel: "website",
           beforeTaxCharges: billingSummary.beforeTaxCharges,
           taxes: billingSummary.taxRows,
@@ -839,7 +851,8 @@ const CartPage = () => {
           clearCart();
           clearAppliedCoupon();
           clearRewardSessionState();
-          clearGiftCardWalletSession();
+          clearWebsiteGiftCardSession();
+          clearWebsiteWalletSession();
           const targetOrderId = currentOrderId;
           localStorage.removeItem("currentOrderNo");
           localStorage.removeItem("currentOrderId");
@@ -920,7 +933,7 @@ const CartPage = () => {
           removeMembership: Boolean(membershipRemoved),
           loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
           pointsToRedeem: !billingSummary.loyaltyBlocked && activeCartReward ? Number(activeCartReward.pointsToRedeem || 0) : 0,
-          giftCards: (gcWalletSession.appliedGiftCards || [])
+          giftCards: (appliedGiftCards || [])
             .filter((c) => Number(c.amount || 0) > 0)
             .map((c) => ({
               giftCardId: c.giftCardId,
@@ -929,7 +942,7 @@ const CartPage = () => {
               pin: c.pin,
               amount: Number(c.amount || 0),
             })),
-          walletAmount: Number(gcWalletSession.walletAmountUsed || 0) > 0 ? Number(gcWalletSession.walletAmountUsed) : 0,
+          walletAmount: Number(walletAmountUsed || 0) > 0 ? Number(walletAmountUsed) : 0,
           channel: "website",
           beforeTaxCharges: billingSummary.beforeTaxCharges,
           taxes: billingSummary.taxRows,
@@ -984,7 +997,8 @@ const CartPage = () => {
           clearCart();
           clearAppliedCoupon();
           clearRewardSessionState();
-          clearGiftCardWalletSession();
+          clearWebsiteGiftCardSession();
+          clearWebsiteWalletSession();
           localStorage.removeItem("currentOrderNo");
           localStorage.removeItem("currentOrderId");
           localStorage.removeItem("orderType");
@@ -1419,19 +1433,31 @@ const CartPage = () => {
                         disabled={isSubmitting}
                         showSnackbar={showSnackbar}
                       />
-                      <GiftCardWalletCheckoutBox
+                      <GiftCardCheckoutBox
                         giftCardsEnabled={giftCardsEnabled}
-                        cashbackEnabled={cashbackEnabled}
                         subdomain={cartSubdomain}
                         businessId={business?.businessid || selectedBranch?.businessid || null}
                         branchId={activeBranchIdForCoupon}
                         selectedBranch={selectedBranch}
                         grandTotal={billingSummary.grandTotal}
-                        appliedGiftCards={gcWalletSession.appliedGiftCards}
-                        walletAmountUsed={gcWalletSession.walletAmountUsed}
-                        onUpdateSession={saveWebsiteGiftCardWalletSession}
+                        appliedGiftCards={appliedGiftCards}
+                        onUpdateGiftCards={saveWebsiteGiftCardSession}
                         disabled={isSubmitting}
                         showSnackbar={showSnackbar}
+                      />
+                      <CashbackWalletCheckoutBox
+                        cashbackEnabled={cashbackEnabled}
+                        subdomain={cartSubdomain}
+                        branchId={activeBranchIdForCoupon}
+                        selectedBranch={selectedBranch}
+                        dueAfterGiftCard={Math.max(
+                          0,
+                          Number(billingSummary.grandTotal || 0) -
+                          (appliedGiftCards || []).reduce((s, c) => s + Math.max(0, Number(c.amount || 0)), 0)
+                        )}
+                        walletAmountUsed={walletAmountUsed}
+                        onUpdateWallet={saveWebsiteWalletSession}
+                        disabled={isSubmitting}
                       />
                     </>
                   )}
@@ -1624,9 +1650,9 @@ const CartPage = () => {
                     </span>
                   </div>
                   {(() => {
-                    const gcPaid = Math.min(Number(grandTotal || 0), (gcWalletSession.appliedGiftCards || []).reduce((s, c) => s + Math.max(0, Number(c.amount || 0)), 0));
+                    const gcPaid = Math.min(Number(grandTotal || 0), (appliedGiftCards || []).reduce((s, c) => s + Math.max(0, Number(c.amount || 0)), 0));
                     const afterGc = Math.max(0, Number(grandTotal || 0) - gcPaid);
-                    const walPaid = Math.min(afterGc, Math.max(0, Number(gcWalletSession.walletAmountUsed || 0)));
+                    const walPaid = Math.min(afterGc, Math.max(0, Number(walletAmountUsed || 0)));
                     const remDue = Math.max(0, afterGc - walPaid);
                     if (gcPaid <= 0 && walPaid <= 0) return null;
                     return (

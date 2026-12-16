@@ -9,9 +9,9 @@ import { useLanguage } from "../../Context/useLanguage.js";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { getActiveBranch, formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import {
-  fetchMyGiftCardsAndWallet,
-  fetchWebsiteGiftCardConfig,
-} from "../../utils/giftCardService.js";
+  fetchMyCashbackWallet,
+  fetchWebsiteCashbackConfig,
+} from "../../utils/cashbackService.js";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/GiftCards/giftcardspage.scss";
 
@@ -66,8 +66,8 @@ const CashbackWalletPage = () => {
       }
       try {
         const [cfg, my] = await Promise.all([
-          fetchWebsiteGiftCardConfig({ subdomain, businessId, branchId }),
-          isLoggedIn ? fetchMyGiftCardsAndWallet({ subdomain, branchId }) : Promise.resolve(null),
+          fetchWebsiteCashbackConfig({ subdomain, businessId, branchId }),
+          isLoggedIn ? fetchMyCashbackWallet({ subdomain, branchId }) : Promise.resolve(null),
         ]);
         if (cancelled) return;
         setSwrCache(cacheKey, { configData: cfg, myData: my });

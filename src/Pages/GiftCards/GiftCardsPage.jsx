@@ -27,7 +27,7 @@ import {
   checkWebsiteGiftCardBalance,
   claimWebsiteGiftCard,
   createWebsiteGiftCardPaymentSession,
-  fetchMyGiftCardsAndWallet,
+  fetchMyGiftCards,
   fetchWebsiteGiftCardConfig,
   verifyWebsiteGiftCardPayment,
 } from "../../utils/giftCardService.js";
@@ -137,7 +137,7 @@ const GiftCardsPage = () => {
     try {
       const [cfg, my] = await Promise.all([
         fetchWebsiteGiftCardConfig({ subdomain, businessId, branchId }),
-        isLoggedIn ? fetchMyGiftCardsAndWallet({ subdomain, branchId }) : Promise.resolve(null),
+        isLoggedIn ? fetchMyGiftCards({ subdomain, branchId }) : Promise.resolve(null),
       ]);
       setSwrCache(cacheKey, { configData: cfg, myData: my });
       applyFetchedData(cfg, my);
@@ -161,7 +161,7 @@ const GiftCardsPage = () => {
       try {
         const [cfg, my] = await Promise.all([
           fetchWebsiteGiftCardConfig({ subdomain, businessId, branchId }),
-          isLoggedIn ? fetchMyGiftCardsAndWallet({ subdomain, branchId }) : Promise.resolve(null),
+          isLoggedIn ? fetchMyGiftCards({ subdomain, branchId }) : Promise.resolve(null),
         ]);
         if (!cancelled) {
           setSwrCache(cacheKey, { configData: cfg, myData: my });

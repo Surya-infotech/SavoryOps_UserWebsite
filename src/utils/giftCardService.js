@@ -1,5 +1,5 @@
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
-const GC_WALLET_SESSION_KEY = "appliedWebsiteGiftCardWallet";
+const GC_SESSION_KEY = "appliedWebsiteGiftCards";
 
 const safeParse = (raw, fallback = null) => {
   try {
@@ -9,45 +9,40 @@ const safeParse = (raw, fallback = null) => {
   }
 };
 
-export const getWebsiteGiftCardWalletSession = () => {
+export const getWebsiteGiftCardSession = () => {
   if (typeof localStorage === "undefined") {
-    return { appliedGiftCards: [], walletAmountUsed: 0 };
+    return [];
   }
-  const parsed = safeParse(localStorage.getItem(GC_WALLET_SESSION_KEY), null);
-  return {
-    appliedGiftCards: Array.isArray(parsed?.appliedGiftCards) ? parsed.appliedGiftCards : [],
-    walletAmountUsed: Number(parsed?.walletAmountUsed || 0) || 0,
-  };
+  const parsed = safeParse(localStorage.getItem(GC_SESSION_KEY), null);
+  if (Array.isArray(parsed)) return parsed;
+  return Array.isArray(parsed?.appliedGiftCards) ? parsed.appliedGiftCards : [];
 };
 
-export const saveWebsiteGiftCardWalletSession = (sessionData) => {
+export const saveWebsiteGiftCardSession = (appliedGiftCards = []) => {
   if (typeof localStorage === "undefined") return;
-  const payload = {
-    appliedGiftCards: Array.isArray(sessionData?.appliedGiftCards) ? sessionData.appliedGiftCards : [],
-    walletAmountUsed: Math.max(0, Number(sessionData?.walletAmountUsed || 0) || 0),
-  };
+  const list = Array.isArray(appliedGiftCards) ? appliedGiftCards : [];
   try {
-    if (payload.appliedGiftCards.length > 0 || payload.walletAmountUsed > 0) {
-      localStorage.setItem(GC_WALLET_SESSION_KEY, JSON.stringify(payload));
+    if (list.length > 0) {
+      localStorage.setItem(GC_SESSION_KEY, JSON.stringify(list));
     } else {
-      localStorage.removeItem(GC_WALLET_SESSION_KEY);
+      localStorage.removeItem(GC_SESSION_KEY);
     }
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("giftCardWalletUpdated", { detail: payload }));
+      window.dispatchEvent(new CustomEvent("giftCardSessionUpdated", { detail: list }));
     }
   } catch {
     // ignore storage quota errors
   }
 };
 
-export const clearGiftCardWalletSession = () => {
+export const clearWebsiteGiftCardSession = () => {
   if (typeof localStorage === "undefined") return;
   try {
-    localStorage.removeItem(GC_WALLET_SESSION_KEY);
+    localStorage.removeItem(GC_SESSION_KEY);
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("giftCardWalletUpdated", {
-          detail: { appliedGiftCards: [], walletAmountUsed: 0 },
+        new CustomEvent("giftCardSessionUpdated", {
+          detail: [],
         })
       );
     }
@@ -81,12 +76,12 @@ export const fetchWebsiteGiftCardConfig = async ({ subdomain = "", businessId = 
   return res.ok ? data : null;
 };
 
-export const fetchMyGiftCardsAndWallet = async ({ subdomain = "", branchId = null } = {}) => {
+export const fetchMyGiftCards = async ({ subdomain = "", branchId = null } = {}) => {
   if (!adminPanelBackendPath) return null;
   const params = new URLSearchParams();
   if (branchId) params.set("branchId", String(branchId));
   const qs = params.toString();
-  const res = await fetch(`${adminPanelBackendPath}/Website/GiftCards/MyGiftCardsAndWallet${qs ? `?${qs}` : ""}`, {
+  const res = await fetch(`${adminPanelBackendPath}/Website/GiftCards/MyGiftCards${qs ? `?${qs}` : ""}`, {
     method: "GET",
     headers: buildHeaders(subdomain),
   });
