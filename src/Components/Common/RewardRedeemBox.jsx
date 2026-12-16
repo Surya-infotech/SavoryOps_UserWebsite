@@ -186,25 +186,32 @@ const RewardRedeemBox = ({
       ) : (
         <button
           type="button"
-          className={`coupon-trigger-card reward-trigger-card ${effectiveBlocked ? "disabled is-blocked" : ""}`}
+          className={`coupon-trigger-card reward-trigger-card ${effectiveBlocked ? "disabled is-blocked" : ""}`.trim()}
           disabled={disabled || effectiveBlocked}
           onClick={openRedeemModal}
         >
-          <span className="reward-trigger-left">
-            {effectiveBlocked ? (
-              <LockOutlinedIcon fontSize="small" className="reward-trigger-icon is-locked" />
-            ) : (
-              <StarsIcon fontSize="small" className="reward-trigger-icon" />
-            )}
-            <span>{translations.loyaltyredeempoints}</span>
-          </span>
-          <span className={`reward-trigger-right ${effectiveBlocked ? "is-blocked" : ""}`}>
-            {effectiveBlocked
-              ? (effectiveBlockedByMembership ? translations.loyaltyblockedbymembership : translations.loyaltyblockedbycoupon)
-              : customerId
+          <span className="reward-trigger-top">
+            <span className="reward-trigger-left">
+              {effectiveBlocked ? (
+                <LockOutlinedIcon fontSize="small" className="reward-trigger-icon is-locked" />
+              ) : (
+                <StarsIcon fontSize="small" className="reward-trigger-icon" />
+              )}
+              <span>{translations.loyaltyredeempoints}</span>
+            </span>
+            <span className={`reward-trigger-right ${effectiveBlocked ? "is-blocked" : ""}`.trim()}>
+              {customerId
                 ? `${availablePoints} ${translations.loyaltypointsabbr}`
                 : translations.signin}
+            </span>
           </span>
+          {effectiveBlocked && (
+            <span className="reward-blocked-note">
+              {effectiveBlockedByMembership
+                ? translations.loyaltyblockedbymembership
+                : translations.loyaltyblockedbycoupon}
+            </span>
+          )}
         </button>
       )}
 
