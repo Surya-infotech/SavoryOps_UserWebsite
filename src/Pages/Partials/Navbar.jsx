@@ -436,12 +436,22 @@ const OrderTypeDropdown = ({ className = "" }) => {
         const nextModules = data.modules && typeof data.modules === "object" ? data.modules : (window.__modules || {});
         const nextCouponEnabled = data.couponEnabled === true || nextModules.coupon === true;
         const nextMembershipEnabled = data.membershipEnabled === true || nextModules.membership === true;
+        const nextGiftCardsEnabled =
+          data.giftCardsEnabled !== undefined
+            ? Boolean(data.giftCardsEnabled)
+            : nextModules.giftcards === true;
+        const nextCashbackEnabled =
+          data.cashbackEnabled !== undefined
+            ? Boolean(data.cashbackEnabled)
+            : nextModules.cashback === true;
         if (typeof window !== "undefined") {
           window.__branchSetting = data.branchSetting;
           window.__branchHours = data.branchHours || null;
           window.__modules = nextModules;
           window.__couponEnabled = nextCouponEnabled;
           window.__membershipEnabled = nextMembershipEnabled;
+          window.__giftCardsEnabled = nextGiftCardsEnabled;
+          window.__cashbackEnabled = nextCashbackEnabled;
         }
         window.dispatchEvent(
           new CustomEvent("branchSettingChange", {
@@ -455,6 +465,9 @@ const OrderTypeDropdown = ({ className = "" }) => {
               branchHours: data.branchHours || null,
               modules: nextModules,
               couponEnabled: nextCouponEnabled,
+              membershipEnabled: nextMembershipEnabled,
+              giftCardsEnabled: nextGiftCardsEnabled,
+              cashbackEnabled: nextCashbackEnabled,
             },
           })
         );
@@ -541,6 +554,18 @@ const OrderTypeDropdown = ({ className = "" }) => {
             detail: {
               branchSetting: setting,
               branchHours: hours,
+              ...(typeof window !== "undefined" && window.__giftCardsEnabled !== undefined
+                ? { giftCardsEnabled: Boolean(window.__giftCardsEnabled) }
+                : {}),
+              ...(typeof window !== "undefined" && window.__cashbackEnabled !== undefined
+                ? { cashbackEnabled: Boolean(window.__cashbackEnabled) }
+                : {}),
+              ...(typeof window !== "undefined" && window.__membershipEnabled !== undefined
+                ? { membershipEnabled: Boolean(window.__membershipEnabled) }
+                : {}),
+              ...(typeof window !== "undefined" && window.__couponEnabled !== undefined
+                ? { couponEnabled: Boolean(window.__couponEnabled) }
+                : {}),
             },
           })
         );
