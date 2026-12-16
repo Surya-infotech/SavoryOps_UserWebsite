@@ -280,7 +280,11 @@ const CheckoutPage = () => {
           setBranchMembershipEnabled(Boolean(e.detail.membershipEnabled || e.detail.modules?.membership));
         }
         if (e.detail.giftCardsEnabled !== undefined || e.detail.modules?.giftcards !== undefined) {
-          setBranchGiftCardsEnabled(Boolean(e.detail.giftCardsEnabled || e.detail.modules?.giftcards));
+          setBranchGiftCardsEnabled(
+            e.detail.giftCardsEnabled !== undefined
+              ? Boolean(e.detail.giftCardsEnabled)
+              : Boolean(e.detail.modules?.giftcards)
+          );
         }
         if (e.detail.cashbackEnabled !== undefined || e.detail.modules?.cashback !== undefined) {
           setBranchCashbackEnabled(Boolean(e.detail.cashbackEnabled || e.detail.modules?.cashback));

@@ -64,7 +64,7 @@ const GiftCardWalletCheckoutBox = ({
 
   const availableWallet = Number(walletAccount?.availableBalance || 0);
 
-  if (!giftCardsEnabled && !cashbackEnabled) return null;
+  if (!giftCardsEnabled && (!cashbackEnabled || availableWallet <= 0)) return null;
 
   const applyCardEntry = (gc, rawCode = "", pin = "") => {
     const avail = Number(gc.currentBalance || 0);

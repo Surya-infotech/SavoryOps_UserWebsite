@@ -137,7 +137,10 @@ export const WebsiteStatusProvider = ({ children }) => {
           rewardProgramRes?.program
         );
         const nextRewardsEnabled = hasRewardsModule && hasActiveRewardProgram;
-        const nextGiftCardsEnabled = data.giftCardsEnabled === true || nextModules.giftcards === true;
+        const nextGiftCardsEnabled =
+          data.giftCardsEnabled !== undefined
+            ? Boolean(data.giftCardsEnabled)
+            : nextModules.giftcards === true;
         const nextCashbackEnabled = data.cashbackEnabled === true || nextModules.cashback === true;
         setModules(nextModules);
         setCouponEnabled(nextCouponEnabled);
