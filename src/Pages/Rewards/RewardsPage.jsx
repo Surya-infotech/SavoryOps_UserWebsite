@@ -224,6 +224,15 @@ const RewardsPage = () => {
   const pageItems = buildPageNumbers(page, totalPages);
 
   const getTypeLabel = (t) => translations[`loyaltytype_${t}`] || t;
+  const getTypeToneClass = (t) => {
+    const key = String(t || "").toLowerCase();
+    if (key === "earn") return "is-earn";
+    if (key.includes("bonus")) return "is-bonus";
+    if (key === "redeem") return "is-redeem";
+    if (key === "release") return "is-release";
+    if (key === "clawback" || key === "expire") return "is-danger";
+    return "is-neutral";
+  };
 
   const pointsWorthValue =
     program && Number(program.pointsPerDiscountUnit || 0) > 0 && Number(program.discountValuePerUnit || 0) > 0
@@ -455,7 +464,9 @@ const RewardsPage = () => {
                                 <tr key={row._id || row.ledgerId}>
                                   <td>{row.createdAtFormatted || row.createdAt}</td>
                                   <td>
-                                    <span className="type-pill">{getTypeLabel(row.type)}</span>
+                                    <span className={`type-pill ${getTypeToneClass(row.type)}`}>
+                                      {getTypeLabel(row.type)}
+                                    </span>
                                   </td>
                                   <td className={d >= 0 ? "delta-pos" : "delta-neg"}>
                                     {d > 0 ? `+${d}` : d}
@@ -475,7 +486,9 @@ const RewardsPage = () => {
                           return (
                             <div key={row._id || row.ledgerId} className="ledger-mobile-item">
                               <div className="ledger-mobile-top">
-                                <span className="type-pill">{getTypeLabel(row.type)}</span>
+                                <span className={`type-pill ${getTypeToneClass(row.type)}`}>
+                                  {getTypeLabel(row.type)}
+                                </span>
                                 <span className={d >= 0 ? "delta-pos" : "delta-neg"}>
                                   {d > 0 ? `+${d}` : d} {translations.loyaltypointsabbr}
                                 </span>
