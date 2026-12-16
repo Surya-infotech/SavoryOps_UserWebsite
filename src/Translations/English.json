@@ -912,7 +912,6 @@
   "loyaltytype_visit_bonus": "Milestone Bonus",
   "loyaltytype_redeem": "Redeemed",
   "loyaltytype_release": "Released",
-  "loyaltytype_clawback": "Order Cancel Clawback",
   "loyaltytype_expire": "Expired",
   "addedtowallet": "added to wallet",
   "balanceafter": "Balance After",

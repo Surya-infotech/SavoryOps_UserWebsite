@@ -912,7 +912,6 @@
   "loyaltytype_visit_bonus": "Бонус за визит",
   "loyaltytype_redeem": "Списано",
   "loyaltytype_release": "Возвращено",
-  "loyaltytype_clawback": "Списание при отмене заказа",
   "loyaltytype_expire": "Сгорело",
   "addedtowallet": "добавлено в кошелёк",
   "balanceafter": "Остаток после",

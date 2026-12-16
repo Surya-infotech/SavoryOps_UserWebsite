@@ -29,7 +29,7 @@ import "../../Scss/Pages/Rewards/rewardspage.scss";
 
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 
-const LEDGER_FILTER_TYPES = ["all", "earn", "bonus", "redeem", "release", "expire", "clawback"];
+const LEDGER_FILTER_TYPES = ["all", "earn", "bonus", "redeem", "release", "expire"];
 const ROW_LIMIT_OPTIONS = [10, 15, 25, 50].map((n) => ({ value: n, label: String(n) }));
 
 const buildPageNumbers = (currentPage, totalPages) => {
@@ -230,7 +230,7 @@ const RewardsPage = () => {
     if (key.includes("bonus")) return "is-bonus";
     if (key === "redeem") return "is-redeem";
     if (key === "release") return "is-release";
-    if (key === "clawback" || key === "expire") return "is-danger";
+    if (key === "expire") return "is-danger";
     return "is-neutral";
   };
 

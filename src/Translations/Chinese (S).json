@@ -912,7 +912,6 @@
   "loyaltytype_visit_bonus": "里程碑奖励",
   "loyaltytype_redeem": "已兑换",
   "loyaltytype_release": "已释放",
-  "loyaltytype_clawback": "取消订单扣回",
   "loyaltytype_expire": "已过期",
   "addedtowallet": "已存入钱包",
   "balanceafter": "余额后",
