@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import PhoneInput from "react-phone-number-input";
-import "react-phone-number-input/style.css";
-import CustomCountrySelect from "../../Components/Common/CustomCountrySelect.jsx";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import RedeemIcon from "@mui/icons-material/Redeem";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
-import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
-import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import NotesOutlinedIcon from "@mui/icons-material/NotesOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -76,11 +70,6 @@ const GiftCardsPage = () => {
 
   // Buy Form State
   const [amount, setAmount] = useState("50");
-  const [isGiftForSomeoneElse, setIsGiftForSomeoneElse] = useState(false);
-  const [recipientName, setRecipientName] = useState("");
-  const [recipientEmail, setRecipientEmail] = useState("");
-  const [recipientPhone, setRecipientPhone] = useState("");
-  const [personalMessage, setPersonalMessage] = useState("");
   const [selectedProvider, setSelectedProvider] = useState("");
   const [submittingBuy, setSubmittingBuy] = useState(false);
   const [purchasedCard, setPurchasedCard] = useState(null);
@@ -262,10 +251,6 @@ const GiftCardsPage = () => {
         branchId,
         amount: amt,
         provider: selectedProvider,
-        isGiftForSomeoneElse,
-        ...(isGiftForSomeoneElse
-          ? { recipientName, recipientEmail, recipientPhone, personalMessage }
-          : {}),
         successUrl: returnUrl,
         cancelUrl: returnUrl,
       });
@@ -558,96 +543,6 @@ const GiftCardsPage = () => {
 
                   {gateways.length === 0 && (
                     <p className="gc-gateway-warning">{translations.nogatewayconfigured}</p>
-                  )}
-
-                  <div className="gc-recipient-toggle">
-                    <button
-                      type="button"
-                      className={`gc-toggle-chip ${isGiftForSomeoneElse ? "selected" : ""}`}
-                      onClick={() => setIsGiftForSomeoneElse((prev) => !prev)}
-                      aria-pressed={isGiftForSomeoneElse}
-                    >
-                      <span className="chip-check-box">
-                        {isGiftForSomeoneElse && <span className="chip-check-inner" />}
-                      </span>
-                      <span>{translations.gcgiftforsomeoneelse}</span>
-                    </button>
-                  </div>
-
-                  {isGiftForSomeoneElse && (
-                    <div className="gc-form-grid">
-                      <div className="form-group">
-                        <label className="form-label" htmlFor="gc-recipient-name">
-                          {translations.gcrecipientname} <span className="req">*</span>
-                        </label>
-                        <div className="input-field-wrap">
-                          <PersonOutlineOutlinedIcon className="field-icon" />
-                          <input
-                            id="gc-recipient-name"
-                            type="text"
-                            className="text-input"
-                            placeholder={translations.gcrecipientname}
-                            value={recipientName}
-                            onChange={(e) => setRecipientName(e.target.value)}
-                            required
-                          />
-                        </div>
-                      </div>
-                      <div className="form-group">
-                        <label className="form-label" htmlFor="gc-recipient-email">
-                          {translations.gcrecipientemail}
-                        </label>
-                        <div className="input-field-wrap">
-                          <EmailOutlinedIcon className="field-icon" />
-                          <input
-                            id="gc-recipient-email"
-                            type="email"
-                            className="text-input"
-                            placeholder={translations.gcrecipientemail}
-                            value={recipientEmail}
-                            onChange={(e) => setRecipientEmail(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                      <div className="form-group">
-                        <label className="form-label" htmlFor="gc-recipient-phone">
-                          {translations.gcrecipientphone}
-                        </label>
-                        <div className="phone-input-wrap">
-                          <PhoneInput
-                            id="gc-recipient-phone"
-                            name="gc_recipient_phone"
-                            autoComplete="off"
-                            numberInputProps={{
-                              autoComplete: "off"
-                            }}
-                            international
-                            countrySelectComponent={CustomCountrySelect}
-                            defaultCountry="US"
-                            value={recipientPhone}
-                            onChange={(val) => setRecipientPhone(val || "")}
-                            placeholder={translations.gcrecipientphone}
-                            className="custom-phone-input"
-                          />
-                        </div>
-                      </div>
-                      <div className="form-group gc-field-full">
-                        <label className="form-label" htmlFor="gc-personal-message">
-                          {translations.gcpersonalmessage}
-                        </label>
-                        <div className="textarea-field-wrap">
-                          <NotesOutlinedIcon className="field-icon textarea-icon" />
-                          <textarea
-                            id="gc-personal-message"
-                            className="textarea-input"
-                            placeholder={translations.gcpersonalmessage}
-                            value={personalMessage}
-                            onChange={(e) => setPersonalMessage(e.target.value)}
-                            rows={3}
-                          />
-                        </div>
-                      </div>
-                    </div>
                   )}
 
                   <div className="gc-form-actions">

@@ -461,60 +461,6 @@
     font-weight: 600;
   }
 
-  .gc-recipient-toggle {
-    display: flex;
-    align-items: center;
-    padding: 0.15rem 0;
-
-    .gc-toggle-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0.65rem 1.15rem;
-      border-radius: 12px;
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      color: #334155;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-
-      .chip-check-box {
-        width: 17px;
-        height: 17px;
-        border-radius: 5px;
-        border: 2px solid #cbd5e1;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        transition: all 0.2s ease;
-
-        .chip-check-inner {
-          width: 9px;
-          height: 9px;
-          border-radius: 2px;
-          background: #028802;
-        }
-      }
-
-      &:hover {
-        border-color: #94a3b8;
-      }
-
-      &.selected {
-        background: #f0fdf4;
-        border-color: #028802;
-        color: #028802;
-
-        .chip-check-box {
-          border-color: #028802;
-        }
-      }
-    }
-  }
-
   .gc-form-actions {
     display: flex;
     align-items: center;
