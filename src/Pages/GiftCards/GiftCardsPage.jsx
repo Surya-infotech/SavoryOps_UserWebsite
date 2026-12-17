@@ -18,7 +18,6 @@ import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined
 import CloseIcon from "@mui/icons-material/Close";
 import CircularProgress from "@mui/material/CircularProgress";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
-import CustomDatePicker from "../../Components/Common/CustomDatePicker.jsx";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
@@ -82,7 +81,6 @@ const GiftCardsPage = () => {
   const [recipientEmail, setRecipientEmail] = useState("");
   const [recipientPhone, setRecipientPhone] = useState("");
   const [personalMessage, setPersonalMessage] = useState("");
-  const [scheduledSendAt, setScheduledSendAt] = useState("");
   const [selectedProvider, setSelectedProvider] = useState("");
   const [submittingBuy, setSubmittingBuy] = useState(false);
   const [purchasedCard, setPurchasedCard] = useState(null);
@@ -266,7 +264,7 @@ const GiftCardsPage = () => {
         provider: selectedProvider,
         isGiftForSomeoneElse,
         ...(isGiftForSomeoneElse
-          ? { recipientName, recipientEmail, recipientPhone, personalMessage, ...(scheduledSendAt ? { scheduledSendAt } : {}) }
+          ? { recipientName, recipientEmail, recipientPhone, personalMessage }
           : {}),
         successUrl: returnUrl,
         cancelUrl: returnUrl,
@@ -632,17 +630,6 @@ const GiftCardsPage = () => {
                             className="custom-phone-input"
                           />
                         </div>
-                      </div>
-                      <div className="form-group">
-                        <label className="form-label" htmlFor="gc-valid-from">
-                          {translations.validfrom}
-                        </label>
-                        <CustomDatePicker
-                          id="gc-valid-from"
-                          value={scheduledSendAt}
-                          onChange={setScheduledSendAt}
-                          placeholder={translations.validfrom}
-                        />
                       </div>
                       <div className="form-group gc-field-full">
                         <label className="form-label" htmlFor="gc-personal-message">
