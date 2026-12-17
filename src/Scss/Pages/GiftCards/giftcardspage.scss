@@ -755,6 +755,7 @@
 
   /* Empty / Inactive State matching RewardsPage, MembershipPage & OrdersPage */
   .giftcards-empty-state {
+    box-sizing: border-box;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     outline: none;
@@ -799,9 +800,21 @@
       margin: 0 0 1.5rem;
       letter-spacing: -0.01em;
 
+      &:has(+ .empty-subtitle) {
+        margin-bottom: 0.5rem;
+      }
+
       @media (max-width: 768px) {
         font-size: 1.35rem;
       }
+    }
+
+    .empty-subtitle {
+      font-size: 0.95rem;
+      color: #64748b;
+      max-width: 440px;
+      margin: 0 auto 1.75rem;
+      line-height: 1.55;
     }
 
     .empty-add-btn {

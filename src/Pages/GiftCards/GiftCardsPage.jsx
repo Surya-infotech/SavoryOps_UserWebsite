@@ -502,14 +502,20 @@ const GiftCardsPage = () => {
             {activeTab === "cards" && giftCardsEnabled && (
               <div className="gc-sections-stack">
                 {myCards.length === 0 ? (
-                  <div className="gc-card-panel">
-                    <div className="giftcards-empty-state">
-                      <div className="empty-icon-wrap">
-                        <CardGiftcardIcon className="empty-icon" />
-                      </div>
-                      <h2 className="empty-title">{translations.gcissuedcards}</h2>
-                      <p>{translations.norecordsfound}</p>
+                  <div className="giftcards-empty-state">
+                    <div className="empty-icon-wrap">
+                      <CardGiftcardIcon className="empty-icon" />
                     </div>
+                    <h2 className="empty-title">{translations.gcissuedcards}</h2>
+                    <p className="empty-subtitle">{translations.norecordsfound}</p>
+                    <button
+                      type="button"
+                      className="empty-add-btn"
+                      onClick={() => setActiveTab("buy")}
+                    >
+                      <CardGiftcardIcon fontSize="small" />
+                      <span>{translations.gcissuecard}</span>
+                    </button>
                   </div>
                 ) : (
                   <div className="gc-card-panel">
