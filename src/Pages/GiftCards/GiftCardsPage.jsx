@@ -26,6 +26,7 @@ import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { getActiveBranch, formatCardPrice, formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
+import { formatMembershipDateValue } from "../../utils/membershipService.js";
 import {
   checkWebsiteGiftCardBalance,
   claimWebsiteGiftCard,
@@ -41,10 +42,9 @@ import "../../Scss/Pages/GiftCards/giftcardspage.scss";
 const extractGatewayList = (raw) =>
   Array.isArray(raw) ? raw : Array.isArray(raw?.gateways) ? raw.gateways : [];
 
-const formatGiftCardExpiry = (expiresAt, translations = {}) => {
+const formatGiftCardExpiry = (expiresAt, translations = {}, dateTimeSettings = null) => {
   if (!expiresAt) return translations.gcneverexpires;
-  const dt = new Date(expiresAt);
-  return Number.isNaN(dt.getTime()) ? String(expiresAt) : dt.toLocaleDateString();
+  return formatMembershipDateValue(expiresAt, dateTimeSettings, false);
 };
 
 const GiftCardsPage = () => {
@@ -55,6 +55,11 @@ const GiftCardsPage = () => {
   const location = useLocation();
 
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
+  const [dateTimeSettings, setDateTimeSettings] = useState(() => ({
+    dateFormat: (typeof localStorage !== "undefined" && localStorage.getItem("DateFormat")) || "DD/MM/YYYY",
+    timeFormat: (typeof localStorage !== "undefined" && localStorage.getItem("TimeFormat")) || "hh:mm A",
+    timeZone: (typeof localStorage !== "undefined" && localStorage.getItem("TimeZone")) || "Asia/Kolkata",
+  }));
   const subdomain = getWebsiteSubdomain();
   const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
   const businessId = business?.businessid || selectedBranch?.businessid || null;
@@ -129,13 +134,33 @@ const GiftCardsPage = () => {
     const syncAuth = () => {
       setIsLoggedIn(typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName)));
     };
+    const syncDateTime = (e) => {
+      const d = e?.detail;
+      if (d && (d.dateFormat || d.timeFormat || d.timezone || d.timeZone)) {
+        setDateTimeSettings((prev) => ({
+          dateFormat: d.dateFormat || prev.dateFormat,
+          timeFormat: d.timeFormat || prev.timeFormat,
+          timeZone: d.timezone || d.timeZone || prev.timeZone,
+        }));
+      } else if (typeof localStorage !== "undefined") {
+        setDateTimeSettings({
+          dateFormat: localStorage.getItem("DateFormat") || "DD/MM/YYYY",
+          timeFormat: localStorage.getItem("TimeFormat") || "hh:mm A",
+          timeZone: localStorage.getItem("TimeZone") || "Asia/Kolkata",
+        });
+      }
+    };
     window.addEventListener("customerAuthChange", syncAuth);
     window.addEventListener("storage", syncAuth);
+    window.addEventListener("dateTimeSettingsChange", syncDateTime);
+    window.addEventListener("storage", syncDateTime);
     return () => {
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("branchesLoaded", handleBranchesLoaded);
       window.removeEventListener("customerAuthChange", syncAuth);
       window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("dateTimeSettingsChange", syncDateTime);
+      window.removeEventListener("storage", syncDateTime);
     };
   }, [tokenName]);
 
@@ -736,7 +761,7 @@ const GiftCardsPage = () => {
                       ({translations[String(checkedCard.status || "").toLowerCase().replace(/_/g, "")] || checkedCard.status})
                       {" · "}
                       {translations.expirydate}:{" "}
-                      <strong>{formatGiftCardExpiry(checkedCard.expiresAt, translations)}</strong>
+                      <strong>{formatGiftCardExpiry(checkedCard.expiresAt, translations, dateTimeSettings)}</strong>
                       {checkedCard.issuedBranchName ? (
                         <>
                           {" · "}
@@ -827,7 +852,7 @@ const GiftCardsPage = () => {
                             ) : null}
                             <small className="gc-saved-meta">
                               {translations.expirydate}:{" "}
-                              <strong>{formatGiftCardExpiry(c.expiresAt, translations)}</strong>
+                              <strong>{formatGiftCardExpiry(c.expiresAt, translations, dateTimeSettings)}</strong>
                             </small>
                             <small className="gc-saved-status">
                               {translations.status}:{" "}
@@ -923,7 +948,7 @@ const GiftCardsPage = () => {
               ) : null}
               <div className="gc-qr-meta-row">
                 <span>{translations.expirydate}</span>
-                <strong>{formatGiftCardExpiry(qrModalCard.expiresAt, translations)}</strong>
+                <strong>{formatGiftCardExpiry(qrModalCard.expiresAt, translations, dateTimeSettings)}</strong>
               </div>
             </div>
           </div>
