@@ -96,13 +96,12 @@ export const checkWebsiteGiftCardBalance = async ({
   code = "",
   qrToken = "",
   giftCardId = null,
-  pin = "",
   validateCurrency = false,
 } = {}) => {
   const res = await fetch(`${adminPanelBackendPath}/Website/GiftCards/CheckGiftCardBalance`, {
     method: "POST",
     headers: buildHeaders(subdomain),
-    body: JSON.stringify({ businessId, branchId, code, qrToken, giftCardId, pin, validateCurrency }),
+    body: JSON.stringify({ businessId, branchId, code, qrToken, giftCardId, validateCurrency }),
   });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
@@ -115,12 +114,11 @@ export const claimWebsiteGiftCard = async ({
   code = "",
   qrToken = "",
   giftCardId = null,
-  pin = "",
 } = {}) => {
   const res = await fetch(`${adminPanelBackendPath}/Website/GiftCards/ClaimGiftCard`, {
     method: "POST",
     headers: buildHeaders(subdomain),
-    body: JSON.stringify({ businessId, branchId, code, qrToken, giftCardId, pin }),
+    body: JSON.stringify({ businessId, branchId, code, qrToken, giftCardId }),
   });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
