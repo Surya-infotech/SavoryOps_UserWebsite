@@ -930,7 +930,7 @@
   "gcentercoderequired": "Veuillez saisir un code de carte cadeau ou un jeton QR.",
   "gcinvalidamount": "Veuillez saisir un montant positif valide.",
   "gcissuecard": "Émettre une carte cadeau",
-  "gcissuedcards": "Cartes cadeaux émises",
+  "gcissuedcards": "Mes cartes cadeaux",
   "gcissuedsuccess": "Carte cadeau émise avec succès.",
   "gctotalredeemed": "Total utilisé",
   "gczerobalance": "Cette carte cadeau n'a plus de solde disponible.",

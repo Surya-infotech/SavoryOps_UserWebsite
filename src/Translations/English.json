@@ -930,7 +930,7 @@
   "gcentercoderequired": "Please enter a gift card code or QR token.",
   "gcinvalidamount": "Please enter a valid positive amount.",
   "gcissuecard": "Issue Gift Card",
-  "gcissuedcards": "Issued Gift Cards",
+  "gcissuedcards": "My Gift Cards",
   "gcissuedsuccess": "Gift card issued successfully.",
   "gctotalredeemed": "Total Redeemed",
   "gczerobalance": "This gift card has zero remaining balance.",

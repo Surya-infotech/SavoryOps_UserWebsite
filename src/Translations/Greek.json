@@ -930,7 +930,7 @@
   "gcentercoderequired": "Παρακαλούμε εισαγάγετε κωδικό δωροκάρτας ή token QR.",
   "gcinvalidamount": "Παρακαλούμε εισαγάγετε ένα έγκυρο θετικό ποσό.",
   "gcissuecard": "Έκδοση δωροκάρτας",
-  "gcissuedcards": "Εκδοθείσες δωροκάρτες",
+  "gcissuedcards": "Οι δωροκάρτες μου",
   "gcissuedsuccess": "Η δωροκάρτα εκδόθηκε επιτυχώς.",
   "gctotalredeemed": "Σύνολο εξαργυρώσεων",
   "gczerobalance": "Αυτή η δωροκάρτα έχει μηδενικό υπόλοιπο.",

@@ -930,7 +930,7 @@
   "gcentercoderequired": "Wprowadź kod karty podarunkowej lub token QR.",
   "gcinvalidamount": "Wprowadź prawidłową kwotę dodatnią.",
   "gcissuecard": "Wydaj kartę podarunkową",
-  "gcissuedcards": "Wydane karty podarunkowe",
+  "gcissuedcards": "Moje karty podarunkowe",
   "gcissuedsuccess": "Pomyślnie wydano kartę podarunkową.",
   "gctotalredeemed": "Łącznie zrealizowano",
   "gczerobalance": "Ta karta podarunkowa ma zerowe saldo.",

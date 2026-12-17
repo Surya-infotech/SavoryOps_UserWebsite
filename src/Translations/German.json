@@ -930,7 +930,7 @@
   "gcentercoderequired": "Bitte geben Sie einen Geschenkkartencode oder ein QR-Token ein.",
   "gcinvalidamount": "Bitte geben Sie einen gültigen positiven Betrag ein.",
   "gcissuecard": "Geschenkkarte ausstellen",
-  "gcissuedcards": "Ausgestellte Geschenkkarten",
+  "gcissuedcards": "Meine Geschenkkarten",
   "gcissuedsuccess": "Geschenkkarte erfolgreich ausgestellt.",
   "gctotalredeemed": "Gesamt eingelöst",
   "gczerobalance": "Diese Geschenkkarte hat kein Restguthaben.",

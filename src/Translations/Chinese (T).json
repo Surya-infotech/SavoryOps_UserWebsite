@@ -930,7 +930,7 @@
   "gcentercoderequired": "請輸入禮物卡代碼或 QR 碼憑證。",
   "gcinvalidamount": "請輸入有效的正數金額。",
   "gcissuecard": "發行禮物卡",
-  "gcissuedcards": "已發行禮物卡",
+  "gcissuedcards": "我的禮品卡",
   "gcissuedsuccess": "禮物卡發行成功。",
   "gctotalredeemed": "累計核銷總額",
   "gczerobalance": "此禮物卡剩餘餘額為零。",

@@ -930,7 +930,7 @@
   "gcentercoderequired": "Por favor, introduza um código de cartão oferta ou token QR.",
   "gcinvalidamount": "Por favor, introduza um valor positivo válido.",
   "gcissuecard": "Emitir cartão oferta",
-  "gcissuedcards": "Cartões oferta emitidos",
+  "gcissuedcards": "Os meus cartões-presente",
   "gcissuedsuccess": "Cartão oferta emitido com sucesso.",
   "gctotalredeemed": "Total resgatado",
   "gczerobalance": "Este cartão oferta não tem saldo restante.",

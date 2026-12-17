@@ -930,7 +930,7 @@
   "gcentercoderequired": "Por favor, introduce un código de tarjeta regalo o token QR.",
   "gcinvalidamount": "Por favor, introduce un importe positivo válido.",
   "gcissuecard": "Emitir tarjeta regalo",
-  "gcissuedcards": "Tarjetas regalo emitidas",
+  "gcissuedcards": "Mis tarjetas de regalo",
   "gcissuedsuccess": "Tarjeta regalo emitida correctamente.",
   "gctotalredeemed": "Total canjeado",
   "gczerobalance": "Esta tarjeta regalo no tiene saldo disponible.",

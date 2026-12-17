@@ -930,7 +930,7 @@
   "gcentercoderequired": "لطفاً کد کارت هدیه یا توکن QR را وارد کنید.",
   "gcinvalidamount": "لطفاً یک مبلغ مثبت معتبر وارد کنید.",
   "gcissuecard": "صدور کارت هدیه",
-  "gcissuedcards": "کارت‌های هدیه صادرشده",
+  "gcissuedcards": "کارت‌های هدیه من",
   "gcissuedsuccess": "کارت هدیه با موفقیت صادر شد.",
   "gctotalredeemed": "مجموع استفاده‌شده",
   "gczerobalance": "موجودی باقی‌مانده این کارت هدیه صفر است.",

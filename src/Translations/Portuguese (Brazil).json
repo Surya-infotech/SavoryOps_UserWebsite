@@ -930,7 +930,7 @@
   "gcentercoderequired": "Por favor, informe um código de cartão-presente ou token QR.",
   "gcinvalidamount": "Por favor, informe um valor positivo válido.",
   "gcissuecard": "Emitir cartão-presente",
-  "gcissuedcards": "Cartões-presente emitidos",
+  "gcissuedcards": "Meus cartões-presente",
   "gcissuedsuccess": "Cartão-presente emitido com sucesso.",
   "gctotalredeemed": "Total resgatado",
   "gczerobalance": "Este cartão-presente não possui saldo restante.",
