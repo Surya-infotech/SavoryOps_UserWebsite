@@ -71,7 +71,6 @@ const GiftCardsPage = () => {
   const [amountError, setAmountError] = useState("");
   const [providerError, setProviderError] = useState("");
   const [submittingBuy, setSubmittingBuy] = useState(false);
-  const [purchasedCard, setPurchasedCard] = useState(null);
 
   // My Cards State
   const [revealedCodes, setRevealedCodes] = useState({});
@@ -105,7 +104,6 @@ const GiftCardsPage = () => {
       const nextId = resolved?._id || resolved?.branchid;
       if (String(prevId || "") !== String(nextId || "")) {
         setSelectedProvider("");
-        setPurchasedCard(null);
       }
       setSelectedBranch(resolved);
     };
@@ -196,7 +194,6 @@ const GiftCardsPage = () => {
         verificationPayload: { sessionId: sessionId || "", token: tokenParam || "" },
       }).then(({ ok, data }) => {
         if (ok && data?.giftCard) {
-          setPurchasedCard({ card: data.giftCard, plainCode: data.plainCode || data.giftCard?.maskedCode });
           showSnackbar(translations.gcissuedsuccess, "success");
           loadAll();
         } else {
@@ -303,10 +300,6 @@ const GiftCardsPage = () => {
               verificationPayload: rzpRes,
             });
             if (verify.ok && verify.data?.giftCard) {
-              setPurchasedCard({
-                card: verify.data.giftCard,
-                plainCode: verify.data.plainCode || verify.data.giftCard?.maskedCode,
-              });
               showSnackbar(translations.gcissuedsuccess, "success");
               loadAll();
             } else {
@@ -408,33 +401,6 @@ const GiftCardsPage = () => {
 
             {activeTab === "buy" && giftCardsEnabled && (
               <div className="gc-card-panel">
-                {purchasedCard && (
-                  <div className="gc-issued-banner">
-                    <strong className="gc-issued-banner-title">{translations.gcissuedsuccess}</strong>
-                    <div className="gc-issued-banner-row">
-                      <span className="gc-issued-code">{purchasedCard.plainCode}</span>
-                      <button
-                        type="button"
-                        className="gc-copy-btn"
-                        onClick={() => navigator.clipboard?.writeText(purchasedCard.plainCode)}
-                      >
-                        <ContentCopyIcon fontSize="small" />
-                        <span>{translations.copied}</span>
-                      </button>
-                    </div>
-                    <div className="gc-issued-balance">
-                      {translations.currentbalance}:{" "}
-                      <strong>
-                        {formatCardPrice(
-                          purchasedCard.card?.currentBalance || 0,
-                          purchasedCard.card,
-                          selectedBranch || configData?.currencyDetails
-                        )}
-                      </strong>
-                    </div>
-                  </div>
-                )}
-
                 <form onSubmit={handleBuySubmit} className="gc-buy-form" noValidate>
                   <div className="gc-form-section">
                     <h3 className="gc-section-title">

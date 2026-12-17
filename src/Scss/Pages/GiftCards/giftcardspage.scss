@@ -87,59 +87,6 @@
     }
   }
 
-  .gc-issued-banner {
-    padding: 1rem 1.15rem;
-    border-radius: 14px;
-    background: #f0fdf4;
-    border: 1.5px dashed #16a34a;
-    margin-bottom: 1.25rem;
-
-    .gc-issued-banner-title {
-      color: #15803d;
-      font-size: 0.95rem;
-    }
-
-    .gc-issued-banner-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 8px;
-
-      .gc-issued-code {
-        font-family: monospace;
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: #0f172a;
-      }
-
-      .gc-copy-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        border: 1px solid #16a34a;
-        background: #ffffff;
-        color: #15803d;
-        border-radius: 8px;
-        padding: 0.35rem 0.75rem;
-        font-size: 0.82rem;
-        font-weight: 700;
-        cursor: pointer;
-
-        &:hover {
-          background: #dcfce7;
-        }
-      }
-    }
-
-    .gc-issued-balance {
-      margin-top: 6px;
-      font-size: 0.86rem;
-      color: #334155;
-    }
-  }
-
   .gc-buy-form {
     display: flex;
     flex-direction: column;
