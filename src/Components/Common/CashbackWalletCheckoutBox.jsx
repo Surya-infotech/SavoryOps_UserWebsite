@@ -51,21 +51,22 @@ const CashbackWalletCheckoutBox = ({
   return (
     <div className="cashback-checkout-box">
       <div className="cb-box-head">
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <AccountBalanceWalletOutlinedIcon fontSize="small" />
-          {translations.cashback}
+        <span className="cb-head-label">
+          <AccountBalanceWalletOutlinedIcon fontSize="small" className="cb-head-icon" />
+          <span>{translations.cashback}</span>
         </span>
       </div>
 
-      <div className="cb-applied-item">
-        <label style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, cursor: "pointer" }}>
+      <div className={`cb-applied-item ${effectiveWallet > 0 ? "is-active" : ""}`.trim()}>
+        <label className="cb-toggle-label">
           <input
             type="checkbox"
+            className="cb-checkbox"
             checked={effectiveWallet > 0}
             onChange={(e) => handleToggleWallet(e.target.checked)}
             disabled={disabled || (afterGiftCardDue <= 0 && effectiveWallet <= 0)}
           />
-          <span>
+          <span className="cb-toggle-text">
             <strong>{translations.cbusewalletbalance}</strong> ({formatPriceFromBranch(availableWallet, selectedBranch)})
           </span>
         </label>
@@ -74,6 +75,7 @@ const CashbackWalletCheckoutBox = ({
             type="number"
             min="0"
             step="0.01"
+            className="cb-amount-input"
             value={effectiveWallet}
             onChange={(e) =>
               onUpdateWallet?.(
@@ -83,13 +85,13 @@ const CashbackWalletCheckoutBox = ({
               )
             }
             disabled={disabled}
-            style={{ width: 85, padding: "4px 6px", border: "1px solid #cbd5e1", borderRadius: 6 }}
+            aria-label={translations.amount}
           />
         )}
       </div>
 
       {effectiveWallet > 0 && (
-        <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 13.5, color: "var(--primary-color, #028802)" }}>
+        <div className="cb-remaining-row">
           <span>{translations.posremainingtopay}</span>
           <span>{formatPriceFromBranch(remainingDue, selectedBranch)}</span>
         </div>

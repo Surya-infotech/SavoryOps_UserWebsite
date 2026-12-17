@@ -1,30 +1,167 @@
 .giftcard-checkout-box {
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 14px;
   background: #f8fafc;
-  margin-bottom: 14px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 0.68rem 0.78rem;
+  margin-bottom: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.55rem;
 
   .gc-box-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+
+    .gc-head-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f172a;
+
+      .gc-head-icon {
+        color: #028802;
+      }
+    }
+  }
+
+  .gc-saved-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .gc-saved-chip {
+    padding: 0.34rem 0.72rem;
+    border-radius: 9999px;
+    border: 1px solid #028802;
+    background: #ffffff;
+    color: #028802;
+    font-size: 0.76rem;
     font-weight: 700;
-    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: #f0fdf4;
+    }
+
+    &.is-applied {
+      background: #028802;
+      color: #ffffff;
+    }
+
+    &:disabled:not(.is-applied) {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
   }
 
   .gc-applied-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    background: #ffffff;
+    gap: 0.6rem;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 12px;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .gc-applied-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+    font-size: 0.8rem;
+    color: #166534;
+
+    .gc-applied-code {
+      font-weight: 800;
+      color: #14532d;
+    }
+
+    .gc-applied-avail {
+      color: #15803d;
+      font-weight: 600;
+    }
+  }
+
+  .gc-applied-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .gc-amount-input {
+    width: 78px;
+    height: 30px;
+    box-sizing: border-box;
+    padding: 0 0.55rem;
     border: 1px solid #cbd5e1;
     border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 13px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: #028802;
+      box-shadow: 0 0 0 3px rgba(2, 136, 2, 0.12);
+    }
+
+    &:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+  }
+
+  .gc-remove-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+    background: #ffffff;
+    color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: #fef2f2;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .MuiSvgIcon-root {
+      font-size: 1rem;
+    }
+  }
+
+  .gc-remaining-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: #028802;
+    padding-top: 2px;
   }
 }

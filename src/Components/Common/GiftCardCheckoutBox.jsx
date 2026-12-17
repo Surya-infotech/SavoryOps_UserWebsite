@@ -121,32 +121,23 @@ const GiftCardCheckoutBox = ({
   return (
     <div className="giftcard-checkout-box">
       <div className="gc-box-head">
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <CardGiftcardIcon fontSize="small" />
-          {translations.giftcards}
+        <span className="gc-head-label">
+          <CardGiftcardIcon fontSize="small" className="gc-head-icon" />
+          <span>{translations.giftcards}</span>
         </span>
       </div>
 
       {savedCards.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <div className="gc-saved-chips">
           {savedCards.map((sc) => {
             const isApplied = appliedGiftCards.some((x) => Number(x.giftCardId) === Number(sc.giftCardId));
             return (
               <button
                 key={sc.giftCardId}
                 type="button"
+                className={`gc-saved-chip ${isApplied ? "is-applied" : ""}`.trim()}
                 disabled={disabled || isApplied || checking || afterGiftCardDue <= 0}
                 onClick={() => handleSavedCardPress(sc)}
-                style={{
-                  padding: "5px 10px",
-                  borderRadius: 999,
-                  border: "1px solid var(--primary-color, #028802)",
-                  background: isApplied ? "var(--primary-color, #028802)" : "#fff",
-                  color: isApplied ? "#fff" : "var(--primary-color, #028802)",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
               >
                 {sc.maskedCode} ({formatCardPrice(sc.currentBalance, sc, selectedBranch)})
               </button>
@@ -157,32 +148,39 @@ const GiftCardCheckoutBox = ({
 
       {appliedGiftCards.map((gc) => (
         <div key={gc.giftCardId} className="gc-applied-item">
-          <span>
-            <strong>{gc.maskedCode}</strong> ({formatPriceFromBranch(gc.availableBalance, selectedBranch)})
-          </span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <div className="gc-applied-info">
+            <strong className="gc-applied-code">{gc.maskedCode}</strong>
+            <span className="gc-applied-avail">
+              ({formatPriceFromBranch(gc.availableBalance, selectedBranch)})
+            </span>
+          </div>
+          <div className="gc-applied-actions">
             <input
               type="number"
               min="0"
               step="0.01"
+              className="gc-amount-input"
               value={gc.amount}
               onChange={(e) => handleCardAmountChange(gc.giftCardId, e.target.value)}
               disabled={disabled}
-              style={{ width: 80, padding: "4px 6px", border: "1px solid #cbd5e1", borderRadius: 6 }}
+              aria-label={translations.amount}
             />
             <button
               type="button"
+              className="gc-remove-btn"
               onClick={() => handleRemoveCard(gc.giftCardId)}
-              style={{ border: "none", background: "transparent", cursor: "pointer" }}
+              disabled={disabled}
+              aria-label={translations.remove}
+              title={translations.remove}
             >
               <CloseIcon fontSize="small" />
             </button>
-          </span>
+          </div>
         </div>
       ))}
 
       {giftCardTotal > 0 && (
-        <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, fontSize: 13.5, color: "var(--primary-color, #028802)" }}>
+        <div className="gc-remaining-row">
           <span>{translations.posremainingtopay}</span>
           <span>{formatPriceFromBranch(afterGiftCardDue, selectedBranch)}</span>
         </div>
