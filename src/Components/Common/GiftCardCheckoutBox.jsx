@@ -4,6 +4,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { checkWebsiteGiftCardBalance, fetchMyGiftCards } from "../../utils/giftCardService.js";
 import { formatCardPrice, formatPriceFromBranch } from "../../utils/formatCurrency.js";
+import "../../Scss/Components/giftcardcheckout.scss";
 
 const roundMoney = (v) => Math.round((Number(v || 0) + Number.EPSILON) * 100) / 100;
 
@@ -146,7 +147,7 @@ const GiftCardCheckoutBox = ({
   };
 
   return (
-    <div className="gc-wallet-checkout-box">
+    <div className="giftcard-checkout-box">
       <div className="gc-box-head">
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <CardGiftcardIcon fontSize="small" />

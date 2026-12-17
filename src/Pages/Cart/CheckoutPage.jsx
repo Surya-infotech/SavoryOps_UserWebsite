@@ -64,7 +64,6 @@ import {
   getWebsiteWalletSession,
   saveWebsiteWalletSession,
 } from "../../utils/cashbackService.js";
-import "../../Scss/Pages/GiftCards/giftcardspage.scss";
 import { computeCartBilling } from "../../utils/billingCalculator.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
 import { clearSelectedTable } from "../../utils/qrTableService.js";

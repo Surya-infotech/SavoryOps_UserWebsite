@@ -20,7 +20,7 @@ const MembershipPage = lazy(() => import("../Pages/Membership/MembershipPage.jsx
 const MembershipHistoryPage = lazy(() => import("../Pages/Membership/MembershipHistoryPage.jsx"));
 const RewardsPage = lazy(() => import("../Pages/Rewards/RewardsPage.jsx"));
 const GiftCardsPage = lazy(() => import("../Pages/GiftCards/GiftCardsPage.jsx"));
-const CashbackWalletPage = lazy(() => import("../Pages/GiftCards/CashbackWalletPage.jsx"));
+const CashbackWalletPage = lazy(() => import("../Pages/Cashback/CashbackWalletPage.jsx"));
 const CartPage = lazy(() => import("../Pages/Cart/CartPage.jsx"));
 const CheckoutPage = lazy(() => import("../Pages/Cart/CheckoutPage.jsx"));
 const OrdersPage = lazy(() => import("../Pages/Orders/OrdersPage.jsx"));

@@ -3,6 +3,7 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import { useLanguage } from "../../Context/useLanguage.js";
 import { fetchMyCashbackWallet } from "../../utils/cashbackService.js";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
+import "../../Scss/Components/cashbackcheckout.scss";
 
 const roundMoney = (v) => Math.round((Number(v || 0) + Number.EPSILON) * 100) / 100;
 
@@ -48,15 +49,15 @@ const CashbackWalletCheckoutBox = ({
   };
 
   return (
-    <div className="gc-wallet-checkout-box">
-      <div className="gc-box-head">
+    <div className="cashback-checkout-box">
+      <div className="cb-box-head">
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           <AccountBalanceWalletOutlinedIcon fontSize="small" />
           {translations.cashback}
         </span>
       </div>
 
-      <div className="gc-applied-item">
+      <div className="cb-applied-item">
         <label style={{ display: "flex", alignItems: "center", gap: 8, margin: 0, cursor: "pointer" }}>
           <input
             type="checkbox"

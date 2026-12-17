@@ -13,7 +13,7 @@ import {
   fetchWebsiteCashbackConfig,
 } from "../../utils/cashbackService.js";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
-import "../../Scss/Pages/GiftCards/giftcardspage.scss";
+import "../../Scss/Pages/Cashback/cashbackwalletpage.scss";
 
 const CashbackWalletPage = () => {
   const { translations = {}, isRtl } = useLanguage();
@@ -62,12 +62,12 @@ const CashbackWalletPage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    const loadCashbackData = async () => {
+    const loadAll = async () => {
       const cached = getSwrCache(cacheKey);
       if (cached) {
         if (!cancelled) {
-          setConfigData(cached.configData || null);
-          setMyData(cached.myData || null);
+          setConfigData(cached.configData);
+          setMyData(cached.myData);
           setLoading(false);
         }
       } else if (!cancelled) {
@@ -78,15 +78,16 @@ const CashbackWalletPage = () => {
           fetchWebsiteCashbackConfig({ subdomain, businessId, branchId }),
           isLoggedIn ? fetchMyCashbackWallet({ subdomain, branchId }) : Promise.resolve(null),
         ]);
-        if (cancelled) return;
-        setSwrCache(cacheKey, { configData: cfg, myData: my });
-        setConfigData(cfg);
-        setMyData(my);
+        if (!cancelled) {
+          setSwrCache(cacheKey, { configData: cfg, myData: my });
+          setConfigData(cfg);
+          setMyData(my);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
     };
-    const timer = setTimeout(loadCashbackData, 0);
+    const timer = setTimeout(loadAll, 0);
     return () => {
       cancelled = true;
       clearTimeout(timer);
@@ -110,7 +111,7 @@ const CashbackWalletPage = () => {
   const activeRules = Array.isArray(configData?.activeCashbackRules) ? configData.activeCashbackRules : [];
 
   return (
-    <div className={`giftcards-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
+    <div className={`cashback-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
       <Breadcrumbs
         items={[
           { label: translations.home, path: "/" },
@@ -118,11 +119,11 @@ const CashbackWalletPage = () => {
         ]}
       />
 
-      <div className="giftcards-container">
+      <div className="cashback-container">
         {loading ? (
           <LoadingSpinner type="cashback" showBreadcrumb={false} />
         ) : !cashbackEnabled ? (
-          <div className="giftcards-empty-state">
+          <div className="cashback-empty-state">
             <div className="empty-icon-wrap">
               <AccountBalanceWalletOutlinedIcon className="empty-icon" />
             </div>
@@ -133,8 +134,8 @@ const CashbackWalletPage = () => {
             </Link>
           </div>
         ) : (
-          <div className="gc-sections-stack">
-            <div className="gc-wallet-hero">
+          <div className="cb-sections-stack">
+            <div className="cb-wallet-hero">
               <div>
                 <div className="hero-label">
                   {translations.walletbalance}
@@ -142,7 +143,7 @@ const CashbackWalletPage = () => {
                 </div>
                 <div className="hero-balance">{fmt(walletAccount?.availableBalance || 0)}</div>
               </div>
-              <div className="gc-wallet-stats">
+              <div className="cb-wallet-stats">
                 <div className="hero-stat">
                   <span>{translations.cbtotalearned}</span>
                   <strong>{fmt(walletAccount?.lifetimeCashbackEarned || 0)}</strong>
@@ -155,18 +156,18 @@ const CashbackWalletPage = () => {
             </div>
 
             {walletAccounts.length > 0 && (
-              <div className="gc-card-panel">
-                <h3 className="gc-section-title">
-                  <AccountBalanceWalletOutlinedIcon fontSize="small" className="gc-title-icon" />
+              <div className="cb-card-panel">
+                <h3 className="cb-section-title">
+                  <AccountBalanceWalletOutlinedIcon fontSize="small" className="cb-title-icon" />
                   <span>{translations.cashback}</span>
                 </h3>
-                <div className="gc-cards-gallery">
+                <div className="cb-cards-gallery">
                   {walletAccounts.map((acc) => {
                     const rowFmt = (v) => formatPriceFromBranch(v || 0, acc.currencyDetails || selectedBranch);
                     return (
-                      <div key={acc._id || acc.accountId} className="gc-saved-card">
+                      <div key={acc._id || acc.accountId} className="cb-saved-card">
                         <strong>{acc.currency || acc.currencyDetails?.currency}</strong>
-                        <div className="gc-rule-reward">{rowFmt(acc.availableBalance || 0)}</div>
+                        <div className="cb-rule-reward">{rowFmt(acc.availableBalance || 0)}</div>
                         <small>{translations.cbtotalearned}: {rowFmt(acc.lifetimeCashbackEarned || 0)}</small>
                       </div>
                     );
@@ -176,16 +177,16 @@ const CashbackWalletPage = () => {
             )}
 
             {activeRules.length > 0 && (
-              <div className="gc-card-panel">
-                <h3 className="gc-section-title">
-                  <AccountBalanceWalletOutlinedIcon fontSize="small" className="gc-title-icon" />
+              <div className="cb-card-panel">
+                <h3 className="cb-section-title">
+                  <AccountBalanceWalletOutlinedIcon fontSize="small" className="cb-title-icon" />
                   <span>{translations.cbrules}</span>
                 </h3>
-                <div className="gc-cards-gallery">
+                <div className="cb-cards-gallery">
                   {activeRules.map((rule) => (
-                    <div key={rule.ruleId} className="gc-saved-card">
+                    <div key={rule.ruleId} className="cb-saved-card">
                       <strong>{rule.title}</strong>
-                      <div className="gc-rule-reward">
+                      <div className="cb-rule-reward">
                         {rule.rewardType === "percentage" ? `${rule.rewardValue}%` : fmt(rule.rewardValue)}
                       </div>
                       {rule.minOrderAmount > 0 && (
@@ -197,13 +198,13 @@ const CashbackWalletPage = () => {
               </div>
             )}
 
-            <div className="gc-card-panel">
-              <h3 className="gc-section-title">
-                <ReceiptLongOutlinedIcon fontSize="small" className="gc-title-icon" />
+            <div className="cb-card-panel">
+              <h3 className="cb-section-title">
+                <ReceiptLongOutlinedIcon fontSize="small" className="cb-title-icon" />
                 <span>{translations.cbwalletledger}</span>
               </h3>
               {walletLedger.length === 0 ? (
-                <div className="gc-ledger-empty-state">
+                <div className="cb-ledger-empty-state">
                   <div className="empty-icon-wrap">
                     <ReceiptLongOutlinedIcon className="empty-icon" />
                   </div>
@@ -211,7 +212,7 @@ const CashbackWalletPage = () => {
                   <p className="empty-subtitle">{translations.cbwalletledgeremptyhint}</p>
                 </div>
               ) : (
-                <div className="gc-ledger-table-wrap">
+                <div className="cb-ledger-table-wrap">
                   <table>
                     <thead>
                       <tr>
@@ -232,7 +233,7 @@ const CashbackWalletPage = () => {
                           <tr key={row._id || row.ledgerId}>
                             <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
                             <td>
-                              <span className="gc-type-pill">{typeLabel}</span>
+                              <span className="cb-type-pill">{typeLabel}</span>
                             </td>
                             <td>{fmt(row.amountDelta ?? row.amount)}</td>
                             <td>{fmt(row.balanceAfter)}</td>
