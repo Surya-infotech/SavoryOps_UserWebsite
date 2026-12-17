@@ -184,13 +184,6 @@ const GiftCardCheckoutBox = ({
           </div>
         </div>
       ))}
-
-      {giftCardTotal > 0 && (
-        <div className="gc-remaining-row">
-          <span>{translations.posremainingtopay}</span>
-          <span>{formatPriceFromBranch(afterGiftCardDue, selectedBranch)}</span>
-        </div>
-      )}
     </div>
   );
 };

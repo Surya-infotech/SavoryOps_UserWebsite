@@ -41,7 +41,6 @@ const CashbackWalletCheckoutBox = ({
 
   const afterGiftCardDue = roundMoney(Math.max(0, Number(dueAfterGiftCard || 0)));
   const effectiveWallet = roundMoney(Math.min(afterGiftCardDue, Math.max(0, Number(walletAmountUsed || 0))));
-  const remainingDue = roundMoney(Math.max(0, afterGiftCardDue - effectiveWallet));
 
   const handleToggleWallet = (checked) => {
     const nextWallet = checked ? roundMoney(Math.min(availableWallet, afterGiftCardDue)) : 0;
@@ -95,13 +94,6 @@ const CashbackWalletCheckoutBox = ({
           />
         )}
       </div>
-
-      {effectiveWallet > 0 && (
-        <div className="cb-remaining-row">
-          <span>{translations.posremainingtopay}</span>
-          <span>{formatPriceFromBranch(remainingDue, selectedBranch)}</span>
-        </div>
-      )}
     </div>
   );
 };
