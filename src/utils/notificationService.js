@@ -115,12 +115,18 @@ const NOTIFICATION_LABEL_KEY_MAP = {
   general: "notification",
 };
 
+const formatBadgeSentenceCase = (value = "") => {
+  const text = String(value || "").trim();
+  if (!text) return "";
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1).toLocaleLowerCase();
+};
+
 /**
  * Resolves the localized category badge label for a normalized notification category.
  */
 export const getNotificationTypeLabel = (type = "general", translations = {}) => {
   const key = NOTIFICATION_LABEL_KEY_MAP[type] || NOTIFICATION_LABEL_KEY_MAP.general;
-  return translations[key] || translations.notification;
+  return formatBadgeSentenceCase(translations[key] || translations.notification);
 };
 
 /**
