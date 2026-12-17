@@ -59,7 +59,9 @@ const GiftCardsPage = () => {
   const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
   const businessId = business?.businessid || selectedBranch?.businessid || null;
   const tokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
-  const isLoggedIn = typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName));
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    () => typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName))
+  );
 
   const cacheKey = `giftcards:${subdomain || ""}:${businessId || ""}:${branchId || ""}:${isLoggedIn ? "1" : "0"}`;
   const initialCached = getSwrCache(cacheKey);
@@ -124,11 +126,18 @@ const GiftCardsPage = () => {
 
     window.addEventListener("branchChange", handleBranchChange);
     window.addEventListener("branchesLoaded", handleBranchesLoaded);
+    const syncAuth = () => {
+      setIsLoggedIn(typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName)));
+    };
+    window.addEventListener("customerAuthChange", syncAuth);
+    window.addEventListener("storage", syncAuth);
     return () => {
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("branchesLoaded", handleBranchesLoaded);
+      window.removeEventListener("customerAuthChange", syncAuth);
+      window.removeEventListener("storage", syncAuth);
     };
-  }, []);
+  }, [tokenName]);
 
   const loadAll = useCallback(async () => {
     try {

@@ -25,7 +25,9 @@ const CashbackWalletPage = () => {
   const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
   const businessId = business?.businessid || selectedBranch?.businessid || null;
   const tokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
-  const isLoggedIn = typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName));
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    () => typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName))
+  );
 
   const cacheKey = `cashback:${subdomain || ""}:${businessId || ""}:${branchId || ""}:${isLoggedIn ? "1" : "0"}`;
   const initialCached = getSwrCache(cacheKey);
@@ -45,11 +47,18 @@ const CashbackWalletPage = () => {
 
     window.addEventListener("branchChange", handleBranchChange);
     window.addEventListener("branchesLoaded", handleBranchesLoaded);
+    const syncAuth = () => {
+      setIsLoggedIn(typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName)));
+    };
+    window.addEventListener("customerAuthChange", syncAuth);
+    window.addEventListener("storage", syncAuth);
     return () => {
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("branchesLoaded", handleBranchesLoaded);
+      window.removeEventListener("customerAuthChange", syncAuth);
+      window.removeEventListener("storage", syncAuth);
     };
-  }, [syncBranch]);
+  }, [syncBranch, tokenName]);
 
   useEffect(() => {
     let cancelled = false;
