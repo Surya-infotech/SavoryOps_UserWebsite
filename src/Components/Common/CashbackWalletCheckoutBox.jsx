@@ -73,10 +73,16 @@ const CashbackWalletCheckoutBox = ({
         {effectiveWallet > 0 && (
           <input
             type="number"
+            inputMode="decimal"
             min="0"
             step="0.01"
             className="cb-amount-input"
             value={effectiveWallet}
+            onKeyDown={(e) => {
+              if (["e", "E", "+", "-"].includes(e.key)) {
+                e.preventDefault();
+              }
+            }}
             onChange={(e) =>
               onUpdateWallet?.(
                 roundMoney(

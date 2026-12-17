@@ -157,10 +157,16 @@ const GiftCardCheckoutBox = ({
           <div className="gc-applied-actions">
             <input
               type="number"
+              inputMode="decimal"
               min="0"
               step="0.01"
               className="gc-amount-input"
               value={gc.amount}
+              onKeyDown={(e) => {
+                if (["e", "E", "+", "-"].includes(e.key)) {
+                  e.preventDefault();
+                }
+              }}
               onChange={(e) => handleCardAmountChange(gc.giftCardId, e.target.value)}
               disabled={disabled}
               aria-label={translations.amount}

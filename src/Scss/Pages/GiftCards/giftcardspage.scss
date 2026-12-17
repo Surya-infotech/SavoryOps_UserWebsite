@@ -244,6 +244,14 @@
       color: #0f172a;
       outline: none;
       background: transparent;
+      -moz-appearance: textfield;
+      appearance: textfield;
+
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
 
       &::placeholder {
         color: #94a3b8;

@@ -99,24 +99,31 @@
   }
 
   .gc-amount-input {
-    width: 78px;
-    height: 30px;
+    width: 82px;
+    height: 34px;
     box-sizing: border-box;
-    padding: 0 0.55rem;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    padding: 0 0.75rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
     background: #ffffff;
     color: #0f172a;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     font-weight: 700;
-    text-align: right;
     font-variant-numeric: tabular-nums;
     outline: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
 
     &:focus {
       border-color: #028802;
-      box-shadow: 0 0 0 3px rgba(2, 136, 2, 0.12);
+      box-shadow: 0 0 0 3px rgba(2, 136, 2, 0.15);
     }
 
     &:disabled {
@@ -127,10 +134,10 @@
   }
 
   .gc-remove-btn {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1px solid #fecaca;
     background: #ffffff;
     color: #dc2626;
