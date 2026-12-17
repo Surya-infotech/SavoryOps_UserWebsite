@@ -667,7 +667,33 @@
         color: #028802;
         font-size: 1rem;
       }
+
+      .gc-branch-mismatch-note {
+        margin-top: 2px;
+        align-self: flex-start;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
     }
+  }
+
+  .gc-currency-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-left: 6px;
   }
 
   .gc-qr-modal-backdrop {

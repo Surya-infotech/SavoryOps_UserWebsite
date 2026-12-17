@@ -24,7 +24,7 @@ import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
-import { getActiveBranch, formatPriceFromBranch } from "../../utils/formatCurrency.js";
+import { getActiveBranch, formatCardPrice, formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
 import {
   checkWebsiteGiftCardBalance,
@@ -226,6 +226,11 @@ const GiftCardsPage = () => {
   }, [translations.giftcards, business?.businessname]);
 
   const fmt = (val) => formatPriceFromBranch(val || 0, selectedBranch || configData?.currencyDetails);
+  const activeCurrencyCode = String(
+    selectedBranch?.currency || configData?.currencyDetails?.currency || ""
+  )
+    .trim()
+    .toUpperCase();
 
   const handleBuySubmit = async (e) => {
     e.preventDefault();
@@ -471,7 +476,14 @@ const GiftCardsPage = () => {
                       </button>
                     </div>
                     <div className="gc-issued-balance">
-                      {translations.currentbalance}: <strong>{fmt(purchasedCard.card?.currentBalance)}</strong>
+                      {translations.currentbalance}:{" "}
+                      <strong>
+                        {formatCardPrice(
+                          purchasedCard.card?.currentBalance || 0,
+                          purchasedCard.card,
+                          selectedBranch || configData?.currencyDetails
+                        )}
+                      </strong>
                     </div>
                   </div>
                 )}
@@ -709,12 +721,28 @@ const GiftCardsPage = () => {
                   </div>
                   {checkedCard && (
                     <div className="gc-checked-card-result">
-                      <strong>{checkedCard.maskedCode}</strong> — {translations.currentbalance}:{" "}
-                      <strong>{fmt(checkedCard.currentBalance)}</strong> (
-                      {translations[String(checkedCard.status || "").toLowerCase().replace(/_/g, "")] || checkedCard.status})
+                      <strong>{checkedCard.maskedCode}</strong>
+                      {checkedCard.currency ? (
+                        <span className="gc-currency-pill">{checkedCard.currency}</span>
+                      ) : null}{" "}
+                      — {translations.currentbalance}:{" "}
+                      <strong>
+                        {formatCardPrice(
+                          checkedCard.currentBalance || 0,
+                          checkedCard,
+                          selectedBranch || configData?.currencyDetails
+                        )}
+                      </strong>{" "}
+                      ({translations[String(checkedCard.status || "").toLowerCase().replace(/_/g, "")] || checkedCard.status})
                       {" · "}
                       {translations.expirydate}:{" "}
                       <strong>{formatGiftCardExpiry(checkedCard.expiresAt, translations)}</strong>
+                      {checkedCard.issuedBranchName ? (
+                        <>
+                          {" · "}
+                          {translations.branch}: <strong>{checkedCard.issuedBranchName}</strong>
+                        </>
+                      ) : null}
                     </div>
                   )}
                 </div>
@@ -727,12 +755,16 @@ const GiftCardsPage = () => {
                     </h3>
                     <div className="gc-cards-gallery">
                       {myCards.map((c) => {
-                        const cardFmt = (val) =>
-                          formatPriceFromBranch(val || 0, {
-                            ...(selectedBranch || configData?.currencyDetails || {}),
-                            currencysymbol: c.currencysymbol || selectedBranch?.currencysymbol || configData?.currencyDetails?.currencysymbol || "$",
-                            decimal: c.decimal ?? selectedBranch?.decimal ?? configData?.currencyDetails?.decimal ?? 2,
-                          });
+                        const cardCurr = String(c.currency || "").trim().toUpperCase();
+                        const isDifferentBranchCurr =
+                          Boolean(cardCurr) &&
+                          Boolean(activeCurrencyCode) &&
+                          cardCurr !== activeCurrencyCode;
+                        const formattedBal = formatCardPrice(
+                          c.currentBalance || 0,
+                          c,
+                          selectedBranch || configData?.currencyDetails
+                        );
                         return (
                           <div key={c._id || c.giftCardId} className="gc-saved-card">
                             <div className="gc-saved-card-head">
@@ -742,6 +774,9 @@ const GiftCardsPage = () => {
                                   : c.maskedCode}
                               </div>
                               <div className="gc-saved-actions">
+                                {cardCurr ? (
+                                  <span className="gc-currency-pill">{cardCurr}</span>
+                                ) : null}
                                 {c.canRevealCode && (
                                   <button
                                     type="button"
@@ -784,7 +819,12 @@ const GiftCardsPage = () => {
                                 )}
                               </div>
                             </div>
-                            <div>{translations.currentbalance}: <strong>{cardFmt(c.currentBalance)}</strong></div>
+                            <div>{translations.currentbalance}: <strong>{formattedBal}</strong></div>
+                            {c.issuedBranchName ? (
+                              <small className="gc-saved-meta">
+                                {translations.branch}: <strong>{c.issuedBranchName}</strong>
+                              </small>
+                            ) : null}
                             <small className="gc-saved-meta">
                               {translations.expirydate}:{" "}
                               <strong>{formatGiftCardExpiry(c.expiresAt, translations)}</strong>
@@ -793,6 +833,11 @@ const GiftCardsPage = () => {
                               {translations.status}:{" "}
                               {translations[String(c.status || "").toLowerCase().replace(/_/g, "")] || c.status}
                             </small>
+                            {isDifferentBranchCurr ? (
+                              <div className="gc-branch-mismatch-note">
+                                {`${cardCurr} ${translations.branchesonly}`}
+                              </div>
+                            ) : null}
                           </div>
                         );
                       })}
@@ -846,26 +891,36 @@ const GiftCardsPage = () => {
                   {translations[String(qrModalCard.status || "").toLowerCase().replace(/_/g, "")] || qrModalCard.status}
                 </strong>
               </div>
+              {qrModalCard.currentBalance != null && (
+                <div className="gc-qr-meta-row">
+                  <span>{translations.currentbalance}</span>
+                  <strong>
+                    {formatCardPrice(
+                      qrModalCard.currentBalance || 0,
+                      qrModalCard,
+                      selectedBranch || configData?.currencyDetails
+                    )}
+                  </strong>
+                </div>
+              )}
               {qrModalCard.initialAmount != null && (
                 <div className="gc-qr-meta-row">
                   <span>{translations.gcinitialamount}</span>
                   <strong>
-                    {formatPriceFromBranch(qrModalCard.initialAmount || 0, {
-                      ...(selectedBranch || configData?.currencyDetails || {}),
-                      currencysymbol:
-                        qrModalCard.currencysymbol ||
-                        selectedBranch?.currencysymbol ||
-                        configData?.currencyDetails?.currencysymbol ||
-                        "$",
-                      decimal:
-                        qrModalCard.decimal ??
-                        selectedBranch?.decimal ??
-                        configData?.currencyDetails?.decimal ??
-                        2,
-                    })}
+                    {formatCardPrice(
+                      qrModalCard.initialAmount || 0,
+                      qrModalCard,
+                      selectedBranch || configData?.currencyDetails
+                    )}
                   </strong>
                 </div>
               )}
+              {qrModalCard.issuedBranchName ? (
+                <div className="gc-qr-meta-row">
+                  <span>{translations.branch}</span>
+                  <strong>{qrModalCard.issuedBranchName}</strong>
+                </div>
+              ) : null}
               <div className="gc-qr-meta-row">
                 <span>{translations.expirydate}</span>
                 <strong>{formatGiftCardExpiry(qrModalCard.expiresAt, translations)}</strong>

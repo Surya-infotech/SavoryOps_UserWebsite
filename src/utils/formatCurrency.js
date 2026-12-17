@@ -130,3 +130,24 @@ export function formatPriceFromBranch(amount, branchDetails) {
     currencyposition
   );
 }
+
+/**
+ * Formats an amount using a Gift Card / account's own resolved currencyDetails first,
+ * falling back to the active branch only when the card carries no currency metadata.
+ */
+export function formatCardPrice(amount, card, fallbackBranch) {
+  const cardMeta =
+    card?.currencyDetails ||
+    (card?.currencysymbol || card?.currencySymbol
+      ? {
+        currency: card.currency,
+        currencysymbol: card.currencysymbol || card.currencySymbol,
+        currencyposition: card.currencyposition || card.currencyPosition,
+        decimal: card.decimal,
+        thousandseparator: card.thousandseparator,
+        decimalseparator: card.decimalseparator,
+      }
+      : null);
+
+  return formatPriceFromBranch(amount, cardMeta || fallbackBranch);
+}

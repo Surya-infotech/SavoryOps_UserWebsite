@@ -97,11 +97,12 @@ export const checkWebsiteGiftCardBalance = async ({
   qrToken = "",
   giftCardId = null,
   pin = "",
+  validateCurrency = false,
 } = {}) => {
   const res = await fetch(`${adminPanelBackendPath}/Website/GiftCards/CheckGiftCardBalance`, {
     method: "POST",
     headers: buildHeaders(subdomain),
-    body: JSON.stringify({ businessId, branchId, code, qrToken, giftCardId, pin }),
+    body: JSON.stringify({ businessId, branchId, code, qrToken, giftCardId, pin, validateCurrency }),
   });
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };

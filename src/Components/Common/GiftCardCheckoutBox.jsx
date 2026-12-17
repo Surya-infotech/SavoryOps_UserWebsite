@@ -3,7 +3,7 @@ import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import CloseIcon from "@mui/icons-material/Close";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { checkWebsiteGiftCardBalance, fetchMyGiftCards } from "../../utils/giftCardService.js";
-import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
+import { formatCardPrice, formatPriceFromBranch } from "../../utils/formatCurrency.js";
 
 const roundMoney = (v) => Math.round((Number(v || 0) + Number.EPSILON) * 100) / 100;
 
@@ -89,6 +89,7 @@ const GiftCardCheckoutBox = ({
         branchId,
         giftCardId: sc.giftCardId,
         qrToken: sc.qrToken || "",
+        validateCurrency: true,
       });
       if (!ok || !data?.giftCard) {
         showSnackbar?.(data?.message || translations.servererror, "error");
@@ -114,6 +115,7 @@ const GiftCardCheckoutBox = ({
         businessId,
         branchId,
         ...(isQrToken ? { qrToken: code } : { code }),
+        validateCurrency: true,
       });
       if (!ok || !data?.giftCard) {
         showSnackbar?.(data?.message || translations.servererror, "error");
@@ -173,7 +175,7 @@ const GiftCardCheckoutBox = ({
                   cursor: "pointer",
                 }}
               >
-                {sc.maskedCode} ({formatPriceFromBranch(sc.currentBalance, selectedBranch)})
+                {sc.maskedCode} ({formatCardPrice(sc.currentBalance, sc, selectedBranch)})
               </button>
             );
           })}
