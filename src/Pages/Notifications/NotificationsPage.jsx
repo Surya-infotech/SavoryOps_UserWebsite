@@ -3,18 +3,15 @@ import { useNavigate, Link } from "react-router-dom";
 import { CircularProgress } from "@mui/material";
 import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import RestaurantMenuOutlinedIcon from "@mui/icons-material/RestaurantMenuOutlined";
-import TableRestaurantOutlinedIcon from "@mui/icons-material/TableRestaurantOutlined";
-import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
-import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
+import NotificationTypeIcon from "../../Components/Common/NotificationTypeIcon.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import {
   getNotifications,
+  getNotificationTypeLabel,
   markAsRead,
   clearAllNotifications,
   deleteNotification,
@@ -22,36 +19,6 @@ import {
   subscribeToNotifications,
 } from "../../utils/notificationService.js";
 import "../../Scss/Pages/Notifications/notificationspage.scss";
-
-const getNotificationIcon = (type) => {
-  switch (type) {
-    case "order":
-      return <RestaurantMenuOutlinedIcon className="notif-page-type-icon order-icon" />;
-    case "table":
-      return <TableRestaurantOutlinedIcon className="notif-page-type-icon table-icon" />;
-    case "offer":
-      return <LocalOfferOutlinedIcon className="notif-page-type-icon offer-icon" />;
-    case "reservation":
-      return <EventAvailableOutlinedIcon className="notif-page-type-icon reservation-icon" />;
-    default:
-      return <InfoOutlinedIcon className="notif-page-type-icon general-icon" />;
-  }
-};
-
-const getNotificationTypeLabel = (type, translations = {}) => {
-  switch (type) {
-    case "order":
-      return translations.orders;
-    case "table":
-      return translations.tablelabel;
-    case "offer":
-      return translations.offers;
-    case "reservation":
-      return translations.tablereservation;
-    default:
-      return translations.notification;
-  }
-};
 
 const NotificationsPage = () => {
   const navigate = useNavigate();
@@ -188,7 +155,9 @@ const NotificationsPage = () => {
                     <div className="card-top-row">
                       <div className="card-top-left">
                         <div className="card-icon-area">
-                          <div className="notif-avatar-circle">{getNotificationIcon(item.type)}</div>
+                          <div className="notif-avatar-circle">
+                            <NotificationTypeIcon type={item.type} baseClass="notif-page-type-icon" />
+                          </div>
                         </div>
                         <span className="card-type-tag">
                           {getNotificationTypeLabel(item.type, translations)}

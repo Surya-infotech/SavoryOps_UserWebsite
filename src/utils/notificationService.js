@@ -64,15 +64,63 @@ const buildCustomerHeaders = (token) => {
 };
 
 /**
- * Normalize backend or payload notification type into a UI category.
+ * Normalize backend or payload notification type (and fallback URL) into a UI category.
  */
-export const normalizeNotificationCategory = (rawType = "") => {
+export const normalizeNotificationCategory = (rawType = "", rawUrlOrData = null) => {
   const normalized = String(rawType || "").toLowerCase();
+  if (normalized.includes("membership")) return "membership";
+  if (
+    normalized.includes("loyalty") ||
+    normalized.includes("reward") ||
+    normalized.includes("birthday") ||
+    normalized.includes("milestone") ||
+    normalized.includes("points")
+  ) {
+    return "reward";
+  }
+  if (
+    normalized.includes("gift_card") ||
+    normalized.includes("giftcard") ||
+    normalized.includes("gift-card")
+  ) {
+    return "giftcard";
+  }
+  if (normalized.includes("cashback") || normalized.includes("wallet")) return "cashback";
   if (normalized.includes("order") || normalized.includes("kot")) return "order";
   if (normalized.includes("reservation")) return "reservation";
   if (normalized.includes("table")) return "table";
   if (normalized.includes("offer")) return "offer";
+
+  const resolvedPath = resolveNotificationPath(rawUrlOrData, "").toLowerCase();
+  if (resolvedPath.includes("/rewards")) return "reward";
+  if (resolvedPath.includes("/membership")) return "membership";
+  if (resolvedPath.includes("/giftcards")) return "giftcard";
+  if (resolvedPath.includes("/cashback")) return "cashback";
+  if (resolvedPath.includes("/order")) return "order";
+  if (resolvedPath.includes("/reservation")) return "reservation";
+  if (resolvedPath.includes("/offers")) return "offer";
+
   return "general";
+};
+
+const NOTIFICATION_LABEL_KEY_MAP = {
+  order: "orders",
+  table: "tablelabel",
+  offer: "offers",
+  reservation: "tablereservation",
+  reward: "loyaltyrewards",
+  membership: "membership",
+  giftcard: "giftcards",
+  cashback: "cashback",
+  general: "notification",
+};
+
+/**
+ * Resolves the localized category badge label for a normalized notification category.
+ */
+export const getNotificationTypeLabel = (type = "general", translations = {}) => {
+  const key = NOTIFICATION_LABEL_KEY_MAP[type] || NOTIFICATION_LABEL_KEY_MAP.general;
+  return translations[key] || translations.notification;
 };
 
 /**
@@ -106,15 +154,17 @@ export const resolveNotificationPath = (rawUrlOrData, fallback = "") => {
 
 const normalizeServerNotification = (item = {}) => {
   const rawCreatedAt = item.createdAtRaw || item.createdAt || new Date().toISOString();
+  const resolvedUrl = resolveNotificationPath(item.url || item.data || "", "");
   return {
     id: String(item._id || item.id || ""),
     title: item.title || "",
     message: item.body ?? item.message ?? "",
     rawType: item.type || item.data?.type || "",
     type: normalizeNotificationCategory(
-      item.type || item.data?.type || item.data?.cancelScope
+      item.type || item.data?.type || item.data?.cancelScope,
+      resolvedUrl || item.data || item.url
     ),
-    url: resolveNotificationPath(item.url || item.data || "", ""),
+    url: resolvedUrl,
     data: item.data || {},
     isRead: Boolean(item.isRead),
     createdAt: rawCreatedAt,
@@ -338,7 +388,7 @@ const addNotification = ({ title, message, type = "general", url = "" }) => {
     id: generateNotificationId(),
     title,
     message: message || "",
-    type: normalizeNotificationCategory(type),
+    type: normalizeNotificationCategory(type, url),
     url: url || "",
     isRead: false,
     createdAt: new Date().toISOString(),
@@ -376,12 +426,13 @@ export const addPushPreviewNotification = ({
   );
   if (existing) return null;
 
+  const previewUrl = resolveNotificationPath(url, "");
   const previewEntry = {
     id: previewId,
     title,
     message,
-    type: normalizeNotificationCategory(type),
-    url: resolveNotificationPath(url, ""),
+    type: normalizeNotificationCategory(type, previewUrl || url),
+    url: previewUrl,
     isRead: false,
     createdAt: new Date().toISOString(),
     source: "push_preview",

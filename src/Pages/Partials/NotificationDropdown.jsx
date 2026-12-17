@@ -1,11 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined";
-import RestaurantMenuOutlinedIcon from "@mui/icons-material/RestaurantMenuOutlined";
-import TableRestaurantOutlinedIcon from "@mui/icons-material/TableRestaurantOutlined";
-import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
-import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import NotificationTypeIcon from "../../Components/Common/NotificationTypeIcon.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import {
@@ -19,21 +15,6 @@ import {
   syncNotificationsFromServer,
   subscribeToNotifications,
 } from "../../utils/notificationService.js";
-
-const getNotificationIcon = (type) => {
-  switch (type) {
-    case "order":
-      return <RestaurantMenuOutlinedIcon className="notif-type-icon order-icon" />;
-    case "table":
-      return <TableRestaurantOutlinedIcon className="notif-type-icon table-icon" />;
-    case "offer":
-      return <LocalOfferOutlinedIcon className="notif-type-icon offer-icon" />;
-    case "reservation":
-      return <EventAvailableOutlinedIcon className="notif-type-icon reservation-icon" />;
-    default:
-      return <InfoOutlinedIcon className="notif-type-icon general-icon" />;
-  }
-};
 
 const customerTokenKey = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
 
@@ -237,7 +218,9 @@ const NotificationDropdown = ({ className = "" }) => {
                       }
                     }}
                   >
-                    <div className="notif-icon-circle">{getNotificationIcon(item.type)}</div>
+                    <div className="notif-icon-circle">
+                      <NotificationTypeIcon type={item.type} baseClass="notif-type-icon" />
+                    </div>
                     <div className="notif-content-wrap">
                       <div className="notif-title-row">
                         <span className="notif-item-title">{item.title}</span>

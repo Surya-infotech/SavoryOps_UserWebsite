@@ -1402,6 +1402,26 @@
     color: #9333ea;
   }
 
+  &.reward .notif-icon-circle {
+    background: #fffbeb;
+    color: #d97706;
+  }
+
+  &.membership .notif-icon-circle {
+    background: #eef2ff;
+    color: #4f46e5;
+  }
+
+  &.giftcard .notif-icon-circle {
+    background: #fdf2f8;
+    color: #db2777;
+  }
+
+  &.cashback .notif-icon-circle {
+    background: #ecfdf5;
+    color: #059669;
+  }
+
   &.general .notif-icon-circle {
     background: rgba(100, 116, 139, 0.12);
     color: #475569;
