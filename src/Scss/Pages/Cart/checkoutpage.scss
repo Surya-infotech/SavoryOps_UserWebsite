@@ -1041,17 +1041,4 @@ body.rtl-mode {
       color: #475569;
     }
   }
-
-  .checkout-split-tender-summary {
-    margin-bottom: 12px;
-    font-size: 13.5px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-
-    .bill-row.is-remaining-due {
-      font-weight: 700;
-      color: var(--primary-color, #0d9488);
-    }
-  }
 }

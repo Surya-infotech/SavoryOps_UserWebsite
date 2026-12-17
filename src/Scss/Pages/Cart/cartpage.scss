@@ -1089,22 +1089,3 @@
     color: #475569;
   }
 }
-
-.bill-split-tender-summary {
-  margin-top: 6px;
-  font-size: 13px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-
-  .bill-split-row {
-    display: flex;
-    justify-content: space-between;
-    color: #475569;
-
-    &.is-remaining {
-      font-weight: 700;
-      color: var(--primary-color, #0d9488);
-    }
-  }
-}

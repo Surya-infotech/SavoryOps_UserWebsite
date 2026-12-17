@@ -1813,22 +1813,22 @@ const CheckoutPage = () => {
                 </span>
               </div>
               {(checkoutGiftCardPaid > 0 || checkoutWalletPaid > 0) && (
-                <div className="checkout-split-tender-summary">
+                <div className="bill-split-tender-summary">
                   {checkoutGiftCardPaid > 0 && (
-                    <div className="bill-row">
-                      <span className="bill-row-label">{translations.giftcardpaid}</span>
-                      <span className="bill-row-value">-{formatPriceFromBranch(checkoutGiftCardPaid, selectedBranch)}</span>
+                    <div className="bill-split-row">
+                      <span>{translations.giftcardpaid}</span>
+                      <span>-{formatPriceFromBranch(checkoutGiftCardPaid, selectedBranch)}</span>
                     </div>
                   )}
                   {checkoutWalletPaid > 0 && (
-                    <div className="bill-row">
-                      <span className="bill-row-label">{translations.walletpaid}</span>
-                      <span className="bill-row-value">-{formatPriceFromBranch(checkoutWalletPaid, selectedBranch)}</span>
+                    <div className="bill-split-row">
+                      <span>{translations.walletpaid}</span>
+                      <span>-{formatPriceFromBranch(checkoutWalletPaid, selectedBranch)}</span>
                     </div>
                   )}
-                  <div className="bill-row is-remaining-due">
-                    <span className="bill-row-label">{translations.posremainingtopay}</span>
-                    <span className="bill-row-value">{formatPriceFromBranch(checkoutRemainingDue, selectedBranch)}</span>
+                  <div className="bill-split-row is-remaining">
+                    <span>{translations.posremainingtopay}</span>
+                    <span>{formatPriceFromBranch(checkoutRemainingDue, selectedBranch)}</span>
                   </div>
                 </div>
               )}
