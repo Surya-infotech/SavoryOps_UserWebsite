@@ -233,18 +233,11 @@ const GiftCardsPage = () => {
       : [25, 50, 100, 200];
     const isPreset = presetList.some((p) => Math.abs(Number(p) - amt) < 0.01);
     const minAmt = Number(configData?.config?.minCustomAmount ?? 1);
-    const rawMax = Number(configData?.config?.maxCustomAmount ?? 10000);
-    const maxBal = Number(configData?.config?.maxCardBalance ?? 0);
-    const effectiveMax = maxBal > 0 ? Math.min(rawMax, maxBal) : rawMax;
-    if (!isPreset && configData?.config?.allowCustomAmount !== false && (amt < minAmt || amt > effectiveMax)) {
+    const maxAmt = Number(configData?.config?.maxCustomAmount ?? 10000);
+    if (!isPreset && configData?.config?.allowCustomAmount !== false && (amt < minAmt || amt > maxAmt)) {
       return String(translations.gcamountrange || "")
         .replace("{{min}}", fmt(minAmt))
-        .replace("{{max}}", fmt(effectiveMax));
-    }
-    if (maxBal > 0 && amt > maxBal) {
-      return String(translations.gcamountrange || "")
-        .replace("{{min}}", fmt(minAmt))
-        .replace("{{max}}", fmt(effectiveMax));
+        .replace("{{max}}", fmt(maxAmt));
     }
     return "";
   };
