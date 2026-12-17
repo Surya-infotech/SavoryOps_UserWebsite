@@ -22,7 +22,6 @@ const GiftCardCheckoutBox = ({
 }) => {
   const { translations = {} } = useLanguage();
   const [savedCards, setSavedCards] = useState([]);
-  const [codeInput, setCodeInput] = useState("");
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
@@ -54,7 +53,7 @@ const GiftCardCheckoutBox = ({
   );
   const afterGiftCardDue = roundMoney(Math.max(0, Number(grandTotal || 0) - giftCardTotal));
 
-  if (!giftCardsEnabled) return null;
+  if (!giftCardsEnabled || (savedCards.length === 0 && appliedGiftCards.length === 0)) return null;
 
   const applyCardEntry = (gc, rawCode = "") => {
     const avail = Number(gc.currentBalance || 0);
@@ -97,33 +96,6 @@ const GiftCardCheckoutBox = ({
         return;
       }
       applyCardEntry(data.giftCard, sc.qrToken || "");
-    } finally {
-      setChecking(false);
-    }
-  };
-
-  const handleCheckAddCode = async () => {
-    const code = codeInput.trim();
-    if (!code) {
-      showSnackbar?.(translations.gcentercoderequired, "warning");
-      return;
-    }
-    const isQrToken = code.startsWith("GC1.");
-    setChecking(true);
-    try {
-      const { ok, data } = await checkWebsiteGiftCardBalance({
-        subdomain,
-        businessId,
-        branchId,
-        ...(isQrToken ? { qrToken: code } : { code }),
-        validateCurrency: true,
-      });
-      if (!ok || !data?.giftCard) {
-        showSnackbar?.(data?.message || translations.servererror, "error");
-        return;
-      }
-      applyCardEntry(data.giftCard, code);
-      setCodeInput("");
     } finally {
       setChecking(false);
     }
@@ -182,23 +154,6 @@ const GiftCardCheckoutBox = ({
           })}
         </div>
       )}
-
-      <div className="gc-input-row">
-        <input
-          type="text"
-          value={codeInput}
-          onChange={(e) => setCodeInput(e.target.value)}
-          placeholder={translations.gcapplyplaceholder}
-          disabled={disabled || checking}
-        />
-        <button
-          type="button"
-          onClick={handleCheckAddCode}
-          disabled={disabled || checking || afterGiftCardDue <= 0}
-        >
-          {checking ? "..." : translations.apply}
-        </button>
-      </div>
 
       {appliedGiftCards.map((gc) => (
         <div key={gc.giftCardId} className="gc-applied-item">
