@@ -975,5 +975,6 @@
   "emailplaceholder": "輸入電子郵件地址",
   "expirydate": "到期日期",
   "gcneverexpires": "永不過期",
-  "gcinitialamount": "初始金額"
+  "gcinitialamount": "初始金額",
+  "gcamountrange": "金額必須介於 {{min}} 與 {{max}} 之間。"
 }

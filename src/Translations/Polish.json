@@ -975,5 +975,6 @@
   "emailplaceholder": "Wpisz adres e-mail",
   "expirydate": "Data wygaśnięcia",
   "gcneverexpires": "Nigdy nie wygasa",
-  "gcinitialamount": "Kwota początkowa"
+  "gcinitialamount": "Kwota początkowa",
+  "gcamountrange": "Kwota musi mieścić się w przedziale od {{min}} do {{max}}."
 }

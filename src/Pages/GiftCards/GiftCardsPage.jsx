@@ -68,6 +68,8 @@ const GiftCardsPage = () => {
   // Buy Form State
   const [amount, setAmount] = useState("50");
   const [selectedProvider, setSelectedProvider] = useState("");
+  const [amountError, setAmountError] = useState("");
+  const [providerError, setProviderError] = useState("");
   const [submittingBuy, setSubmittingBuy] = useState(false);
   const [purchasedCard, setPurchasedCard] = useState(null);
 
@@ -82,6 +84,8 @@ const GiftCardsPage = () => {
     setMyData(my);
     const presets = Array.isArray(cfg?.config?.presetAmounts) ? cfg.config.presetAmounts : [];
     setAmount(presets.length > 0 ? String(presets[0]) : "50");
+    setAmountError("");
+    setProviderError("");
     const gws = extractGatewayList(cfg?.paymentGateways);
     setSelectedProvider((prev) =>
       prev && gws.some((g) => String(g.id) === String(prev)) ? prev : (gws[0]?.id || "")
@@ -218,21 +222,47 @@ const GiftCardsPage = () => {
     .trim()
     .toUpperCase();
 
+  const validateGiftCardAmount = (rawValue) => {
+    const trimmed = String(rawValue ?? "").trim();
+    const amt = Number(trimmed);
+    if (!trimmed || !Number.isFinite(amt) || amt <= 0) {
+      return translations.gcinvalidamount;
+    }
+    const presetList = Array.isArray(configData?.config?.presetAmounts) && configData.config.presetAmounts.length > 0
+      ? configData.config.presetAmounts
+      : [25, 50, 100, 200];
+    const isPreset = presetList.some((p) => Math.abs(Number(p) - amt) < 0.01);
+    const minAmt = Number(configData?.config?.minCustomAmount ?? 1);
+    const rawMax = Number(configData?.config?.maxCustomAmount ?? 10000);
+    const maxBal = Number(configData?.config?.maxCardBalance ?? 0);
+    const effectiveMax = maxBal > 0 ? Math.min(rawMax, maxBal) : rawMax;
+    if (!isPreset && configData?.config?.allowCustomAmount !== false && (amt < minAmt || amt > effectiveMax)) {
+      return String(translations.gcamountrange || "")
+        .replace("{{min}}", fmt(minAmt))
+        .replace("{{max}}", fmt(effectiveMax));
+    }
+    if (maxBal > 0 && amt > maxBal) {
+      return String(translations.gcamountrange || "")
+        .replace("{{min}}", fmt(minAmt))
+        .replace("{{max}}", fmt(effectiveMax));
+    }
+    return "";
+  };
+
   const handleBuySubmit = async (e) => {
     e.preventDefault();
+    const nextAmountError = validateGiftCardAmount(amount);
+    const nextProviderError = !selectedProvider ? translations.selectpaymentprovider : "";
+    setAmountError(nextAmountError);
+    setProviderError(nextProviderError);
+    if (nextAmountError || nextProviderError) {
+      return;
+    }
     if (!isLoggedIn) {
       navigate("/signin", { state: { from: "/giftcards" } });
       return;
     }
     const amt = Number(amount);
-    if (!Number.isFinite(amt) || amt <= 0) {
-      showSnackbar(translations.gcinvalidamount, "warning");
-      return;
-    }
-    if (!selectedProvider) {
-      showSnackbar(translations.selectpaymentprovider, "warning");
-      return;
-    }
 
     setSubmittingBuy(true);
     try {
@@ -412,7 +442,7 @@ const GiftCardsPage = () => {
                   </div>
                 )}
 
-                <form onSubmit={handleBuySubmit} className="gc-buy-form">
+                <form onSubmit={handleBuySubmit} className="gc-buy-form" noValidate>
                   <div className="gc-form-section">
                     <h3 className="gc-section-title">
                       <PaymentOutlinedIcon fontSize="small" className="gc-title-icon" />
@@ -424,7 +454,10 @@ const GiftCardsPage = () => {
                           key={p}
                           type="button"
                           className={`gc-preset-btn ${Number(amount) === Number(p) ? "active" : ""}`}
-                          onClick={() => setAmount(String(p))}
+                          onClick={() => {
+                            setAmount(String(p));
+                            setAmountError("");
+                          }}
                         >
                           {fmt(p)}
                         </button>
@@ -439,37 +472,48 @@ const GiftCardsPage = () => {
                           <label className="form-label" htmlFor="gc-amount-input">
                             {translations.enteramount} <span className="req">*</span>
                           </label>
-                          <div className="input-field-wrap">
+                          <div className={`input-field-wrap ${amountError ? "has-error" : ""}`}>
                             <PaymentOutlinedIcon className="field-icon" />
                             <input
                               id="gc-amount-input"
                               type="number"
                               className="text-input"
-                              min={configData?.config?.minCustomAmount ?? 1}
-                              max={configData?.config?.maxCustomAmount ?? 10000}
                               step="0.01"
                               placeholder={translations.enteramount}
                               value={amount}
-                              onChange={(e) => setAmount(e.target.value)}
-                              required
+                              onChange={(e) => {
+                                const nextVal = e.target.value;
+                                setAmount(nextVal);
+                                if (amountError) {
+                                  setAmountError(validateGiftCardAmount(nextVal));
+                                }
+                              }}
+                              onBlur={() => setAmountError(validateGiftCardAmount(amount))}
                             />
                           </div>
+                          {amountError && <span className="field-error-msg">{amountError}</span>}
                         </div>
                       )}
                       {gateways.length > 0 && (
                         <div className="form-group">
-                          <Dropdown
-                            id="gc-payment-gateway-dropdown"
-                            label={translations.paymentmethod}
-                            required={true}
-                            placeholder={translations.selectpaymentprovider}
-                            options={gatewayOptions}
-                            labelKey="displayLabel"
-                            valueKey="id"
-                            selectedValue={selectedProvider}
-                            onValueChange={(val) => setSelectedProvider(val)}
-                            showSearch={gateways.length > 4}
-                          />
+                          <div className={providerError ? "dropdown-wrap has-error" : "dropdown-wrap"}>
+                            <Dropdown
+                              id="gc-payment-gateway-dropdown"
+                              label={translations.paymentmethod}
+                              required={true}
+                              placeholder={translations.selectpaymentprovider}
+                              options={gatewayOptions}
+                              labelKey="displayLabel"
+                              valueKey="id"
+                              selectedValue={selectedProvider}
+                              onValueChange={(val) => {
+                                setSelectedProvider(val);
+                                if (providerError) setProviderError("");
+                              }}
+                              showSearch={gateways.length > 4}
+                            />
+                          </div>
+                          {providerError && <span className="field-error-msg">{providerError}</span>}
                         </div>
                       )}
                     </div>
@@ -490,7 +534,11 @@ const GiftCardsPage = () => {
                       ) : (
                         <>
                           <CardGiftcardIcon fontSize="small" />
-                          <span>{`${translations.gcissuecard} (${fmt(amount)})`}</span>
+                          <span>
+                            {`${translations.gcissuecard} (${fmt(
+                              Number.isFinite(Number(amount)) && Number(amount) > 0 ? Number(amount) : 0
+                            )})`}
+                          </span>
                         </>
                       )}
                     </button>

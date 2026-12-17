@@ -975,5 +975,6 @@
   "emailplaceholder": "E-posta adresini girin",
   "expirydate": "Bitiş Tarihi",
   "gcneverexpires": "Süresiz",
-  "gcinitialamount": "Başlangıç Tutarı"
+  "gcinitialamount": "Başlangıç Tutarı",
+  "gcamountrange": "Tutar {{min}} ile {{max}} arasında olmalıdır."
 }

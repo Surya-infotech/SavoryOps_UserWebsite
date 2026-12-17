@@ -975,5 +975,6 @@
   "emailplaceholder": "أدخل عنوان البريد الإلكتروني",
   "expirydate": "تاريخ الانتهاء",
   "gcneverexpires": "لا تنتهي صلاحيتها",
-  "gcinitialamount": "المبلغ الأولي"
+  "gcinitialamount": "المبلغ الأولي",
+  "gcamountrange": "يجب أن يكون المبلغ بين {{min}} و{{max}}."
 }

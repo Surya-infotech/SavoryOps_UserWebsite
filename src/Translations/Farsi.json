@@ -975,5 +975,6 @@
   "emailplaceholder": "آدرس ایمیل را وارد کنید",
   "expirydate": "تاریخ انقضا",
   "gcneverexpires": "بدون انقضا",
-  "gcinitialamount": "مبلغ اولیه"
+  "gcinitialamount": "مبلغ اولیه",
+  "gcamountrange": "مبلغ باید بین {{min}} تا {{max}} باشد."
 }

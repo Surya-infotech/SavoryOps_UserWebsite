@@ -975,5 +975,6 @@
   "emailplaceholder": "E-Mail-Adresse eingeben",
   "expirydate": "Ablaufdatum",
   "gcneverexpires": "Läuft nie ab",
-  "gcinitialamount": "Startbetrag"
+  "gcinitialamount": "Startbetrag",
+  "gcamountrange": "Der Betrag muss zwischen {{min}} und {{max}} liegen."
 }

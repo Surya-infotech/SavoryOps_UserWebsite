@@ -975,5 +975,6 @@
   "emailplaceholder": "Введите адрес эл. почты",
   "expirydate": "Дата окончания",
   "gcneverexpires": "Бессрочная",
-  "gcinitialamount": "Начальная сумма"
+  "gcinitialamount": "Начальная сумма",
+  "gcamountrange": "Сумма должна быть от {{min}} до {{max}}."
 }

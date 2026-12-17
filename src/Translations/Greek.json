@@ -975,5 +975,6 @@
   "emailplaceholder": "Εισαγάγετε διεύθυνση email",
   "expirydate": "Ημερομηνία λήξης",
   "gcneverexpires": "Δεν λήγει ποτέ",
-  "gcinitialamount": "Αρχικό ποσό"
+  "gcinitialamount": "Αρχικό ποσό",
+  "gcamountrange": "Το ποσό πρέπει να είναι μεταξύ {{min}} και {{max}}."
 }

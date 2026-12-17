@@ -975,5 +975,6 @@
   "emailplaceholder": "Introduceți adresa de e-mail",
   "expirydate": "Dată expirare",
   "gcneverexpires": "Nu expiră niciodată",
-  "gcinitialamount": "Sumă inițială"
+  "gcinitialamount": "Sumă inițială",
+  "gcamountrange": "Suma trebuie să fie între {{min}} și {{max}}."
 }

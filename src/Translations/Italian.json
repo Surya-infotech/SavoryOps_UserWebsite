@@ -975,5 +975,6 @@
   "emailplaceholder": "Inserisci l'indirizzo email",
   "expirydate": "Data di scadenza",
   "gcneverexpires": "Senza scadenza",
-  "gcinitialamount": "Importo iniziale"
+  "gcinitialamount": "Importo iniziale",
+  "gcamountrange": "L'importo deve essere compreso tra {{min}} e {{max}}."
 }

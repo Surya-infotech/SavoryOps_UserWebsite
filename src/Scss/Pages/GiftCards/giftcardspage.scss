@@ -248,6 +248,23 @@
         }
       }
     }
+
+    .dropdown-wrap.has-error .dropdown .dropdownbtn {
+      border-color: #ef4444 !important;
+
+      &:focus,
+      &:active,
+      &.is-open {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+      }
+    }
+
+    .field-error-msg {
+      font-size: 0.78rem;
+      color: #ef4444;
+      font-weight: 500;
+      margin-top: 2px;
+    }
   }
 
   .input-field-wrap {
@@ -292,6 +309,18 @@
 
       .field-icon {
         color: #028802;
+      }
+    }
+
+    &.has-error {
+      border-color: #ef4444;
+
+      .field-icon {
+        color: #ef4444;
+      }
+
+      &:focus-within {
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
       }
     }
   }

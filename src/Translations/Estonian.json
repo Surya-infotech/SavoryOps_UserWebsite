@@ -975,5 +975,6 @@
   "emailplaceholder": "Sisestage e-posti aadress",
   "expirydate": "Aegumiskuupäev",
   "gcneverexpires": "Ei aegu kunagi",
-  "gcinitialamount": "Algsaldo"
+  "gcinitialamount": "Algsaldo",
+  "gcamountrange": "Summa peab jääma vahemikku {{min}} kuni {{max}}."
 }

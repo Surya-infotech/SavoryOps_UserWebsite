@@ -975,5 +975,6 @@
   "emailplaceholder": "Ingrese el correo electrónico",
   "expirydate": "Fecha de vencimiento",
   "gcneverexpires": "No caduca nunca",
-  "gcinitialamount": "Importe inicial"
+  "gcinitialamount": "Importe inicial",
+  "gcamountrange": "El monto debe estar entre {{min}} y {{max}}."
 }

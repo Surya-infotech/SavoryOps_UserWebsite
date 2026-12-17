@@ -975,5 +975,6 @@
   "emailplaceholder": "Voer e-mailadres in",
   "expirydate": "Vervaldatum",
   "gcneverexpires": "Verloopt nooit",
-  "gcinitialamount": "Startbedrag"
+  "gcinitialamount": "Startbedrag",
+  "gcamountrange": "Het bedrag moet tussen {{min}} en {{max}} liggen."
 }
