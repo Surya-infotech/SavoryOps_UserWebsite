@@ -5,7 +5,6 @@ import RedeemIcon from "@mui/icons-material/Redeem";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
-import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
@@ -25,8 +24,6 @@ import {
   subscribeCustomerDateTimeSettings,
 } from "../../utils/membershipService.js";
 import {
-  checkWebsiteGiftCardBalance,
-  claimWebsiteGiftCard,
   createWebsiteGiftCardPaymentSession,
   fetchMyGiftCards,
   fetchWebsiteGiftCardConfig,
@@ -66,7 +63,7 @@ const GiftCardsPage = () => {
   const [loading, setLoading] = useState(!initialCached);
   const [configData, setConfigData] = useState(initialCached?.configData || null);
   const [myData, setMyData] = useState(initialCached?.myData || null);
-  const [activeTab, setActiveTab] = useState("buy"); // "buy" | "claim"
+  const [activeTab, setActiveTab] = useState("buy"); // "buy" | "cards"
 
   // Buy Form State
   const [amount, setAmount] = useState("50");
@@ -74,11 +71,7 @@ const GiftCardsPage = () => {
   const [submittingBuy, setSubmittingBuy] = useState(false);
   const [purchasedCard, setPurchasedCard] = useState(null);
 
-  // Claim / Check State
-  const [claimCode, setClaimCode] = useState("");
-  const [checkingBalance, setCheckingBalance] = useState(false);
-  const [claiming, setClaiming] = useState(false);
-  const [checkedCard, setCheckedCard] = useState(null);
+  // My Cards State
   const [revealedCodes, setRevealedCodes] = useState({});
   const [visibleCodes, setVisibleCodes] = useState({});
   const [revealingCardId, setRevealingCardId] = useState(null);
@@ -108,7 +101,6 @@ const GiftCardsPage = () => {
       const nextId = resolved?._id || resolved?.branchid;
       if (String(prevId || "") !== String(nextId || "")) {
         setSelectedProvider("");
-        setCheckedCard(null);
         setPurchasedCard(null);
       }
       setSelectedBranch(resolved);
@@ -306,64 +298,6 @@ const GiftCardsPage = () => {
     }
   };
 
-  const handleCheckBalance = async () => {
-    const raw = claimCode.trim();
-    if (!raw) {
-      showSnackbar(translations.gcentercoderequired, "warning");
-      return;
-    }
-    const isQrToken = raw.startsWith("GC1.");
-    setCheckingBalance(true);
-    try {
-      const { ok, data } = await checkWebsiteGiftCardBalance({
-        subdomain,
-        businessId,
-        branchId,
-        ...(isQrToken ? { qrToken: raw } : { code: raw }),
-      });
-      if (!ok || !data?.giftCard) {
-        showSnackbar(data?.message || translations.servererror, "error");
-        setCheckedCard(null);
-        return;
-      }
-      setCheckedCard(data.giftCard);
-    } finally {
-      setCheckingBalance(false);
-    }
-  };
-
-  const handleClaim = async () => {
-    if (!isLoggedIn) {
-      navigate("/signin", { state: { from: "/giftcards" } });
-      return;
-    }
-    const raw = claimCode.trim();
-    if (!raw) {
-      showSnackbar(translations.gcentercoderequired, "warning");
-      return;
-    }
-    const isQrToken = raw.startsWith("GC1.");
-    setClaiming(true);
-    try {
-      const { ok, data } = await claimWebsiteGiftCard({
-        subdomain,
-        businessId,
-        branchId,
-        ...(isQrToken ? { qrToken: raw } : { code: raw }),
-      });
-      if (!ok) {
-        showSnackbar(data?.message || translations.servererror, "error");
-        return;
-      }
-      showSnackbar(translations.updatedsuccessfully, "success");
-      setClaimCode("");
-      setCheckedCard(null);
-      loadAll();
-    } finally {
-      setClaiming(false);
-    }
-  };
-
   const handleToggleReveal = async (card) => {
     const id = card?.giftCardId;
     if (!id || revealingCardId === id) return;
@@ -441,11 +375,11 @@ const GiftCardsPage = () => {
               </button>
               <button
                 type="button"
-                className={`gc-tab-btn ${activeTab === "claim" ? "active" : ""}`}
-                onClick={() => setActiveTab("claim")}
+                className={`gc-tab-btn ${activeTab === "cards" ? "active" : ""}`}
+                onClick={() => setActiveTab("cards")}
               >
                 <RedeemIcon fontSize="small" />
-                <span>{translations.gccheckbalance}</span>
+                <span>{translations.gcissuedcards}</span>
               </button>
             </div>
 
@@ -565,78 +499,19 @@ const GiftCardsPage = () => {
               </div>
             )}
 
-            {activeTab === "claim" && giftCardsEnabled && (
+            {activeTab === "cards" && giftCardsEnabled && (
               <div className="gc-sections-stack">
-                <div className="gc-card-panel">
-                  <h3 className="gc-section-title">
-                    <RedeemIcon fontSize="small" className="gc-title-icon" />
-                    <span>{translations.gccheckbalance}</span>
-                  </h3>
-                  <div className="gc-form-grid">
-                    <div className="form-group gc-field-full">
-                      <label className="form-label" htmlFor="gc-claim-code">
-                        {translations.gccardcode} <span className="req">*</span>
-                      </label>
-                      <div className="input-field-wrap">
-                        <ConfirmationNumberOutlinedIcon className="field-icon" />
-                        <input
-                          id="gc-claim-code"
-                          type="text"
-                          className="text-input"
-                          value={claimCode}
-                          onChange={(e) => setClaimCode(e.target.value)}
-                          placeholder={translations.gcapplyplaceholder || translations.gccardcodeplaceholder}
-                        />
+                {myCards.length === 0 ? (
+                  <div className="gc-card-panel">
+                    <div className="giftcards-empty-state">
+                      <div className="empty-icon-wrap">
+                        <CardGiftcardIcon className="empty-icon" />
                       </div>
+                      <h2 className="empty-title">{translations.gcissuedcards}</h2>
+                      <p>{translations.norecordsfound}</p>
                     </div>
                   </div>
-                  <div className="gc-action-row">
-                    <button
-                      type="button"
-                      className="gc-secondary-btn"
-                      onClick={handleCheckBalance}
-                      disabled={checkingBalance}
-                    >
-                      {checkingBalance ? <CircularProgress size={16} color="inherit" /> : translations.gccheckbalance}
-                    </button>
-                    <button
-                      type="button"
-                      className="gc-primary-btn"
-                      onClick={handleClaim}
-                      disabled={claiming}
-                    >
-                      {claiming ? <CircularProgress size={16} color="inherit" /> : translations.apply}
-                    </button>
-                  </div>
-                  {checkedCard && (
-                    <div className="gc-checked-card-result">
-                      <strong>{checkedCard.maskedCode}</strong>
-                      {checkedCard.currency ? (
-                        <span className="gc-currency-pill">{checkedCard.currency}</span>
-                      ) : null}{" "}
-                      — {translations.currentbalance}:{" "}
-                      <strong>
-                        {formatCardPrice(
-                          checkedCard.currentBalance || 0,
-                          checkedCard,
-                          selectedBranch || configData?.currencyDetails
-                        )}
-                      </strong>{" "}
-                      ({translations[String(checkedCard.status || "").toLowerCase().replace(/_/g, "")] || checkedCard.status})
-                      {" · "}
-                      {translations.expirydate}:{" "}
-                      <strong>{formatGiftCardExpiry(checkedCard.expiresAt, translations, dateTimeSettings)}</strong>
-                      {checkedCard.issuedBranchName ? (
-                        <>
-                          {" · "}
-                          {translations.branch}: <strong>{checkedCard.issuedBranchName}</strong>
-                        </>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
-
-                {myCards.length > 0 && (
+                ) : (
                   <div className="gc-card-panel">
                     <h3 className="gc-section-title">
                       <CardGiftcardIcon fontSize="small" className="gc-title-icon" />
