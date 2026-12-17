@@ -26,7 +26,11 @@ import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { getActiveBranch, formatCardPrice, formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
-import { formatMembershipDateValue } from "../../utils/membershipService.js";
+import {
+  formatMembershipDateValue,
+  getStoredCustomerDateTimeSettings,
+  subscribeCustomerDateTimeSettings,
+} from "../../utils/membershipService.js";
 import {
   checkWebsiteGiftCardBalance,
   claimWebsiteGiftCard,
@@ -55,11 +59,7 @@ const GiftCardsPage = () => {
   const location = useLocation();
 
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
-  const [dateTimeSettings, setDateTimeSettings] = useState(() => ({
-    dateFormat: (typeof localStorage !== "undefined" && localStorage.getItem("DateFormat")) || "DD/MM/YYYY",
-    timeFormat: (typeof localStorage !== "undefined" && localStorage.getItem("TimeFormat")) || "hh:mm A",
-    timeZone: (typeof localStorage !== "undefined" && localStorage.getItem("TimeZone")) || "Asia/Kolkata",
-  }));
+  const [dateTimeSettings, setDateTimeSettings] = useState(getStoredCustomerDateTimeSettings);
   const subdomain = getWebsiteSubdomain();
   const branchId = selectedBranch?._id || selectedBranch?.branchid || null;
   const businessId = business?.businessid || selectedBranch?.businessid || null;
@@ -134,33 +134,15 @@ const GiftCardsPage = () => {
     const syncAuth = () => {
       setIsLoggedIn(typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName)));
     };
-    const syncDateTime = (e) => {
-      const d = e?.detail;
-      if (d && (d.dateFormat || d.timeFormat || d.timezone || d.timeZone)) {
-        setDateTimeSettings((prev) => ({
-          dateFormat: d.dateFormat || prev.dateFormat,
-          timeFormat: d.timeFormat || prev.timeFormat,
-          timeZone: d.timezone || d.timeZone || prev.timeZone,
-        }));
-      } else if (typeof localStorage !== "undefined") {
-        setDateTimeSettings({
-          dateFormat: localStorage.getItem("DateFormat") || "DD/MM/YYYY",
-          timeFormat: localStorage.getItem("TimeFormat") || "hh:mm A",
-          timeZone: localStorage.getItem("TimeZone") || "Asia/Kolkata",
-        });
-      }
-    };
     window.addEventListener("customerAuthChange", syncAuth);
     window.addEventListener("storage", syncAuth);
-    window.addEventListener("dateTimeSettingsChange", syncDateTime);
-    window.addEventListener("storage", syncDateTime);
+    const unsubscribeDateTime = subscribeCustomerDateTimeSettings(setDateTimeSettings);
     return () => {
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("branchesLoaded", handleBranchesLoaded);
       window.removeEventListener("customerAuthChange", syncAuth);
       window.removeEventListener("storage", syncAuth);
-      window.removeEventListener("dateTimeSettingsChange", syncDateTime);
-      window.removeEventListener("storage", syncDateTime);
+      unsubscribeDateTime();
     };
   }, [tokenName]);
 

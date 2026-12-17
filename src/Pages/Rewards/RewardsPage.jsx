@@ -20,6 +20,11 @@ import { useLanguage } from "../../Context/useLanguage.js";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
 import { getActiveBranch, formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import {
+  formatMembershipDateValue,
+  getStoredCustomerDateTimeSettings,
+  subscribeCustomerDateTimeSettings,
+} from "../../utils/membershipService.js";
+import {
   clearRewardSessionState,
   fetchWebsiteRewardProgramAndBalance,
   fetchWebsiteRewardHistory,
@@ -51,6 +56,7 @@ const RewardsPage = () => {
   const { business } = useWebsiteStatus();
   const navigate = useNavigate();
   const [selectedBranch, setSelectedBranch] = useState(getActiveBranch);
+  const [dateTimeSettings, setDateTimeSettings] = useState(getStoredCustomerDateTimeSettings);
 
   const subdomain = getWebsiteSubdomain();
   const customerId = typeof localStorage !== "undefined" ? localStorage.getItem(customerIdName) : null;
@@ -83,9 +89,11 @@ const RewardsPage = () => {
 
     window.addEventListener("branchChange", handleBranchChange);
     window.addEventListener("branchesLoaded", handleBranchesLoaded);
+    const unsubscribeDateTime = subscribeCustomerDateTimeSettings(setDateTimeSettings);
     return () => {
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("branchesLoaded", handleBranchesLoaded);
+      unsubscribeDateTime();
     };
   }, [branchId]);
 
@@ -460,9 +468,12 @@ const RewardsPage = () => {
                           <tbody>
                             {ledger.map((row) => {
                               const d = Number(row.pointsDelta || 0);
+                              const formattedDate = row.createdAt
+                                ? (formatMembershipDateValue(row.createdAt, dateTimeSettings, true) || row.createdAtFormatted || "-")
+                                : (row.createdAtFormatted || "-");
                               return (
                                 <tr key={row._id || row.ledgerId}>
-                                  <td>{row.createdAtFormatted || row.createdAt}</td>
+                                  <td>{formattedDate}</td>
                                   <td>
                                     <span className={`type-pill ${getTypeToneClass(row.type)}`}>
                                       {getTypeLabel(row.type)}
@@ -483,6 +494,9 @@ const RewardsPage = () => {
                       <div className="ledger-mobile-list">
                         {ledger.map((row) => {
                           const d = Number(row.pointsDelta || 0);
+                          const formattedDate = row.createdAt
+                            ? (formatMembershipDateValue(row.createdAt, dateTimeSettings, true) || row.createdAtFormatted || "-")
+                            : (row.createdAtFormatted || "-");
                           return (
                             <div key={row._id || row.ledgerId} className="ledger-mobile-item">
                               <div className="ledger-mobile-top">
@@ -497,7 +511,7 @@ const RewardsPage = () => {
                                 {row.rewardTitle || row.reason || "-"}
                               </div>
                               <div className="ledger-mobile-meta">
-                                <span>{row.createdAtFormatted || row.createdAt}</span>
+                                <span>{formattedDate}</span>
                                 <span>
                                   {translations.loyaltybalanceafter}: <strong>{row.balanceAfter ?? 0}</strong>
                                 </span>

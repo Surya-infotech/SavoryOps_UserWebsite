@@ -13,6 +13,49 @@ const normalizeCustomerDateFormat = (fmt) => {
 };
 
 /**
+ * Reads the active customer's preferred DateFormat, TimeFormat, and TimeZone from localStorage.
+ */
+export const getStoredCustomerDateTimeSettings = () => {
+  if (typeof window === "undefined") {
+    return { dateFormat: "DD/MM/YYYY", timeFormat: "hh:mm A", timeZone: "Asia/Kolkata" };
+  }
+  return {
+    dateFormat: localStorage.getItem("DateFormat") || "DD/MM/YYYY",
+    timeFormat: localStorage.getItem("TimeFormat") || "hh:mm A",
+    timeZone: localStorage.getItem("TimeZone") || "Asia/Kolkata",
+  };
+};
+
+/**
+ * Subscribes to same-tab and cross-tab customer datetime preference changes.
+ */
+export const subscribeCustomerDateTimeSettings = (onChange) => {
+  if (typeof window === "undefined" || typeof onChange !== "function") {
+    return () => {};
+  }
+  const sync = (detail = null) => {
+    const fallback = getStoredCustomerDateTimeSettings();
+    onChange({
+      dateFormat: detail?.dateFormat || detail?.dateformat || fallback.dateFormat,
+      timeFormat: detail?.timeFormat || detail?.timeformat || fallback.timeFormat,
+      timeZone: detail?.timezone || detail?.timeZone || fallback.timeZone,
+    });
+  };
+  const handleCustom = (event) => sync(event?.detail || null);
+  const handleStorage = (event) => {
+    if (event.key === "DateFormat" || event.key === "TimeFormat" || event.key === "TimeZone") {
+      sync();
+    }
+  };
+  window.addEventListener("dateTimeSettingsChange", handleCustom);
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    window.removeEventListener("dateTimeSettingsChange", handleCustom);
+    window.removeEventListener("storage", handleStorage);
+  };
+};
+
+/**
  * Formats an ISO timestamp using backend-resolved Customer DB datetime and timezone settings.
  */
 export const formatMembershipDateValue = (value, settings = null, includeTime = false) => {
