@@ -978,5 +978,7 @@
   "wallet": "Wallet",
   "Quick Order": "Quick Order",
   "vip": "VIP",
-  "loyaltytype_clawback": "Clawed Back"
+  "loyaltytype_clawback": "Clawed Back",
+  "cbmaxcap": "Max Cashback Cap",
+  "cbhappyhours": "Happy Hours Window"
 }

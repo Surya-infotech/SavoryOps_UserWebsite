@@ -978,5 +978,7 @@
   "wallet": "کیف پول",
   "Quick Order": "سفارش سریع",
   "vip": "VIP",
-  "loyaltytype_clawback": "بازپس‌گرفته‌شده"
+  "loyaltytype_clawback": "بازپس‌گرفته‌شده",
+  "cbmaxcap": "حداکثر سقف کش‌بک",
+  "cbhappyhours": "بازه ساعات خوش"
 }

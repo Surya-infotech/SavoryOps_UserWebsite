@@ -978,5 +978,7 @@
   "wallet": "Cüzdan",
   "Quick Order": "Hızlı Sipariş",
   "vip": "VIP",
-  "loyaltytype_clawback": "Geri Alındı"
+  "loyaltytype_clawback": "Geri Alındı",
+  "cbmaxcap": "Maksimum Nakit İade Sınırı",
+  "cbhappyhours": "Mutlu Saatler Zaman Aralığı"
 }

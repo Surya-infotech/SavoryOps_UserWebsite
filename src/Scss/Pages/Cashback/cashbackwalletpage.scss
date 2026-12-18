@@ -97,6 +97,17 @@
       .cb-title-icon {
         color: #028802;
       }
+
+      .cb-ledger-curr-badge {
+        margin-inline-start: auto;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #065f46;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        padding: 2px 10px;
+        border-radius: 999px;
+      }
     }
   }
 
@@ -113,11 +124,39 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      text-align: inherit;
+
+      &.is-clickable {
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+
+        &:hover {
+          border-color: #86efac;
+        }
+      }
+
+      &.is-selected {
+        border-color: #028802;
+        background: #f0fdf4;
+      }
 
       .cb-rule-reward {
         font-size: 1.15rem;
         font-weight: 800;
         color: #028802;
+      }
+
+      .cb-wallet-meta-row,
+      .cb-rule-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        color: #475569;
+
+        .is-happy-hours {
+          color: #0f766e;
+          font-weight: 600;
+        }
       }
     }
   }
@@ -152,6 +191,24 @@
         font-weight: 700;
         background: #f1f5f9;
         color: #334155;
+      }
+
+      .cb-amount-credit {
+        font-weight: 700;
+        color: #15803d;
+      }
+
+      .cb-amount-debit {
+        font-weight: 700;
+        color: #dc2626;
+      }
+
+      .cb-expiry-hint {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: #b45309;
       }
     }
   }

@@ -21,10 +21,11 @@ const CashbackWalletCheckoutBox = ({
   const [walletAccount, setWalletAccount] = useState(null);
 
   useEffect(() => {
-    if (!cashbackEnabled) return undefined;
     const tokenKey = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
     const token = typeof localStorage !== "undefined" && tokenKey ? localStorage.getItem(tokenKey) : null;
-    if (!token) return undefined;
+    if (!cashbackEnabled || !token) {
+      return undefined;
+    }
 
     let cancelled = false;
     fetchMyCashbackWallet({ subdomain, branchId }).then((res) => {
@@ -36,8 +37,11 @@ const CashbackWalletCheckoutBox = ({
     };
   }, [cashbackEnabled, subdomain, branchId, selectedBranch?.currency]);
 
-  const availableWallet = Number(walletAccount?.availableBalance || 0);
-  if (!cashbackEnabled || availableWallet <= 0) return null;
+  const tokenKey = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
+  const hasCustomerToken = typeof localStorage !== "undefined" && tokenKey ? Boolean(localStorage.getItem(tokenKey)) : false;
+  const effectiveWalletAccount = cashbackEnabled && hasCustomerToken ? walletAccount : null;
+  const availableWallet = Number(effectiveWalletAccount?.availableBalance || 0);
+  if (!cashbackEnabled || !hasCustomerToken || availableWallet <= 0) return null;
 
   const afterGiftCardDue = roundMoney(Math.max(0, Number(dueAfterGiftCard || 0)));
   const effectiveWallet = roundMoney(Math.min(afterGiftCardDue, Math.max(0, Number(walletAmountUsed || 0))));
@@ -66,7 +70,9 @@ const CashbackWalletCheckoutBox = ({
             disabled={disabled || (afterGiftCardDue <= 0 && effectiveWallet <= 0)}
           />
           <span className="cb-toggle-text">
-            <strong>{translations.cbusewalletbalance}</strong> ({formatPriceFromBranch(availableWallet, selectedBranch)})
+            <strong>{translations.cbusewalletbalance}</strong> (
+            {formatPriceFromBranch(availableWallet, effectiveWalletAccount?.currencyDetails || selectedBranch)}
+            )
           </span>
         </label>
         {effectiveWallet > 0 && (

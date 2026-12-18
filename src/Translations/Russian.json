@@ -978,5 +978,7 @@
   "wallet": "Кошелёк",
   "Quick Order": "Быстрый заказ",
   "vip": "VIP",
-  "loyaltytype_clawback": "Аннулировано"
+  "loyaltytype_clawback": "Аннулировано",
+  "cbmaxcap": "Макс. лимит кешбэка",
+  "cbhappyhours": "Период счастливых часов"
 }

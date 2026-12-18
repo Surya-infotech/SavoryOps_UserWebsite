@@ -978,5 +978,7 @@
   "wallet": "المحفظة",
   "Quick Order": "طلب سريع",
   "vip": "VIP",
-  "loyaltytype_clawback": "مسترد ومخصوم"
+  "loyaltytype_clawback": "مسترد ومخصوم",
+  "cbmaxcap": "الحد الأقصى للاسترداد النقدي",
+  "cbhappyhours": "فترة الساعات السعيدة"
 }

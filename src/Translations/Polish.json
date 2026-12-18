@@ -978,5 +978,7 @@
   "wallet": "Portfel",
   "Quick Order": "Szybkie zamówienie",
   "vip": "VIP",
-  "loyaltytype_clawback": "Cofnięto"
+  "loyaltytype_clawback": "Cofnięto",
+  "cbmaxcap": "Maksymalny limit cashbacku",
+  "cbhappyhours": "Okno Happy Hours"
 }

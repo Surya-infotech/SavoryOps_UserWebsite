@@ -978,5 +978,7 @@
   "wallet": "Portemonnee",
   "Quick Order": "Snelle bestelling",
   "vip": "VIP",
-  "loyaltytype_clawback": "Teruggevorderd"
+  "loyaltytype_clawback": "Teruggevorderd",
+  "cbmaxcap": "Maximale cashbacklimiet",
+  "cbhappyhours": "Happy Hour-tijdvak"
 }

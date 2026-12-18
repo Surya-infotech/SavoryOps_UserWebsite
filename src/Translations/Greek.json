@@ -978,5 +978,7 @@
   "wallet": "Πορτοφόλι",
   "Quick Order": "Γρήγορη παραγγελία",
   "vip": "VIP",
-  "loyaltytype_clawback": "Ανακτημένο (Clawback)"
+  "loyaltytype_clawback": "Ανακτημένο (Clawback)",
+  "cbmaxcap": "Ανώτατο όριο Cashback",
+  "cbhappyhours": "Ωράριο Happy Hours"
 }

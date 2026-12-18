@@ -978,5 +978,7 @@
   "wallet": "Rahakott",
   "Quick Order": "Kiirtellimus",
   "vip": "VIP",
-  "loyaltytype_clawback": "Tagasi võetud"
+  "loyaltytype_clawback": "Tagasi võetud",
+  "cbmaxcap": "Maksimaalne rahatagastuse piirmäär",
+  "cbhappyhours": "Happy Hour ajavahemik"
 }

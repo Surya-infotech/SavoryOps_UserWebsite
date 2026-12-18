@@ -978,5 +978,7 @@
   "wallet": "Monedero",
   "Quick Order": "Pedido rápido",
   "vip": "VIP",
-  "loyaltytype_clawback": "Revertido"
+  "loyaltytype_clawback": "Revertido",
+  "cbmaxcap": "Tope máximo de cashback",
+  "cbhappyhours": "Horario Happy Hours"
 }

@@ -978,5 +978,7 @@
   "wallet": "Portofel",
   "Quick Order": "Comandă rapidă",
   "vip": "VIP",
-  "loyaltytype_clawback": "Recuperat"
+  "loyaltytype_clawback": "Recuperat",
+  "cbmaxcap": "Plafon maxim cashback",
+  "cbhappyhours": "Interval Happy Hours"
 }

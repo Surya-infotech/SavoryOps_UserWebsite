@@ -34,6 +34,7 @@ const CashbackWalletPage = () => {
   const [loading, setLoading] = useState(!initialCached);
   const [configData, setConfigData] = useState(initialCached?.configData || null);
   const [myData, setMyData] = useState(initialCached?.myData || null);
+  const [selectedWalletAccountId, setSelectedWalletAccountId] = useState(null);
 
   const syncBranch = useCallback((nextBranch) => {
     const resolved = nextBranch || getActiveBranch();
@@ -107,7 +108,16 @@ const CashbackWalletPage = () => {
   const cashbackEnabled = Boolean(configData?.cashbackEnabled);
   const walletAccount = myData?.walletAccount || null;
   const walletAccounts = Array.isArray(myData?.walletAccounts) ? myData.walletAccounts : [];
-  const walletLedger = Array.isArray(myData?.walletLedger) ? myData.walletLedger : [];
+  const selectedLedgerAccount =
+    (selectedWalletAccountId != null
+      ? walletAccounts.find((a) => Number(a.accountId) === Number(selectedWalletAccountId))
+      : null) ||
+    walletAccount ||
+    walletAccounts[0] ||
+    null;
+  const walletLedger = Array.isArray(selectedLedgerAccount?.recentLedger)
+    ? selectedLedgerAccount.recentLedger
+    : (Array.isArray(myData?.walletLedger) ? myData.walletLedger : []);
   const activeRules = Array.isArray(configData?.activeCashbackRules) ? configData.activeCashbackRules : [];
 
   return (
@@ -152,6 +162,12 @@ const CashbackWalletPage = () => {
                   <span>{translations.gctotalredeemed}</span>
                   <strong>{fmt(walletAccount?.lifetimeRedeemed || 0)}</strong>
                 </div>
+                {Number(walletAccount?.lifetimeExpired || 0) > 0 && (
+                  <div className="hero-stat">
+                    <span>{translations.expired}</span>
+                    <strong>{fmt(walletAccount?.lifetimeExpired || 0)}</strong>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -163,13 +179,22 @@ const CashbackWalletPage = () => {
                 </h3>
                 <div className="cb-cards-gallery">
                   {walletAccounts.map((acc) => {
-                    const rowFmt = (v) => formatPriceFromBranch(v || 0, acc.currencyDetails || selectedBranch);
+                    const rowFmt = (v) => formatPriceFromBranch(v || 0, acc.currencyDetails || acc || selectedBranch);
+                    const isSelected = Number(selectedLedgerAccount?.accountId) === Number(acc.accountId);
                     return (
-                      <div key={acc._id || acc.accountId} className="cb-saved-card">
+                      <button
+                        type="button"
+                        key={acc._id || acc.accountId}
+                        onClick={() => setSelectedWalletAccountId(acc.accountId)}
+                        className={`cb-saved-card is-clickable ${isSelected ? "is-selected" : ""}`.trim()}
+                      >
                         <strong>{acc.currency || acc.currencyDetails?.currency}</strong>
                         <div className="cb-rule-reward">{rowFmt(acc.availableBalance || 0)}</div>
-                        <small>{translations.cbtotalearned}: {rowFmt(acc.lifetimeCashbackEarned || 0)}</small>
-                      </div>
+                        <div className="cb-wallet-meta-row">
+                          <small>{translations.cbtotalearned}: {rowFmt(acc.lifetimeCashbackEarned || 0)}</small>
+                          <small>{translations.gctotalredeemed}: {rowFmt(acc.lifetimeRedeemed || 0)}</small>
+                        </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -189,9 +214,19 @@ const CashbackWalletPage = () => {
                       <div className="cb-rule-reward">
                         {rule.rewardType === "percentage" ? `${rule.rewardValue}%` : fmt(rule.rewardValue)}
                       </div>
-                      {rule.minOrderAmount > 0 && (
-                        <small>{translations.cbminorder}: {fmt(rule.minOrderAmount)}</small>
-                      )}
+                      <div className="cb-rule-meta">
+                        {rule.minOrderAmount > 0 && (
+                          <small>{translations.cbminorder}: {fmt(rule.minOrderAmount)}</small>
+                        )}
+                        {rule.maxCashbackPerOrder > 0 && (
+                          <small>{translations.cbmaxcap}: {fmt(rule.maxCashbackPerOrder)}</small>
+                        )}
+                        {rule.happyHours?.enabled && (
+                          <small className="is-happy-hours">
+                            {translations.cbhappyhours}: {rule.happyHours.startTime} - {rule.happyHours.endTime}
+                          </small>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -202,6 +237,9 @@ const CashbackWalletPage = () => {
               <h3 className="cb-section-title">
                 <ReceiptLongOutlinedIcon fontSize="small" className="cb-title-icon" />
                 <span>{translations.cbwalletledger}</span>
+                {selectedLedgerAccount?.currency && (
+                  <span className="cb-ledger-curr-badge">{selectedLedgerAccount.currency}</span>
+                )}
               </h3>
               {walletLedger.length === 0 ? (
                 <div className="cb-ledger-empty-state">
@@ -237,20 +275,35 @@ const CashbackWalletPage = () => {
                         const rowCurrencyObj =
                           row.currencyDetails ||
                           matchedAccount?.currencyDetails ||
+                          selectedLedgerAccount?.currencyDetails ||
                           walletAccount?.currencyDetails ||
                           selectedBranch ||
                           configData?.currencyDetails;
                         const rowFmt = (v) => formatPriceFromBranch(v || 0, rowCurrencyObj);
                         const rawDelta = Number(row.amountDelta ?? row.amount ?? 0);
+                        const isCredit = rawDelta >= 0;
+                        const showBatchExpiry =
+                          isCredit &&
+                          Number(row.remainingBatchAmount || 0) > 0 &&
+                          Boolean(row.expiresAtFormatted);
                         return (
                           <tr key={row._id || row.ledgerId}>
                             <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
                             <td>
                               <span className="cb-type-pill">{typeLabel}</span>
                             </td>
-                            <td>{`${rawDelta < 0 ? "-" : ""}${rowFmt(Math.abs(rawDelta))}`}</td>
+                            <td className={isCredit ? "cb-amount-credit" : "cb-amount-debit"}>
+                              {`${isCredit ? "+" : "-"}${rowFmt(Math.abs(rawDelta))}`}
+                            </td>
                             <td>{rowFmt(row.balanceAfter)}</td>
-                            <td>{row.reason || (row.orderno ? `#${row.orderno}` : (row.orderid ? `#${row.orderid}` : "-"))}</td>
+                            <td>
+                              <div>{row.reason || (row.orderno ? `#${row.orderno}` : (row.orderid ? `#${row.orderid}` : "-"))}</div>
+                              {showBatchExpiry && (
+                                <small className="cb-expiry-hint">
+                                  {translations.expirydate}: {row.expiresAtFormatted}
+                                </small>
+                              )}
+                            </td>
                           </tr>
                         );
                       })}

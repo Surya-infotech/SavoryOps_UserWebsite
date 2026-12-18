@@ -978,5 +978,7 @@
   "wallet": "Carteira",
   "Quick Order": "Pedido rápido",
   "vip": "VIP",
-  "loyaltytype_clawback": "Estornado"
+  "loyaltytype_clawback": "Estornado",
+  "cbmaxcap": "Limite máximo de cashback",
+  "cbhappyhours": "Horário de Happy Hour"
 }

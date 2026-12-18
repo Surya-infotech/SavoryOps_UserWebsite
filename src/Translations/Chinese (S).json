@@ -978,5 +978,7 @@
   "wallet": "钱包",
   "Quick Order": "快速下单",
   "vip": "VIP",
-  "loyaltytype_clawback": "已扣回"
+  "loyaltytype_clawback": "已扣回",
+  "cbmaxcap": "最高返现上限",
+  "cbhappyhours": "欢乐时光时段"
 }

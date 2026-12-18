@@ -978,5 +978,7 @@
   "wallet": "Portafoglio",
   "Quick Order": "Ordine rapido",
   "vip": "VIP",
-  "loyaltytype_clawback": "Stornato"
+  "loyaltytype_clawback": "Stornato",
+  "cbmaxcap": "Limite massimo cashback",
+  "cbhappyhours": "Fascia Happy Hour"
 }
