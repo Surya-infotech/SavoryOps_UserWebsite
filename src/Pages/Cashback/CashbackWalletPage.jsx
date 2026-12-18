@@ -141,7 +141,6 @@ const CashbackWalletPage = () => {
               <div>
                 <div className="hero-label">
                   {translations.walletbalance}
-                  {selectedBranch?.currency ? ` (${selectedBranch.currency})` : ""}
                 </div>
                 <div className="hero-balance">{fmt(walletAccount?.availableBalance || 0)}</div>
               </div>
@@ -167,9 +166,6 @@ const CashbackWalletPage = () => {
               <h3 className="cb-section-title">
                 <ReceiptLongOutlinedIcon fontSize="small" className="cb-title-icon" />
                 <span>{translations.cbwalletledger}</span>
-                {activeWalletAccount?.currency && (
-                  <span className="cb-ledger-curr-badge">{activeWalletAccount.currency}</span>
-                )}
               </h3>
               {walletLedger.length === 0 ? (
                 <div className="cb-ledger-empty-state">
