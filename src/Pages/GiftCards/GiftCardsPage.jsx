@@ -543,7 +543,19 @@ const GiftCardsPage = () => {
                           selectedBranch || configData?.currencyDetails
                         );
                         return (
-                          <div key={c._id || c.giftCardId} className="gc-saved-card">
+                          <div
+                            key={c._id || c.giftCardId}
+                            className="gc-saved-card"
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => setQrModalCard(c)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setQrModalCard(c);
+                              }
+                            }}
+                          >
                             <div className="gc-saved-card-head">
                               <div className="gc-saved-code">
                                 {visibleCodes[c.giftCardId] && revealedCodes[c.giftCardId]
@@ -555,7 +567,10 @@ const GiftCardsPage = () => {
                                   <button
                                     type="button"
                                     className="gc-icon-btn"
-                                    onClick={() => handleToggleReveal(c)}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleToggleReveal(c);
+                                    }}
                                     disabled={revealingCardId === c.giftCardId}
                                     aria-label={visibleCodes[c.giftCardId] ? translations.hide : translations.show}
                                   >
@@ -572,7 +587,8 @@ const GiftCardsPage = () => {
                                   <button
                                     type="button"
                                     className="gc-icon-btn"
-                                    onClick={() => {
+                                    onClick={(e) => {
+                                      e.stopPropagation();
                                       navigator.clipboard?.writeText(revealedCodes[c.giftCardId]);
                                       showSnackbar(translations.copied, "success");
                                     }}
@@ -585,7 +601,10 @@ const GiftCardsPage = () => {
                                   <button
                                     type="button"
                                     className="gc-icon-btn qr"
-                                    onClick={() => setQrModalCard(c)}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setQrModalCard(c);
+                                    }}
                                     aria-label="QR"
                                   >
                                     <QrCode2Icon fontSize="small" />
