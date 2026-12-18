@@ -551,9 +551,6 @@ const GiftCardsPage = () => {
                                   : c.maskedCode}
                               </div>
                               <div className="gc-saved-actions">
-                                {cardCurr ? (
-                                  <span className="gc-currency-pill">{cardCurr}</span>
-                                ) : null}
                                 {c.canRevealCode && (
                                   <button
                                     type="button"
