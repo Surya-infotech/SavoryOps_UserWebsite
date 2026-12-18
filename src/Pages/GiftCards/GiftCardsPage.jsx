@@ -2,12 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import RedeemIcon from "@mui/icons-material/Redeem";
-import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
@@ -33,7 +30,6 @@ import {
   createWebsiteGiftCardPaymentSession,
   fetchMyGiftCards,
   fetchWebsiteGiftCardConfig,
-  revealWebsiteGiftCardCode,
   verifyWebsiteGiftCardPayment,
 } from "../../utils/giftCardService.js";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
@@ -99,9 +95,6 @@ const GiftCardsPage = () => {
   const [submittingBuy, setSubmittingBuy] = useState(false);
 
   // My Cards State
-  const [revealedCodes, setRevealedCodes] = useState({});
-  const [visibleCodes, setVisibleCodes] = useState({});
-  const [revealingCardId, setRevealingCardId] = useState(null);
   const [qrModalCard, setQrModalCard] = useState(null);
 
   const applyFetchedData = useCallback((cfg, my) => {
@@ -349,36 +342,6 @@ const GiftCardsPage = () => {
     }
   };
 
-  const handleToggleReveal = async (card) => {
-    const id = card?.giftCardId;
-    if (!id || revealingCardId === id) return;
-    if (visibleCodes[id]) {
-      setVisibleCodes((prev) => ({ ...prev, [id]: false }));
-      return;
-    }
-    if (revealedCodes[id]) {
-      setVisibleCodes((prev) => ({ ...prev, [id]: true }));
-      return;
-    }
-    setRevealingCardId(id);
-    try {
-      const { ok, data } = await revealWebsiteGiftCardCode({
-        subdomain,
-        giftCardId: id,
-        businessId,
-        branchId,
-      });
-      if (!ok || !data?.formattedCode) {
-        showSnackbar(data?.message || translations.servererror, "info");
-        return;
-      }
-      setRevealedCodes((prev) => ({ ...prev, [id]: data.formattedCode }));
-      setVisibleCodes((prev) => ({ ...prev, [id]: true }));
-    } finally {
-      setRevealingCardId(null);
-    }
-  };
-
   const giftCardsEnabled = Boolean(configData?.giftCardsEnabled);
   const presets = Array.isArray(configData?.config?.presetAmounts) && configData.config.presetAmounts.length > 0
     ? configData.config.presetAmounts
@@ -593,45 +556,9 @@ const GiftCardsPage = () => {
                           >
                             <div className="gc-saved-card-head">
                               <div className="gc-saved-code">
-                                {visibleCodes[c.giftCardId] && revealedCodes[c.giftCardId]
-                                  ? revealedCodes[c.giftCardId]
-                                  : c.maskedCode}
+                                {c.maskedCode}
                               </div>
                               <div className="gc-saved-actions">
-                                {c.canRevealCode && (
-                                  <button
-                                    type="button"
-                                    className="gc-icon-btn"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleToggleReveal(c);
-                                    }}
-                                    disabled={revealingCardId === c.giftCardId}
-                                    aria-label={visibleCodes[c.giftCardId] ? translations.hide : translations.show}
-                                  >
-                                    {revealingCardId === c.giftCardId ? (
-                                      <CircularProgress size={14} />
-                                    ) : visibleCodes[c.giftCardId] ? (
-                                      <VisibilityOffOutlinedIcon fontSize="small" />
-                                    ) : (
-                                      <VisibilityOutlinedIcon fontSize="small" />
-                                    )}
-                                  </button>
-                                )}
-                                {visibleCodes[c.giftCardId] && revealedCodes[c.giftCardId] && (
-                                  <button
-                                    type="button"
-                                    className="gc-icon-btn"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      navigator.clipboard?.writeText(revealedCodes[c.giftCardId]);
-                                      showSnackbar(translations.copied, "success");
-                                    }}
-                                    aria-label={translations.copy}
-                                  >
-                                    <ContentCopyIcon fontSize="small" />
-                                  </button>
-                                )}
                                 {c.qrCodeDataUrl && (
                                   <button
                                     type="button"
@@ -681,13 +608,6 @@ const GiftCardsPage = () => {
       {qrModalCard && (() => {
         const cardCurrConfig = qrModalCard;
         const fallbackCurr = selectedBranch || configData?.currencyDetails;
-        const modalDisplayCode =
-          visibleCodes[qrModalCard.giftCardId] && revealedCodes[qrModalCard.giftCardId]
-            ? revealedCodes[qrModalCard.giftCardId]
-            : (qrModalCard.maskedCode || "-");
-        const isCodeRevealed = Boolean(
-          visibleCodes[qrModalCard.giftCardId] && revealedCodes[qrModalCard.giftCardId]
-        );
         const statusTone = getGiftCardStatusTone(qrModalCard.status);
         const statusLabel = formatGiftCardStatus(qrModalCard.status, translations);
         const issuedDateText = qrModalCard.createdAt
@@ -767,42 +687,8 @@ const GiftCardsPage = () => {
                       <span className="gc-qr-section-icon">
                         <QrCode2Icon fontSize="small" />
                       </span>
-                      <span className="gc-qr-section-title">{modalDisplayCode}</span>
+                      <span className="gc-qr-section-title">{qrModalCard.maskedCode || "-"}</span>
                     </div>
-                    {(qrModalCard.canRevealCode || isCodeRevealed) && (
-                      <div className="gc-saved-actions">
-                        {qrModalCard.canRevealCode && (
-                          <button
-                            type="button"
-                            className="gc-icon-btn"
-                            onClick={() => handleToggleReveal(qrModalCard)}
-                            disabled={revealingCardId === qrModalCard.giftCardId}
-                            aria-label={isCodeRevealed ? translations.hide : translations.show}
-                          >
-                            {revealingCardId === qrModalCard.giftCardId ? (
-                              <CircularProgress size={14} />
-                            ) : isCodeRevealed ? (
-                              <VisibilityOffOutlinedIcon fontSize="small" />
-                            ) : (
-                              <VisibilityOutlinedIcon fontSize="small" />
-                            )}
-                          </button>
-                        )}
-                        {isCodeRevealed && (
-                          <button
-                            type="button"
-                            className="gc-icon-btn"
-                            onClick={() => {
-                              navigator.clipboard?.writeText(revealedCodes[qrModalCard.giftCardId]);
-                              showSnackbar(translations.copied, "success");
-                            }}
-                            aria-label={translations.copy}
-                          >
-                            <ContentCopyIcon fontSize="small" />
-                          </button>
-                        )}
-                      </div>
-                    )}
                   </div>
                   <div className="gc-qr-frame">
                     {qrModalCard.qrCodeDataUrl ? (

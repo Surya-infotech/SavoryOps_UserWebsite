@@ -127,18 +127,3 @@ export const verifyWebsiteGiftCardPayment = async ({ subdomain = "", ...payload 
   return { ok: res.ok, status: res.status, data };
 };
 
-export const revealWebsiteGiftCardCode = async ({
-  subdomain = "",
-  giftCardId,
-  businessId = null,
-  branchId = null,
-} = {}) => {
-  if (!giftCardId) return { ok: false, status: 400, data: {} };
-  const res = await fetch(`${adminPanelBackendPath}/Website/GiftCards/RevealCode/${encodeURIComponent(giftCardId)}`, {
-    method: "POST",
-    headers: buildHeaders(subdomain),
-    body: JSON.stringify({ businessId, branchId }),
-  });
-  const data = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, data };
-};
