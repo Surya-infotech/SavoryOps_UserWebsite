@@ -977,5 +977,6 @@
   "giftcard": "Cadeaukaart",
   "wallet": "Portemonnee",
   "Quick Order": "Snelle bestelling",
-  "vip": "VIP"
+  "vip": "VIP",
+  "loyaltytype_clawback": "Teruggevorderd"
 }

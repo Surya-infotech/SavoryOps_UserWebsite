@@ -977,5 +977,6 @@
   "giftcard": "Подарочная карта",
   "wallet": "Кошелёк",
   "Quick Order": "Быстрый заказ",
-  "vip": "VIP"
+  "vip": "VIP",
+  "loyaltytype_clawback": "Аннулировано"
 }

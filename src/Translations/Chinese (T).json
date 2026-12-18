@@ -977,5 +977,6 @@
   "giftcard": "禮品卡",
   "wallet": "錢包",
   "Quick Order": "快速下單",
-  "vip": "VIP"
+  "vip": "VIP",
+  "loyaltytype_clawback": "已扣回"
 }

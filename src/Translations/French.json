@@ -977,5 +977,6 @@
   "giftcard": "Carte cadeau",
   "wallet": "Portefeuille",
   "Quick Order": "Commande rapide",
-  "vip": "VIP"
+  "vip": "VIP",
+  "loyaltytype_clawback": "Récupéré"
 }

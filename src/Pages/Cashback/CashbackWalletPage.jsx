@@ -225,18 +225,31 @@ const CashbackWalletPage = () => {
                     </thead>
                     <tbody>
                       {walletLedger.map((row) => {
-                        const rawType = row.type || row.transactionType;
+                        const rawType = String(row.type || row.transactionType || "").toLowerCase().trim();
                         const typeLabel =
-                          translations[`loyaltytype_${String(rawType || "").toLowerCase().trim()}`] ||
+                          translations[`loyaltytype_${rawType}`] ||
+                          (rawType === "clawback" ? translations.cbclawback : "") ||
                           rawType;
+                        const rowCurr = String(row.currency || "").toUpperCase();
+                        const matchedAccount = rowCurr
+                          ? walletAccounts.find((a) => String(a.currency || "").toUpperCase() === rowCurr)
+                          : null;
+                        const rowCurrencyObj =
+                          row.currencyDetails ||
+                          matchedAccount?.currencyDetails ||
+                          walletAccount?.currencyDetails ||
+                          selectedBranch ||
+                          configData?.currencyDetails;
+                        const rowFmt = (v) => formatPriceFromBranch(v || 0, rowCurrencyObj);
+                        const rawDelta = Number(row.amountDelta ?? row.amount ?? 0);
                         return (
                           <tr key={row._id || row.ledgerId}>
                             <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
                             <td>
                               <span className="cb-type-pill">{typeLabel}</span>
                             </td>
-                            <td>{fmt(row.amountDelta ?? row.amount)}</td>
-                            <td>{fmt(row.balanceAfter)}</td>
+                            <td>{`${rawDelta < 0 ? "-" : ""}${rowFmt(Math.abs(rawDelta))}`}</td>
+                            <td>{rowFmt(row.balanceAfter)}</td>
                             <td>{row.reason || (row.orderno ? `#${row.orderno}` : (row.orderid ? `#${row.orderid}` : "-"))}</td>
                           </tr>
                         );

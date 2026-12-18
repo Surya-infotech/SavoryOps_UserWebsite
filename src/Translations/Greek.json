@@ -977,5 +977,6 @@
   "giftcard": "Δωροκάρτα",
   "wallet": "Πορτοφόλι",
   "Quick Order": "Γρήγορη παραγγελία",
-  "vip": "VIP"
+  "vip": "VIP",
+  "loyaltytype_clawback": "Ανακτημένο (Clawback)"
 }

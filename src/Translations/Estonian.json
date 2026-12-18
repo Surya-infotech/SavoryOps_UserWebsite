@@ -977,5 +977,6 @@
   "giftcard": "Kinkekaart",
   "wallet": "Rahakott",
   "Quick Order": "Kiirtellimus",
-  "vip": "VIP"
+  "vip": "VIP",
+  "loyaltytype_clawback": "Tagasi võetud"
 }

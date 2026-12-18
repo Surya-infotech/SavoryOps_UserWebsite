@@ -977,5 +977,6 @@
   "giftcard": "Geschenkkarte",
   "wallet": "Wallet",
   "Quick Order": "Schnellbestellung",
-  "vip": "VIP"
+  "vip": "VIP",
+  "loyaltytype_clawback": "Zurückgebucht"
 }

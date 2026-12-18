@@ -977,5 +977,6 @@
   "giftcard": "Cartão oferta",
   "wallet": "Carteira",
   "Quick Order": "Pedido rápido",
-  "vip": "VIP"
+  "vip": "VIP",
+  "loyaltytype_clawback": "Revertido"
 }
