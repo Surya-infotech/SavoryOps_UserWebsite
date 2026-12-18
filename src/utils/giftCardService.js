@@ -14,13 +14,17 @@ export const getWebsiteGiftCardSession = () => {
     return [];
   }
   const parsed = safeParse(localStorage.getItem(GC_SESSION_KEY), null);
-  if (Array.isArray(parsed)) return parsed;
-  return Array.isArray(parsed?.appliedGiftCards) ? parsed.appliedGiftCards : [];
+  const list = Array.isArray(parsed)
+    ? parsed
+    : Array.isArray(parsed?.appliedGiftCards)
+      ? parsed.appliedGiftCards
+      : [];
+  return list.slice(0, 1);
 };
 
 export const saveWebsiteGiftCardSession = (appliedGiftCards = []) => {
   if (typeof localStorage === "undefined") return;
-  const list = Array.isArray(appliedGiftCards) ? appliedGiftCards : [];
+  const list = Array.isArray(appliedGiftCards) ? appliedGiftCards.slice(0, 1) : [];
   try {
     if (list.length > 0) {
       localStorage.setItem(GC_SESSION_KEY, JSON.stringify(list));

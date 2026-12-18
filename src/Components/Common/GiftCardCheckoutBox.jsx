@@ -52,6 +52,7 @@ const GiftCardCheckoutBox = ({
     [appliedGiftCards]
   );
   const afterGiftCardDue = roundMoney(Math.max(0, Number(grandTotal || 0) - giftCardTotal));
+  const hasAppliedCard = appliedGiftCards.length >= 1;
 
   if (!giftCardsEnabled || (savedCards.length === 0 && appliedGiftCards.length === 0)) return null;
 
@@ -65,9 +66,11 @@ const GiftCardCheckoutBox = ({
       showSnackbar?.(translations.gcalreadyapplied, "info");
       return;
     }
+    if (hasAppliedCard) {
+      return;
+    }
     const amt = roundMoney(Math.min(avail, afterGiftCardDue));
     onUpdateGiftCards?.([
-      ...appliedGiftCards,
       {
         giftCardId: gc.giftCardId,
         maskedCode: gc.maskedCode,
@@ -80,7 +83,7 @@ const GiftCardCheckoutBox = ({
   };
 
   const handleSavedCardPress = async (sc) => {
-    if (disabled || checking || afterGiftCardDue <= 0) return;
+    if (disabled || checking || hasAppliedCard || afterGiftCardDue <= 0) return;
     setChecking(true);
     try {
       const { ok, data } = await checkWebsiteGiftCardBalance({
@@ -136,7 +139,7 @@ const GiftCardCheckoutBox = ({
                 key={sc.giftCardId}
                 type="button"
                 className={`gc-saved-chip ${isApplied ? "is-applied" : ""}`.trim()}
-                disabled={disabled || isApplied || checking || afterGiftCardDue <= 0}
+                disabled={disabled || isApplied || hasAppliedCard || checking || afterGiftCardDue <= 0}
                 onClick={() => handleSavedCardPress(sc)}
               >
                 {sc.maskedCode} ({formatCardPrice(sc.currentBalance, sc, selectedBranch)})
