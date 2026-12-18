@@ -111,50 +111,6 @@
     }
   }
 
-  .cb-cards-gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 14px;
-
-    .cb-saved-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 1rem 1.1rem;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      text-align: inherit;
-
-      &.is-clickable {
-        cursor: pointer;
-        transition: border-color 0.15s ease, background-color 0.15s ease;
-
-        &:hover {
-          border-color: #86efac;
-        }
-      }
-
-      &.is-selected {
-        border-color: #028802;
-        background: #f0fdf4;
-      }
-
-      .cb-rule-reward {
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: #028802;
-      }
-
-      .cb-wallet-meta-row {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-        color: #475569;
-      }
-    }
-  }
-
   .cb-ledger-table-wrap {
     overflow-x: auto;
 

@@ -34,7 +34,6 @@ const CashbackWalletPage = () => {
   const [loading, setLoading] = useState(!initialCached);
   const [configData, setConfigData] = useState(initialCached?.configData || null);
   const [myData, setMyData] = useState(initialCached?.myData || null);
-  const [selectedWalletAccountId, setSelectedWalletAccountId] = useState(null);
 
   const syncBranch = useCallback((nextBranch) => {
     const resolved = nextBranch || getActiveBranch();
@@ -108,15 +107,9 @@ const CashbackWalletPage = () => {
   const cashbackEnabled = Boolean(configData?.cashbackEnabled);
   const walletAccount = myData?.walletAccount || null;
   const walletAccounts = Array.isArray(myData?.walletAccounts) ? myData.walletAccounts : [];
-  const selectedLedgerAccount =
-    (selectedWalletAccountId != null
-      ? walletAccounts.find((a) => Number(a.accountId) === Number(selectedWalletAccountId))
-      : null) ||
-    walletAccount ||
-    walletAccounts[0] ||
-    null;
-  const walletLedger = Array.isArray(selectedLedgerAccount?.recentLedger)
-    ? selectedLedgerAccount.recentLedger
+  const activeWalletAccount = walletAccount || walletAccounts[0] || null;
+  const walletLedger = Array.isArray(activeWalletAccount?.recentLedger)
+    ? activeWalletAccount.recentLedger
     : (Array.isArray(myData?.walletLedger) ? myData.walletLedger : []);
 
   return (
@@ -170,42 +163,12 @@ const CashbackWalletPage = () => {
               </div>
             </div>
 
-            {walletAccounts.length > 0 && (
-              <div className="cb-card-panel">
-                <h3 className="cb-section-title">
-                  <AccountBalanceWalletOutlinedIcon fontSize="small" className="cb-title-icon" />
-                  <span>{translations.cashback}</span>
-                </h3>
-                <div className="cb-cards-gallery">
-                  {walletAccounts.map((acc) => {
-                    const rowFmt = (v) => formatPriceFromBranch(v || 0, acc.currencyDetails || acc || selectedBranch);
-                    const isSelected = Number(selectedLedgerAccount?.accountId) === Number(acc.accountId);
-                    return (
-                      <button
-                        type="button"
-                        key={acc._id || acc.accountId}
-                        onClick={() => setSelectedWalletAccountId(acc.accountId)}
-                        className={`cb-saved-card is-clickable ${isSelected ? "is-selected" : ""}`.trim()}
-                      >
-                        <strong>{acc.currency || acc.currencyDetails?.currency}</strong>
-                        <div className="cb-rule-reward">{rowFmt(acc.availableBalance || 0)}</div>
-                        <div className="cb-wallet-meta-row">
-                          <small>{translations.cbtotalearned}: {rowFmt(acc.lifetimeCashbackEarned || 0)}</small>
-                          <small>{translations.gctotalredeemed}: {rowFmt(acc.lifetimeRedeemed || 0)}</small>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
             <div className="cb-card-panel">
               <h3 className="cb-section-title">
                 <ReceiptLongOutlinedIcon fontSize="small" className="cb-title-icon" />
                 <span>{translations.cbwalletledger}</span>
-                {selectedLedgerAccount?.currency && (
-                  <span className="cb-ledger-curr-badge">{selectedLedgerAccount.currency}</span>
+                {activeWalletAccount?.currency && (
+                  <span className="cb-ledger-curr-badge">{activeWalletAccount.currency}</span>
                 )}
               </h3>
               {walletLedger.length === 0 ? (
@@ -242,8 +205,7 @@ const CashbackWalletPage = () => {
                         const rowCurrencyObj =
                           row.currencyDetails ||
                           matchedAccount?.currencyDetails ||
-                          selectedLedgerAccount?.currencyDetails ||
-                          walletAccount?.currencyDetails ||
+                          activeWalletAccount?.currencyDetails ||
                           selectedBranch ||
                           configData?.currencyDetails;
                         const rowFmt = (v) => formatPriceFromBranch(v || 0, rowCurrencyObj);
