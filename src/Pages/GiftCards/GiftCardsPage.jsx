@@ -9,7 +9,6 @@ import QrCode2Icon from "@mui/icons-material/QrCode2";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
-import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
@@ -745,72 +744,65 @@ const GiftCardsPage = () => {
                   <span className="gc-qr-brand-name">
                     {qrModalCard.businessname || business?.businessname || qrModalCard.issuedBranchName || translations.giftcards}
                   </span>
-                  <div className="gc-qr-hero-top-actions">
-                    <span className="gc-qr-hero-badge">
-                      <CardGiftcardIcon fontSize="inherit" />
-                      <span>{statusLabel}</span>
-                    </span>
-                    <button
-                      type="button"
-                      className="gc-qr-close-btn"
-                      onClick={() => setQrModalCard(null)}
-                      aria-label={translations.close}
-                    >
-                      <CloseIcon fontSize="small" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className="gc-qr-close-btn"
+                    onClick={() => setQrModalCard(null)}
+                    aria-label={translations.close}
+                  >
+                    <CloseIcon fontSize="small" />
+                  </button>
                 </div>
 
                 <div className="gc-qr-balance-caption">{translations.currentbalance}</div>
                 <div className="gc-qr-balance-big">
                   {formatCardPrice(qrModalCard.currentBalance || 0, cardCurrConfig, fallbackCurr)}
                 </div>
-
-                <div className="gc-qr-code-bar">
-                  <span className="gc-qr-code-pill">
-                    <ConfirmationNumberOutlinedIcon fontSize="inherit" />
-                    <span>{modalDisplayCode}</span>
-                  </span>
-                  {qrModalCard.canRevealCode && (
-                    <button
-                      type="button"
-                      className="gc-qr-hero-icon-btn"
-                      onClick={() => handleToggleReveal(qrModalCard)}
-                      disabled={revealingCardId === qrModalCard.giftCardId}
-                      aria-label={isCodeRevealed ? translations.hide : translations.show}
-                    >
-                      {revealingCardId === qrModalCard.giftCardId ? (
-                        <CircularProgress size={14} color="inherit" />
-                      ) : isCodeRevealed ? (
-                        <VisibilityOffOutlinedIcon fontSize="small" />
-                      ) : (
-                        <VisibilityOutlinedIcon fontSize="small" />
-                      )}
-                    </button>
-                  )}
-                  {isCodeRevealed && (
-                    <button
-                      type="button"
-                      className="gc-qr-hero-icon-btn"
-                      onClick={() => {
-                        navigator.clipboard?.writeText(revealedCodes[qrModalCard.giftCardId]);
-                        showSnackbar(translations.copied, "success");
-                      }}
-                      aria-label={translations.copy}
-                    >
-                      <ContentCopyIcon fontSize="small" />
-                    </button>
-                  )}
-                </div>
               </div>
 
               <div className="gc-qr-modal-scroll">
                 <div className="gc-qr-section-card">
-                  <div className="gc-qr-section-head">
-                    <span className="gc-qr-section-icon">
-                      <QrCode2Icon fontSize="small" />
-                    </span>
-                    <span className="gc-qr-section-title">{modalDisplayCode}</span>
+                  <div className="gc-qr-details-head">
+                    <div className="gc-qr-section-head-left">
+                      <span className="gc-qr-section-icon">
+                        <QrCode2Icon fontSize="small" />
+                      </span>
+                      <span className="gc-qr-section-title">{modalDisplayCode}</span>
+                    </div>
+                    {(qrModalCard.canRevealCode || isCodeRevealed) && (
+                      <div className="gc-saved-actions">
+                        {qrModalCard.canRevealCode && (
+                          <button
+                            type="button"
+                            className="gc-icon-btn"
+                            onClick={() => handleToggleReveal(qrModalCard)}
+                            disabled={revealingCardId === qrModalCard.giftCardId}
+                            aria-label={isCodeRevealed ? translations.hide : translations.show}
+                          >
+                            {revealingCardId === qrModalCard.giftCardId ? (
+                              <CircularProgress size={14} />
+                            ) : isCodeRevealed ? (
+                              <VisibilityOffOutlinedIcon fontSize="small" />
+                            ) : (
+                              <VisibilityOutlinedIcon fontSize="small" />
+                            )}
+                          </button>
+                        )}
+                        {isCodeRevealed && (
+                          <button
+                            type="button"
+                            className="gc-icon-btn"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(revealedCodes[qrModalCard.giftCardId]);
+                              showSnackbar(translations.copied, "success");
+                            }}
+                            aria-label={translations.copy}
+                          >
+                            <ContentCopyIcon fontSize="small" />
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                   <div className="gc-qr-frame">
                     {qrModalCard.qrCodeDataUrl ? (
