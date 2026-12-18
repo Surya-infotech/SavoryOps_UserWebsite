@@ -530,113 +530,6 @@
     }
   }
 
-  .ledger-pagination {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.85rem;
-    margin-top: 1.15rem;
-    padding-top: 1rem;
-    border-top: 1px solid #f1f5f9;
-    font-size: 0.85rem;
-
-    .ledger-range-text {
-      color: #64748b;
-      font-weight: 500;
-    }
-
-    .ledger-pagination-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.85rem;
-    }
-
-    .ledger-rows-control {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-
-      .ledger-rows-label {
-        color: #64748b;
-        font-size: 0.82rem;
-        font-weight: 600;
-        white-space: nowrap;
-      }
-
-      .ledger-rows-dropdown {
-        width: 78px;
-
-        .dropdownbtn {
-          padding: 6px 10px !important;
-          font-size: 0.84rem !important;
-          min-height: 34px;
-        }
-      }
-    }
-
-    .pg-btns {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-
-      .pg-numbers {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-      }
-
-      .pg-ellipsis {
-        padding: 0 4px;
-        color: #94a3b8;
-        font-weight: 600;
-        user-select: none;
-      }
-
-      .pg-nav-btn,
-      .pg-num-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        min-width: 34px;
-        height: 34px;
-        padding: 0 10px;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        color: #334155;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 0.83rem;
-        font-weight: 600;
-        transition: all 0.15s ease;
-
-        &:hover:not(:disabled) {
-          border-color: #028802;
-          color: #028802;
-          background: #f0fdf4;
-        }
-
-        &:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-
-        &.active {
-          background: #028802;
-          border-color: #028802;
-          color: #ffffff;
-        }
-      }
-
-      .pg-num-btn {
-        padding: 0 8px;
-      }
-    }
-  }
-
   &.is-rtl {
     .rewards-card .rule-row strong {
       text-align: left;
@@ -645,10 +538,6 @@
     .ledger-table-wrap table th,
     .ledger-table-wrap table td {
       text-align: right;
-    }
-
-    .ledger-pagination .pg-btns .pg-nav-icon {
-      transform: scaleX(-1);
     }
   }
 

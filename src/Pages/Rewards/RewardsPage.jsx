@@ -10,11 +10,9 @@ import PersonAddAltOutlinedIcon from "@mui/icons-material/PersonAddAltOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
 import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
-import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Skeleton from "@mui/material/Skeleton";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
-import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
+import LedgerPagination from "../../Components/Common/LedgerPagination.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
@@ -35,21 +33,6 @@ import "../../Scss/Pages/Rewards/rewardspage.scss";
 const customerIdName = import.meta.env.VITE_CUSTOMERID_NAME;
 
 const LEDGER_FILTER_TYPES = ["all", "earn", "bonus", "redeem", "release", "expire"];
-const ROW_LIMIT_OPTIONS = [10, 15, 25, 50].map((n) => ({ value: n, label: String(n) }));
-
-const buildPageNumbers = (currentPage, totalPages) => {
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
-  }
-  const pages = [1];
-  const left = Math.max(2, currentPage - 1);
-  const right = Math.min(totalPages - 1, currentPage + 1);
-  if (left > 2) pages.push("ellipsis-left");
-  for (let p = left; p <= right; p += 1) pages.push(p);
-  if (right < totalPages - 1) pages.push("ellipsis-right");
-  pages.push(totalPages);
-  return pages;
-};
 
 const RewardsPage = () => {
   const { translations = {}, isRtl } = useLanguage();
@@ -223,13 +206,6 @@ const RewardsPage = () => {
     1,
     Number(pagination?.totalPages ?? Math.ceil(totalRecords / rowsPerPage)) || 1
   );
-  const startEntry = totalRecords === 0 ? 0 : (page - 1) * rowsPerPage + 1;
-  const endEntry = totalRecords === 0 ? 0 : Math.min(page * rowsPerPage, totalRecords);
-  const rangeSummary = (translations.showingentries || "")
-    .replace("{{start}}", String(startEntry))
-    .replace("{{end}}", String(endEntry))
-    .replace("{{total}}", String(totalRecords));
-  const pageItems = buildPageNumbers(page, totalPages);
 
   const getTypeLabel = (t) => translations[`loyaltytype_${t}`] || t;
   const getTypeToneClass = (t) => {
@@ -521,69 +497,15 @@ const RewardsPage = () => {
                         })}
                       </div>
 
-                      {totalRecords > 0 && (
-                        <div className="ledger-pagination">
-                          <span className="ledger-range-text">{rangeSummary}</span>
-
-                          <div className="ledger-pagination-controls">
-                            <div className="ledger-rows-control">
-                              <span className="ledger-rows-label">{translations.rowsperpage}</span>
-                              <Dropdown
-                                className="ledger-rows-dropdown"
-                                options={ROW_LIMIT_OPTIONS}
-                                selectedValue={rowsPerPage}
-                                onValueChange={handleRowsPerPageChange}
-                                showSearch={false}
-                                direction="up"
-                              />
-                            </div>
-
-                            {totalPages > 1 && (
-                              <div className="pg-btns">
-                                <button
-                                  type="button"
-                                  className="pg-nav-btn"
-                                  disabled={page <= 1 || ledgerLoading}
-                                  onClick={() => handlePageChange(page - 1)}
-                                >
-                                  <ChevronLeftIcon fontSize="small" className="pg-nav-icon" />
-                                  <span>{translations.previous}</span>
-                                </button>
-
-                                <div className="pg-numbers">
-                                  {pageItems.map((item) =>
-                                    typeof item === "string" ? (
-                                      <span key={item} className="pg-ellipsis">
-                                        ...
-                                      </span>
-                                    ) : (
-                                      <button
-                                        key={item}
-                                        type="button"
-                                        className={`pg-num-btn ${item === page ? "active" : ""}`}
-                                        disabled={ledgerLoading}
-                                        onClick={() => handlePageChange(item)}
-                                      >
-                                        {item}
-                                      </button>
-                                    )
-                                  )}
-                                </div>
-
-                                <button
-                                  type="button"
-                                  className="pg-nav-btn"
-                                  disabled={page >= totalPages || ledgerLoading}
-                                  onClick={() => handlePageChange(page + 1)}
-                                >
-                                  <span>{translations.next}</span>
-                                  <ChevronRightIcon fontSize="small" className="pg-nav-icon" />
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
+                      <LedgerPagination
+                        page={page}
+                        rowsPerPage={rowsPerPage}
+                        totalRecords={totalRecords}
+                        totalPages={totalPages}
+                        loading={ledgerLoading}
+                        onPageChange={handlePageChange}
+                        onRowsPerPageChange={handleRowsPerPageChange}
+                      />
                     </>
                   )}
                 </div>

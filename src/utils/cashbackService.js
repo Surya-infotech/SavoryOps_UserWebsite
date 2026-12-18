@@ -72,10 +72,12 @@ export const fetchWebsiteCashbackConfig = async ({ subdomain = "", businessId = 
   return res.ok ? data : null;
 };
 
-export const fetchMyCashbackWallet = async ({ subdomain = "", branchId = null } = {}) => {
+export const fetchMyCashbackWallet = async ({ subdomain = "", branchId = null, page = null, limit = null } = {}) => {
   if (!adminPanelBackendPath) return null;
   const params = new URLSearchParams();
   if (branchId) params.set("branchId", String(branchId));
+  if (page != null) params.set("page", String(Math.max(1, Number(page) || 1)));
+  if (limit != null) params.set("limit", String(Math.max(1, Number(limit) || 15)));
   const qs = params.toString();
   const res = await fetch(`${adminPanelBackendPath}/Website/Cashback/MyWallet${qs ? `?${qs}` : ""}`, {
     method: "GET",

@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
+import Skeleton from "@mui/material/Skeleton";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
+import LedgerPagination from "../../Components/Common/LedgerPagination.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
@@ -29,16 +31,30 @@ const CashbackWalletPage = () => {
     () => typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName))
   );
 
-  const cacheKey = `cashback:${subdomain || ""}:${businessId || ""}:${branchId || ""}:${isLoggedIn ? "1" : "0"}`;
-  const initialCached = getSwrCache(cacheKey);
-  const [loading, setLoading] = useState(!initialCached);
-  const [configData, setConfigData] = useState(initialCached?.configData || null);
-  const [myData, setMyData] = useState(initialCached?.myData || null);
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(15);
+
+  const configCacheKey = `cashbackConfig:${subdomain || ""}:${businessId || ""}:${branchId || ""}`;
+  const walletCacheKey = `cashbackWallet:${subdomain || ""}:${businessId || ""}:${branchId || ""}:${isLoggedIn ? "1" : "0"}:${page}:${rowsPerPage}`;
+  const initialConfigCached = getSwrCache(configCacheKey);
+  const initialWalletCached = getSwrCache(walletCacheKey);
+
+  const [loading, setLoading] = useState(!initialConfigCached);
+  const [ledgerLoading, setLedgerLoading] = useState(Boolean(isLoggedIn && !initialWalletCached));
+  const [configData, setConfigData] = useState(initialConfigCached || null);
+  const [myData, setMyData] = useState(initialWalletCached || null);
 
   const syncBranch = useCallback((nextBranch) => {
     const resolved = nextBranch || getActiveBranch();
     if (!resolved) return;
-    setSelectedBranch(resolved);
+    const nextId = resolved?._id || resolved?.branchid;
+    setSelectedBranch((prev) => {
+      const prevId = prev?._id || prev?.branchid;
+      if (String(nextId || "") !== String(prevId || "")) {
+        setPage(1);
+      }
+      return resolved;
+    });
   }, []);
 
   useEffect(() => {
@@ -48,7 +64,9 @@ const CashbackWalletPage = () => {
     window.addEventListener("branchChange", handleBranchChange);
     window.addEventListener("branchesLoaded", handleBranchesLoaded);
     const syncAuth = () => {
-      setIsLoggedIn(typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName)));
+      const nextLoggedIn = typeof localStorage !== "undefined" && Boolean(localStorage.getItem(tokenName));
+      setIsLoggedIn(nextLoggedIn);
+      setPage(1);
     };
     window.addEventListener("customerAuthChange", syncAuth);
     window.addEventListener("storage", syncAuth);
@@ -62,37 +80,76 @@ const CashbackWalletPage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    const loadAll = async () => {
-      const cached = getSwrCache(cacheKey);
+    const loadConfig = async () => {
+      const cached = getSwrCache(configCacheKey);
       if (cached) {
         if (!cancelled) {
-          setConfigData(cached.configData);
-          setMyData(cached.myData);
+          setConfigData(cached);
           setLoading(false);
         }
       } else if (!cancelled) {
         setLoading(true);
       }
       try {
-        const [cfg, my] = await Promise.all([
-          fetchWebsiteCashbackConfig({ subdomain, businessId, branchId }),
-          isLoggedIn ? fetchMyCashbackWallet({ subdomain, branchId }) : Promise.resolve(null),
-        ]);
-        if (!cancelled) {
-          setSwrCache(cacheKey, { configData: cfg, myData: my });
+        const cfg = await fetchWebsiteCashbackConfig({ subdomain, businessId, branchId });
+        if (!cancelled && cfg) {
+          setSwrCache(configCacheKey, cfg);
           setConfigData(cfg);
-          setMyData(my);
         }
       } finally {
         if (!cancelled) setLoading(false);
       }
     };
-    const timer = setTimeout(loadAll, 0);
+    const timer = setTimeout(loadConfig, 0);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [cacheKey, subdomain, businessId, branchId, isLoggedIn]);
+  }, [configCacheKey, subdomain, businessId, branchId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!isLoggedIn) {
+      const clearTimer = setTimeout(() => {
+        if (!cancelled) {
+          setMyData(null);
+          setLedgerLoading(false);
+        }
+      }, 0);
+      return () => {
+        cancelled = true;
+        clearTimeout(clearTimer);
+      };
+    }
+
+    const loadWallet = async () => {
+      const cached = getSwrCache(walletCacheKey);
+      if (cached) {
+        if (!cancelled) {
+          setMyData(cached);
+          setLedgerLoading(false);
+        }
+      } else if (!cancelled) {
+        setLedgerLoading(true);
+      }
+      try {
+        const my = await fetchMyCashbackWallet({ subdomain, branchId, page, limit: rowsPerPage });
+        if (!cancelled) {
+          if (my) {
+            setSwrCache(walletCacheKey, my);
+            setMyData(my);
+          }
+        }
+      } finally {
+        if (!cancelled) setLedgerLoading(false);
+      }
+    };
+    const timer = setTimeout(loadWallet, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [walletCacheKey, subdomain, branchId, isLoggedIn, page, rowsPerPage]);
 
   useEffect(() => {
     if (translations.cashback) {
@@ -112,6 +169,64 @@ const CashbackWalletPage = () => {
     ? activeWalletAccount.recentLedger
     : (Array.isArray(myData?.walletLedger) ? myData.walletLedger : []);
 
+  const pagination = myData?.pagination || null;
+  const totalRecords = Number(pagination?.totalRecords ?? walletLedger.length ?? 0);
+  const totalPages = Math.max(
+    1,
+    Number(pagination?.totalPages ?? Math.ceil(totalRecords / rowsPerPage)) || 1
+  );
+
+  const handlePageChange = (nextPage) => {
+    if (nextPage === page || nextPage < 1 || nextPage > totalPages) return;
+    if (isLoggedIn) setLedgerLoading(true);
+    setPage(nextPage);
+  };
+
+  const handleRowsPerPageChange = (val) => {
+    const nextLimit = Number(val) || 15;
+    if (nextLimit === rowsPerPage && page === 1) return;
+    if (isLoggedIn) setLedgerLoading(true);
+    setRowsPerPage(nextLimit);
+    setPage(1);
+  };
+
+  const pageLoading = loading || (isLoggedIn && !myData && ledgerLoading);
+
+  const formattedLedgerRows = walletLedger.map((row) => {
+    const rawType = String(row.type || row.transactionType || "").toLowerCase().trim();
+    const typeLabel =
+      translations[`loyaltytype_${rawType}`] ||
+      (rawType === "clawback" ? translations.cbclawback : "") ||
+      rawType;
+    const rowCurr = String(row.currency || "").toUpperCase();
+    const matchedAccount = rowCurr
+      ? walletAccounts.find((a) => String(a.currency || "").toUpperCase() === rowCurr)
+      : null;
+    const rowCurrencyObj =
+      row.currencyDetails ||
+      matchedAccount?.currencyDetails ||
+      activeWalletAccount?.currencyDetails ||
+      selectedBranch ||
+      configData?.currencyDetails;
+    const rowFmt = (v) => formatPriceFromBranch(v || 0, rowCurrencyObj);
+    const rawDelta = Number(row.amountDelta ?? row.amount ?? 0);
+    const isCredit = rawDelta >= 0;
+    const showBatchExpiry =
+      isCredit &&
+      Number(row.remainingBatchAmount || 0) > 0 &&
+      Boolean(row.expiresAtFormatted);
+    return {
+      key: row._id || row.ledgerId,
+      dateText: row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-"),
+      typeLabel,
+      isCredit,
+      amountText: `${isCredit ? "+" : "-"}${rowFmt(Math.abs(rawDelta))}`,
+      balanceAfterText: rowFmt(row.balanceAfter),
+      noteText: row.reason || (row.orderno ? `#${row.orderno}` : (row.orderid ? `#${row.orderid}` : "-")),
+      expiryText: showBatchExpiry ? row.expiresAtFormatted : "",
+    };
+  });
+
   return (
     <div className={`cashback-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
       <Breadcrumbs
@@ -122,7 +237,7 @@ const CashbackWalletPage = () => {
       />
 
       <div className="cashback-container">
-        {loading ? (
+        {pageLoading ? (
           <LoadingSpinner type="cashback" showBreadcrumb={false} />
         ) : !cashbackEnabled ? (
           <div className="cashback-empty-state">
@@ -167,7 +282,49 @@ const CashbackWalletPage = () => {
                 <ReceiptLongOutlinedIcon fontSize="small" className="cb-title-icon" />
                 <span>{translations.cbwalletledger}</span>
               </h3>
-              {walletLedger.length === 0 ? (
+              {ledgerLoading ? (
+                <>
+                  <div className="cb-ledger-table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{translations.date}</th>
+                          <th>{translations.type}</th>
+                          <th>{translations.amount}</th>
+                          <th>{translations.balanceafter}</th>
+                          <th>{translations.note}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Array.from({ length: Math.min(rowsPerPage, 6) }).map((_, idx) => (
+                          <tr key={idx}>
+                            <td><Skeleton animation="wave" variant="text" width={125} height={20} /></td>
+                            <td><Skeleton animation="wave" variant="rounded" width={88} height={24} sx={{ borderRadius: "999px" }} /></td>
+                            <td><Skeleton animation="wave" variant="text" width={58} height={20} /></td>
+                            <td><Skeleton animation="wave" variant="text" width={58} height={20} /></td>
+                            <td><Skeleton animation="wave" variant="text" width="80%" height={20} /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="cb-ledger-mobile-list">
+                    {Array.from({ length: 4 }).map((_, idx) => (
+                      <div key={idx} className="cb-ledger-mobile-item">
+                        <div className="cb-ledger-mobile-top">
+                          <Skeleton animation="wave" variant="rounded" width={88} height={24} sx={{ borderRadius: "999px" }} />
+                          <Skeleton animation="wave" variant="text" width={64} height={20} />
+                        </div>
+                        <Skeleton animation="wave" variant="text" width="75%" height={18} />
+                        <div className="cb-ledger-mobile-meta">
+                          <Skeleton animation="wave" variant="text" width={110} height={16} />
+                          <Skeleton animation="wave" variant="text" width={72} height={16} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : walletLedger.length === 0 ? (
                 <div className="cb-ledger-empty-state">
                   <div className="empty-icon-wrap">
                     <ReceiptLongOutlinedIcon className="empty-icon" />
@@ -176,65 +333,80 @@ const CashbackWalletPage = () => {
                   <p className="empty-subtitle">{translations.cbwalletledgeremptyhint}</p>
                 </div>
               ) : (
-                <div className="cb-ledger-table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>{translations.date}</th>
-                        <th>{translations.type}</th>
-                        <th>{translations.amount}</th>
-                        <th>{translations.balanceafter}</th>
-                        <th>{translations.note}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {walletLedger.map((row) => {
-                        const rawType = String(row.type || row.transactionType || "").toLowerCase().trim();
-                        const typeLabel =
-                          translations[`loyaltytype_${rawType}`] ||
-                          (rawType === "clawback" ? translations.cbclawback : "") ||
-                          rawType;
-                        const rowCurr = String(row.currency || "").toUpperCase();
-                        const matchedAccount = rowCurr
-                          ? walletAccounts.find((a) => String(a.currency || "").toUpperCase() === rowCurr)
-                          : null;
-                        const rowCurrencyObj =
-                          row.currencyDetails ||
-                          matchedAccount?.currencyDetails ||
-                          activeWalletAccount?.currencyDetails ||
-                          selectedBranch ||
-                          configData?.currencyDetails;
-                        const rowFmt = (v) => formatPriceFromBranch(v || 0, rowCurrencyObj);
-                        const rawDelta = Number(row.amountDelta ?? row.amount ?? 0);
-                        const isCredit = rawDelta >= 0;
-                        const showBatchExpiry =
-                          isCredit &&
-                          Number(row.remainingBatchAmount || 0) > 0 &&
-                          Boolean(row.expiresAtFormatted);
-                        return (
-                          <tr key={row._id || row.ledgerId}>
-                            <td>{row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-")}</td>
+                <>
+                  <div className={`cb-ledger-table-wrap ${rowsPerPage > 15 ? "is-scrollable" : ""}`}>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{translations.date}</th>
+                          <th>{translations.type}</th>
+                          <th>{translations.amount}</th>
+                          <th>{translations.balanceafter}</th>
+                          <th>{translations.note}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {formattedLedgerRows.map((entry) => (
+                          <tr key={entry.key}>
+                            <td>{entry.dateText}</td>
                             <td>
-                              <span className="cb-type-pill">{typeLabel}</span>
+                              <span className="cb-type-pill">{entry.typeLabel}</span>
                             </td>
-                            <td className={isCredit ? "cb-amount-credit" : "cb-amount-debit"}>
-                              {`${isCredit ? "+" : "-"}${rowFmt(Math.abs(rawDelta))}`}
+                            <td className={entry.isCredit ? "cb-amount-credit" : "cb-amount-debit"}>
+                              {entry.amountText}
                             </td>
-                            <td>{rowFmt(row.balanceAfter)}</td>
+                            <td>{entry.balanceAfterText}</td>
                             <td>
-                              <div>{row.reason || (row.orderno ? `#${row.orderno}` : (row.orderid ? `#${row.orderid}` : "-"))}</div>
-                              {showBatchExpiry && (
+                              <div>{entry.noteText}</div>
+                              {entry.expiryText && (
                                 <small className="cb-expiry-hint">
-                                  {translations.expirydate}: {row.expiresAtFormatted}
+                                  {translations.expirydate}: {entry.expiryText}
                                 </small>
                               )}
                             </td>
                           </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="cb-ledger-mobile-list">
+                    {formattedLedgerRows.map((entry) => (
+                      <div key={entry.key} className="cb-ledger-mobile-item">
+                        <div className="cb-ledger-mobile-top">
+                          <span className="cb-type-pill">{entry.typeLabel}</span>
+                          <span className={entry.isCredit ? "cb-amount-credit" : "cb-amount-debit"}>
+                            {entry.amountText}
+                          </span>
+                        </div>
+                        <div className="cb-ledger-mobile-note">
+                          <div>{entry.noteText}</div>
+                          {entry.expiryText && (
+                            <small className="cb-expiry-hint">
+                              {translations.expirydate}: {entry.expiryText}
+                            </small>
+                          )}
+                        </div>
+                        <div className="cb-ledger-mobile-meta">
+                          <span>{entry.dateText}</span>
+                          <span>
+                            {translations.balanceafter}: <strong>{entry.balanceAfterText}</strong>
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <LedgerPagination
+                    page={page}
+                    rowsPerPage={rowsPerPage}
+                    totalRecords={totalRecords}
+                    totalPages={totalPages}
+                    loading={ledgerLoading}
+                    onPageChange={handlePageChange}
+                    onRowsPerPageChange={handleRowsPerPageChange}
+                  />
+                </>
               )}
             </div>
           </div>
