@@ -972,5 +972,10 @@
   "giftcarddetails": "Detalii card cadou",
   "gcredeemedamount": "Sumă valorificată",
   "poscard": "Card POS",
-  "gcissueddate": "Emis la"
+  "gcissueddate": "Emis la",
+  "split": "Plată împărțită",
+  "giftcard": "Card cadou",
+  "wallet": "Portofel",
+  "Quick Order": "Comandă rapidă",
+  "vip": "VIP"
 }

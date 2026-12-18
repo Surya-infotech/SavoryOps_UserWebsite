@@ -972,5 +972,10 @@
   "giftcarddetails": "Detalhes do vale-presente",
   "gcredeemedamount": "Valor resgatado",
   "poscard": "Cartão POS",
-  "gcissueddate": "Emitido em"
+  "gcissueddate": "Emitido em",
+  "split": "Dividido",
+  "giftcard": "Cartão-presente",
+  "wallet": "Carteira",
+  "Quick Order": "Pedido rápido",
+  "vip": "VIP"
 }

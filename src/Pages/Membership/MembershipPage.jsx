@@ -755,7 +755,7 @@ const MembershipPage = () => {
                     <div className="plan-card-top">
                       <span className="plan-badge" style={{ background: accentColor }}>
                         <PlanBadgeIcon icon={plan.icon} />
-                        {plan.badgeText || "VIP"}
+                        {plan.badgeText || translations.vip}
                       </span>
                       <div className="plan-top-chips">
                         {actionState.chipText && (
@@ -910,7 +910,7 @@ const MembershipPage = () => {
                   <div className="detail-modal-badges">
                     <span className="plan-badge" style={{ background: accentColor }}>
                       <PlanBadgeIcon icon={detailPlan.icon} />
-                      {detailPlan.badgeText || "VIP"}
+                      {detailPlan.badgeText || translations.vip}
                     </span>
                     {detailActionState.chipText && (
                       <span className={detailActionState.chipClass}>{detailActionState.chipText}</span>

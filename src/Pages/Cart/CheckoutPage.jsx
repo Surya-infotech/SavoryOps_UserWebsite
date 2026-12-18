@@ -474,7 +474,9 @@ const CheckoutPage = () => {
 
   // Dynamic document title
   useEffect(() => {
-    document.title = `${translations.checkout} | ${businessDisplayName || "SavoryOps"}`;
+    document.title = businessDisplayName
+      ? `${translations.checkout} | ${businessDisplayName}`
+      : translations.checkout;
   }, [translations, businessDisplayName]);
 
   // Billing Calculations

@@ -972,5 +972,10 @@
   "giftcarddetails": "Detalles de la tarjeta regalo",
   "gcredeemedamount": "Importe canjeado",
   "poscard": "Tarjeta POS",
-  "gcissueddate": "Emitido el"
+  "gcissueddate": "Emitido el",
+  "split": "Pago dividido",
+  "giftcard": "Tarjeta regalo",
+  "wallet": "Monedero",
+  "Quick Order": "Pedido rápido",
+  "vip": "VIP"
 }

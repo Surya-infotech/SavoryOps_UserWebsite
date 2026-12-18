@@ -972,5 +972,10 @@
   "giftcarddetails": "Geschenkkartendetails",
   "gcredeemedamount": "Eingelöster Betrag",
   "poscard": "POS-Karte",
-  "gcissueddate": "Ausgestellt"
+  "gcissueddate": "Ausgestellt",
+  "split": "Aufgeteilt",
+  "giftcard": "Geschenkkarte",
+  "wallet": "Wallet",
+  "Quick Order": "Schnellbestellung",
+  "vip": "VIP"
 }

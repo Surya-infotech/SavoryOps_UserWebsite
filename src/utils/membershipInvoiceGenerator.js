@@ -521,7 +521,7 @@ export const generateMembershipInvoicePdf = async ({
           <div class="mem-invoice-no">${escapeHtml(invoiceNo)}</div>
           <div class="mem-invoice-date">${escapeHtml(translations.issued)}: ${escapeHtml(paidDate)}</div>
           <span class="mem-status-pill ${statusPillClass}">${escapeHtml(
-    isRefunded ? translations.Refunded : memberStatusRaw
+    isRefunded ? translations.Refunded : (translations[memberStatusRaw.toLowerCase()] || memberStatusRaw)
   )}</span>
         </div>
       </div>

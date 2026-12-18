@@ -1515,7 +1515,7 @@ const OrderDetails = ({ orderId, onBack }) => {
                               <span>{translations.membership}</span>
                               {orderMembership?.memberCode && (
                                 <span className="rate-badge bill-rate-badge-strong">
-                                  ({orderMembership.badgeText || "VIP"} · {orderMembership.memberCode})
+                                  ({orderMembership.badgeText || translations.vip} · {orderMembership.memberCode})
                                 </span>
                               )}
                             </span>

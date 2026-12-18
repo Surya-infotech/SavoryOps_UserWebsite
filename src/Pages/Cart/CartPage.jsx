@@ -361,7 +361,9 @@ const CartPage = () => {
 
   // Dynamic document title
   useEffect(() => {
-    document.title = `${translations.cart} | ${businessDisplayName || "SavoryOps"}`;
+    document.title = businessDisplayName
+      ? `${translations.cart} | ${businessDisplayName}`
+      : translations.cart;
   }, [translations, businessDisplayName]);
 
   // Handlers

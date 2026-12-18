@@ -56,7 +56,7 @@ const MembershipPerkBox = ({
               <div className="applied-membership-info">
                 <span className="applied-membership-name">{m.planname}</span>
                 <div className="applied-membership-badges-row">
-                  <span className="applied-membership-badge">{m.badgeText || "VIP"}</span>
+                  <span className="applied-membership-badge">{m.badgeText || translations.vip}</span>
                   {m.memberCode && (
                     <span className="applied-membership-code">{m.memberCode}</span>
                   )}
@@ -146,7 +146,7 @@ const MembershipPerkBox = ({
           <span>{translations.membershipperkspaused}</span>
           {onReapply && (
             <button type="button" className="reapply-membership-btn" onClick={onReapply}>
-              {translations.apply} {membershipState.membership.badgeText || "VIP"}
+              {translations.apply} {membershipState.membership.badgeText || translations.vip}
             </button>
           )}
         </div>

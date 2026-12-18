@@ -162,7 +162,7 @@ const ReservationList = ({
                           ? { backgroundColor: (res.membershipVip || res.membership).badgeColor }
                           : undefined}
                       >
-                        {(res.membershipVip || res.membership)?.badgeText || "VIP"}
+                        {(res.membershipVip || res.membership)?.badgeText || translations.vip}
                         {(res.membershipVip || res.membership)?.priorityReservation ? ` · ${translations.priority}` : ""}
                       </span>
                     )}

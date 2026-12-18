@@ -972,5 +972,10 @@
   "giftcarddetails": "Détails de la carte cadeau",
   "gcredeemedamount": "Montant utilisé",
   "poscard": "Carte POS",
-  "gcissueddate": "Émise le"
+  "gcissueddate": "Émise le",
+  "split": "Paiement fractionné",
+  "giftcard": "Carte cadeau",
+  "wallet": "Portefeuille",
+  "Quick Order": "Commande rapide",
+  "vip": "VIP"
 }

@@ -972,5 +972,10 @@
   "giftcarddetails": "礼品卡详情",
   "gcredeemedamount": "已兑换金额",
   "poscard": "POS 刷卡",
-  "gcissueddate": "开具日期"
+  "gcissueddate": "开具日期",
+  "split": "组合支付",
+  "giftcard": "礼品卡",
+  "wallet": "钱包",
+  "Quick Order": "快速下单",
+  "vip": "VIP"
 }

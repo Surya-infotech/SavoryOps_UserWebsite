@@ -972,5 +972,10 @@
   "giftcarddetails": "Λεπτομέρειες δωροκάρτας",
   "gcredeemedamount": "Εξαργυρωμένο ποσό",
   "poscard": "Κάρτα POS",
-  "gcissueddate": "Εκδόθηκε"
+  "gcissueddate": "Εκδόθηκε",
+  "split": "Διαχωρισμένη πληρωμή",
+  "giftcard": "Δωροκάρτα",
+  "wallet": "Πορτοφόλι",
+  "Quick Order": "Γρήγορη παραγγελία",
+  "vip": "VIP"
 }

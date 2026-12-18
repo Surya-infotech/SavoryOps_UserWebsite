@@ -1175,7 +1175,7 @@ const Navbar = () => {
     { label: translations.offers, path: "/offers", badge: translations.hot, badgeVariant: "hot", icon: <LocalOfferIcon fontSize="inherit" /> },
     { label: translations.booktable, path: "/reservation", icon: <TableRestaurantIcon fontSize="inherit" /> },
     ...(membershipEnabled
-      ? [{ label: translations.membership, path: "/membership", badge: "VIP", badgeVariant: "vip", icon: <CardMembershipIcon fontSize="inherit" /> }]
+      ? [{ label: translations.membership, path: "/membership", badge: translations.vip, badgeVariant: "vip", icon: <CardMembershipIcon fontSize="inherit" /> }]
       : []),
     ...(rewardsEnabled
       ? [{ label: translations.loyaltyrewards, path: "/rewards", icon: <StarsIcon fontSize="inherit" /> }]

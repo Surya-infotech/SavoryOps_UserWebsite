@@ -972,5 +972,10 @@
   "giftcarddetails": "Gift Card Details",
   "gcredeemedamount": "Redeemed Amount",
   "poscard": "POS Card",
-  "gcissueddate": "Issued"
+  "gcissueddate": "Issued",
+  "split": "Split",
+  "giftcard": "Gift Card",
+  "wallet": "Wallet",
+  "Quick Order": "Quick Order",
+  "vip": "VIP"
 }

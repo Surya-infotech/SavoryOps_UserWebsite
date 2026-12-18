@@ -972,5 +972,10 @@
   "giftcarddetails": "جزئیات کارت هدیه",
   "gcredeemedamount": "مبلغ استفاده شده",
   "poscard": "کارت پوز",
-  "gcissueddate": "تاریخ صدور"
+  "gcissueddate": "تاریخ صدور",
+  "split": "پرداخت ترکیبی",
+  "giftcard": "کارت هدیه",
+  "wallet": "کیف پول",
+  "Quick Order": "سفارش سریع",
+  "vip": "VIP"
 }

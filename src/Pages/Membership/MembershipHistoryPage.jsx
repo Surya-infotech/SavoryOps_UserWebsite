@@ -509,7 +509,7 @@ const MembershipHistoryPage = () => {
                   <div className="detail-modal-badges">
                     <span className="plan-badge" style={{ background: accent }}>
                       <MembershipPlanIcon icon={snap.icon || m.icon || "crown"} className="plan-badge-icon" />
-                      {snap.badgeText || "VIP"}
+                      {snap.badgeText || translations.vip}
                     </span>
                     <span className="plan-type-chip">{getPlanTypeLabel(snap.planType, translations)}</span>
                     <span className={`history-status-pill status-${String(m.status || "").toLowerCase()}`}>

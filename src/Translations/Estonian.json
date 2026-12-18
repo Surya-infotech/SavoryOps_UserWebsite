@@ -972,5 +972,10 @@
   "giftcarddetails": "Kinkekaardi üksikasjad",
   "gcredeemedamount": "Lunastatud summa",
   "poscard": "POS-kaart",
-  "gcissueddate": "Väljastatud"
+  "gcissueddate": "Väljastatud",
+  "split": "Jagatud",
+  "giftcard": "Kinkekaart",
+  "wallet": "Rahakott",
+  "Quick Order": "Kiirtellimus",
+  "vip": "VIP"
 }

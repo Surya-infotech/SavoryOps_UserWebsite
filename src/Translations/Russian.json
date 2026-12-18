@@ -972,5 +972,10 @@
   "giftcarddetails": "Детали подарочной карты",
   "gcredeemedamount": "Использованная сумма",
   "poscard": "POS-карта",
-  "gcissueddate": "Дата выставления"
+  "gcissueddate": "Дата выставления",
+  "split": "Раздельная оплата",
+  "giftcard": "Подарочная карта",
+  "wallet": "Кошелёк",
+  "Quick Order": "Быстрый заказ",
+  "vip": "VIP"
 }

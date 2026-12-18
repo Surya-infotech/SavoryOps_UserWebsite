@@ -972,5 +972,10 @@
   "giftcarddetails": "Cadeaukaartgegevens",
   "gcredeemedamount": "Ingewisseld bedrag",
   "poscard": "POS-kaart",
-  "gcissueddate": "Uitgegeven"
+  "gcissueddate": "Uitgegeven",
+  "split": "Gesplitst",
+  "giftcard": "Cadeaukaart",
+  "wallet": "Portemonnee",
+  "Quick Order": "Snelle bestelling",
+  "vip": "VIP"
 }

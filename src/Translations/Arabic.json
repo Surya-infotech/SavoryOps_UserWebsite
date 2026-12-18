@@ -972,5 +972,10 @@
   "giftcarddetails": "تفاصيل بطاقة الهدية",
   "gcredeemedamount": "المبلغ المسترد",
   "poscard": "بطاقة نقطة البيع",
-  "gcissueddate": "تاريخ الإصدار"
+  "gcissueddate": "تاريخ الإصدار",
+  "split": "دفع مقسم",
+  "giftcard": "بطاقة هدايا",
+  "wallet": "المحفظة",
+  "Quick Order": "طلب سريع",
+  "vip": "VIP"
 }

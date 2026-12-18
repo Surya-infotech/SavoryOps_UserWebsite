@@ -966,7 +966,7 @@ const generateInvoiceBodyHTML = (
     ((memberPlanSave + memberAllowanceSave) || 0)
   ) || 0;
   const memberCodeLabel = memberObj?.memberCode
-    ? ` (${escapeHtml(memberObj.badgeText || memberObj.planName || memberObj.planname || "VIP")} · ${escapeHtml(memberObj.memberCode)})`
+    ? ` (${escapeHtml(memberObj.badgeText || memberObj.planName || memberObj.planname || getTranslation("vip"))} · ${escapeHtml(memberObj.memberCode)})`
     : memberObj?.planName || memberObj?.planname
       ? ` (${escapeHtml(memberObj.planName || memberObj.planname)})`
       : "";
@@ -1237,7 +1237,7 @@ const generateInvoiceBodyHTML = (
         ${invoiceLogoHtml}
         <div class="header-content${!invoiceLogoHtml ? " no-logo" : ""}">
           <h1>${escapeHtml(getTranslation("invoice"))}</h1>
-          <h2>${escapeHtml(orderData.businessname || "SavoryOps Restaurant")}</h2>
+          <h2>${escapeHtml(orderData.businessname || getTranslation("businessname"))}</h2>
           ${orderData.branchname ? `<p>${escapeHtml(orderData.branchname)}</p>` : ""}
         </div>
         <div class="header-date">

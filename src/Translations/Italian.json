@@ -972,5 +972,10 @@
   "giftcarddetails": "Dettagli carta regalo",
   "gcredeemedamount": "Importo riscattato",
   "poscard": "Carta POS",
-  "gcissueddate": "Emessa il"
+  "gcissueddate": "Emessa il",
+  "split": "Pagamento diviso",
+  "giftcard": "Carta regalo",
+  "wallet": "Portafoglio",
+  "Quick Order": "Ordine rapido",
+  "vip": "VIP"
 }

@@ -25,7 +25,7 @@ import "../../Scss/Components/Home/homereviews.scss";
 const HomeReviews = ({ reviews = [] }) => {
   const { translations = {}, isRtl } = useLanguage();
   const { business } = useWebsiteStatus();
-  const brandName = business?.businessname || "SavoryOps Kitchen";
+  const brandName = business?.businessname || "";
 
   // Local additions & helpful vote toggles layered on top of prop reviews
   const [submittedReviews, setSubmittedReviews] = useState([]);
@@ -244,7 +244,7 @@ const HomeReviews = ({ reviews = [] }) => {
       .map((part) => part[0])
       .slice(0, 2)
       .join("")
-      .toUpperCase() || "VG";
+      .toUpperCase();
 
     const randomOrderNum = Math.floor(10850 + Math.random() * 500);
 
@@ -263,7 +263,7 @@ const HomeReviews = ({ reviews = [] }) => {
           : newDiningType === "delivery"
             ? translations.delivery
             : translations.takeaway,
-      branch: brandName,
+      branch: brandName || translations.businessname,
       rating: newRating,
       sentiment: newRating >= 4 ? translations.exceptional : translations.goodexperience,
       headline: `${newRating}-${translations.stardiningexperience}`,
@@ -286,7 +286,7 @@ const HomeReviews = ({ reviews = [] }) => {
         },
       ],
       managerResponse: {
-        author: `${brandName} ${translations.management}`,
+        author: brandName ? `${brandName} ${translations.management}` : translations.management,
         date: translations.justnow,
         message: String(translations.thankyoufeedback).replace("{{name}}", newName.trim()),
       },

@@ -972,5 +972,10 @@
   "giftcarddetails": "Szczegóły karty podarunkowej",
   "gcredeemedamount": "Wykorzystana kwota",
   "poscard": "Karta POS",
-  "gcissueddate": "Wystawiono"
+  "gcissueddate": "Wystawiono",
+  "split": "Płatność dzielona",
+  "giftcard": "Karta podarunkowa",
+  "wallet": "Portfel",
+  "Quick Order": "Szybkie zamówienie",
+  "vip": "VIP"
 }

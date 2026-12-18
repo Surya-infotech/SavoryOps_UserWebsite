@@ -504,7 +504,7 @@ const ReservationDetails = ({
                 ? { backgroundColor: (reservation.membershipVip || reservation.membership).badgeColor }
                 : undefined}
             >
-              {(reservation.membershipVip || reservation.membership)?.badgeText || "VIP"} ·{" "}
+              {(reservation.membershipVip || reservation.membership)?.badgeText || translations.vip} ·{" "}
               {(reservation.membershipVip || reservation.membership)?.planname || translations.member}
             </span>
           )}

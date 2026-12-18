@@ -972,5 +972,10 @@
   "giftcarddetails": "Hediye Kartı Detayları",
   "gcredeemedamount": "Kullanılan Tutar",
   "poscard": "POS Kartı",
-  "gcissueddate": "Düzenlenme"
+  "gcissueddate": "Düzenlenme",
+  "split": "Bölünmüş Ödeme",
+  "giftcard": "Hediye Kartı",
+  "wallet": "Cüzdan",
+  "Quick Order": "Hızlı Sipariş",
+  "vip": "VIP"
 }
