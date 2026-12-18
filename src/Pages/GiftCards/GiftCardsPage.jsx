@@ -539,6 +539,8 @@ const GiftCardsPage = () => {
                           c,
                           selectedBranch || configData?.currencyDetails
                         );
+                        const statusTone = getGiftCardStatusTone(c.status);
+                        const statusLabel = formatGiftCardStatus(c.status, translations);
                         return (
                           <div
                             key={c._id || c.giftCardId}
@@ -553,45 +555,70 @@ const GiftCardsPage = () => {
                               }
                             }}
                           >
-                            <div className="gc-saved-card-head">
-                              <div className="gc-saved-code">
-                                {c.maskedCode}
+                            <div className="gc-saved-card-accent" />
+                            <div className="gc-saved-card-body">
+                              <div className="gc-saved-card-head">
+                                <div className="gc-saved-head-left">
+                                  <span className="gc-saved-icon-box">
+                                    <CardGiftcardIcon fontSize="small" />
+                                  </span>
+                                  <div className="gc-saved-code-wrap">
+                                    <div className="gc-saved-code">{c.maskedCode}</div>
+                                    {c.businessname ? (
+                                      <div className="gc-saved-biz">{c.businessname}</div>
+                                    ) : null}
+                                  </div>
+                                </div>
+                                <div className="gc-saved-actions">
+                                  <span className={`gc-status-pill ${statusTone}`}>{statusLabel}</span>
+                                  {c.qrCodeDataUrl && (
+                                    <button
+                                      type="button"
+                                      className="gc-icon-btn qr"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setQrModalCard(c);
+                                      }}
+                                      aria-label="QR"
+                                    >
+                                      <QrCode2Icon fontSize="small" />
+                                    </button>
+                                  )}
+                                </div>
                               </div>
-                              <div className="gc-saved-actions">
-                                {c.qrCodeDataUrl && (
-                                  <button
-                                    type="button"
-                                    className="gc-icon-btn qr"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setQrModalCard(c);
-                                    }}
-                                    aria-label="QR"
-                                  >
-                                    <QrCode2Icon fontSize="small" />
-                                  </button>
-                                )}
+
+                              <div className="gc-saved-balance-box">
+                                <span className="gc-saved-balance-label">{translations.currentbalance}</span>
+                                <strong className="gc-saved-balance-val">{formattedBal}</strong>
                               </div>
+
+                              <div className="gc-saved-meta-rows">
+                                {c.issuedBranchName ? (
+                                  <div className="gc-saved-meta-row">
+                                    <span className="gc-saved-meta-left">
+                                      <StorefrontOutlinedIcon className="gc-saved-meta-icon" />
+                                      <span>{translations.branch}</span>
+                                    </span>
+                                    <strong className="gc-saved-meta-val">{c.issuedBranchName}</strong>
+                                  </div>
+                                ) : null}
+                                <div className="gc-saved-meta-row">
+                                  <span className="gc-saved-meta-left">
+                                    <EventOutlinedIcon className="gc-saved-meta-icon" />
+                                    <span>{translations.expirydate}</span>
+                                  </span>
+                                  <strong className="gc-saved-meta-val">
+                                    {formatGiftCardExpiry(c.expiresAt, translations, dateTimeSettings)}
+                                  </strong>
+                                </div>
+                              </div>
+
+                              {isDifferentBranchCurr ? (
+                                <div className="gc-branch-mismatch-note">
+                                  {`${cardCurr} ${translations.branchesonly}`}
+                                </div>
+                              ) : null}
                             </div>
-                            <div>{translations.currentbalance}: <strong>{formattedBal}</strong></div>
-                            {c.issuedBranchName ? (
-                              <small className="gc-saved-meta">
-                                {translations.branch}: <strong>{c.issuedBranchName}</strong>
-                              </small>
-                            ) : null}
-                            <small className="gc-saved-meta">
-                              {translations.expirydate}:{" "}
-                              <strong>{formatGiftCardExpiry(c.expiresAt, translations, dateTimeSettings)}</strong>
-                            </small>
-                            <small className="gc-saved-status">
-                              {translations.status}:{" "}
-                              {translations[String(c.status || "").toLowerCase().replace(/_/g, "")] || c.status}
-                            </small>
-                            {isDifferentBranchCurr ? (
-                              <div className="gc-branch-mismatch-note">
-                                {`${cardCurr} ${translations.branchesonly}`}
-                              </div>
-                            ) : null}
                           </div>
                         );
                       })}
@@ -710,7 +737,7 @@ const GiftCardsPage = () => {
                       </span>
                       <span className="gc-qr-section-title">{translations.giftcarddetails}</span>
                     </div>
-                    <span className={`gc-qr-status-pill ${statusTone}`}>{statusLabel}</span>
+                    <span className={`gc-status-pill ${statusTone}`}>{statusLabel}</span>
                   </div>
 
                   <div className="gc-qr-amount-tiles">
