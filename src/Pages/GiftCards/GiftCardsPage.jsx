@@ -504,128 +504,126 @@ const GiftCardsPage = () => {
             )}
 
             {activeTab === "cards" && giftCardsEnabled && (
-              <div className="gc-sections-stack">
-                {myCards.length === 0 ? (
-                  <div className="giftcards-empty-state">
-                    <div className="empty-icon-wrap">
-                      <CardGiftcardIcon className="empty-icon" />
-                    </div>
-                    <h2 className="empty-title">{translations.gcissuedcards}</h2>
-                    <p className="empty-subtitle">{translations.norecordsfound}</p>
-                    <button
-                      type="button"
-                      className="empty-add-btn"
-                      onClick={() => setActiveTab("buy")}
-                    >
-                      <CardGiftcardIcon fontSize="small" />
-                      <span>{translations.gcissuecard}</span>
-                    </button>
+              myCards.length === 0 ? (
+                <div className="giftcards-empty-state">
+                  <div className="empty-icon-wrap">
+                    <CardGiftcardIcon className="empty-icon" />
                   </div>
-                ) : (
-                  <div className="gc-card-panel">
-                    <h3 className="gc-section-title">
-                      <CardGiftcardIcon fontSize="small" className="gc-title-icon" />
-                      <span>{translations.gcissuedcards}</span>
-                    </h3>
-                    <div className="gc-cards-gallery">
-                      {myCards.map((c) => {
-                        const cardCurr = String(c.currency || "").trim().toUpperCase();
-                        const isDifferentBranchCurr =
-                          Boolean(cardCurr) &&
-                          Boolean(activeCurrencyCode) &&
-                          cardCurr !== activeCurrencyCode;
-                        const formattedBal = formatCardPrice(
-                          c.currentBalance || 0,
-                          c,
-                          selectedBranch || configData?.currencyDetails
-                        );
-                        const statusTone = getGiftCardStatusTone(c.status);
-                        const statusLabel = formatGiftCardStatus(c.status, translations);
-                        return (
-                          <div
-                            key={c._id || c.giftCardId}
-                            className="gc-saved-card"
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => setQrModalCard(c)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                setQrModalCard(c);
-                              }
-                            }}
-                          >
-                            <div className="gc-saved-card-accent" />
-                            <div className="gc-saved-card-body">
-                              <div className="gc-saved-card-head">
-                                <div className="gc-saved-head-left">
-                                  <span className="gc-saved-icon-box">
-                                    <CardGiftcardIcon fontSize="small" />
-                                  </span>
-                                  <div className="gc-saved-code-wrap">
-                                    <div className="gc-saved-code">{c.maskedCode}</div>
-                                    {c.businessname ? (
-                                      <div className="gc-saved-biz">{c.businessname}</div>
-                                    ) : null}
-                                  </div>
-                                </div>
-                                <div className="gc-saved-actions">
-                                  <span className={`gc-status-pill ${statusTone}`}>{statusLabel}</span>
-                                  {c.qrCodeDataUrl && (
-                                    <button
-                                      type="button"
-                                      className="gc-icon-btn qr"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setQrModalCard(c);
-                                      }}
-                                      aria-label="QR"
-                                    >
-                                      <QrCode2Icon fontSize="small" />
-                                    </button>
-                                  )}
+                  <h2 className="empty-title">{translations.gcissuedcards}</h2>
+                  <p className="empty-subtitle">{translations.norecordsfound}</p>
+                  <button
+                    type="button"
+                    className="empty-add-btn"
+                    onClick={() => setActiveTab("buy")}
+                  >
+                    <CardGiftcardIcon fontSize="small" />
+                    <span>{translations.gcissuecard}</span>
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <h3 className="gc-section-title">
+                    <CardGiftcardIcon fontSize="small" className="gc-title-icon" />
+                    <span>{translations.gcissuedcards}</span>
+                  </h3>
+                  <div className="gc-cards-gallery">
+                    {myCards.map((c) => {
+                      const cardCurr = String(c.currency || "").trim().toUpperCase();
+                      const isDifferentBranchCurr =
+                        Boolean(cardCurr) &&
+                        Boolean(activeCurrencyCode) &&
+                        cardCurr !== activeCurrencyCode;
+                      const formattedBal = formatCardPrice(
+                        c.currentBalance || 0,
+                        c,
+                        selectedBranch || configData?.currencyDetails
+                      );
+                      const statusTone = getGiftCardStatusTone(c.status);
+                      const statusLabel = formatGiftCardStatus(c.status, translations);
+                      return (
+                        <div
+                          key={c._id || c.giftCardId}
+                          className="gc-saved-card"
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setQrModalCard(c)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setQrModalCard(c);
+                            }
+                          }}
+                        >
+                          <div className="gc-saved-card-accent" />
+                          <div className="gc-saved-card-body">
+                            <div className="gc-saved-card-head">
+                              <div className="gc-saved-head-left">
+                                <span className="gc-saved-icon-box">
+                                  <CardGiftcardIcon fontSize="small" />
+                                </span>
+                                <div className="gc-saved-code-wrap">
+                                  <div className="gc-saved-code">{c.maskedCode}</div>
+                                  {c.businessname ? (
+                                    <div className="gc-saved-biz">{c.businessname}</div>
+                                  ) : null}
                                 </div>
                               </div>
-
-                              <div className="gc-saved-balance-box">
-                                <span className="gc-saved-balance-label">{translations.currentbalance}</span>
-                                <strong className="gc-saved-balance-val">{formattedBal}</strong>
+                              <div className="gc-saved-actions">
+                                <span className={`gc-status-pill ${statusTone}`}>{statusLabel}</span>
+                                {c.qrCodeDataUrl && (
+                                  <button
+                                    type="button"
+                                    className="gc-icon-btn qr"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setQrModalCard(c);
+                                    }}
+                                    aria-label="QR"
+                                  >
+                                    <QrCode2Icon fontSize="small" />
+                                  </button>
+                                )}
                               </div>
+                            </div>
 
-                              <div className="gc-saved-meta-rows">
-                                {c.issuedBranchName ? (
-                                  <div className="gc-saved-meta-row">
-                                    <span className="gc-saved-meta-left">
-                                      <StorefrontOutlinedIcon className="gc-saved-meta-icon" />
-                                      <span>{translations.branch}</span>
-                                    </span>
-                                    <strong className="gc-saved-meta-val">{c.issuedBranchName}</strong>
-                                  </div>
-                                ) : null}
+                            <div className="gc-saved-balance-box">
+                              <span className="gc-saved-balance-label">{translations.currentbalance}</span>
+                              <strong className="gc-saved-balance-val">{formattedBal}</strong>
+                            </div>
+
+                            <div className="gc-saved-meta-rows">
+                              {c.issuedBranchName ? (
                                 <div className="gc-saved-meta-row">
                                   <span className="gc-saved-meta-left">
-                                    <EventOutlinedIcon className="gc-saved-meta-icon" />
-                                    <span>{translations.expirydate}</span>
+                                    <StorefrontOutlinedIcon className="gc-saved-meta-icon" />
+                                    <span>{translations.branch}</span>
                                   </span>
-                                  <strong className="gc-saved-meta-val">
-                                    {formatGiftCardExpiry(c.expiresAt, translations, dateTimeSettings)}
-                                  </strong>
-                                </div>
-                              </div>
-
-                              {isDifferentBranchCurr ? (
-                                <div className="gc-branch-mismatch-note">
-                                  {`${cardCurr} ${translations.branchesonly}`}
+                                  <strong className="gc-saved-meta-val">{c.issuedBranchName}</strong>
                                 </div>
                               ) : null}
+                              <div className="gc-saved-meta-row">
+                                <span className="gc-saved-meta-left">
+                                  <EventOutlinedIcon className="gc-saved-meta-icon" />
+                                  <span>{translations.expirydate}</span>
+                                </span>
+                                <strong className="gc-saved-meta-val">
+                                  {formatGiftCardExpiry(c.expiresAt, translations, dateTimeSettings)}
+                                </strong>
+                              </div>
                             </div>
+
+                            {isDifferentBranchCurr ? (
+                              <div className="gc-branch-mismatch-note">
+                                {`${cardCurr} ${translations.branchesonly}`}
+                              </div>
+                            ) : null}
                           </div>
-                        );
-                      })}
-                    </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                )}
-              </div>
+                </>
+              )
             )}
           </>
         )}

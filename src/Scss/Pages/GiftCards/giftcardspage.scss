@@ -59,31 +59,25 @@
     }
   }
 
-  .gc-sections-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
   .gc-card-panel {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 20px;
     padding: 1.5rem;
     box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+  }
 
-    .gc-section-title {
-      margin: 0 0 1rem;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var.$light_text_primary;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+  .gc-section-title {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var.$light_text_primary;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 
-      .gc-title-icon {
-        color: #028802;
-      }
+    .gc-title-icon {
+      color: #028802;
     }
   }
 
