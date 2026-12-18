@@ -1202,6 +1202,33 @@ const generateInvoiceBodyHTML = (
 
   const grandTotalNum = Number(orderData.totalprice) || 0;
   const netTotalDisplay = Math.max(0, grandTotalNum - effectiveRefund);
+  const depositAppliedVal = Number(orderData.reservationDepositApplied || 0);
+  const balanceDueVal = orderData.balanceDue != null
+    ? Number(orderData.balanceDue)
+    : Math.max(0, grandTotalNum - depositAppliedVal);
+  const giftCardPaidVal = Number(
+    orderData.giftCardPaidAmount ?? orderData.splitPaymentSummary?.giftCardPaidAmount ?? 0
+  ) || 0;
+  const walletPaidVal = Number(
+    orderData.walletPaidAmount ?? orderData.splitPaymentSummary?.walletPaidAmount ?? 0
+  ) || 0;
+  const remainingMethodVal = String(
+    orderData.remainingPaymentMethod ?? orderData.splitPaymentSummary?.remainingPaymentMethod ?? ""
+  ).trim();
+  const remLowerVal = remainingMethodVal.toLowerCase();
+  const remainingMethodLabel = ["cash", "online", "razorpay", "stripe", "paypal"].includes(remLowerVal)
+    ? getTranslation(remLowerVal)
+    : (remainingMethodVal || getTranslation("remainingpaid"));
+  const remainingPaidVal = orderData.remainingPaidAmount != null
+    ? Number(orderData.remainingPaidAmount)
+    : Math.max(0, balanceDueVal - giftCardPaidVal - walletPaidVal);
+  const cashbackEarnedVal = Number(
+    orderData.cashback?.cashbackAmount ?? orderData.cashbackEarnedAmount ?? 0
+  ) || 0;
+  const giftCardCodesLabel = (Array.isArray(orderData.giftCardPayments) ? orderData.giftCardPayments : [])
+    .map((p) => p?.maskedCode || (p?.cardNumberLast4 ? `****-${p.cardNumberLast4}` : ""))
+    .filter(Boolean)
+    .join(", ");
 
   return `
     <div class="invoice-wrapper">
@@ -1340,6 +1367,23 @@ const generateInvoiceBodyHTML = (
           <span>${escapeHtml(getTranslation("grandtotal"))}</span>
           <span>${formatPrice(orderData.totalprice)}</span>
         </div>
+        ${(giftCardPaidVal > 0 || walletPaidVal > 0)
+      ? `
+            ${giftCardPaidVal > 0 ? `<div class="summary-row"><span>${escapeHtml(getTranslation("giftcardpaid"))}${giftCardCodesLabel ? ` (${escapeHtml(giftCardCodesLabel)})` : ""}</span><span>-${formatPrice(giftCardPaidVal)}</span></div>` : ""}
+            ${walletPaidVal > 0 ? `<div class="summary-row"><span>${escapeHtml(getTranslation("walletpaid"))}</span><span>-${formatPrice(walletPaidVal)}</span></div>` : ""}
+            ${remainingPaidVal > 0 ? `<div class="summary-row"><span>${escapeHtml(remainingMethodLabel)}</span><span>${formatPrice(remainingPaidVal)}</span></div>` : ""}
+          `
+      : ""
+    }
+        ${cashbackEarnedVal > 0
+      ? `
+            <div class="summary-row" style="color: #15803d; font-weight: 700;">
+              <span>${escapeHtml(getTranslation("cashbackearned"))}</span>
+              <span>+${formatPrice(cashbackEarnedVal)} (${escapeHtml(getTranslation("addedtowallet"))})</span>
+            </div>
+          `
+      : ""
+    }
         ${effectiveRefund > 0 ? `
           <div class="summary-row refund-deduction-row">
             <span>${escapeHtml(getTranslation("refundamount"))}</span>
