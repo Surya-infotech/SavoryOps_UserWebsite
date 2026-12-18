@@ -976,5 +976,9 @@
   "expirydate": "Dată expirare",
   "gcneverexpires": "Nu expiră niciodată",
   "gcinitialamount": "Sumă inițială",
-  "gcamountrange": "Suma trebuie să fie între {{min}} și {{max}}."
+  "gcamountrange": "Suma trebuie să fie între {{min}} și {{max}}.",
+  "giftcarddetails": "Detalii card cadou",
+  "gcredeemedamount": "Sumă valorificată",
+  "poscard": "Card POS",
+  "gcissueddate": "Emis la"
 }

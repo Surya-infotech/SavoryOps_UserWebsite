@@ -976,5 +976,9 @@
   "expirydate": "Fecha de vencimiento",
   "gcneverexpires": "No caduca nunca",
   "gcinitialamount": "Importe inicial",
-  "gcamountrange": "El monto debe estar entre {{min}} y {{max}}."
+  "gcamountrange": "El monto debe estar entre {{min}} y {{max}}.",
+  "giftcarddetails": "Detalles de la tarjeta regalo",
+  "gcredeemedamount": "Importe canjeado",
+  "poscard": "Tarjeta POS",
+  "gcissueddate": "Emitido el"
 }

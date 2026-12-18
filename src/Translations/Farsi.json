@@ -976,5 +976,9 @@
   "expirydate": "تاریخ انقضا",
   "gcneverexpires": "بدون انقضا",
   "gcinitialamount": "مبلغ اولیه",
-  "gcamountrange": "مبلغ باید بین {{min}} تا {{max}} باشد."
+  "gcamountrange": "مبلغ باید بین {{min}} تا {{max}} باشد.",
+  "giftcarddetails": "جزئیات کارت هدیه",
+  "gcredeemedamount": "مبلغ استفاده شده",
+  "poscard": "کارت پوز",
+  "gcissueddate": "تاریخ صدور"
 }

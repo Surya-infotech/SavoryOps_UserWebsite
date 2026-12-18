@@ -976,5 +976,9 @@
   "expirydate": "Дата окончания",
   "gcneverexpires": "Бессрочная",
   "gcinitialamount": "Начальная сумма",
-  "gcamountrange": "Сумма должна быть от {{min}} до {{max}}."
+  "gcamountrange": "Сумма должна быть от {{min}} до {{max}}.",
+  "giftcarddetails": "Детали подарочной карты",
+  "gcredeemedamount": "Использованная сумма",
+  "poscard": "POS-карта",
+  "gcissueddate": "Дата выставления"
 }

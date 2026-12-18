@@ -976,5 +976,9 @@
   "expirydate": "Vervaldatum",
   "gcneverexpires": "Verloopt nooit",
   "gcinitialamount": "Startbedrag",
-  "gcamountrange": "Het bedrag moet tussen {{min}} en {{max}} liggen."
+  "gcamountrange": "Het bedrag moet tussen {{min}} en {{max}} liggen.",
+  "giftcarddetails": "Cadeaukaartgegevens",
+  "gcredeemedamount": "Ingewisseld bedrag",
+  "poscard": "POS-kaart",
+  "gcissueddate": "Uitgegeven"
 }

@@ -8,6 +8,13 @@ import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
+import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
+import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import CircularProgress from "@mui/material/CircularProgress";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
@@ -39,6 +46,26 @@ const extractGatewayList = (raw) =>
 const formatGiftCardExpiry = (expiresAt, translations = {}, dateTimeSettings = null) => {
   if (!expiresAt) return translations.gcneverexpires;
   return formatMembershipDateValue(expiresAt, dateTimeSettings, false);
+};
+
+const formatGiftCardStatus = (status, translations = {}) =>
+  translations[String(status || "").toLowerCase().replace(/_/g, "")] || status;
+
+const getGiftCardStatusTone = (status = "") => {
+  const s = String(status || "").toLowerCase();
+  if (s === "active") return "is-active";
+  if (s === "expired") return "is-expired";
+  if (s === "frozen") return "is-frozen";
+  if (s === "cancelled") return "is-cancelled";
+  return "is-depleted";
+};
+
+const formatGiftCardPaymentMethod = (method, translations = {}) => {
+  const normalized = String(method || "").trim().toLowerCase();
+  if (normalized === "online") return translations.online;
+  if (normalized === "cash") return translations.cash;
+  if (normalized === "pos_card") return translations.poscard;
+  return method;
 };
 
 const GiftCardsPage = () => {
@@ -211,6 +238,15 @@ const GiftCardsPage = () => {
         : translations.giftcards;
     }
   }, [translations.giftcards, business?.businessname]);
+
+  useEffect(() => {
+    if (!qrModalCard) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setQrModalCard(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [qrModalCard]);
 
   const fmt = (val) => formatPriceFromBranch(val || 0, selectedBranch || configData?.currencyDetails);
   const activeCurrencyCode = String(
@@ -643,85 +679,216 @@ const GiftCardsPage = () => {
         )}
       </div>
 
-      {qrModalCard && (
-        <div
-          className="gc-qr-modal-backdrop"
-          role="presentation"
-          onClick={() => setQrModalCard(null)}
-        >
+      {qrModalCard && (() => {
+        const cardCurrConfig = qrModalCard;
+        const fallbackCurr = selectedBranch || configData?.currencyDetails;
+        const modalDisplayCode =
+          visibleCodes[qrModalCard.giftCardId] && revealedCodes[qrModalCard.giftCardId]
+            ? revealedCodes[qrModalCard.giftCardId]
+            : (qrModalCard.maskedCode || "-");
+        const isCodeRevealed = Boolean(
+          visibleCodes[qrModalCard.giftCardId] && revealedCodes[qrModalCard.giftCardId]
+        );
+        const statusTone = getGiftCardStatusTone(qrModalCard.status);
+        const statusLabel = formatGiftCardStatus(qrModalCard.status, translations);
+        const issuedDateText = qrModalCard.createdAt
+          ? formatMembershipDateValue(qrModalCard.createdAt, dateTimeSettings, false)
+          : "";
+        const totalRedeemed = Number(qrModalCard.totalRedeemed || 0);
+        const metaRows = [
+          ...(qrModalCard.issuedBranchName
+            ? [{
+              key: "branch",
+              Icon: StorefrontOutlinedIcon,
+              label: translations.branch,
+              value: qrModalCard.issuedBranchName,
+            }]
+            : []),
+          ...(issuedDateText
+            ? [{
+              key: "issued",
+              Icon: EventAvailableOutlinedIcon,
+              label: translations.gcissueddate,
+              value: issuedDateText,
+            }]
+            : []),
+          {
+            key: "expiry",
+            Icon: EventOutlinedIcon,
+            label: translations.expirydate,
+            value: formatGiftCardExpiry(qrModalCard.expiresAt, translations, dateTimeSettings),
+          },
+          ...(qrModalCard.paymentMethod
+            ? [{
+              key: "paymentMethod",
+              Icon: CreditCardOutlinedIcon,
+              label: translations.paymentmethod,
+              value: formatGiftCardPaymentMethod(qrModalCard.paymentMethod, translations),
+            }]
+            : []),
+        ];
+
+        return (
           <div
-            className="gc-qr-modal"
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
+            className="gc-qr-modal-backdrop"
+            role="presentation"
+            onClick={() => setQrModalCard(null)}
           >
-            <div className="gc-qr-modal-head">
-              <strong>
-                {visibleCodes[qrModalCard.giftCardId] && revealedCodes[qrModalCard.giftCardId]
-                  ? revealedCodes[qrModalCard.giftCardId]
-                  : qrModalCard.maskedCode}
-              </strong>
-              <button
-                type="button"
-                className="gc-icon-btn"
-                onClick={() => setQrModalCard(null)}
-                aria-label={translations.close}
-              >
-                <CloseIcon fontSize="small" />
-              </button>
-            </div>
-            {qrModalCard.qrCodeDataUrl ? (
-              <img
-                src={qrModalCard.qrCodeDataUrl}
-                alt={qrModalCard.maskedCode || translations.giftcards}
-                className="gc-qr-modal-img"
-              />
-            ) : null}
-            <div className="gc-qr-meta-list">
-              <div className="gc-qr-meta-row">
-                <span>{translations.status}</span>
-                <strong>
-                  {translations[String(qrModalCard.status || "").toLowerCase().replace(/_/g, "")] || qrModalCard.status}
-                </strong>
+            <div
+              className="gc-qr-modal"
+              role="dialog"
+              aria-modal="true"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="gc-qr-hero">
+                <div className="gc-qr-hero-top">
+                  <span className="gc-qr-brand-name">
+                    {qrModalCard.businessname || business?.businessname || qrModalCard.issuedBranchName || translations.giftcards}
+                  </span>
+                  <div className="gc-qr-hero-top-actions">
+                    <span className="gc-qr-hero-badge">
+                      <CardGiftcardIcon fontSize="inherit" />
+                      <span>{statusLabel}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="gc-qr-close-btn"
+                      onClick={() => setQrModalCard(null)}
+                      aria-label={translations.close}
+                    >
+                      <CloseIcon fontSize="small" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="gc-qr-balance-caption">{translations.currentbalance}</div>
+                <div className="gc-qr-balance-big">
+                  {formatCardPrice(qrModalCard.currentBalance || 0, cardCurrConfig, fallbackCurr)}
+                </div>
+
+                <div className="gc-qr-code-bar">
+                  <span className="gc-qr-code-pill">
+                    <ConfirmationNumberOutlinedIcon fontSize="inherit" />
+                    <span>{modalDisplayCode}</span>
+                  </span>
+                  {qrModalCard.canRevealCode && (
+                    <button
+                      type="button"
+                      className="gc-qr-hero-icon-btn"
+                      onClick={() => handleToggleReveal(qrModalCard)}
+                      disabled={revealingCardId === qrModalCard.giftCardId}
+                      aria-label={isCodeRevealed ? translations.hide : translations.show}
+                    >
+                      {revealingCardId === qrModalCard.giftCardId ? (
+                        <CircularProgress size={14} color="inherit" />
+                      ) : isCodeRevealed ? (
+                        <VisibilityOffOutlinedIcon fontSize="small" />
+                      ) : (
+                        <VisibilityOutlinedIcon fontSize="small" />
+                      )}
+                    </button>
+                  )}
+                  {isCodeRevealed && (
+                    <button
+                      type="button"
+                      className="gc-qr-hero-icon-btn"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(revealedCodes[qrModalCard.giftCardId]);
+                        showSnackbar(translations.copied, "success");
+                      }}
+                      aria-label={translations.copy}
+                    >
+                      <ContentCopyIcon fontSize="small" />
+                    </button>
+                  )}
+                </div>
               </div>
-              {qrModalCard.currentBalance != null && (
-                <div className="gc-qr-meta-row">
-                  <span>{translations.currentbalance}</span>
-                  <strong>
-                    {formatCardPrice(
-                      qrModalCard.currentBalance || 0,
-                      qrModalCard,
-                      selectedBranch || configData?.currencyDetails
+
+              <div className="gc-qr-modal-scroll">
+                <div className="gc-qr-section-card">
+                  <div className="gc-qr-section-head">
+                    <span className="gc-qr-section-icon">
+                      <QrCode2Icon fontSize="small" />
+                    </span>
+                    <span className="gc-qr-section-title">{modalDisplayCode}</span>
+                  </div>
+                  <div className="gc-qr-frame">
+                    {qrModalCard.qrCodeDataUrl ? (
+                      <img
+                        src={qrModalCard.qrCodeDataUrl}
+                        alt={qrModalCard.maskedCode || translations.giftcards}
+                        className="gc-qr-modal-img"
+                      />
+                    ) : (
+                      <QrCode2Icon className="gc-qr-placeholder-icon" />
                     )}
-                  </strong>
+                  </div>
                 </div>
-              )}
-              {qrModalCard.initialAmount != null && (
-                <div className="gc-qr-meta-row">
-                  <span>{translations.gcinitialamount}</span>
-                  <strong>
-                    {formatCardPrice(
-                      qrModalCard.initialAmount || 0,
-                      qrModalCard,
-                      selectedBranch || configData?.currencyDetails
-                    )}
-                  </strong>
+
+                <div className="gc-qr-section-card">
+                  <div className="gc-qr-details-head">
+                    <div className="gc-qr-section-head-left">
+                      <span className="gc-qr-section-icon">
+                        <ReceiptLongOutlinedIcon fontSize="small" />
+                      </span>
+                      <span className="gc-qr-section-title">{translations.giftcarddetails}</span>
+                    </div>
+                    <span className={`gc-qr-status-pill ${statusTone}`}>{statusLabel}</span>
+                  </div>
+
+                  <div className="gc-qr-balance-highlight">
+                    <div className="gc-qr-balance-hl-left">
+                      <span className="gc-qr-hl-icon">
+                        <AccountBalanceWalletOutlinedIcon fontSize="small" />
+                      </span>
+                      <span className="gc-qr-hl-label">{translations.currentbalance}</span>
+                    </div>
+                    <strong className="gc-qr-hl-value">
+                      {formatCardPrice(qrModalCard.currentBalance || 0, cardCurrConfig, fallbackCurr)}
+                    </strong>
+                  </div>
+
+                  <div className="gc-qr-amount-tiles">
+                    <div className="gc-qr-amount-tile">
+                      <div className="gc-qr-tile-top">
+                        <PaymentOutlinedIcon fontSize="inherit" />
+                        <span>{translations.gcinitialamount}</span>
+                      </div>
+                      <strong className="gc-qr-tile-val">
+                        {formatCardPrice(qrModalCard.initialAmount || 0, cardCurrConfig, fallbackCurr)}
+                      </strong>
+                    </div>
+                    <div className="gc-qr-amount-tile">
+                      <div className="gc-qr-tile-top">
+                        <RedeemIcon fontSize="inherit" />
+                        <span>{translations.gcredeemedamount}</span>
+                      </div>
+                      <strong className="gc-qr-tile-val">
+                        {formatCardPrice(totalRedeemed, cardCurrConfig, fallbackCurr)}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="gc-qr-meta-list">
+                    {metaRows.map((row) => {
+                      const RowIcon = row.Icon;
+                      return (
+                        <div key={row.key} className="gc-qr-meta-row">
+                          <span className="gc-qr-meta-icon">
+                            <RowIcon fontSize="small" />
+                          </span>
+                          <span className="gc-qr-meta-label">{row.label}</span>
+                          <strong className="gc-qr-meta-val">{row.value}</strong>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              )}
-              {qrModalCard.issuedBranchName ? (
-                <div className="gc-qr-meta-row">
-                  <span>{translations.branch}</span>
-                  <strong>{qrModalCard.issuedBranchName}</strong>
-                </div>
-              ) : null}
-              <div className="gc-qr-meta-row">
-                <span>{translations.expirydate}</span>
-                <strong>{formatGiftCardExpiry(qrModalCard.expiresAt, translations, dateTimeSettings)}</strong>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

@@ -976,5 +976,9 @@
   "expirydate": "Data de Validade",
   "gcneverexpires": "Nunca expira",
   "gcinitialamount": "Valor inicial",
-  "gcamountrange": "O valor deve estar entre {{min}} e {{max}}."
+  "gcamountrange": "O valor deve estar entre {{min}} e {{max}}.",
+  "giftcarddetails": "Detalhes do cartão oferta",
+  "gcredeemedamount": "Valor resgatado",
+  "poscard": "Cartão POS",
+  "gcissueddate": "Emitido em"
 }

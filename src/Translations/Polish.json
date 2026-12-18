@@ -976,5 +976,9 @@
   "expirydate": "Data wygaśnięcia",
   "gcneverexpires": "Nigdy nie wygasa",
   "gcinitialamount": "Kwota początkowa",
-  "gcamountrange": "Kwota musi mieścić się w przedziale od {{min}} do {{max}}."
+  "gcamountrange": "Kwota musi mieścić się w przedziale od {{min}} do {{max}}.",
+  "giftcarddetails": "Szczegóły karty podarunkowej",
+  "gcredeemedamount": "Wykorzystana kwota",
+  "poscard": "Karta POS",
+  "gcissueddate": "Wystawiono"
 }

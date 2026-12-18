@@ -976,5 +976,9 @@
   "expirydate": "到期日期",
   "gcneverexpires": "永不過期",
   "gcinitialamount": "初始金額",
-  "gcamountrange": "金額必須介於 {{min}} 與 {{max}} 之間。"
+  "gcamountrange": "金額必須介於 {{min}} 與 {{max}} 之間。",
+  "giftcarddetails": "禮品卡詳情",
+  "gcredeemedamount": "已兌換金額",
+  "poscard": "POS 刷卡",
+  "gcissueddate": "開立日期"
 }

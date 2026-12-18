@@ -976,5 +976,9 @@
   "expirydate": "Bitiş Tarihi",
   "gcneverexpires": "Süresiz",
   "gcinitialamount": "Başlangıç Tutarı",
-  "gcamountrange": "Tutar {{min}} ile {{max}} arasında olmalıdır."
+  "gcamountrange": "Tutar {{min}} ile {{max}} arasında olmalıdır.",
+  "giftcarddetails": "Hediye Kartı Detayları",
+  "gcredeemedamount": "Kullanılan Tutar",
+  "poscard": "POS Kartı",
+  "gcissueddate": "Düzenlenme"
 }

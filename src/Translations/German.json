@@ -976,5 +976,9 @@
   "expirydate": "Ablaufdatum",
   "gcneverexpires": "Läuft nie ab",
   "gcinitialamount": "Startbetrag",
-  "gcamountrange": "Der Betrag muss zwischen {{min}} und {{max}} liegen."
+  "gcamountrange": "Der Betrag muss zwischen {{min}} und {{max}} liegen.",
+  "giftcarddetails": "Geschenkkartendetails",
+  "gcredeemedamount": "Eingelöster Betrag",
+  "poscard": "POS-Karte",
+  "gcissueddate": "Ausgestellt"
 }

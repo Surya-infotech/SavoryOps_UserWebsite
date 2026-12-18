@@ -976,5 +976,9 @@
   "expirydate": "Aegumiskuupäev",
   "gcneverexpires": "Ei aegu kunagi",
   "gcinitialamount": "Algsaldo",
-  "gcamountrange": "Summa peab jääma vahemikku {{min}} kuni {{max}}."
+  "gcamountrange": "Summa peab jääma vahemikku {{min}} kuni {{max}}.",
+  "giftcarddetails": "Kinkekaardi üksikasjad",
+  "gcredeemedamount": "Lunastatud summa",
+  "poscard": "POS-kaart",
+  "gcissueddate": "Väljastatud"
 }

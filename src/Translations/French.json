@@ -976,5 +976,9 @@
   "expirydate": "Date d'expiration",
   "gcneverexpires": "N'expire jamais",
   "gcinitialamount": "Montant initial",
-  "gcamountrange": "Le montant doit être compris entre {{min}} et {{max}}."
+  "gcamountrange": "Le montant doit être compris entre {{min}} et {{max}}.",
+  "giftcarddetails": "Détails de la carte cadeau",
+  "gcredeemedamount": "Montant utilisé",
+  "poscard": "Carte POS",
+  "gcissueddate": "Émise le"
 }

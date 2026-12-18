@@ -976,5 +976,9 @@
   "expirydate": "تاريخ الانتهاء",
   "gcneverexpires": "لا تنتهي صلاحيتها",
   "gcinitialamount": "المبلغ الأولي",
-  "gcamountrange": "يجب أن يكون المبلغ بين {{min}} و{{max}}."
+  "gcamountrange": "يجب أن يكون المبلغ بين {{min}} و{{max}}.",
+  "giftcarddetails": "تفاصيل بطاقة الهدية",
+  "gcredeemedamount": "المبلغ المسترد",
+  "poscard": "بطاقة نقطة البيع",
+  "gcissueddate": "تاريخ الإصدار"
 }
