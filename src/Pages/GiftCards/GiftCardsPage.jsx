@@ -5,7 +5,6 @@ import RedeemIcon from "@mui/icons-material/Redeem";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
-import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
@@ -712,18 +711,6 @@ const GiftCardsPage = () => {
                       <span className="gc-qr-section-title">{translations.giftcarddetails}</span>
                     </div>
                     <span className={`gc-qr-status-pill ${statusTone}`}>{statusLabel}</span>
-                  </div>
-
-                  <div className="gc-qr-balance-highlight">
-                    <div className="gc-qr-balance-hl-left">
-                      <span className="gc-qr-hl-icon">
-                        <AccountBalanceWalletOutlinedIcon fontSize="small" />
-                      </span>
-                      <span className="gc-qr-hl-label">{translations.currentbalance}</span>
-                    </div>
-                    <strong className="gc-qr-hl-value">
-                      {formatCardPrice(qrModalCard.currentBalance || 0, cardCurrConfig, fallbackCurr)}
-                    </strong>
                   </div>
 
                   <div className="gc-qr-amount-tiles">
