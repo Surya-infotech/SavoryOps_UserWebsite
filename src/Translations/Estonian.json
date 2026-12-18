@@ -916,8 +916,6 @@
   "balanceafter": "Jääk pärast",
   "cashback": "Cashback ja rahakott",
   "cashbackearned": "Teenitud rahatagastus",
-  "cbminorder": "Minimaalne tellimuse summa",
-  "cbrules": "Rahatagastuse reeglid",
   "cbtotalearned": "Teenitud rahatagastus kokku",
   "cbusewalletbalance": "Kasuta rahakoti jääki",
   "cbwalletledger": "Rahakoti pearaamat",
@@ -978,7 +976,5 @@
   "wallet": "Rahakott",
   "Quick Order": "Kiirtellimus",
   "vip": "VIP",
-  "loyaltytype_clawback": "Tagasi võetud",
-  "cbmaxcap": "Maksimaalne rahatagastuse piirmäär",
-  "cbhappyhours": "Happy Hour ajavahemik"
+  "loyaltytype_clawback": "Tagasi võetud"
 }

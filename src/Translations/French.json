@@ -916,8 +916,6 @@
   "balanceafter": "Solde après",
   "cashback": "Cashback & Portefeuille",
   "cashbackearned": "Cashback gagné",
-  "cbminorder": "Montant minimum de commande",
-  "cbrules": "Règles de cashback",
   "cbtotalearned": "Total du cashback gagné",
   "cbusewalletbalance": "Utiliser le solde du portefeuille",
   "cbwalletledger": "Journal du portefeuille",
@@ -978,7 +976,5 @@
   "wallet": "Portefeuille",
   "Quick Order": "Commande rapide",
   "vip": "VIP",
-  "loyaltytype_clawback": "Récupéré",
-  "cbmaxcap": "Plafond max. de cashback",
-  "cbhappyhours": "Plage Happy Hours"
+  "loyaltytype_clawback": "Récupéré"
 }

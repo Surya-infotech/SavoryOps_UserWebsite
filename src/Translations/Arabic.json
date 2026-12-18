@@ -916,8 +916,6 @@
   "balanceafter": "الرصيد بعد",
   "cashback": "الاسترداد النقدي والمحفظة",
   "cashbackearned": "الاسترداد النقدي المكتسب",
-  "cbminorder": "الحد الأدنى لمبلغ الطلب",
-  "cbrules": "قواعد الاسترداد النقدي",
   "cbtotalearned": "إجمالي الاسترداد النقدي المكتسب",
   "cbusewalletbalance": "استخدام رصيد المحفظة",
   "cbwalletledger": "سجل معاملات المحفظة",
@@ -978,7 +976,5 @@
   "wallet": "المحفظة",
   "Quick Order": "طلب سريع",
   "vip": "VIP",
-  "loyaltytype_clawback": "مسترد ومخصوم",
-  "cbmaxcap": "الحد الأقصى للاسترداد النقدي",
-  "cbhappyhours": "فترة الساعات السعيدة"
+  "loyaltytype_clawback": "مسترد ومخصوم"
 }

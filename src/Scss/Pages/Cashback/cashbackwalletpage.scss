@@ -146,17 +146,11 @@
         color: #028802;
       }
 
-      .cb-wallet-meta-row,
-      .cb-rule-meta {
+      .cb-wallet-meta-row {
         display: flex;
         flex-direction: column;
         gap: 3px;
         color: #475569;
-
-        .is-happy-hours {
-          color: #0f766e;
-          font-weight: 600;
-        }
       }
     }
   }

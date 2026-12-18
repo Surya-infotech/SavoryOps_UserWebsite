@@ -916,8 +916,6 @@
   "balanceafter": "Saldo na verrichting",
   "cashback": "Cashback & Portemonnee",
   "cashbackearned": "Verdiende cashback",
-  "cbminorder": "Minimumbestelbedrag",
-  "cbrules": "Cashbackregels",
   "cbtotalearned": "Totaal verdiende cashback",
   "cbusewalletbalance": "Walletsaldo gebruiken",
   "cbwalletledger": "Walletgrootboek",
@@ -978,7 +976,5 @@
   "wallet": "Portemonnee",
   "Quick Order": "Snelle bestelling",
   "vip": "VIP",
-  "loyaltytype_clawback": "Teruggevorderd",
-  "cbmaxcap": "Maximale cashbacklimiet",
-  "cbhappyhours": "Happy Hour-tijdvak"
+  "loyaltytype_clawback": "Teruggevorderd"
 }

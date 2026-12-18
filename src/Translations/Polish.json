@@ -916,8 +916,6 @@
   "balanceafter": "Stan po",
   "cashback": "Cashback i portfel",
   "cashbackearned": "Naliczony cashback",
-  "cbminorder": "Minimalna kwota zamówienia",
-  "cbrules": "Reguły cashbacku",
   "cbtotalearned": "Łączny naliczony cashback",
   "cbusewalletbalance": "Użyj salda portfela",
   "cbwalletledger": "Rejestr operacji portfela",
@@ -978,7 +976,5 @@
   "wallet": "Portfel",
   "Quick Order": "Szybkie zamówienie",
   "vip": "VIP",
-  "loyaltytype_clawback": "Cofnięto",
-  "cbmaxcap": "Maksymalny limit cashbacku",
-  "cbhappyhours": "Okno Happy Hours"
+  "loyaltytype_clawback": "Cofnięto"
 }

@@ -118,7 +118,6 @@ const CashbackWalletPage = () => {
   const walletLedger = Array.isArray(selectedLedgerAccount?.recentLedger)
     ? selectedLedgerAccount.recentLedger
     : (Array.isArray(myData?.walletLedger) ? myData.walletLedger : []);
-  const activeRules = Array.isArray(configData?.activeCashbackRules) ? configData.activeCashbackRules : [];
 
   return (
     <div className={`cashback-page-wrapper ${isRtl ? "is-rtl" : ""}`}>
@@ -197,38 +196,6 @@ const CashbackWalletPage = () => {
                       </button>
                     );
                   })}
-                </div>
-              </div>
-            )}
-
-            {activeRules.length > 0 && (
-              <div className="cb-card-panel">
-                <h3 className="cb-section-title">
-                  <AccountBalanceWalletOutlinedIcon fontSize="small" className="cb-title-icon" />
-                  <span>{translations.cbrules}</span>
-                </h3>
-                <div className="cb-cards-gallery">
-                  {activeRules.map((rule) => (
-                    <div key={rule.ruleId} className="cb-saved-card">
-                      <strong>{rule.title}</strong>
-                      <div className="cb-rule-reward">
-                        {rule.rewardType === "percentage" ? `${rule.rewardValue}%` : fmt(rule.rewardValue)}
-                      </div>
-                      <div className="cb-rule-meta">
-                        {rule.minOrderAmount > 0 && (
-                          <small>{translations.cbminorder}: {fmt(rule.minOrderAmount)}</small>
-                        )}
-                        {rule.maxCashbackPerOrder > 0 && (
-                          <small>{translations.cbmaxcap}: {fmt(rule.maxCashbackPerOrder)}</small>
-                        )}
-                        {rule.happyHours?.enabled && (
-                          <small className="is-happy-hours">
-                            {translations.cbhappyhours}: {rule.happyHours.startTime} - {rule.happyHours.endTime}
-                          </small>
-                        )}
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
             )}

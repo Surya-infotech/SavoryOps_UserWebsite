@@ -916,8 +916,6 @@
   "balanceafter": "Echilibrul După",
   "cashback": "Cashback și Portofel",
   "cashbackearned": "Cashback câștigat",
-  "cbminorder": "Valoare minimă comandă",
-  "cbrules": "Reguli cashback",
   "cbtotalearned": "Total cashback câștigat",
   "cbusewalletbalance": "Folosește soldul portofelului",
   "cbwalletledger": "Registru portofel",
@@ -978,7 +976,5 @@
   "wallet": "Portofel",
   "Quick Order": "Comandă rapidă",
   "vip": "VIP",
-  "loyaltytype_clawback": "Recuperat",
-  "cbmaxcap": "Plafon maxim cashback",
-  "cbhappyhours": "Interval Happy Hours"
+  "loyaltytype_clawback": "Recuperat"
 }

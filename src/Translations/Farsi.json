@@ -916,8 +916,6 @@
   "balanceafter": "موجودی بعد",
   "cashback": "بازگشت نقدی و کیف پول",
   "cashbackearned": "کش‌بک کسب‌شده",
-  "cbminorder": "حداقل مبلغ سفارش",
-  "cbrules": "قوانین کش‌بک",
   "cbtotalearned": "مجموع کش‌بک کسب‌شده",
   "cbusewalletbalance": "استفاده از موجودی کیف پول",
   "cbwalletledger": "دفترکل کیف پول",
@@ -978,7 +976,5 @@
   "wallet": "کیف پول",
   "Quick Order": "سفارش سریع",
   "vip": "VIP",
-  "loyaltytype_clawback": "بازپس‌گرفته‌شده",
-  "cbmaxcap": "حداکثر سقف کش‌بک",
-  "cbhappyhours": "بازه ساعات خوش"
+  "loyaltytype_clawback": "بازپس‌گرفته‌شده"
 }

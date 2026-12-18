@@ -916,8 +916,6 @@
   "balanceafter": "İşlem Sonrası Bakiye",
   "cashback": "Nakit İade ve Cüzdan",
   "cashbackearned": "Kazanılan Nakit İade",
-  "cbminorder": "Minimum Sipariş Tutarı",
-  "cbrules": "Nakit İade Kuralları",
   "cbtotalearned": "Toplam Kazanılan Nakit İade",
   "cbusewalletbalance": "Cüzdan Bakiyesini Kullan",
   "cbwalletledger": "Cüzdan İşlem Defteri",
@@ -978,7 +976,5 @@
   "wallet": "Cüzdan",
   "Quick Order": "Hızlı Sipariş",
   "vip": "VIP",
-  "loyaltytype_clawback": "Geri Alındı",
-  "cbmaxcap": "Maksimum Nakit İade Sınırı",
-  "cbhappyhours": "Mutlu Saatler Zaman Aralığı"
+  "loyaltytype_clawback": "Geri Alındı"
 }

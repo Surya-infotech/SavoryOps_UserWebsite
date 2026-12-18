@@ -916,8 +916,6 @@
   "balanceafter": "Balance After",
   "cashback": "Cashback & Wallet",
   "cashbackearned": "Cashback Earned",
-  "cbminorder": "Minimum Order Amount",
-  "cbrules": "Cashback Rules",
   "cbtotalearned": "Total Cashback Earned",
   "cbusewalletbalance": "Use Wallet Balance",
   "cbwalletledger": "Wallet Ledger",
@@ -978,7 +976,5 @@
   "wallet": "Wallet",
   "Quick Order": "Quick Order",
   "vip": "VIP",
-  "loyaltytype_clawback": "Clawed Back",
-  "cbmaxcap": "Max Cashback Cap",
-  "cbhappyhours": "Happy Hours Window"
+  "loyaltytype_clawback": "Clawed Back"
 }

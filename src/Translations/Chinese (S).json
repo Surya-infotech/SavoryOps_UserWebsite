@@ -916,8 +916,6 @@
   "balanceafter": "余额后",
   "cashback": "返现与钱包",
   "cashbackearned": "已获返现",
-  "cbminorder": "最低订单金额",
-  "cbrules": "返现规则",
   "cbtotalearned": "累计已获返现",
   "cbusewalletbalance": "使用钱包余额",
   "cbwalletledger": "钱包流水账",
@@ -978,7 +976,5 @@
   "wallet": "钱包",
   "Quick Order": "快速下单",
   "vip": "VIP",
-  "loyaltytype_clawback": "已扣回",
-  "cbmaxcap": "最高返现上限",
-  "cbhappyhours": "欢乐时光时段"
+  "loyaltytype_clawback": "已扣回"
 }

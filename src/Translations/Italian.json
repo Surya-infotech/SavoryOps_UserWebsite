@@ -916,8 +916,6 @@
   "balanceafter": "Saldo successivo",
   "cashback": "Cashback & Portafoglio",
   "cashbackearned": "Cashback maturato",
-  "cbminorder": "Importo minimo ordine",
-  "cbrules": "Regole cashback",
   "cbtotalearned": "Cashback totale maturato",
   "cbusewalletbalance": "Usa saldo portafoglio",
   "cbwalletledger": "Registro portafoglio",
@@ -978,7 +976,5 @@
   "wallet": "Portafoglio",
   "Quick Order": "Ordine rapido",
   "vip": "VIP",
-  "loyaltytype_clawback": "Stornato",
-  "cbmaxcap": "Limite massimo cashback",
-  "cbhappyhours": "Fascia Happy Hour"
+  "loyaltytype_clawback": "Stornato"
 }

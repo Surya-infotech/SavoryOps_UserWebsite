@@ -916,8 +916,6 @@
   "balanceafter": "Остаток после",
   "cashback": "Кэшбэк и кошелёк",
   "cashbackearned": "Начисленный кешбэк",
-  "cbminorder": "Мин. сумма заказа",
-  "cbrules": "Правила кешбэка",
   "cbtotalearned": "Всего начислено кешбэка",
   "cbusewalletbalance": "Использовать баланс кошелька",
   "cbwalletledger": "Журнал операций кошелька",
@@ -978,7 +976,5 @@
   "wallet": "Кошелёк",
   "Quick Order": "Быстрый заказ",
   "vip": "VIP",
-  "loyaltytype_clawback": "Аннулировано",
-  "cbmaxcap": "Макс. лимит кешбэка",
-  "cbhappyhours": "Период счастливых часов"
+  "loyaltytype_clawback": "Аннулировано"
 }

@@ -916,8 +916,6 @@
   "balanceafter": "Saldo posterior",
   "cashback": "Cashback e Carteira",
   "cashbackearned": "Cashback ganho",
-  "cbminorder": "Valor mínimo do pedido",
-  "cbrules": "Regras de cashback",
   "cbtotalearned": "Total de cashback ganho",
   "cbusewalletbalance": "Utilizar saldo da carteira",
   "cbwalletledger": "Registo de movimentos da carteira",
@@ -978,7 +976,5 @@
   "wallet": "Carteira",
   "Quick Order": "Pedido rápido",
   "vip": "VIP",
-  "loyaltytype_clawback": "Revertido",
-  "cbmaxcap": "Limite máximo de cashback",
-  "cbhappyhours": "Período de Happy Hour"
+  "loyaltytype_clawback": "Revertido"
 }

@@ -916,8 +916,6 @@
   "balanceafter": "餘額後",
   "cashback": "返現與錢包",
   "cashbackearned": "已獲現金回饋",
-  "cbminorder": "最低訂單金額",
-  "cbrules": "現金回饋規則",
   "cbtotalearned": "累計已獲現金回饋",
   "cbusewalletbalance": "使用錢包餘額",
   "cbwalletledger": "錢包明細帳",
@@ -978,7 +976,5 @@
   "wallet": "錢包",
   "Quick Order": "快速下單",
   "vip": "VIP",
-  "loyaltytype_clawback": "已扣回",
-  "cbmaxcap": "最高現金回饋上限",
-  "cbhappyhours": "歡樂時光時段"
+  "loyaltytype_clawback": "已扣回"
 }
