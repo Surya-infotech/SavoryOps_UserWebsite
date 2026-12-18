@@ -32,6 +32,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
 import FormatQuoteOutlinedIcon from "@mui/icons-material/FormatQuoteOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import CardGiftcardIcon from "@mui/icons-material/CardGiftcard";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import AllInclusiveRoundedIcon from "@mui/icons-material/AllInclusiveRounded";
@@ -1728,34 +1729,64 @@ const OrderDetails = ({ orderId, onBack }) => {
                   const walPaid = Number(order.walletPaidAmount ?? order.splitPaymentSummary?.walletPaidAmount ?? 0);
                   const remPaid = Number(order.remainingPaidAmount ?? order.splitPaymentSummary?.remainingPaidAmount ?? 0);
                   const remMethod = order.remainingPaymentMethod ?? order.splitPaymentSummary?.remainingPaymentMethod ?? "";
+                  const remMethodKey = String(remMethod || "").trim().toLowerCase();
+                  const remMethodLabel =
+                    translations[remMethodKey] ||
+                    translations[remMethod] ||
+                    remMethod ||
+                    translations.remainingpaid;
                   const cbEarned = Number(order.cashback?.cashbackAmount ?? order.cashbackEarnedAmount ?? 0);
-                  if (gcPaid <= 0 && walPaid <= 0 && cbEarned <= 0) return null;
+                  const hasTenderRows = gcPaid > 0 || walPaid > 0;
+                  if (!hasTenderRows && cbEarned <= 0) return null;
                   return (
-                    <div className="bill-rows-container order-split-tender-box">
-                      {gcPaid > 0 && (
-                        <div className="bill-row">
-                          <span className="bill-row-label">{translations.giftcardpaid}</span>
-                          <span className="bill-row-value">- {formatOrderPrice(gcPaid, order)}</span>
+                    <div className="order-split-tender-box">
+                      <div className="split-tender-header">
+                        <div className="split-tender-icon-wrap">
+                          <PaymentsOutlinedIcon fontSize="small" />
                         </div>
-                      )}
-                      {walPaid > 0 && (
-                        <div className="bill-row">
-                          <span className="bill-row-label">{translations.walletpaid}</span>
-                          <span className="bill-row-value">- {formatOrderPrice(walPaid, order)}</span>
-                        </div>
-                      )}
-                      {(gcPaid > 0 || walPaid > 0) && remPaid > 0 && (
-                        <div className="bill-row">
-                          <span className="bill-row-label">{remMethod || translations.remainingpaid}</span>
-                          <span className="bill-row-value">{formatOrderPrice(remPaid, order)}</span>
-                        </div>
-                      )}
-                      {cbEarned > 0 && (
-                        <div className="bill-row order-cashback-earned-row">
-                          <span className="bill-row-label">{translations.cashbackearned}</span>
-                          <span className="bill-row-value">+{formatOrderPrice(cbEarned, order)} ({translations.addedtowallet})</span>
-                        </div>
-                      )}
+                        <span className="split-tender-title">{translations.paymentsummary}</span>
+                      </div>
+
+                      <div className="split-tender-rows">
+                        {gcPaid > 0 && (
+                          <div className="split-tender-row is-deduction">
+                            <span className="split-tender-label">
+                              <CardGiftcardIcon fontSize="inherit" className="split-row-icon" />
+                              <span>{translations.giftcardpaid}</span>
+                            </span>
+                            <span className="split-tender-value">- {formatOrderPrice(gcPaid, order)}</span>
+                          </div>
+                        )}
+                        {walPaid > 0 && (
+                          <div className="split-tender-row is-deduction">
+                            <span className="split-tender-label">
+                              <AccountBalanceWalletOutlinedIcon fontSize="inherit" className="split-row-icon" />
+                              <span>{translations.walletpaid}</span>
+                            </span>
+                            <span className="split-tender-value">- {formatOrderPrice(walPaid, order)}</span>
+                          </div>
+                        )}
+                        {hasTenderRows && remPaid > 0 && (
+                          <div className="split-tender-row is-remaining">
+                            <span className="split-tender-label">
+                              <PaymentsOutlinedIcon fontSize="inherit" className="split-row-icon" />
+                              <span>{remMethodLabel}</span>
+                            </span>
+                            <span className="split-tender-value">{formatOrderPrice(remPaid, order)}</span>
+                          </div>
+                        )}
+                        {cbEarned > 0 && (
+                          <div className="split-tender-row is-cashback-earned">
+                            <span className="split-tender-label">
+                              <AccountBalanceWalletOutlinedIcon fontSize="inherit" className="split-row-icon" />
+                              <span>{translations.cashbackearned}</span>
+                            </span>
+                            <span className="split-tender-value">
+                              +{formatOrderPrice(cbEarned, order)} ({translations.addedtowallet})
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   );
                 })()}

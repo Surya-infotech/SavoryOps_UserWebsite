@@ -2256,11 +2256,6 @@
       font-weight: 600;
       color: #475569;
     }
-
-    &.order-cashback-earned-row {
-      color: #15803d;
-      font-weight: 700;
-    }
   }
 
   .bill-loyalty-card {
@@ -2340,10 +2335,242 @@
   }
 
   .order-split-tender-box {
-    margin-top: 8px;
-    padding: 10px 12px;
-    border-radius: 10px;
+    margin-top: 0.35rem;
+    padding: 0.85rem 1rem;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    .split-tender-header {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px dashed #cbd5e1;
+
+      .split-tender-icon-wrap {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: #dcfce7;
+        color: #028802;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        .MuiSvgIcon-root {
+          font-size: 1rem;
+        }
+      }
+
+      .split-tender-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+    }
+
+    .split-tender-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+
+      .split-tender-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.86rem;
+
+        .split-tender-label {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.42rem;
+          color: #475569;
+          font-weight: 500;
+          min-width: 0;
+        }
+
+        .split-row-icon {
+          font-size: 0.98rem;
+          color: #64748b;
+          flex-shrink: 0;
+        }
+
+        .split-tender-value {
+          font-weight: 700;
+          color: #0f172a;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+          flex-shrink: 0;
+          text-align: right;
+        }
+
+        &.is-deduction {
+
+          .split-row-icon,
+          .split-tender-value {
+            color: #028802;
+          }
+        }
+
+        &.is-remaining {
+          &:not(:first-child) {
+            margin-top: 0.12rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed #cbd5e1;
+          }
+
+          .split-tender-label {
+            color: #0f172a;
+            font-weight: 700;
+          }
+
+          .split-row-icon {
+            color: #0f172a;
+          }
+
+          .split-tender-value {
+            color: #0f172a;
+            font-weight: 800;
+          }
+        }
+
+        &.is-cashback-earned {
+          &:not(:first-child) {
+            margin-top: 0.12rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed #cbd5e1;
+          }
+
+          .split-tender-label,
+          .split-row-icon,
+          .split-tender-value {
+            color: #15803d;
+            font-weight: 700;
+          }
+        }
+      }
+    }
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    .split-tender-header {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px dashed #cbd5e1;
+
+      .split-tender-icon-wrap {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: #dcfce7;
+        color: #028802;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        .MuiSvgIcon-root {
+          font-size: 1rem;
+        }
+      }
+
+      .split-tender-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+    }
+
+    .split-tender-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+
+      .split-tender-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.86rem;
+
+        .split-tender-label {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.42rem;
+          color: #475569;
+          font-weight: 500;
+          min-width: 0;
+        }
+
+        .split-row-icon {
+          font-size: 0.98rem;
+          color: #64748b;
+          flex-shrink: 0;
+        }
+
+        .split-tender-value {
+          font-weight: 700;
+          color: #0f172a;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+          flex-shrink: 0;
+          text-align: right;
+        }
+
+        &.is-deduction {
+          .split-row-icon,
+          .split-tender-value {
+            color: #028802;
+          }
+        }
+
+        &.is-remaining {
+          &:not(:first-child) {
+            margin-top: 0.12rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed #cbd5e1;
+          }
+
+          .split-tender-label {
+            color: #0f172a;
+            font-weight: 700;
+          }
+
+          .split-row-icon {
+            color: #0f172a;
+          }
+
+          .split-tender-value {
+            color: #0f172a;
+            font-weight: 800;
+          }
+        }
+
+        &.is-cashback-earned {
+          &:not(:first-child) {
+            margin-top: 0.12rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed #cbd5e1;
+          }
+
+          .split-tender-label,
+          .split-row-icon,
+          .split-tender-value {
+            color: #15803d;
+            font-weight: 700;
+          }
+        }
+      }
+    }
   }
 }
