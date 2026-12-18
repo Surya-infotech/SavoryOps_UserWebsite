@@ -94,8 +94,9 @@ const GiftCardCheckoutBox = ({
         qrToken: sc.qrToken || "",
         validateCurrency: true,
       });
-      if (!ok || !data?.giftCard) {
-        showSnackbar?.(data?.message || translations.servererror, "error");
+      const gcStatus = String(data?.giftCard?.status || "active").trim().toLowerCase();
+      if (!ok || data?.valid === false || !data?.giftCard || gcStatus !== "active") {
+        showSnackbar?.(data?.message || translations[gcStatus] || translations.servererror, "error");
         return;
       }
       applyCardEntry(data.giftCard, sc.qrToken || "");
