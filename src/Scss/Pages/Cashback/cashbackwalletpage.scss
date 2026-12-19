@@ -106,13 +106,42 @@
   }
 
   .cb-type-pill {
-    display: inline-block;
-    padding: 2px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
     background: #f1f5f9;
     color: #334155;
+
+    &.is-earn {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    &.is-bonus {
+      background: #f3e8ff;
+      color: #6d28d9;
+    }
+
+    &.is-redeem {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    &.is-release {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    &.is-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
   }
 
   .cb-amount-credit {

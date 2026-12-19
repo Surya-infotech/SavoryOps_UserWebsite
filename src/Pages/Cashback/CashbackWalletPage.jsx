@@ -17,6 +17,16 @@ import {
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 import "../../Scss/Pages/Cashback/cashbackwalletpage.scss";
 
+const getTypeToneClass = (t) => {
+  const key = String(t || "").toLowerCase().trim();
+  if (key === "earn" || key === "cashback_earn" || key.includes("earn")) return "is-earn";
+  if (key.includes("bonus")) return "is-bonus";
+  if (key === "redeem") return "is-redeem";
+  if (key === "release" || key === "refund_credit" || key.includes("refund")) return "is-release";
+  if (key === "expire" || key === "clawback") return "is-danger";
+  return "is-neutral";
+};
+
 const CashbackWalletPage = () => {
   const { translations = {}, isRtl } = useLanguage();
   const { business } = useWebsiteStatus();
@@ -219,6 +229,7 @@ const CashbackWalletPage = () => {
       key: row._id || row.ledgerId,
       dateText: row.createdAtFormatted || (row.createdAt ? new Date(row.createdAt).toLocaleString() : "-"),
       typeLabel,
+      typeToneClass: getTypeToneClass(rawType),
       isCredit,
       amountText: `${isCredit ? "+" : "-"}${rowFmt(Math.abs(rawDelta))}`,
       balanceAfterText: rowFmt(row.balanceAfter),
@@ -350,7 +361,7 @@ const CashbackWalletPage = () => {
                           <tr key={entry.key}>
                             <td>{entry.dateText}</td>
                             <td>
-                              <span className="cb-type-pill">{entry.typeLabel}</span>
+                              <span className={`cb-type-pill ${entry.typeToneClass}`}>{entry.typeLabel}</span>
                             </td>
                             <td className={entry.isCredit ? "cb-amount-credit" : "cb-amount-debit"}>
                               {entry.amountText}
@@ -374,7 +385,7 @@ const CashbackWalletPage = () => {
                     {formattedLedgerRows.map((entry) => (
                       <div key={entry.key} className="cb-ledger-mobile-item">
                         <div className="cb-ledger-mobile-top">
-                          <span className="cb-type-pill">{entry.typeLabel}</span>
+                          <span className={`cb-type-pill ${entry.typeToneClass}`}>{entry.typeLabel}</span>
                           <span className={entry.isCredit ? "cb-amount-credit" : "cb-amount-debit"}>
                             {entry.amountText}
                           </span>
