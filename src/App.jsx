@@ -37,7 +37,7 @@ const LoadingSplash = ({ business }) => {
             <img
               src={businessLogo}
               alt={businessName}
-              style={{ width: 50, height: 50, borderRadius: 10, objectFit: "fill" }}
+              className="pulse-logo-img"
               onError={(e) => {
                 e.target.style.display = "none";
               }}

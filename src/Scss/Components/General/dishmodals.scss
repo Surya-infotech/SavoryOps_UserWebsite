@@ -172,6 +172,22 @@
       background: #f1f5f9;
       color: #475569;
     }
+
+    .deal-ribbon-badge,
+    .dish-status-badge,
+    .dish-session-badge {
+      position: static;
+    }
+  }
+
+  .included-item-check-icon {
+    color: #028802;
+    font-size: 1.1rem;
+  }
+
+  .addon-unlimited-icon {
+    font-size: 1.25rem;
+    vertical-align: middle;
   }
 
   .dish-modal-desc {

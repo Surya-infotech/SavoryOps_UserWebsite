@@ -94,7 +94,7 @@ const MembershipPerkBox = ({
               {orderDiscApplied > 0 && (
                 <div className="membership-breakdown-row">
                   <span className="breakdown-label">
-                    <CheckCircleOutlinedIcon style={{ fontSize: 13 }} />
+                    <CheckCircleOutlinedIcon className="breakdown-check-icon" />
                     <span>{planDiscountRowLabel}</span>
                   </span>
                   <span className="breakdown-amt">
@@ -106,7 +106,7 @@ const MembershipPerkBox = ({
               {redeemed.map((r, idx) => (
                 <div key={`red_${r.itemid}_${r.periodKey || idx}`} className="membership-breakdown-row">
                   <span className="breakdown-label">
-                    <CheckCircleOutlinedIcon style={{ fontSize: 13 }} />
+                    <CheckCircleOutlinedIcon className="breakdown-check-icon" />
                     <span>
                       {translations.free} {r.itemname || `${translations.item} #${r.itemid}`} ×{r.qty}
                     </span>
@@ -121,7 +121,7 @@ const MembershipPerkBox = ({
 
           {showUnlockHint && (
             <div className="membership-unlock-hint">
-              <InfoOutlinedIcon style={{ fontSize: 14, flexShrink: 0 }} />
+              <InfoOutlinedIcon className="unlock-hint-icon" />
               <span>
                 {translations.add} <strong>{formatPriceFromBranch(shortfall, selectedBranch)}</strong> {translations.moretounlock}{" "}
                 <strong>{discountLabel}</strong> {translations.plandiscountlabel}
@@ -162,7 +162,7 @@ const MembershipPerkBox = ({
       <div className="website-membership-box">
         <div className="membership-upsell-card">
           <div className="upsell-left">
-            <AutoAwesomeOutlinedIcon style={{ color: "#028802", fontSize: 19, flexShrink: 0 }} />
+            <AutoAwesomeOutlinedIcon className="upsell-sparkle-icon" />
             <span>
               {translations.join} <strong>{up.planname}</strong> {translations.forpreposition}{" "}
               <strong>
@@ -171,7 +171,7 @@ const MembershipPerkBox = ({
                   : translations.free}
               </strong>{" "}
               {translations.andsave}{" "}
-              <strong style={{ color: "#028802" }}>
+              <strong className="upsell-savings-highlight">
                 {formatPriceFromBranch(up.estimatedSavings, selectedBranch)}
               </strong>{" "}
               {translations.onthisorder}

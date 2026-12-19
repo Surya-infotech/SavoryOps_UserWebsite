@@ -145,6 +145,10 @@
         color: #028802;
         flex-shrink: 0;
       }
+
+      .breakdown-check-icon {
+        font-size: 13px;
+      }
     }
 
     .breakdown-amt {
@@ -166,6 +170,11 @@
     border: 1px solid #bbf7d0;
     border-radius: 8px;
     padding: 0.4rem 0.6rem;
+
+    .unlock-hint-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+    }
   }
 
   .membership-stack-warning {
@@ -224,6 +233,16 @@
       align-items: center;
       gap: 0.55rem;
       min-width: 0;
+
+      .upsell-sparkle-icon {
+        color: #028802;
+        font-size: 19px;
+        flex-shrink: 0;
+      }
+
+      .upsell-savings-highlight {
+        color: #028802;
+      }
     }
 
     .upsell-join-btn {

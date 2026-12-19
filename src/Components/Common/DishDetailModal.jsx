@@ -177,20 +177,19 @@ export const DishDetailModal = ({
                 {!isComboItem && item.tag && item.tag !== item.categoryname && <span className="tag-badge">{item.tag}</span>}
                 {item.menuname && <span className="tag-badge">{item.menuname}</span>}
                 {item.bundletype && (
-                  <span className={`tag-badge deal-ribbon-badge ${item.bundletype}`} style={{ position: "static" }}>
+                  <span className={`tag-badge deal-ribbon-badge ${item.bundletype}`}>
                     {item.bundletype === "combo" ? (translations.combo) : (translations.unlimited)}
                   </span>
                 )}
                 {isComboItem && (item.availabilityBadge || item.isAvailable !== undefined) && (
                   <span
                     className={`tag-badge dish-status-badge dish-status-badge--${item.statusColor || (isAvail ? "success" : "warning")}`}
-                    style={{ position: "static" }}
                   >
                     {item.availabilityBadge || (isAvail ? translations.available : translations.unavailable)}
                   </span>
                 )}
                 {isComboItem && item.sessionBadge && (
-                  <span className="tag-badge dish-session-badge" style={{ position: "static" }}>
+                  <span className="tag-badge dish-session-badge">
                     {item.sessionBadge}
                   </span>
                 )}
@@ -223,7 +222,7 @@ export const DishDetailModal = ({
                   return (
                     <div key={idx} className="addon-item-row not-selectable">
                       <div className="addon-check-label">
-                        <CheckCircleOutlinedIcon style={{ color: "#028802", fontSize: "1.1rem" }} />
+                        <CheckCircleOutlinedIcon className="included-item-check-icon" />
                         <span>{itemName}</span>
                       </div>
                       {isItemUnlimited ? (
@@ -232,7 +231,7 @@ export const DishDetailModal = ({
                           title={translations.unlimited}
                           aria-label={translations.unlimited}
                         >
-                          <AllInclusiveRoundedIcon style={{ fontSize: "1.25rem", verticalAlign: "middle" }} />
+                          <AllInclusiveRoundedIcon className="addon-unlimited-icon" />
                         </span>
                       ) : (
                         qty && <span className="addon-price">x{qty}</span>
