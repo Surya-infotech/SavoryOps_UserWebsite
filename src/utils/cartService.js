@@ -6,6 +6,14 @@
 
 import { getActiveTranslations } from "./LanguageLoader.jsx";
 
+import {
+  getDefaultWeightForUnit,
+  getMinimumWeightForUnit,
+  isWeightedItem,
+  normalizeWeightUnit,
+  roundWeightQuantity,
+} from "./weightUtils.js";
+
 const CART_STORAGE_KEY = "cart";
 
 /**
@@ -85,6 +93,11 @@ const areCartItemsEqual = (itemA, itemB) => {
   const addonsB = getSelectedAddonsKey(itemB.addons);
   if (addonsA !== addonsB) return false;
 
+  if (isWeightedItem(itemA) || isWeightedItem(itemB)) {
+    if (isWeightedItem(itemA) !== isWeightedItem(itemB)) return false;
+    if (normalizeWeightUnit(itemA.weightUnit) !== normalizeWeightUnit(itemB.weightUnit)) return false;
+  }
+
   const instrA = String(itemA.specialInstructions || "").trim().toLowerCase();
   const instrB = String(itemB.specialInstructions || "").trim().toLowerCase();
   return instrA === instrB;
@@ -100,9 +113,13 @@ const mergeDuplicateCartItems = (cart = []) => {
   for (const item of cart) {
     const existingIndex = merged.findIndex((existing) => areCartItemsEqual(existing, item));
     if (existingIndex > -1) {
+      const target = merged[existingIndex];
+      const combinedQty = (Number(target.quantity) || 1) + (Number(item.quantity) || 1);
       merged[existingIndex] = {
-        ...merged[existingIndex],
-        quantity: (merged[existingIndex].quantity || 1) + (item.quantity || 1),
+        ...target,
+        quantity: isWeightedItem(target)
+          ? roundWeightQuantity(combinedQty, target.weightUnit)
+          : combinedQty,
       };
     } else {
       merged.push({ ...item });
@@ -134,6 +151,8 @@ export const addItemToCart = (item, options = {}) => {
       itemId: item.itemid || item.id || item.itemId || item.dealsbundlesid,
       isDeal: Boolean(item.isDeal || item.dealsbundlesid || item.bundletype),
       dealsbundlesid: item.dealsbundlesid ? Number(item.dealsbundlesid) : null,
+      pricingMode: isWeightedItem(item) ? "weight" : "fixed",
+      weightUnit: normalizeWeightUnit(item.weightUnit),
       addons: addons,
       specialInstructions: specialInstructions || item.specialInstructions || "",
     };
@@ -144,15 +163,22 @@ export const addItemToCart = (item, options = {}) => {
 
     let newCart;
     let resultingCartItem;
-    const addQty = typeof quantity === "number" && quantity > 0 ? quantity : 1;
+    const isWeighted = isWeightedItem(itemToAdd);
+    const parsedQty = Number(quantity);
+    const addQty = Number.isFinite(parsedQty) && parsedQty > 0
+      ? (isWeighted ? roundWeightQuantity(parsedQty, itemToAdd.weightUnit) : parsedQty)
+      : (isWeighted ? getDefaultWeightForUnit(itemToAdd.weightUnit) : 1);
 
     if (existingItemIndex > -1) {
-      // Same item and customizations already in cart -> increment quantity
+      // Same item and customizations already in cart -> increment quantity / weight
       newCart = existingCart.map((cartItem, index) => {
         if (index === existingItemIndex) {
+          const nextQty = (Number(cartItem.quantity) || 0) + addQty;
           resultingCartItem = {
             ...cartItem,
-            quantity: (cartItem.quantity || 1) + addQty,
+            quantity: isWeighted
+              ? roundWeightQuantity(nextQty, cartItem.weightUnit || itemToAdd.weightUnit)
+              : nextQty,
           };
           return resultingCartItem;
         }
@@ -167,6 +193,8 @@ export const addItemToCart = (item, options = {}) => {
         price: Number(item.price || 0),
         rawPrice: item.rawPrice ?? item.price ?? 0,
         taxes: item.taxes || [],
+        pricingMode: isWeighted ? "weight" : "fixed",
+        weightUnit: normalizeWeightUnit(item.weightUnit),
         quantity: addQty,
         image: image || item.image || item.imageUrl || "",
         description: description || item.description || item.desc || "",
@@ -190,20 +218,20 @@ export const addItemToCart = (item, options = {}) => {
         bundletype: item.bundletype || (item.isDeal ? "Combo" : null),
         bundleItems: Array.isArray(item.bundleItems) && item.bundleItems.length > 0
           ? item.bundleItems.map((bi) => ({
+            itemid: bi.itemid != null ? Number(bi.itemid) : undefined,
+            itemname: bi.itemname || bi.name || "",
+            quantity: bi.quantity ?? bi.qty ?? 1,
+            qty: bi.quantity ?? bi.qty ?? 1,
+            isunlimited: Boolean(bi.isunlimited),
+          }))
+          : (Array.isArray(item.items)
+            ? item.items.map((bi) => ({
               itemid: bi.itemid != null ? Number(bi.itemid) : undefined,
               itemname: bi.itemname || bi.name || "",
               quantity: bi.quantity ?? bi.qty ?? 1,
               qty: bi.quantity ?? bi.qty ?? 1,
               isunlimited: Boolean(bi.isunlimited),
             }))
-          : (Array.isArray(item.items)
-            ? item.items.map((bi) => ({
-                itemid: bi.itemid != null ? Number(bi.itemid) : undefined,
-                itemname: bi.itemname || bi.name || "",
-                quantity: bi.quantity ?? bi.qty ?? 1,
-                qty: bi.quantity ?? bi.qty ?? 1,
-                isunlimited: Boolean(bi.isunlimited),
-              }))
             : []),
       };
       newCart = [...existingCart, resultingCartItem];
@@ -241,7 +269,10 @@ export const addItemToCart = (item, options = {}) => {
  */
 export const getCartTotalCount = () => {
   const cart = getCart();
-  return cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+  return cart.reduce(
+    (sum, item) => sum + (isWeightedItem(item) ? 1 : Number(item.quantity) || 1),
+    0
+  );
 };
 
 /**
@@ -252,8 +283,9 @@ export const getItemQuantitiesMap = () => {
   const map = {};
   cart.forEach((item) => {
     const id = String(item.itemId || item.itemid || item.id);
+    const weightSafeCount = isWeightedItem(item) ? 1 : Number(item.quantity) || 1;
     if (id) {
-      map[id] = (map[id] || 0) + (Number(item.quantity) || 1);
+      map[id] = (map[id] || 0) + weightSafeCount;
     }
     if (item.dealsbundlesid) {
       const dealId = String(item.dealsbundlesid);
@@ -274,7 +306,15 @@ export const updateCartItemQuantity = (cartItemId, newQuantity) => {
     if (newQuantity <= 0) {
       updated = cart.filter((i) => i.cartItemId !== cartItemId);
     } else {
-      updated = cart.map((i) => (i.cartItemId === cartItemId ? { ...i, quantity: newQuantity } : i));
+      updated = cart.map((i) => {
+        if (i.cartItemId !== cartItemId) return i;
+        if (isWeightedItem(i)) {
+          const minW = getMinimumWeightForUnit(i.weightUnit);
+          const rounded = roundWeightQuantity(newQuantity, i.weightUnit);
+          return { ...i, quantity: rounded >= minW ? rounded : minW };
+        }
+        return { ...i, quantity: newQuantity };
+      });
     }
     saveCart(updated);
     if (typeof window !== "undefined") {

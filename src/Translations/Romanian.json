@@ -985,5 +985,11 @@
   "female": "Feminin",
   "na": "N/A",
   "loyaltytype_order_refund": "Rambursare comandă",
-  "loyaltytype_deposit_refund": "Rambursare avans"
+  "loyaltytype_deposit_refund": "Rambursare avans",
+  "selectweight": "Selectează greutatea",
+  "byweight": "La greutate",
+  "editweight": "Editează greutatea",
+  "updateweight": "Actualizează greutatea",
+  "weightupdated": "Greutatea a fost actualizată cu succes",
+  "invalidweightwarning": "Vă rugăm să introduceți o greutate validă mai mare decât zero"
 }

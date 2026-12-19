@@ -7,7 +7,15 @@ import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { addItemToCart } from "../../utils/cartService.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
+import {
+  getDefaultWeightForUnit,
+  getMinimumWeightForUnit,
+  isWeightedItem,
+  normalizeWeightUnit,
+  roundWeightQuantity,
+} from "../../utils/weightUtils.js";
 import { DietIndicator } from "./DishCard.jsx";
+import { WeightSelector } from "./WeightSelector.jsx";
 import "../../Scss/Components/General/dishmodals.scss";
 
 /**
@@ -27,13 +35,23 @@ export const DishAddonModal = ({
   const { translations = {} } = useLanguage();
   const { showSnackbar } = useSnackbar();
 
-  const [quantity, setQuantity] = useState(initialQuantity || 1);
+  const isDeal = Boolean(
+    item?.isDeal ||
+    item?.bundletype ||
+    item?.dealsbundlesid
+  );
+  const isWeighted = !isDeal && isWeightedItem(item);
+  const weightUnit = normalizeWeightUnit(item?.weightUnit);
+
+  const [quantity, setQuantity] = useState(
+    isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1
+  );
   const [selectedAddonIds, setSelectedAddonIds] = useState([]);
 
   useEffect(() => {
-    setQuantity(initialQuantity || 1);
+    setQuantity(isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1);
     setSelectedAddonIds([]);
-  }, [item, initialQuantity]);
+  }, [item, initialQuantity, isWeighted, weightUnit]);
 
   // Close on Escape key
   useEffect(() => {
@@ -60,8 +78,11 @@ export const DishAddonModal = ({
   }, [item, selectedAddonIds]);
 
   const grandTotal = useMemo(() => {
+    if (isWeighted) {
+      return effectivePrice * (Number(quantity) || 0) + addonsTotal;
+    }
     return (effectivePrice + addonsTotal) * quantity;
-  }, [effectivePrice, addonsTotal, quantity]);
+  }, [effectivePrice, addonsTotal, quantity, isWeighted]);
 
   // Determine Veg / Non-Veg directly from database itemtype field ("Veg" / "Non Veg")
   const rawType = String(item?.itemtype || item?.itemType || "").trim().toLowerCase();
@@ -69,11 +90,6 @@ export const DishAddonModal = ({
   const isVeg = !isNonVeg && (rawType.includes("veg") || item?.isVeg === true);
   const showDiet = Boolean(isVeg || isNonVeg || item?.hasDiet);
 
-  const isDeal = Boolean(
-    item?.isDeal ||
-    item?.bundletype ||
-    item?.dealsbundlesid
-  );
   const isDealScheduleAvailable = (it) => {
     if (!it) return false;
     if (it.isAvailable !== undefined) return Boolean(it.isAvailable);
@@ -101,6 +117,15 @@ export const DishAddonModal = ({
       );
       return;
     }
+    if (isWeighted) {
+      const minW = getMinimumWeightForUnit(weightUnit);
+      const parsedW = roundWeightQuantity(quantity, weightUnit);
+      if (!parsedW || parsedW < minW) {
+        showSnackbar(translations.invalidweightwarning, "warning");
+        return;
+      }
+    }
+
     const selectedAddons = (item.addons || []).map((addon) => {
       const addonKey = addon.addonid || addon._id || addon.id;
       const isSelected = selectedAddonIds.includes(addonKey);
@@ -112,11 +137,12 @@ export const DishAddonModal = ({
       };
     });
 
+    const finalQuantity = isWeighted ? roundWeightQuantity(quantity, weightUnit) : quantity;
     const itemWithPrice = { ...item, price: effectivePrice };
     const cartOptions = {
       addons: selectedAddons,
       availableAddons: item.addons || [],
-      quantity,
+      quantity: finalQuantity,
       image: item.image || item.imageUrl,
       description: item.desc || item.description,
       showToast: showSnackbar,
@@ -157,7 +183,13 @@ export const DishAddonModal = ({
             <div className="addon-modal-price-meta">
               <span className="addon-base-price">
                 {formatPriceFromBranch(effectivePrice, selectedBranch)}
+                {isWeighted ? `/${weightUnit}` : ""}
               </span>
+              {isWeighted && (
+                <span className="addon-weight-tag">
+                  {translations.byweight}
+                </span>
+              )}
               {prepTime && (
                 <span className="addon-prep-time">
                   <AccessTimeIcon fontSize="inherit" /> {prepTime}
@@ -189,6 +221,18 @@ export const DishAddonModal = ({
 
         {/* Description if present */}
         {item.desc && <p className="addon-modal-desc">{item.desc}</p>}
+
+        {/* Weight Selection Section */}
+        {isWeighted && (
+          <div className="addon-weight-section">
+            <WeightSelector
+              unit={weightUnit}
+              weight={quantity}
+              onChange={setQuantity}
+              translations={translations}
+            />
+          </div>
+        )}
 
         {/* Add-ons Selection Section */}
         {item.addons && item.addons.length > 0 && (
@@ -226,24 +270,26 @@ export const DishAddonModal = ({
 
         {/* Modal Bottom Sticky Footer */}
         <div className="addon-modal-footer">
-          <div className="addon-quantity-control">
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              disabled={quantity <= 1}
-              aria-label={translations.decreasequantity}
-            >
-              -
-            </button>
-            <span className="addon-qty-val">{quantity}</span>
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => q + 1)}
-              aria-label={translations.increasequantity}
-            >
-              +
-            </button>
-          </div>
+          {!isWeighted && (
+            <div className="addon-quantity-control">
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={quantity <= 1}
+                aria-label={translations.decreasequantity}
+              >
+                -
+              </button>
+              <span className="addon-qty-val">{quantity}</span>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => q + 1)}
+                aria-label={translations.increasequantity}
+              >
+                +
+              </button>
+            </div>
+          )}
 
           <button
             type="button"

@@ -985,5 +985,11 @@
   "female": "Kobieta",
   "na": "Nd.",
   "loyaltytype_order_refund": "Zwrot za zamówienie",
-  "loyaltytype_deposit_refund": "Zwrot zaliczki"
+  "loyaltytype_deposit_refund": "Zwrot zaliczki",
+  "selectweight": "Wybierz wagę",
+  "byweight": "Na wagę",
+  "editweight": "Edytuj wagę",
+  "updateweight": "Zaktualizuj wagę",
+  "weightupdated": "Waga została pomyślnie zaktualizowana",
+  "invalidweightwarning": "Wprowadź prawidłową wagę większą od zera"
 }

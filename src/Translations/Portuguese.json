@@ -985,5 +985,11 @@
   "female": "Feminino",
   "na": "N/D",
   "loyaltytype_order_refund": "Reembolso do pedido",
-  "loyaltytype_deposit_refund": "Reembolso do depósito"
+  "loyaltytype_deposit_refund": "Reembolso do depósito",
+  "selectweight": "Selecionar peso",
+  "byweight": "Por peso",
+  "editweight": "Editar peso",
+  "updateweight": "Atualizar peso",
+  "weightupdated": "Peso atualizado com sucesso",
+  "invalidweightwarning": "Por favor, insira um peso válido maior que zero"
 }

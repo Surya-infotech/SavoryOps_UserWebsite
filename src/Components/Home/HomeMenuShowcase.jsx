@@ -314,6 +314,8 @@ const CarouselRow = ({
                 price: effectivePrice,
                 rawPrice: rawBasePrice,
                 taxes: rawDish.taxes || [],
+                pricingMode: rawDish.pricingMode === "weight" ? "weight" : "fixed",
+                weightUnit: ["kg", "g", "lb"].includes(rawDish.weightUnit) ? rawDish.weightUnit : "kg",
                 addons: rawDish.addons || [],
               };
               const count = cartCounts[dish.id] || 0;
@@ -430,6 +432,10 @@ const HomeMenuShowcase = ({ showcases = [], branchSetting: propBranchSetting }) 
         `${dish.title || dish.dealsbundlesname || translations.thisdeal} ${translations.iscurrentlyunavailable} (${dish.availabilityBadge || translations.unavailable})`,
         "warning"
       );
+      return;
+    }
+    if (!dish?.isDeal && dish?.pricingMode === "weight") {
+      setAddonModalDish(dish);
       return;
     }
     const effectivePrice = calculateItemPrice(dish, branchSetting, selectedOrderType);

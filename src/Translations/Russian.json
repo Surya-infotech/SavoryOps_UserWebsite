@@ -985,5 +985,11 @@
   "female": "Женский",
   "na": "Н/Д",
   "loyaltytype_order_refund": "Возврат заказа",
-  "loyaltytype_deposit_refund": "Возврат депозита"
+  "loyaltytype_deposit_refund": "Возврат депозита",
+  "selectweight": "Выберите вес",
+  "byweight": "На вес",
+  "editweight": "Изменить вес",
+  "updateweight": "Обновить вес",
+  "weightupdated": "Вес успешно обновлён",
+  "invalidweightwarning": "Пожалуйста, введите корректный вес больше нуля"
 }

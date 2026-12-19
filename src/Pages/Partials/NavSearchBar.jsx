@@ -125,6 +125,8 @@ const NavSearchBar = ({ branch, branchId }) => {
               isNonVeg,
               itemtype: item.itemtype || (isVeg ? "Veg" : isNonVeg ? "Non-Veg" : ""),
               preparationtime: item.preparationtime,
+              pricingMode: item.pricingMode === "weight" ? "weight" : "fixed",
+              weightUnit: ["kg", "g", "lb"].includes(item.weightUnit) ? item.weightUnit : "kg",
               addons: item.addons || [],
               isDeal: false,
             });
@@ -340,6 +342,7 @@ const NavSearchBar = ({ branch, branchId }) => {
                       <div className="nav-search-item-price">
                         {dish.currencySymbol || dish.currencysymbol}
                         {Number(dish.price).toFixed(2)}
+                        {dish.pricingMode === "weight" ? `/${dish.weightUnit || "kg"}` : ""}
                       </div>
                     </div>
                   );

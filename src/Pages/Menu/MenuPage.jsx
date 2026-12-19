@@ -252,6 +252,8 @@ const MenuPage = () => {
             isNonVeg,
             itemtype: item.itemtype || (isVeg ? "Veg" : isNonVeg ? "Non-Veg" : ""),
             preparationtime: item.preparationtime,
+            pricingMode: item.pricingMode === "weight" ? "weight" : "fixed",
+            weightUnit: ["kg", "g", "lb"].includes(item.weightUnit) ? item.weightUnit : "kg",
             addons: item.addons || [],
             isDeal: false,
             filterType: String(cat.itemcategoryid),
@@ -444,6 +446,10 @@ const MenuPage = () => {
 
   const handleAddToCart = (e, item) => {
     e.stopPropagation();
+    if (item?.pricingMode === "weight") {
+      setAddonModalItem(item);
+      return;
+    }
     const effectivePrice = calculateItemPrice(item, posPayload, selectedOrderType);
     const itemWithPrice = {
       ...item,

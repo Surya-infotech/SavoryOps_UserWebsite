@@ -523,6 +523,31 @@
         }
       }
 
+      .cart-weight-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1.5px solid #bbf7d0;
+        border-radius: 9999px;
+        background: #f0fdf4;
+        color: #028802;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+
+        &:hover {
+          background: #dcfce7;
+          border-color: #028802;
+        }
+
+        .cart-weight-edit-icon {
+          font-size: 0.85rem;
+          opacity: 0.85;
+        }
+      }
+
       .remove-item-btn {
         background: transparent;
         border: none;

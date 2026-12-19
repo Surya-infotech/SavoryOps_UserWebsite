@@ -8,6 +8,7 @@ import AddIcon from "@mui/icons-material/Add";
 import EditNoteIcon from "@mui/icons-material/EditNote";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutlineOutlined";
+import ScaleOutlinedIcon from "@mui/icons-material/ScaleOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -41,6 +42,15 @@ import {
 } from "../../utils/couponService.js";
 import MembershipPerkBox from "../../Components/Common/MembershipPerkBox.jsx";
 import RewardRedeemBox from "../../Components/Common/RewardRedeemBox.jsx";
+import { WeightSelector } from "../../Components/Common/WeightSelector.jsx";
+import {
+  formatWeightLabel,
+  getDefaultWeightForUnit,
+  getMinimumWeightForUnit,
+  isWeightedItem,
+  normalizeWeightUnit,
+  roundWeightQuantity,
+} from "../../utils/weightUtils.js";
 import {
   isMembershipOptedOut,
   saveAppliedWebsiteMembership,
@@ -173,9 +183,10 @@ const CartPage = () => {
     return typeof window !== "undefined" ? window.__branchHours : null;
   });
 
-  // Addon Customization Modal State
+  // Addon & Weight Customization Modal State
   const [editingCartItem, setEditingCartItem] = useState(null);
   const [selectedModalAddonIds, setSelectedModalAddonIds] = useState([]);
+  const [editingModalWeight, setEditingModalWeight] = useState(0);
 
   // Sync cart items & applied coupon with global events
   useEffect(() => {
@@ -406,13 +417,19 @@ const CartPage = () => {
     updateCartItemInstructions(cartItemId, text);
   };
 
-  // Addon Modal Handlers
+  // Addon & Weight Modal Handlers
   const handleOpenAddonModal = (item) => {
     setEditingCartItem(item);
     const initialSelected = (item.addons || [])
       .filter((a) => a && a.selected !== false)
       .map((a) => String(a.addonid || a.id || a._id));
     setSelectedModalAddonIds(initialSelected);
+    if (isWeightedItem(item)) {
+      const w = Number(item.quantity);
+      setEditingModalWeight(w > 0 ? w : getDefaultWeightForUnit(item.weightUnit));
+    } else {
+      setEditingModalWeight(0);
+    }
   };
 
   const toggleModalAddon = (addonKey) => {
@@ -424,6 +441,20 @@ const CartPage = () => {
 
   const handleSaveAddons = () => {
     if (!editingCartItem) return;
+    const isWeighted = isWeightedItem(editingCartItem);
+    const unit = normalizeWeightUnit(editingCartItem.weightUnit);
+    if (isWeighted) {
+      const minW = getMinimumWeightForUnit(unit);
+      const parsedW = roundWeightQuantity(editingModalWeight, unit);
+      if (!parsedW || parsedW < minW) {
+        if (typeof showSnackbar === "function") {
+          showSnackbar(translations.invalidweightwarning, "warning", 2500);
+        }
+        return;
+      }
+      updateCartItemQuantity(editingCartItem.cartItemId, parsedW);
+    }
+
     const available =
       editingCartItem.availableAddons && editingCartItem.availableAddons.length > 0
         ? editingCartItem.availableAddons
@@ -441,10 +472,13 @@ const CartPage = () => {
 
     updateCartItemAddons(editingCartItem.cartItemId, updatedAddons);
     if (typeof showSnackbar === "function") {
+      const successMsg = isWeighted && available.length === 0
+        ? translations.weightupdated
+        : translations.addonsupdated;
       showSnackbar(
         editingCartItem?.name
-          ? `${editingCartItem.name} - ${translations.addonsupdated}`
-          : translations.addonsupdated,
+          ? `${editingCartItem.name} - ${successMsg}`
+          : successMsg,
         "success",
         2500
       );
@@ -629,8 +663,12 @@ const CartPage = () => {
     const addonsSum = modalAvailableAddons
       .filter((a) => selectedModalAddonIds.includes(String(a.addonid || a.id || a._id)))
       .reduce((sum, a) => sum + Number(a.price || 0), 0);
+    if (isWeightedItem(editingCartItem)) {
+      const effectiveWeight = Number(editingModalWeight) > 0 ? Number(editingModalWeight) : 0;
+      return base * effectiveWeight + addonsSum;
+    }
     return (base + addonsSum) * (Number(editingCartItem.quantity) || 1);
-  }, [editingCartItem, modalAvailableAddons, selectedModalAddonIds]);
+  }, [editingCartItem, modalAvailableAddons, selectedModalAddonIds, editingModalWeight]);
 
   const handleCancelOrderUpdate = () => {
     localStorage.removeItem("currentOrderNo");
@@ -681,6 +719,7 @@ const CartPage = () => {
     // Helper to format items for Order payload matching SavoryOps_UserApp structure
     const buildProcessedItems = () => {
       return cartItems.map((item) => {
+        const isWeighted = isWeightedItem(item);
         const itemQuantity = Number(item.quantity || 1);
         const itemPrice = Number(item.price || 0);
         const itemRawPrice = Number(item.rawPrice !== undefined ? item.rawPrice : itemPrice);
@@ -701,7 +740,8 @@ const CartPage = () => {
             };
           });
 
-        const itemAddonsTotal = selectedAddons.reduce((sum, a) => sum + a.price * itemQuantity, 0);
+        const addonMultiplier = isWeighted ? 1 : itemQuantity;
+        const itemAddonsTotal = selectedAddons.reduce((sum, a) => sum + a.price * addonMultiplier, 0);
         const itemAmount = Number((itemPrice * itemQuantity + itemAddonsTotal).toFixed(2));
         const resolvedItemId = item.itemid != null ? item.itemid : (item.itemId || item.id || item._id);
 
@@ -1186,11 +1226,13 @@ const CartPage = () => {
                   const selectedAddons = (item.addons || []).filter(
                     (a) => a && a.selected !== false
                   );
+                  const isWeighted = isWeightedItem(item);
                   const addonsTotal = selectedAddons.reduce(
                     (sum, a) => sum + Number(a.price || 0),
                     0
                   );
-                  const itemSubtotal = (itemPrice + addonsTotal) * (Number(item.quantity) || 1);
+                  const itemQty = Number(item.quantity) || 1;
+                  const itemSubtotal = itemPrice * itemQty + addonsTotal * (isWeighted ? 1 : itemQty);
                   const itemDiet = getDietInfo(item);
                   const showInstructions = Boolean(openNotesMap[item.cartItemId]);
 
@@ -1242,6 +1284,7 @@ const CartPage = () => {
 
                         <span className="cart-item-unit-price">
                           {formatPriceFromBranch(itemPrice, selectedBranch)}
+                          {isWeighted ? `/${normalizeWeightUnit(item.weightUnit)}` : ""}
                         </span>
 
                         {/* Add-ons Option Section */}
@@ -1328,26 +1371,40 @@ const CartPage = () => {
                         </span>
 
                         <div className="cart-actions-bottom-row">
-                          {/* Quantity Pill */}
-                          <div className="cart-qty-pill">
+                          {isWeighted ? (
                             <button
                               type="button"
-                              className="qty-btn"
-                              onClick={() => handleDecrease(item.cartItemId)}
-                              aria-label={translations.decreasequantity}
+                              className="cart-weight-pill"
+                              onClick={() => handleOpenAddonModal(item)}
+                              title={translations.editweight}
                             >
-                              <RemoveIcon fontSize="inherit" />
+                              <ScaleOutlinedIcon fontSize="inherit" />
+                              <span className="qty-val">
+                                {formatWeightLabel(item.quantity, item.weightUnit)}
+                              </span>
+                              <EditOutlinedIcon fontSize="inherit" className="cart-weight-edit-icon" />
                             </button>
-                            <span className="qty-val">{item.quantity}</span>
-                            <button
-                              type="button"
-                              className="qty-btn"
-                              onClick={() => handleIncrease(item.cartItemId)}
-                              aria-label={translations.increasequantity}
-                            >
-                              <AddIcon fontSize="inherit" />
-                            </button>
-                          </div>
+                          ) : (
+                            <div className="cart-qty-pill">
+                              <button
+                                type="button"
+                                className="qty-btn"
+                                onClick={() => handleDecrease(item.cartItemId)}
+                                aria-label={translations.decreasequantity}
+                              >
+                                <RemoveIcon fontSize="inherit" />
+                              </button>
+                              <span className="qty-val">{item.quantity}</span>
+                              <button
+                                type="button"
+                                className="qty-btn"
+                                onClick={() => handleIncrease(item.cartItemId)}
+                                aria-label={translations.increasequantity}
+                              >
+                                <AddIcon fontSize="inherit" />
+                              </button>
+                            </div>
+                          )}
 
                           {/* Delete Item Button */}
                           <button
@@ -1768,9 +1825,14 @@ const CartPage = () => {
                 <div className="addon-modal-price-meta">
                   <span className="addon-base-price">
                     {formatPriceFromBranch(editingCartItem.price, selectedBranch)}
+                    {isWeightedItem(editingCartItem)
+                      ? `/${normalizeWeightUnit(editingCartItem.weightUnit)}`
+                      : ""}
                   </span>
                   <span className="addon-edit-tag">
-                    {translations.customizeaddons}
+                    {isWeightedItem(editingCartItem) && modalAvailableAddons.length === 0
+                      ? translations.editweight
+                      : translations.customizeaddons}
                   </span>
                 </div>
               </div>
@@ -1795,43 +1857,56 @@ const CartPage = () => {
               </button>
             </div>
 
+            {isWeightedItem(editingCartItem) && (
+              <div className="addon-weight-section">
+                <WeightSelector
+                  unit={editingCartItem.weightUnit}
+                  weight={editingModalWeight}
+                  onChange={setEditingModalWeight}
+                  translations={translations}
+                />
+              </div>
+            )}
+
             {/* Modal Body: Addons Checklist */}
-            <div className="addon-selection-section">
-              <div className="addon-section-title-wrap">
-                <h4 className="addon-section-title">
-                  {translations.chooseaddons}
-                </h4>
-              </div>
+            {modalAvailableAddons.length > 0 && (
+              <div className="addon-selection-section">
+                <div className="addon-section-title-wrap">
+                  <h4 className="addon-section-title">
+                    {translations.chooseaddons}
+                  </h4>
+                </div>
 
-              <div className="addon-options-list">
-                {modalAvailableAddons.map((addon) => {
-                  const addonKey = String(addon.addonid || addon._id || addon.id);
-                  const isChecked = selectedModalAddonIds.includes(addonKey);
+                <div className="addon-options-list">
+                  {modalAvailableAddons.map((addon) => {
+                    const addonKey = String(addon.addonid || addon._id || addon.id);
+                    const isChecked = selectedModalAddonIds.includes(addonKey);
 
-                  return (
-                    <label
-                      key={addonKey}
-                      className={`addon-option-item ${isChecked ? "is-selected" : ""}`}
-                    >
-                      <div className="addon-option-left">
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => toggleModalAddon(addonKey)}
-                          className="addon-option-checkbox"
-                        />
-                        <span className="addon-option-name">
-                          {addon.addonname || addon.name}
+                    return (
+                      <label
+                        key={addonKey}
+                        className={`addon-option-item ${isChecked ? "is-selected" : ""}`}
+                      >
+                        <div className="addon-option-left">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleModalAddon(addonKey)}
+                            className="addon-option-checkbox"
+                          />
+                          <span className="addon-option-name">
+                            {addon.addonname || addon.name}
+                          </span>
+                        </div>
+                        <span className="addon-option-price">
+                          +{formatPriceFromBranch(addon.price || 0, selectedBranch)}
                         </span>
-                      </div>
-                      <span className="addon-option-price">
-                        +{formatPriceFromBranch(addon.price || 0, selectedBranch)}
-                      </span>
-                    </label>
-                  );
-                })}
+                      </label>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Modal Bottom Sticky Footer */}
             <div className="addon-modal-footer">
@@ -1847,7 +1922,11 @@ const CartPage = () => {
                 className="addon-add-cart-btn cart-save-addons-btn"
                 onClick={handleSaveAddons}
               >
-                <span>{translations.updateaddons}</span>
+                <span>
+                  {isWeightedItem(editingCartItem) && modalAvailableAddons.length === 0
+                    ? translations.updateweight
+                    : translations.updateaddons}
+                </span>
               </button>
             </div>
           </div>

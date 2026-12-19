@@ -985,5 +985,11 @@
   "female": "Femme",
   "na": "N/D",
   "loyaltytype_order_refund": "Remboursement commande",
-  "loyaltytype_deposit_refund": "Remboursement acompte"
+  "loyaltytype_deposit_refund": "Remboursement acompte",
+  "selectweight": "Choisir le poids",
+  "byweight": "Au poids",
+  "editweight": "Modifier le poids",
+  "updateweight": "Mettre à jour le poids",
+  "weightupdated": "Poids mis à jour avec succès",
+  "invalidweightwarning": "Veuillez saisir un poids valide supérieur à zéro"
 }

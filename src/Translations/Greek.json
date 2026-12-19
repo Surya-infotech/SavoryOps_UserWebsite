@@ -985,5 +985,11 @@
   "female": "Γυναίκα",
   "na": "Μ/Δ",
   "loyaltytype_order_refund": "Επιστροφή παραγγελίας",
-  "loyaltytype_deposit_refund": "Επιστροφή προκαταβολής"
+  "loyaltytype_deposit_refund": "Επιστροφή προκαταβολής",
+  "selectweight": "Επιλογή βάρους",
+  "byweight": "Με το βάρος",
+  "editweight": "Επεξεργασία βάρους",
+  "updateweight": "Ενημέρωση βάρους",
+  "weightupdated": "Το βάρος ενημερώθηκε με επιτυχία",
+  "invalidweightwarning": "Παρακαλώ εισάγετε ένα έγκυρο βάρος μεγαλύτερο από το μηδέν"
 }

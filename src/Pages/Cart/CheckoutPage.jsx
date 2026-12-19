@@ -32,6 +32,7 @@ import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/UnderMaintenance.jsx";
 import { formatPriceFromBranch, getActiveBranch } from "../../utils/formatCurrency.js";
 import { getCart, clearCart, saveCart } from "../../utils/cartService.js";
+import { formatWeightLabel, isWeightedItem } from "../../utils/weightUtils.js";
 import {
   getAppliedCoupon,
   saveAppliedCoupon,
@@ -787,7 +788,10 @@ const CheckoutPage = () => {
   ]);
 
   const totalQuantity = useMemo(() => {
-    return cartItems.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+    return cartItems.reduce(
+      (sum, item) => sum + (isWeightedItem(item) ? 1 : Number(item.quantity) || 1),
+      0
+    );
   }, [cartItems]);
 
   // Open modal for Adding new address (reset all fields & errors)
@@ -980,6 +984,7 @@ const CheckoutPage = () => {
     try {
       // Build order items matching SavoryOps_UserApp structure
       const processedItems = cartItems.map((item) => {
+        const isWeighted = isWeightedItem(item);
         const itemQuantity = Number(item.quantity || 1);
         const itemPrice = Number(item.price || 0);
         const itemRawPrice = Number(item.rawPrice !== undefined ? item.rawPrice : itemPrice);
@@ -1000,7 +1005,8 @@ const CheckoutPage = () => {
             };
           });
 
-        const itemAddonsTotal = selectedAddons.reduce((sum, a) => sum + a.price * itemQuantity, 0);
+        const addonMultiplier = isWeighted ? 1 : itemQuantity;
+        const itemAddonsTotal = selectedAddons.reduce((sum, a) => sum + a.price * addonMultiplier, 0);
         const itemAmount = Number((itemPrice * itemQuantity + itemAddonsTotal).toFixed(2));
         const resolvedItemId = item.itemid != null ? item.itemid : (item.itemId || item.id || item._id);
 
@@ -1496,11 +1502,18 @@ const CheckoutPage = () => {
 
               <div className="checkout-items-list">
                 {cartItems.map((item, idx) => {
-                  const itemTotal = (Number(item.price || 0) + (item.addons || []).filter(a => a && a.selected !== false).reduce((s, a) => s + Number(a.price || 0), 0)) * (Number(item.quantity) || 1);
+                  const isWeighted = isWeightedItem(item);
+                  const qty = Number(item.quantity) || 1;
+                  const addonsSum = (item.addons || [])
+                    .filter((a) => a && a.selected !== false)
+                    .reduce((s, a) => s + Number(a.price || 0), 0);
+                  const itemTotal = Number(item.price || 0) * qty + addonsSum * (isWeighted ? 1 : qty);
                   return (
                     <div key={item.cartItemId || idx} className="checkout-item-row">
                       <div className="checkout-item-main">
-                        <span className="checkout-item-qty">{item.quantity}x</span>
+                        <span className="checkout-item-qty">
+                          {isWeighted ? formatWeightLabel(qty, item.weightUnit) : `${qty}x`}
+                        </span>
                         <div className="checkout-item-names">
                           <div className="checkout-item-title-row">
                             <span className="checkout-item-title">{item.name}</span>

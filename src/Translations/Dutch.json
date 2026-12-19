@@ -985,5 +985,11 @@
   "female": "Vrouw",
   "na": "N.v.t.",
   "loyaltytype_order_refund": "Bestelling terugbetaling",
-  "loyaltytype_deposit_refund": "Aanbetaling terugbetaling"
+  "loyaltytype_deposit_refund": "Aanbetaling terugbetaling",
+  "selectweight": "Kies gewicht",
+  "byweight": "Op gewicht",
+  "editweight": "Gewicht bewerken",
+  "updateweight": "Gewicht bijwerken",
+  "weightupdated": "Gewicht succesvol bijgewerkt",
+  "invalidweightwarning": "Voer een geldig gewicht groter dan nul in"
 }

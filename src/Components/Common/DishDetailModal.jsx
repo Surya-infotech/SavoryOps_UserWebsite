@@ -8,7 +8,15 @@ import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { addItemToCart } from "../../utils/cartService.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
+import {
+  getDefaultWeightForUnit,
+  getMinimumWeightForUnit,
+  isWeightedItem,
+  normalizeWeightUnit,
+  roundWeightQuantity,
+} from "../../utils/weightUtils.js";
 import { DietIndicator } from "./DishCard.jsx";
+import { WeightSelector } from "./WeightSelector.jsx";
 import "../../Scss/Components/General/dishmodals.scss";
 
 /**
@@ -28,13 +36,23 @@ export const DishDetailModal = ({
   const { translations = {} } = useLanguage();
   const { showSnackbar } = useSnackbar();
 
-  const [quantity, setQuantity] = useState(initialQuantity || 1);
+  const isComboItem = Boolean(
+    item?.bundletype === "combo" ||
+    item?.bundletype === "unlimited" ||
+    item?.isDeal
+  );
+  const isWeighted = !isComboItem && isWeightedItem(item);
+  const weightUnit = normalizeWeightUnit(item?.weightUnit);
+
+  const [quantity, setQuantity] = useState(
+    isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1
+  );
   const [selectedAddonIds, setSelectedAddonIds] = useState([]);
 
   useEffect(() => {
-    setQuantity(initialQuantity || 1);
+    setQuantity(isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1);
     setSelectedAddonIds([]);
-  }, [item, initialQuantity]);
+  }, [item, initialQuantity, isWeighted, weightUnit]);
 
   // Close on Escape key
   useEffect(() => {
@@ -47,12 +65,6 @@ export const DishDetailModal = ({
   }, [item, onClose]);
 
   const effectiveSettings = posPayload || branchSetting;
-
-  const isComboItem = Boolean(
-    item?.bundletype === "combo" ||
-    item?.bundletype === "unlimited" ||
-    item?.isDeal
-  );
 
   const isDealScheduleAvailable = (it) => {
     if (!it) return false;
@@ -76,8 +88,11 @@ export const DishDetailModal = ({
   }, [item, selectedAddonIds]);
 
   const grandTotal = useMemo(() => {
+    if (isWeighted) {
+      return effectivePrice * (Number(quantity) || 0) + addonsTotal;
+    }
     return (effectivePrice + addonsTotal) * quantity;
-  }, [effectivePrice, addonsTotal, quantity]);
+  }, [effectivePrice, addonsTotal, quantity, isWeighted]);
 
   // Determine Veg / Non-Veg directly from database itemtype field ("Veg" / "Non Veg")
   const rawType = String(item?.itemtype || item?.itemType || "").trim().toLowerCase();
@@ -103,6 +118,15 @@ export const DishDetailModal = ({
       );
       return;
     }
+    if (isWeighted) {
+      const minW = getMinimumWeightForUnit(weightUnit);
+      const parsedW = roundWeightQuantity(quantity, weightUnit);
+      if (!parsedW || parsedW < minW) {
+        showSnackbar(translations.invalidweightwarning, "warning");
+        return;
+      }
+    }
+
     const selectedAddons = (item.addons || []).map((addon) => {
       const addonKey = addon.addonid || addon._id || addon.id;
       const isSelected = selectedAddonIds.includes(addonKey);
@@ -114,11 +138,12 @@ export const DishDetailModal = ({
       };
     });
 
+    const finalQuantity = isWeighted ? roundWeightQuantity(quantity, weightUnit) : quantity;
     const itemWithPrice = { ...item, price: effectivePrice };
     const cartOptions = {
       addons: selectedAddons,
       availableAddons: item.addons || [],
-      quantity,
+      quantity: finalQuantity,
       image: item.image || item.imageUrl,
       description: item.desc || item.description,
       showToast: showSnackbar,
@@ -199,15 +224,31 @@ export const DishDetailModal = ({
                     {isVeg ? (translations.veg) : (translations.nonveg)}
                   </span>
                 )}
+                {isWeighted && (
+                  <span className="tag-badge tag-badge--weight">
+                    {translations.byweight} ({weightUnit})
+                  </span>
+                )}
               </div>
             </div>
 
             <span className="dish-modal-price">
               {formatPriceFromBranch(effectivePrice, selectedBranch)}
+              {isWeighted ? `/${weightUnit}` : ""}
             </span>
           </div>
 
           {item.desc && <p className="dish-modal-desc">{item.desc}</p>}
+
+          {/* Weight Selection */}
+          {isWeighted && (
+            <WeightSelector
+              unit={weightUnit}
+              weight={quantity}
+              onChange={setQuantity}
+              translations={translations}
+            />
+          )}
 
           {/* Included Items for Combos/Deals */}
           {isComboItem && includedItems.length > 0 && (
@@ -298,24 +339,26 @@ export const DishDetailModal = ({
           {/* Modal Footer with Quantity Counter (hidden on combo/unlimited/deals) */}
           {!isComboItem && (
             <div className="dish-modal-footer">
-              <div className="quantity-counter">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  disabled={quantity <= 1}
-                  aria-label={translations.decreasequantity}
-                >
-                  -
-                </button>
-                <span>{quantity}</span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
-                  aria-label={translations.increasequantity}
-                >
-                  +
-                </button>
-              </div>
+              {!isWeighted && (
+                <div className="quantity-counter">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    disabled={quantity <= 1}
+                    aria-label={translations.decreasequantity}
+                  >
+                    -
+                  </button>
+                  <span>{quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity((q) => q + 1)}
+                    aria-label={translations.increasequantity}
+                  >
+                    +
+                  </button>
+                </div>
+              )}
 
               <button
                 type="button"

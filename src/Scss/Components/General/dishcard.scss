@@ -347,12 +347,34 @@
 .dish-price-group {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .dish-price {
   font-size: 1.25rem;
   font-weight: 800;
   color: #028802;
+  display: inline-flex;
+  align-items: baseline;
+
+  .dish-price-unit {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-left: 2px;
+  }
+}
+
+.dish-weight-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #028802;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  padding: 1px 7px;
+  border-radius: 9999px;
 }
 
 .dish-card-actions {

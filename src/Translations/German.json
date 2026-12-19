@@ -985,5 +985,11 @@
   "female": "Weiblich",
   "na": "K. A.",
   "loyaltytype_order_refund": "Bestellrückerstattung",
-  "loyaltytype_deposit_refund": "Anzahlungsrückerstattung"
+  "loyaltytype_deposit_refund": "Anzahlungsrückerstattung",
+  "selectweight": "Gewicht wählen",
+  "byweight": "Nach Gewicht",
+  "editweight": "Gewicht bearbeiten",
+  "updateweight": "Gewicht aktualisieren",
+  "weightupdated": "Gewicht erfolgreich aktualisiert",
+  "invalidweightwarning": "Bitte geben Sie ein gültiges Gewicht größer als Null ein"
 }

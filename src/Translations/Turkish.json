@@ -985,5 +985,11 @@
   "female": "Kadın",
   "na": "Yok",
   "loyaltytype_order_refund": "Sipariş İadesi",
-  "loyaltytype_deposit_refund": "Depozito İadesi"
+  "loyaltytype_deposit_refund": "Depozito İadesi",
+  "selectweight": "Ağırlık Seçin",
+  "byweight": "Ağırlığa Göre",
+  "editweight": "Ağırlığı Düzenle",
+  "updateweight": "Ağırlığı Güncelle",
+  "weightupdated": "Ağırlık başarıyla güncellendi",
+  "invalidweightwarning": "Lütfen sıfırdan büyük geçerli bir ağırlık girin"
 }

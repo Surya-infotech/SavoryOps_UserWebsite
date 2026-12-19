@@ -985,5 +985,11 @@
   "female": "أنثى",
   "na": "غير متوفر",
   "loyaltytype_order_refund": "استرداد الطلب",
-  "loyaltytype_deposit_refund": "استرداد العربون"
+  "loyaltytype_deposit_refund": "استرداد العربون",
+  "selectweight": "اختر الوزن",
+  "byweight": "بالوزن",
+  "editweight": "تعديل الوزن",
+  "updateweight": "تحديث الوزن",
+  "weightupdated": "تم تحديث الوزن بنجاح",
+  "invalidweightwarning": "يرجى إدخال وزن صالح أكبر من الصفر"
 }

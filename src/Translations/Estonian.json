@@ -985,5 +985,11 @@
   "female": "Naine",
   "na": "Pole saadaval",
   "loyaltytype_order_refund": "Tellimuse tagasimakse",
-  "loyaltytype_deposit_refund": "Ettemaksu tagasimakse"
+  "loyaltytype_deposit_refund": "Ettemaksu tagasimakse",
+  "selectweight": "Vali kaal",
+  "byweight": "Kaalu järgi",
+  "editweight": "Muuda kaalu",
+  "updateweight": "Uuenda kaalu",
+  "weightupdated": "Kaal edukalt uuendatud",
+  "invalidweightwarning": "Palun sisesta kehtiv kaal, mis on suurem kui null"
 }

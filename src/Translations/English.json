@@ -985,5 +985,11 @@
   "female": "Female",
   "na": "N/A",
   "loyaltytype_order_refund": "Order Refund",
-  "loyaltytype_deposit_refund": "Deposit Refund"
+  "loyaltytype_deposit_refund": "Deposit Refund",
+  "selectweight": "Select Weight",
+  "byweight": "By Weight",
+  "editweight": "Edit Weight",
+  "updateweight": "Update Weight",
+  "weightupdated": "Weight updated successfully",
+  "invalidweightwarning": "Please enter a valid weight greater than zero"
 }

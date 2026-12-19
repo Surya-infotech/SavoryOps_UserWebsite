@@ -985,5 +985,11 @@
   "female": "女",
   "na": "不适用",
   "loyaltytype_order_refund": "订单退款",
-  "loyaltytype_deposit_refund": "订金退款"
+  "loyaltytype_deposit_refund": "订金退款",
+  "selectweight": "选择重量",
+  "byweight": "按重量",
+  "editweight": "修改重量",
+  "updateweight": "更新重量",
+  "weightupdated": "重量更新成功",
+  "invalidweightwarning": "请输入大于零的有效重量"
 }

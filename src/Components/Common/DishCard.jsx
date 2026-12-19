@@ -3,6 +3,7 @@ import AddIcon from "@mui/icons-material/Add";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
+import { isWeightedItem, normalizeWeightUnit } from "../../utils/weightUtils.js";
 import "../../Scss/Components/General/dishcard.scss";
 
 /**
@@ -53,6 +54,8 @@ const DishCard = ({
   const isCombo = isDeal && (bundleTypeLower === "combo" || dish.isCombo);
   const isUnlimited = isDeal && (bundleTypeLower === "unlimited" || dish.isUnlimited);
   const canShowActions = !isDeal || isCombo;
+  const isWeighted = !isDeal && isWeightedItem(dish);
+  const weightUnit = normalizeWeightUnit(dish.weightUnit);
 
   const isDealScheduleAvailable = (item) => {
     if (!item) return false;
@@ -221,7 +224,15 @@ const DishCard = ({
         {/* 3. Card Footer */}
         <div className="dish-footer-row">
           <div className="dish-price-group">
-            <span className="dish-price">{formattedPrice}</span>
+            <span className="dish-price">
+              {formattedPrice}
+              {isWeighted && <span className="dish-price-unit">/{weightUnit}</span>}
+            </span>
+            {isWeighted && (
+              <span className="dish-weight-badge">
+                {translations.byweight}
+              </span>
+            )}
           </div>
 
           <div className="dish-card-actions">
