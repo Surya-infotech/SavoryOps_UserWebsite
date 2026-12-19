@@ -976,5 +976,12 @@
   "wallet": "Portofel",
   "Quick Order": "Comandă rapidă",
   "vip": "VIP",
-  "loyaltytype_clawback": "Recuperat"
+  "loyaltytype_clawback": "Recuperat",
+  "cbclawback": "Recuperat",
+  "Partially Refunded": "Rambursat parțial",
+  "card": "Card",
+  "upi": "UPI",
+  "male": "Masculin",
+  "female": "Feminin",
+  "na": "N/A"
 }

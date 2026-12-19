@@ -976,5 +976,12 @@
   "wallet": "Wallet",
   "Quick Order": "Schnellbestellung",
   "vip": "VIP",
-  "loyaltytype_clawback": "Zurückgebucht"
+  "loyaltytype_clawback": "Zurückgebucht",
+  "cbclawback": "Zurückgebucht",
+  "Partially Refunded": "Teilweise erstattet",
+  "card": "Karte",
+  "upi": "UPI",
+  "male": "Männlich",
+  "female": "Weiblich",
+  "na": "K. A."
 }

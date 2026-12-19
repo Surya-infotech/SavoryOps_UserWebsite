@@ -661,7 +661,7 @@ const ProfilePage = () => {
                           <span className="chip-radio-circle">
                             {isSelected && <span className="chip-radio-inner" />}
                           </span>
-                          <span>{translations[option.toLowerCase()] || option}</span>
+                          <span>{translations[option.toLowerCase()]}</span>
                         </button>
                       );
                     })}

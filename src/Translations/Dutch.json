@@ -976,5 +976,12 @@
   "wallet": "Portemonnee",
   "Quick Order": "Snelle bestelling",
   "vip": "VIP",
-  "loyaltytype_clawback": "Teruggevorderd"
+  "loyaltytype_clawback": "Teruggevorderd",
+  "cbclawback": "Teruggevorderd",
+  "Partially Refunded": "Gedeeltelijk terugbetaald",
+  "card": "Kaart",
+  "upi": "UPI",
+  "male": "Man",
+  "female": "Vrouw",
+  "na": "N.v.t."
 }

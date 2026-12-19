@@ -511,7 +511,7 @@ const AddReservationModal = ({ isOpen, onClose, onSuccess, customerTimeZone = ""
             key: session.publicKey,
             order_id: session.providerOrderId,
             currency: session.currency,
-            name: selectedBranch.businessname || business?.businessname || "SavoryOps",
+            name: selectedBranch.businessname || business?.businessname || translations.businessname,
             description: `${translations.bookingdeposit} (${transactionRef})`,
             handler: async (rzpResponse) => {
               try {

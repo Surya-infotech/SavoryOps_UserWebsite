@@ -1196,7 +1196,7 @@ const CheckoutPage = () => {
             key: session.publicKey,
             order_id: session.providerOrderId,
             currency: session.currency,
-            name: businessDisplayName || selectedBranch?.businessname || "SavoryOps",
+            name: businessDisplayName || selectedBranch?.businessname || translations.businessname,
             description: `${translations.orders} (${transactionRef})`,
             handler: async (rzpResponse) => {
               try {

@@ -976,5 +976,12 @@
   "wallet": "Кошелёк",
   "Quick Order": "Быстрый заказ",
   "vip": "VIP",
-  "loyaltytype_clawback": "Аннулировано"
+  "loyaltytype_clawback": "Аннулировано",
+  "cbclawback": "Аннулировано",
+  "Partially Refunded": "Частично возвращено",
+  "card": "Карта",
+  "upi": "UPI",
+  "male": "Мужской",
+  "female": "Женский",
+  "na": "Н/Д"
 }

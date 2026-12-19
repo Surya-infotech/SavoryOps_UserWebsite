@@ -976,5 +976,12 @@
   "wallet": "Portefeuille",
   "Quick Order": "Commande rapide",
   "vip": "VIP",
-  "loyaltytype_clawback": "Récupéré"
+  "loyaltytype_clawback": "Récupéré",
+  "cbclawback": "Récupéré",
+  "Partially Refunded": "Partiellement remboursé",
+  "card": "Carte",
+  "upi": "UPI",
+  "male": "Homme",
+  "female": "Femme",
+  "na": "N/D"
 }

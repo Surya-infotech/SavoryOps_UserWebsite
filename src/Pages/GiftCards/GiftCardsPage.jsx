@@ -316,7 +316,7 @@ const GiftCardsPage = () => {
           key: session.publicKey,
           order_id: session.providerOrderId,
           currency: session.currency,
-          name: business?.businessname || "SavoryOps",
+          name: business?.businessname || translations.businessname,
           description: translations.giftcards,
           handler: async (rzpRes) => {
             const verify = await verifyWebsiteGiftCardPayment({

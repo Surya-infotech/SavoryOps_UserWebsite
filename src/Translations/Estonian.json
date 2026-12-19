@@ -976,5 +976,12 @@
   "wallet": "Rahakott",
   "Quick Order": "Kiirtellimus",
   "vip": "VIP",
-  "loyaltytype_clawback": "Tagasi võetud"
+  "loyaltytype_clawback": "Tagasi võetud",
+  "cbclawback": "Tagasi võetud",
+  "Partially Refunded": "Osaliselt tagastatud",
+  "card": "Kaart",
+  "upi": "UPI",
+  "male": "Mees",
+  "female": "Naine",
+  "na": "Pole saadaval"
 }

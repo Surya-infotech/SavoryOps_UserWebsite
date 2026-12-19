@@ -976,5 +976,12 @@
   "wallet": "Cüzdan",
   "Quick Order": "Hızlı Sipariş",
   "vip": "VIP",
-  "loyaltytype_clawback": "Geri Alındı"
+  "loyaltytype_clawback": "Geri Alındı",
+  "cbclawback": "Geri Alındı",
+  "Partially Refunded": "Kısmen İade Edildi",
+  "card": "Kart",
+  "upi": "UPI",
+  "male": "Erkek",
+  "female": "Kadın",
+  "na": "Yok"
 }

@@ -976,5 +976,12 @@
   "wallet": "錢包",
   "Quick Order": "快速下單",
   "vip": "VIP",
-  "loyaltytype_clawback": "已扣回"
+  "loyaltytype_clawback": "已扣回",
+  "cbclawback": "已扣回",
+  "Partially Refunded": "部分退款",
+  "card": "銀行卡",
+  "upi": "UPI",
+  "male": "男",
+  "female": "女",
+  "na": "不適用"
 }

@@ -976,5 +976,12 @@
   "wallet": "Portafoglio",
   "Quick Order": "Ordine rapido",
   "vip": "VIP",
-  "loyaltytype_clawback": "Stornato"
+  "loyaltytype_clawback": "Stornato",
+  "cbclawback": "Stornato",
+  "Partially Refunded": "Parzialmente rimborsato",
+  "card": "Carta",
+  "upi": "UPI",
+  "male": "Uomo",
+  "female": "Donna",
+  "na": "N/D"
 }

@@ -976,5 +976,12 @@
   "wallet": "کیف پول",
   "Quick Order": "سفارش سریع",
   "vip": "VIP",
-  "loyaltytype_clawback": "بازپس‌گرفته‌شده"
+  "loyaltytype_clawback": "بازپس‌گرفته‌شده",
+  "cbclawback": "بازپس‌گرفته‌شده",
+  "Partially Refunded": "بازپرداخت جزئی",
+  "card": "کارت",
+  "upi": "UPI",
+  "male": "مرد",
+  "female": "زن",
+  "na": "ناموجود"
 }

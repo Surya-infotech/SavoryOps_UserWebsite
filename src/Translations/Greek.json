@@ -976,5 +976,12 @@
   "wallet": "Πορτοφόλι",
   "Quick Order": "Γρήγορη παραγγελία",
   "vip": "VIP",
-  "loyaltytype_clawback": "Ανακτημένο (Clawback)"
+  "loyaltytype_clawback": "Ανακτημένο (Clawback)",
+  "cbclawback": "Ανακτημένο (Clawback)",
+  "Partially Refunded": "Μερική Επιστροφή",
+  "card": "Κάρτα",
+  "upi": "UPI",
+  "male": "Άνδρας",
+  "female": "Γυναίκα",
+  "na": "Μ/Δ"
 }

@@ -268,7 +268,7 @@ const ReservationDetails = ({
           key: d.session.publicKey,
           order_id: d.session.providerOrderId,
           currency: d.session.currency,
-          name: reservation.businessname || "SavoryOps",
+          name: reservation.businessname || translations.businessname,
           description: `${translations.bookingdeposit} (${d.transactionRef})`,
           handler: async (rzpResponse) => {
             try {
@@ -587,7 +587,7 @@ const ReservationDetails = ({
                   <StorefrontIcon fontSize="small" />
                 </div>
                 <div className="info-text">
-                  <span>{reservation.businessname || "SavoryOps"}</span>
+                  <span>{reservation.businessname || translations.businessname}</span>
                 </div>
               </div>
 

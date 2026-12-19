@@ -976,5 +976,12 @@
   "wallet": "المحفظة",
   "Quick Order": "طلب سريع",
   "vip": "VIP",
-  "loyaltytype_clawback": "مسترد ومخصوم"
+  "loyaltytype_clawback": "مسترد ومخصوم",
+  "cbclawback": "مسترد ومخصوم",
+  "Partially Refunded": "استرداد جزئي",
+  "card": "بطاقة",
+  "upi": "UPI",
+  "male": "ذكر",
+  "female": "أنثى",
+  "na": "غير متوفر"
 }

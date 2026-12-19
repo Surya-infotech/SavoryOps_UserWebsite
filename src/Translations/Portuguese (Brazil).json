@@ -976,5 +976,12 @@
   "wallet": "Carteira",
   "Quick Order": "Pedido rápido",
   "vip": "VIP",
-  "loyaltytype_clawback": "Estornado"
+  "loyaltytype_clawback": "Estornado",
+  "cbclawback": "Estornado",
+  "Partially Refunded": "Parcialmente reembolsado",
+  "card": "Cartão",
+  "upi": "UPI",
+  "male": "Masculino",
+  "female": "Feminino",
+  "na": "N/D"
 }

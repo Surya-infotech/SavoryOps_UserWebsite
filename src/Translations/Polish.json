@@ -976,5 +976,12 @@
   "wallet": "Portfel",
   "Quick Order": "Szybkie zamówienie",
   "vip": "VIP",
-  "loyaltytype_clawback": "Cofnięto"
+  "loyaltytype_clawback": "Cofnięto",
+  "cbclawback": "Cofnięto",
+  "Partially Refunded": "Częściowo zwrócono",
+  "card": "Karta",
+  "upi": "UPI",
+  "male": "Mężczyzna",
+  "female": "Kobieta",
+  "na": "Nd."
 }

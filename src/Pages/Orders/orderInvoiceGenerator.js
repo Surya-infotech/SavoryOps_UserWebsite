@@ -602,9 +602,10 @@ const generateInvoiceBodyHTML = (
   const formatPrice = (price) => formatOrderPrice(price, orderData);
 
   const formatCustomerField = (value) => {
-    if (value === undefined || value === null) return "N/A";
+    const emptyVal = getTranslation("na");
+    if (value === undefined || value === null) return emptyVal;
     const normalized = typeof value === "string" ? value.trim() : value.toString();
-    return normalized === "" ? "N/A" : normalized;
+    return normalized === "" ? emptyVal : normalized;
   };
 
   // Table details from areatabledetails or tableno/areaname (matching UserApp)
@@ -639,7 +640,8 @@ const generateInvoiceBodyHTML = (
   const branchPhoneDisplay = formatCustomerField(branchdetails?.phone);
 
   const formatBranchAddress = (details) => {
-    if (!details || typeof details !== "object") return "N/A";
+    const emptyVal = getTranslation("na");
+    if (!details || typeof details !== "object") return emptyVal;
     const address = (details.address || "").trim();
     const cityname = (details.cityname || "").trim();
     const statename = (details.statename || "").trim();
@@ -652,7 +654,7 @@ const generateInvoiceBodyHTML = (
     }
 
     const parts = [address, cityStateZip, countryname].filter(Boolean);
-    return parts.length > 0 ? parts.join(", ") : "N/A";
+    return parts.length > 0 ? parts.join(", ") : emptyVal;
   };
 
   const branchAddressDisplay = formatBranchAddress(branchdetails);
@@ -1216,9 +1218,11 @@ const generateInvoiceBodyHTML = (
     orderData.remainingPaymentMethod ?? orderData.splitPaymentSummary?.remainingPaymentMethod ?? ""
   ).trim();
   const remLowerVal = remainingMethodVal.toLowerCase();
-  const remainingMethodLabel = ["cash", "online", "razorpay", "stripe", "paypal"].includes(remLowerVal)
-    ? getTranslation(remLowerVal)
-    : (remainingMethodVal || getTranslation("remainingpaid"));
+  const remainingMethodLabel =
+    getTranslation(remLowerVal) ||
+    getTranslation(remainingMethodVal) ||
+    remainingMethodVal ||
+    getTranslation("remainingpaid");
   const remainingPaidVal = orderData.remainingPaidAmount != null
     ? Number(orderData.remainingPaidAmount)
     : Math.max(0, balanceDueVal - giftCardPaidVal - walletPaidVal);
