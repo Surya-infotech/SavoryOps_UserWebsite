@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Erkek",
   "female": "Kadın",
-  "na": "Yok"
+  "na": "Yok",
+  "loyaltytype_order_refund": "Sipariş İadesi",
+  "loyaltytype_deposit_refund": "Depozito İadesi"
 }

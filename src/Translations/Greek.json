@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Άνδρας",
   "female": "Γυναίκα",
-  "na": "Μ/Δ"
+  "na": "Μ/Δ",
+  "loyaltytype_order_refund": "Επιστροφή παραγγελίας",
+  "loyaltytype_deposit_refund": "Επιστροφή προκαταβολής"
 }

@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Masculin",
   "female": "Feminin",
-  "na": "N/A"
+  "na": "N/A",
+  "loyaltytype_order_refund": "Rambursare comandă",
+  "loyaltytype_deposit_refund": "Rambursare avans"
 }

@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Homme",
   "female": "Femme",
-  "na": "N/D"
+  "na": "N/D",
+  "loyaltytype_order_refund": "Remboursement commande",
+  "loyaltytype_deposit_refund": "Remboursement acompte"
 }

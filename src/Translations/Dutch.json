@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Man",
   "female": "Vrouw",
-  "na": "N.v.t."
+  "na": "N.v.t.",
+  "loyaltytype_order_refund": "Bestelling terugbetaling",
+  "loyaltytype_deposit_refund": "Aanbetaling terugbetaling"
 }

@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "ذكر",
   "female": "أنثى",
-  "na": "غير متوفر"
+  "na": "غير متوفر",
+  "loyaltytype_order_refund": "استرداد الطلب",
+  "loyaltytype_deposit_refund": "استرداد العربون"
 }

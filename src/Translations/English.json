@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Male",
   "female": "Female",
-  "na": "N/A"
+  "na": "N/A",
+  "loyaltytype_order_refund": "Order Refund",
+  "loyaltytype_deposit_refund": "Deposit Refund"
 }

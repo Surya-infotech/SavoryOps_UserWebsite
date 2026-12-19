@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Мужской",
   "female": "Женский",
-  "na": "Н/Д"
+  "na": "Н/Д",
+  "loyaltytype_order_refund": "Возврат заказа",
+  "loyaltytype_deposit_refund": "Возврат депозита"
 }

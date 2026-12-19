@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Mężczyzna",
   "female": "Kobieta",
-  "na": "Nd."
+  "na": "Nd.",
+  "loyaltytype_order_refund": "Zwrot za zamówienie",
+  "loyaltytype_deposit_refund": "Zwrot zaliczki"
 }

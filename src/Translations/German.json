@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Männlich",
   "female": "Weiblich",
-  "na": "K. A."
+  "na": "K. A.",
+  "loyaltytype_order_refund": "Bestellrückerstattung",
+  "loyaltytype_deposit_refund": "Anzahlungsrückerstattung"
 }

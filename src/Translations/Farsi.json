@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "مرد",
   "female": "زن",
-  "na": "ناموجود"
+  "na": "ناموجود",
+  "loyaltytype_order_refund": "بازپرداخت سفارش",
+  "loyaltytype_deposit_refund": "بازپرداخت بیعانه"
 }

@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "男",
   "female": "女",
-  "na": "不适用"
+  "na": "不适用",
+  "loyaltytype_order_refund": "订单退款",
+  "loyaltytype_deposit_refund": "订金退款"
 }

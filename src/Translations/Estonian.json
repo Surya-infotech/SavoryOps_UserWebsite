@@ -983,5 +983,7 @@
   "upi": "UPI",
   "male": "Mees",
   "female": "Naine",
-  "na": "Pole saadaval"
+  "na": "Pole saadaval",
+  "loyaltytype_order_refund": "Tellimuse tagasimakse",
+  "loyaltytype_deposit_refund": "Ettemaksu tagasimakse"
 }
