@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
@@ -53,6 +53,7 @@ const CashbackWalletPage = () => {
   const [ledgerLoading, setLedgerLoading] = useState(Boolean(isLoggedIn && !initialWalletCached));
   const [configData, setConfigData] = useState(initialConfigCached || null);
   const [myData, setMyData] = useState(initialWalletCached || null);
+  const prevWalletBranchIdRef = useRef(branchId);
 
   const syncBranch = useCallback((nextBranch) => {
     const resolved = nextBranch || getActiveBranch();
@@ -133,6 +134,8 @@ const CashbackWalletPage = () => {
     }
 
     const loadWallet = async () => {
+      const branchChanged = String(prevWalletBranchIdRef.current || "") !== String(branchId || "");
+      prevWalletBranchIdRef.current = branchId;
       const cached = getSwrCache(walletCacheKey);
       if (cached) {
         if (!cancelled) {
@@ -140,6 +143,9 @@ const CashbackWalletPage = () => {
           setLedgerLoading(false);
         }
       } else if (!cancelled) {
+        if (branchChanged) {
+          setMyData(null);
+        }
         setLedgerLoading(true);
       }
       try {
@@ -148,6 +154,8 @@ const CashbackWalletPage = () => {
           if (my) {
             setSwrCache(walletCacheKey, my);
             setMyData(my);
+          } else if (branchChanged) {
+            setMyData(null);
           }
         }
       } finally {
@@ -172,14 +180,41 @@ const CashbackWalletPage = () => {
   const fmt = (val) => formatPriceFromBranch(val || 0, selectedBranch || configData?.currencyDetails);
 
   const cashbackEnabled = Boolean(configData?.cashbackEnabled);
+  const activeCurrencyCode = String(
+    selectedBranch?.currency || configData?.currencyDetails?.currency || ""
+  )
+    .trim()
+    .toUpperCase();
+
+  const matchesActiveCurrency = (currencyValue) => {
+    const code = String(currencyValue || "").trim().toUpperCase();
+    if (!activeCurrencyCode || !code) return true;
+    return code === activeCurrencyCode;
+  };
+
   const walletAccount = myData?.walletAccount || null;
   const walletAccounts = Array.isArray(myData?.walletAccounts) ? myData.walletAccounts : [];
-  const activeWalletAccount = walletAccount || walletAccounts[0] || null;
-  const walletLedger = Array.isArray(activeWalletAccount?.recentLedger)
+  const activeWalletAccount =
+    (walletAccount && matchesActiveCurrency(walletAccount.currency) ? walletAccount : null) ||
+    (activeCurrencyCode
+      ? walletAccounts.find(
+        (a) => String(a?.currency || "").trim().toUpperCase() === activeCurrencyCode
+      ) || null
+      : walletAccounts[0] || null);
+
+  const rawWalletLedger = Array.isArray(activeWalletAccount?.recentLedger)
     ? activeWalletAccount.recentLedger
     : (Array.isArray(myData?.walletLedger) ? myData.walletLedger : []);
 
-  const pagination = myData?.pagination || null;
+  const walletLedger = activeCurrencyCode
+    ? rawWalletLedger.filter((row) => {
+      const rowCurr = String(row?.currency || "").trim().toUpperCase();
+      if (rowCurr) return rowCurr === activeCurrencyCode;
+      return Boolean(activeWalletAccount);
+    })
+    : rawWalletLedger;
+
+  const pagination = activeWalletAccount || walletLedger.length > 0 ? (myData?.pagination || null) : null;
   const totalRecords = Number(pagination?.totalRecords ?? walletLedger.length ?? 0);
   const totalPages = Math.max(
     1,
@@ -268,21 +303,21 @@ const CashbackWalletPage = () => {
                 <div className="hero-label">
                   {translations.walletbalance}
                 </div>
-                <div className="hero-balance">{fmt(walletAccount?.availableBalance || 0)}</div>
+                <div className="hero-balance">{fmt(activeWalletAccount?.availableBalance || 0)}</div>
               </div>
               <div className="cb-wallet-stats">
                 <div className="hero-stat">
                   <span>{translations.cbtotalearned}</span>
-                  <strong>{fmt(walletAccount?.lifetimeCashbackEarned || 0)}</strong>
+                  <strong>{fmt(activeWalletAccount?.lifetimeCashbackEarned || 0)}</strong>
                 </div>
                 <div className="hero-stat">
                   <span>{translations.gctotalredeemed}</span>
-                  <strong>{fmt(walletAccount?.lifetimeRedeemed || 0)}</strong>
+                  <strong>{fmt(activeWalletAccount?.lifetimeRedeemed || 0)}</strong>
                 </div>
-                {Number(walletAccount?.lifetimeExpired || 0) > 0 && (
+                {Number(activeWalletAccount?.lifetimeExpired || 0) > 0 && (
                   <div className="hero-stat">
                     <span>{translations.expired}</span>
-                    <strong>{fmt(walletAccount?.lifetimeExpired || 0)}</strong>
+                    <strong>{fmt(activeWalletAccount?.lifetimeExpired || 0)}</strong>
                   </div>
                 )}
               </div>
