@@ -273,3 +273,37 @@ export const consolidateOrderItems = (items, dec = 2) => {
 
   return result;
 };
+
+export const isWeightedOrderItem = (item) =>
+  item?.pricingMode === "weight";
+
+export const formatOrderItemWeightLabel = (item) => {
+  const rawQty = Number(item?.quantity ?? item?.qty);
+  const num = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 0;
+  const unit = ["kg", "g", "lb"].includes(item?.weightUnit) ? item.weightUnit : "kg";
+  if (unit === "g") {
+    const str = Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, "");
+    return `${str} g`;
+  }
+  return `${num.toFixed(3)} ${unit}`;
+};
+
+export const getOrderItemAddonMultiplier = (item) => {
+  if (isWeightedOrderItem(item)) return 1;
+  const q = Number(item?.quantity ?? item?.qty);
+  return Number.isFinite(q) && q > 0 ? q : 1;
+};
+
+export const getOrderItemBaseAmount = (item) => {
+  const rawQty = Number(item?.quantity ?? item?.qty);
+  const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
+  const price = parseFloat(item?.price) || 0;
+  if (
+    isWeightedOrderItem(item) &&
+    item?.scaleEmbeddedPrice != null &&
+    Number.isFinite(Number(item.scaleEmbeddedPrice))
+  ) {
+    return Number(item.scaleEmbeddedPrice);
+  }
+  return price * qty;
+};

@@ -1,6 +1,14 @@
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
-import { formatOrderDateTime, formatOrderPrice, consolidateOrderItems } from "./orderHelpers.js";
+import {
+  formatOrderDateTime,
+  formatOrderPrice,
+  consolidateOrderItems,
+  isWeightedOrderItem,
+  formatOrderItemWeightLabel,
+  getOrderItemAddonMultiplier,
+  getOrderItemBaseAmount,
+} from "./orderHelpers.js";
 
 const escapeHtml = (value) =>
   String(value || "")
@@ -700,8 +708,14 @@ const generateInvoiceBodyHTML = (
     activeProducts.forEach((product) => {
       const productName = product.productname || product.itemname || product.name || getTranslation("item");
       const productPrice = product.price || 0;
-      const productQuantity = product.quantity || product.qty || 1;
-      const regularTotal = (parseFloat(productPrice) || 0) * productQuantity;
+      const isWeighted = isWeightedOrderItem(product);
+      const productQuantityDisplay = isWeighted
+        ? formatOrderItemWeightLabel(product)
+        : (product.quantity || product.qty || 1);
+      const productUnitPriceDisplay = isWeighted
+        ? `${formatPrice(productPrice)}/${escapeHtml(product.weightUnit || "kg")}`
+        : formatPrice(productPrice);
+      const regularTotal = getOrderItemBaseAmount(product);
       const productAmount = isOrderCancelled
         ? (product.amount !== undefined && Number(product.amount) > 0 ? product.amount : regularTotal)
         : (product.amount !== undefined ? product.amount : regularTotal);
@@ -814,8 +828,8 @@ const generateInvoiceBodyHTML = (
             ${specialInstructionsHtml}
             ${cancellationBoxHtml}
           </td>
-          <td style="text-align: center;">${productQuantity}</td>
-          <td class="price-column">${formatPrice(productPrice)}</td>
+          <td style="text-align: center;">${escapeHtml(String(productQuantityDisplay))}</td>
+          <td class="price-column">${productUnitPriceDisplay}</td>
           <td class="amount-column">${formatPrice(productAmount)}</td>
         </tr>
       `;
@@ -835,8 +849,14 @@ const generateInvoiceBodyHTML = (
     cancelledProducts.forEach((product) => {
       const productName = product.productname || product.itemname || product.name || getTranslation("item");
       const productPrice = product.price || 0;
-      const productQuantity = product.quantity || product.qty || 1;
-      const regularTotal = (parseFloat(productPrice) || 0) * productQuantity;
+      const isWeighted = isWeightedOrderItem(product);
+      const productQuantityDisplay = isWeighted
+        ? formatOrderItemWeightLabel(product)
+        : (product.quantity || product.qty || 1);
+      const productUnitPriceDisplay = isWeighted
+        ? `${formatPrice(productPrice)}/${escapeHtml(product.weightUnit || "kg")}`
+        : formatPrice(productPrice);
+      const regularTotal = getOrderItemBaseAmount(product);
       const productAmount =
         product.amount !== undefined && Number(product.amount) > 0 ? product.amount : regularTotal;
 
@@ -950,8 +970,8 @@ const generateInvoiceBodyHTML = (
             ${specialInstructionsHtml}
             ${cancellationBoxHtml}
           </td>
-          <td style="text-align: center;">${productQuantity}</td>
-          <td class="price-column cancelled-price-text">${formatPrice(productPrice)}</td>
+          <td style="text-align: center;">${escapeHtml(String(productQuantityDisplay))}</td>
+          <td class="price-column cancelled-price-text">${productUnitPriceDisplay}</td>
           <td class="amount-column cancelled-price-text">${formatPrice(productAmount)}</td>
         </tr>
       `;
@@ -1179,12 +1199,11 @@ const generateInvoiceBodyHTML = (
   const isPaidStatus = String(orderData.paymentstatus || "").toLowerCase() === "paid";
 
   const cancelledItemsTotal = cancelledProducts.reduce((sum, p) => {
-    const qty = p.quantity || p.qty || 1;
-    const price = parseFloat(p.price) || 0;
+    const addonMult = getOrderItemAddonMultiplier(p);
     const addonsTotal = Array.isArray(p.addons)
-      ? p.addons.reduce((aSum, a) => aSum + (parseFloat(a.addonprice || a.price) || 0) * qty, 0)
+      ? p.addons.reduce((aSum, a) => aSum + (parseFloat(a.addonprice || a.price) || 0) * addonMult, 0)
       : 0;
-    const baseTotal = (price * qty) + addonsTotal;
+    const baseTotal = getOrderItemBaseAmount(p) + addonsTotal;
     const itemAmt = p.amount !== undefined && p.amount !== null && Number(p.amount) > 0
       ? Number(p.amount)
       : baseTotal;

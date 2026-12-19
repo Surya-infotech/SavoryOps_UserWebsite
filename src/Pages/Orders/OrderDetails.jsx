@@ -53,6 +53,10 @@ import {
   formatOrderDateTime,
   formatOrderPrice,
   consolidateOrderItems,
+  isWeightedOrderItem,
+  formatOrderItemWeightLabel,
+  getOrderItemAddonMultiplier,
+  getOrderItemBaseAmount,
 } from "./orderHelpers.js";
 import { downloadOrderInvoicePDF } from "./orderInvoiceGenerator.js";
 import OrderStatusIcon from "./OrderStatusIcon.jsx";
@@ -329,12 +333,12 @@ const OrderDetails = ({ orderId, onBack }) => {
         if (hasItems) {
           rawItems.forEach((item) => {
             if (!isOrderCancelled && !isOrderPaid && isItemCancelled(item)) return;
-            const itemQty = item.qty || item.quantity || 1;
-            calculatedSubtotal += (parseFloat(item.price) || 0) * itemQty;
+            const addonMult = getOrderItemAddonMultiplier(item);
+            calculatedSubtotal += getOrderItemBaseAmount(item);
             if (item.addons && item.addons.length > 0) {
               item.addons.forEach((addon) => {
                 calculatedSubtotal +=
-                  (parseFloat(addon.addonprice || addon.price) || 0) * itemQty;
+                  (parseFloat(addon.addonprice || addon.price) || 0) * addonMult;
               });
             }
           });
@@ -368,11 +372,13 @@ const OrderDetails = ({ orderId, onBack }) => {
           const hasAddons = Array.isArray(item.addons) && item.addons.length > 0;
           const addonsForProduct = hasAddons ? item.addons : [];
           const itemQty = item.qty || item.quantity || 1;
+          const isWeighted = isWeightedOrderItem(item);
+          const addonMult = getOrderItemAddonMultiplier(item);
           const cancelled = isItemCancelled(item);
-          const baseAmount = (parseFloat(item.price) || 0) * itemQty;
+          const baseAmount = getOrderItemBaseAmount(item);
           const addonsAmount = addonsForProduct.reduce((sum, addon) => {
             const addonPrice = parseFloat(addon.addonprice || addon.price) || 0;
-            return sum + addonPrice * itemQty;
+            return sum + addonPrice * addonMult;
           }, 0);
           const regularItemTotal = baseAmount + addonsAmount;
           const isOrderPaid = String(data.paymentstatus || data.paymentStatus || "").toLowerCase() === "paid" || String(data.paymentstatus || data.paymentStatus || "").toLowerCase() === "refunded";
@@ -401,6 +407,9 @@ const OrderDetails = ({ orderId, onBack }) => {
             quantity: itemQty,
             price: item.price,
             amount: itemAmount,
+            pricingMode: isWeighted ? "weight" : "fixed",
+            weightUnit: item.weightUnit || "kg",
+            scaleEmbeddedPrice: item.scaleEmbeddedPrice ?? null,
             itemtype: item.itemtype || "Veg",
             isDeal: Boolean(
               item.isDeal ||
@@ -421,7 +430,7 @@ const OrderDetails = ({ orderId, onBack }) => {
               addonname: addon.addonname || addon.name,
               addonprice: addon.addonprice || addon.price || 0,
               amount:
-                (parseFloat(addon.addonprice || addon.price) || 0) * itemQty,
+                (parseFloat(addon.addonprice || addon.price) || 0) * addonMult,
             })),
             specialInstructions: item.specialInstructions || "",
             itemstatus: item.itemStatus || item.itemstatus || item.status,
@@ -1287,13 +1296,16 @@ const OrderDetails = ({ orderId, onBack }) => {
                             >
                               <ShoppingBasketOutlinedIcon fontSize="inherit" />
                               <span>
-                                {translations.qty}: {product.quantity}
+                                {isWeightedOrderItem(product)
+                                  ? formatOrderItemWeightLabel(product)
+                                  : `${translations.qty}: ${product.quantity}`}
                               </span>
                             </span>
                             <span
                               className={`unit-price-sub ${cancelled ? "strikethrough" : ""}`}
                             >
                               {formatOrderPrice(product.price, order)}
+                              {isWeightedOrderItem(product) ? `/${product.weightUnit || "kg"}` : ""}
                             </span>
                           </div>
                         </div>
@@ -1319,10 +1331,12 @@ const OrderDetails = ({ orderId, onBack }) => {
                               <div key={aIdx} className="addon-line">
                                 <span className="addon-name">
                                   • {addon.addonname}
-                                  <span className="addon-calc">
-                                    ({formatOrderPrice(addon.addonprice, order)} ×{" "}
-                                    {product.quantity})
-                                  </span>
+                                  {!isWeightedOrderItem(product) && (
+                                    <span className="addon-calc">
+                                      ({formatOrderPrice(addon.addonprice, order)} ×{" "}
+                                      {product.quantity})
+                                    </span>
+                                  )}
                                 </span>
                                 <span className="addon-total">
                                   {formatOrderPrice(addon.amount, order)}
