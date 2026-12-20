@@ -17,7 +17,14 @@ const NOTIFICATION_BROADCAST_CHANNEL = "savoryops_customer_notifications";
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 const CUSTOMER_TOKEN_KEY = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
 
+const MIN_SYNC_INTERVAL_MS = 10000;
+const BASE_BACKOFF_MS = 15000;
+const MAX_BACKOFF_MS = 120000;
+
 let inFlightSyncPromise = null;
+let lastSyncAttemptAt = 0;
+let nextAllowedSyncAt = 0;
+let consecutiveSyncFailures = 0;
 let serverNotifications = [];
 let localNotifications = [];
 let pendingPushNotifications = [];
@@ -303,12 +310,27 @@ const saveNotifications = (notifications) => {
   return true;
 };
 
+const scheduleSyncBackoff = () => {
+  consecutiveSyncFailures += 1;
+  const delay = Math.min(
+    MAX_BACKOFF_MS,
+    BASE_BACKOFF_MS * 2 ** Math.min(consecutiveSyncFailures - 1, 3)
+  );
+  nextAllowedSyncAt = Date.now() + delay;
+};
+
+const resetSyncBackoff = () => {
+  consecutiveSyncFailures = 0;
+  nextAllowedSyncAt = 0;
+};
+
 /**
  * Fetch authenticated customer's notifications from backend MongoDB into memory.
  */
 export const syncNotificationsFromServer = async ({ force = false } = {}) => {
   const token = getCustomerAuthToken();
   if (!token || !BACKEND_URL) {
+    resetSyncBackoff();
     serverNotifications = [];
     pendingPushNotifications = [];
     const current = getNotifications();
@@ -316,11 +338,21 @@ export const syncNotificationsFromServer = async ({ force = false } = {}) => {
     return current;
   }
 
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return getNotifications();
+  }
+
   if (inFlightSyncPromise && !force) {
     return inFlightSyncPromise;
   }
 
+  const now = Date.now();
+  if (!force && (now < nextAllowedSyncAt || now - lastSyncAttemptAt < MIN_SYNC_INTERVAL_MS)) {
+    return getNotifications();
+  }
+
   const runSync = async () => {
+    lastSyncAttemptAt = Date.now();
     try {
       const response = await fetch(
         `${BACKEND_URL}/Website/General/notifications?limit=50`,
@@ -330,6 +362,11 @@ export const syncNotificationsFromServer = async ({ force = false } = {}) => {
         }
       );
 
+      if (response.status === 502 || response.status === 503 || response.status === 504) {
+        scheduleSyncBackoff();
+        return getNotifications();
+      }
+
       if (!response.ok) {
         const errData = await response.json().catch(() => null);
         if (errData && HandleUnauthorized(errData)) return [];
@@ -337,6 +374,7 @@ export const syncNotificationsFromServer = async ({ force = false } = {}) => {
       }
 
       const data = await response.json();
+      resetSyncBackoff();
       if (!data?.success || !Array.isArray(data.notifications)) {
         return getNotifications();
       }
@@ -348,13 +386,13 @@ export const syncNotificationsFromServer = async ({ force = false } = {}) => {
       serverNotifications = normalizedServer;
 
       // Drop optimistic push previews once backend confirms or ages out
-      const now = Date.now();
+      const syncedAt = Date.now();
       pendingPushNotifications = pendingPushNotifications.filter((pending) => {
         const syncedById = normalizedServer.some((s) => s.id === pending.id);
         const syncedByContent = normalizedServer.some(
           (s) => s.title === pending.title && s.message === pending.message
         );
-        const ageMs = now - new Date(pending.createdAt).getTime();
+        const ageMs = syncedAt - new Date(pending.createdAt).getTime();
         return !syncedById && !syncedByContent && ageMs < 120000;
       });
 
@@ -362,7 +400,10 @@ export const syncNotificationsFromServer = async ({ force = false } = {}) => {
       notifyChange(merged);
       return merged;
     } catch (error) {
-      console.error("Error syncing notifications from server:", error);
+      scheduleSyncBackoff();
+      if (import.meta.env?.DEV) {
+        console.warn("Notification sync deferred (server unreachable):", error?.message || error);
+      }
       return getNotifications();
     }
   };
@@ -515,6 +556,85 @@ export const clearAllNotifications = async () => {
   }
 };
 
+const activeSubscribers = new Map();
+let sharedPollTimerId = null;
+let sharedPollIntervalMs = 0;
+let sharedListenersAttached = false;
+
+const emitToAllSubscribers = (list) => {
+  const payload = Array.isArray(list) ? list : getNotifications();
+  for (const callback of activeSubscribers.keys()) {
+    if (typeof callback === "function") {
+      callback(payload);
+    }
+  }
+};
+
+const handleSharedNotificationChange = (event) => {
+  emitToAllSubscribers(event?.detail?.notifications || getNotifications());
+};
+
+const handleSharedAuthStorageChange = (event) => {
+  if (!event?.key || event.key === CUSTOMER_TOKEN_KEY) {
+    syncNotificationsFromServer({ force: true });
+  }
+};
+
+const handleSharedFocusOrVisible = () => {
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+  syncNotificationsFromServer();
+};
+
+const handleSharedOnline = () => {
+  resetSyncBackoff();
+  syncNotificationsFromServer();
+};
+
+const syncSharedPollingTimer = () => {
+  const positiveIntervals = Array.from(activeSubscribers.values()).filter((ms) => ms > 0);
+  const nextInterval = positiveIntervals.length > 0 ? Math.min(...positiveIntervals) : 0;
+
+  if (nextInterval === sharedPollIntervalMs) return;
+
+  if (sharedPollTimerId !== null) {
+    window.clearInterval(sharedPollTimerId);
+    sharedPollTimerId = null;
+  }
+  sharedPollIntervalMs = nextInterval;
+
+  if (nextInterval > 0) {
+    sharedPollTimerId = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      syncNotificationsFromServer();
+    }, nextInterval);
+  }
+};
+
+const attachSharedListeners = () => {
+  if (sharedListenersAttached || typeof window === "undefined") return;
+  sharedListenersAttached = true;
+  window.addEventListener("notificationChange", handleSharedNotificationChange);
+  window.addEventListener("storage", handleSharedAuthStorageChange);
+  window.addEventListener("focus", handleSharedFocusOrVisible);
+  window.addEventListener("online", handleSharedOnline);
+  document.addEventListener("visibilitychange", handleSharedFocusOrVisible);
+};
+
+const detachSharedListenersIfEmpty = () => {
+  if (activeSubscribers.size > 0 || !sharedListenersAttached || typeof window === "undefined") return;
+  sharedListenersAttached = false;
+  window.removeEventListener("notificationChange", handleSharedNotificationChange);
+  window.removeEventListener("storage", handleSharedAuthStorageChange);
+  window.removeEventListener("focus", handleSharedFocusOrVisible);
+  window.removeEventListener("online", handleSharedOnline);
+  document.removeEventListener("visibilitychange", handleSharedFocusOrVisible);
+  if (sharedPollTimerId !== null) {
+    window.clearInterval(sharedPollTimerId);
+    sharedPollTimerId = null;
+  }
+  sharedPollIntervalMs = 0;
+};
+
 /**
  * Subscribe a UI component to real-time notification changes, initial server sync,
  * focus/visibility refreshes, auth storage changes, and optional periodic polling.
@@ -527,46 +647,18 @@ export const clearAllNotifications = async () => {
 export const subscribeToNotifications = (onChange, { pollIntervalMs = 60000 } = {}) => {
   if (typeof window === "undefined") return () => {};
 
-  const emitCurrent = (list) => {
-    if (typeof onChange === "function") {
-      onChange(Array.isArray(list) ? list : getNotifications());
-    }
-  };
+  const normalizedInterval = Number(pollIntervalMs) > 0 ? Number(pollIntervalMs) : 0;
+  activeSubscribers.set(onChange, normalizedInterval);
+  attachSharedListeners();
+  syncSharedPollingTimer();
 
-  const handleNotificationChange = (event) => {
-    emitCurrent(event?.detail?.notifications || getNotifications());
-  };
-
-  const handleAuthStorageChange = (event) => {
-    if (!event?.key || event.key === CUSTOMER_TOKEN_KEY) {
-      syncNotificationsFromServer({ force: true });
-    }
-  };
-
-  const handleFocusOrVisible = () => {
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-    syncNotificationsFromServer();
-  };
-
-  window.addEventListener("notificationChange", handleNotificationChange);
-  window.addEventListener("storage", handleAuthStorageChange);
-  window.addEventListener("focus", handleFocusOrVisible);
-  document.addEventListener("visibilitychange", handleFocusOrVisible);
-
-  // Sync immediately with backend
+  // Sync with backend (coalesced and rate-limited across subscribers)
   syncNotificationsFromServer();
 
-  const timerId =
-    pollIntervalMs > 0 ? window.setInterval(() => syncNotificationsFromServer(), pollIntervalMs) : null;
-
   return () => {
-    window.removeEventListener("notificationChange", handleNotificationChange);
-    window.removeEventListener("storage", handleAuthStorageChange);
-    window.removeEventListener("focus", handleFocusOrVisible);
-    document.removeEventListener("visibilitychange", handleFocusOrVisible);
-    if (timerId !== null) {
-      window.clearInterval(timerId);
-    }
+    activeSubscribers.delete(onChange);
+    syncSharedPollingTimer();
+    detachSharedListenersIfEmpty();
   };
 };
 
