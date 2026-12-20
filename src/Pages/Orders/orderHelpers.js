@@ -46,6 +46,27 @@ export const getPaymentStatusColor = (status) => {
   }
 };
 
+export const getItemStatusColor = (status) => {
+  const norm = String(status || "").trim().toLowerCase();
+  switch (norm) {
+    case "completed":
+      return "#16a34a";
+    case "pending":
+      return "#f44336";
+    case "cancelled":
+    case "canceled":
+      return "#e53935";
+    case "assigned":
+      return "#8a2be2";
+    case "preparing":
+      return "#d97706";
+    case "ready to serve":
+      return "#4caf50";
+    default:
+      return "#64748b";
+  }
+};
+
 export const getOrderTypeBackgroundColor = (orderType) => {
   const norm = String(orderType || "").toLowerCase().replace(/[-\s_]/g, "");
   switch (norm) {

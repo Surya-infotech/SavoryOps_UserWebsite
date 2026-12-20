@@ -991,5 +991,7 @@
   "editweight": "Ağırlığı Düzenle",
   "updateweight": "Ağırlığı Güncelle",
   "weightupdated": "Ağırlık başarıyla güncellendi",
-  "invalidweightwarning": "Lütfen sıfırdan büyük geçerli bir ağırlık girin"
+  "invalidweightwarning": "Lütfen sıfırdan büyük geçerli bir ağırlık girin",
+  "Assigned": "Atandı",
+  "Ready to Serve": "Servise Hazır"
 }

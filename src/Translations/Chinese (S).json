@@ -991,5 +991,7 @@
   "editweight": "修改重量",
   "updateweight": "更新重量",
   "weightupdated": "重量更新成功",
-  "invalidweightwarning": "请输入大于零的有效重量"
+  "invalidweightwarning": "请输入大于零的有效重量",
+  "Assigned": "已分配",
+  "Ready to Serve": "待上菜"
 }

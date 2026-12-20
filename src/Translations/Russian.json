@@ -991,5 +991,7 @@
   "editweight": "Изменить вес",
   "updateweight": "Обновить вес",
   "weightupdated": "Вес успешно обновлён",
-  "invalidweightwarning": "Пожалуйста, введите корректный вес больше нуля"
+  "invalidweightwarning": "Пожалуйста, введите корректный вес больше нуля",
+  "Assigned": "Назначено",
+  "Ready to Serve": "Готово к подаче"
 }

@@ -991,5 +991,7 @@
   "editweight": "Edit Weight",
   "updateweight": "Update Weight",
   "weightupdated": "Weight updated successfully",
-  "invalidweightwarning": "Please enter a valid weight greater than zero"
+  "invalidweightwarning": "Please enter a valid weight greater than zero",
+  "Assigned": "Assigned",
+  "Ready to Serve": "Ready to Serve"
 }

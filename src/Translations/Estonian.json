@@ -991,5 +991,7 @@
   "editweight": "Muuda kaalu",
   "updateweight": "Uuenda kaalu",
   "weightupdated": "Kaal edukalt uuendatud",
-  "invalidweightwarning": "Palun sisesta kehtiv kaal, mis on suurem kui null"
+  "invalidweightwarning": "Palun sisesta kehtiv kaal, mis on suurem kui null",
+  "Assigned": "Määratud",
+  "Ready to Serve": "Serveerimiseks valmis"
 }

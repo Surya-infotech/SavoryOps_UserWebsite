@@ -43,6 +43,7 @@ import { useSnackbar } from "../../Context/SnackbarContext.jsx";
 import {
   getOrderStatusColor,
   getPaymentStatusColor,
+  getItemStatusColor,
   getOrderTypeBackgroundColor,
   isDeliveryOrderType,
   isDineInOrderType,
@@ -321,7 +322,13 @@ const OrderDetails = ({ orderId, onBack }) => {
         return;
       }
       if (response.ok && data) {
-        const rawItems = consolidateOrderItems(data.items || [], data.decimal || 2);
+        const rawSourceItems =
+          Array.isArray(data.items) && data.items.length > 0
+            ? data.items
+            : Array.isArray(data.kotDetails) && data.kotDetails.length > 0
+              ? data.kotDetails.flatMap((k) => k.kotItems || [])
+              : [];
+        const rawItems = consolidateOrderItems(rawSourceItems, data.decimal || 2);
         data.items = rawItems;
         const isOrderCancelled = String(data.orderstatus || data.orderStatus || "").toLowerCase() === "cancelled";
         const isOrderPaid = String(data.paymentstatus || data.paymentStatus || "").toLowerCase() === "paid" || String(data.paymentstatus || data.paymentStatus || "").toLowerCase() === "refunded";
@@ -402,6 +409,82 @@ const OrderDetails = ({ orderId, onBack }) => {
             item.cancelledAt ||
             null;
 
+          let rawBundleItems =
+            Array.isArray(item.bundleItems) && item.bundleItems.length > 0
+              ? item.bundleItems
+              : Array.isArray(item.bundleitems) && item.bundleitems.length > 0
+                ? item.bundleitems
+                : Array.isArray(item.items) && item.items.length > 0
+                  ? item.items
+                  : [];
+
+          if (rawBundleItems.length === 0 && Array.isArray(data.kotDetails)) {
+            for (const kot of data.kotDetails) {
+              const foundKotItem = (kot.kotItems || []).find(
+                (ki) =>
+                  (ki._id && item._id && String(ki._id) === String(item._id)) ||
+                  (ki.itemid &&
+                    item.itemid &&
+                    String(ki.itemid) === String(item.itemid) &&
+                    (ki.itemname || ki.name) === (item.itemname || item.name)) ||
+                  (ki.itemname &&
+                    item.itemname &&
+                    String(ki.itemname).trim().toLowerCase() ===
+                    String(item.itemname).trim().toLowerCase())
+              );
+              const kotBundleItems =
+                Array.isArray(foundKotItem?.bundleItems) &&
+                  foundKotItem.bundleItems.length > 0
+                  ? foundKotItem.bundleItems
+                  : Array.isArray(foundKotItem?.bundleitems) &&
+                    foundKotItem.bundleitems.length > 0
+                    ? foundKotItem.bundleitems
+                    : [];
+              if (kotBundleItems.length > 0) {
+                rawBundleItems = kotBundleItems;
+                break;
+              }
+            }
+          }
+
+          const isUnlimitedMeal = Boolean(
+            String(item.bundletype || item.bundleType || "").trim().toLowerCase() === "unlimited" ||
+            item.isUnlimited ||
+            item.isunlimited ||
+            rawBundleItems.some((bi) => Boolean(bi.isunlimited ?? bi.isUnlimited))
+          );
+
+          const isDeal = Boolean(
+            item.isDeal ||
+            item.isdeal ||
+            item.bundletype ||
+            item.bundleType ||
+            isUnlimitedMeal ||
+            rawBundleItems.length > 0
+          );
+
+          const bundletype =
+            item.bundletype ||
+            item.bundleType ||
+            (isDeal
+              ? isUnlimitedMeal
+                ? "Unlimited"
+                : rawBundleItems.length > 0
+                  ? "Combo"
+                  : "Deal"
+              : null);
+
+          const bundleItems = rawBundleItems.map((bi) => ({
+            itemid: bi.itemid,
+            itemname: bi.itemname || bi.name || "",
+            qty: bi.qty || bi.quantity || 1,
+            isunlimited: Boolean(
+              bi.isunlimited ??
+              bi.isUnlimited ??
+              (isUnlimitedMeal && bi.isunlimited !== false && bi.isUnlimited !== false)
+            ),
+          }));
+
           return {
             productname: item.itemname || item.name,
             quantity: itemQty,
@@ -411,21 +494,11 @@ const OrderDetails = ({ orderId, onBack }) => {
             weightUnit: item.weightUnit || "kg",
             scaleEmbeddedPrice: item.scaleEmbeddedPrice ?? null,
             itemtype: item.itemtype || "Veg",
-            isDeal: Boolean(
-              item.isDeal ||
-              item.isdeal ||
-              item.bundletype ||
-              item.bundleType ||
-              (Array.isArray(item.bundleItems) && item.bundleItems.length > 0) ||
-              (Array.isArray(item.bundleitems) && item.bundleitems.length > 0)
-            ),
+            isDeal,
+            isUnlimited: isUnlimitedMeal,
             dealsbundlesid: item.dealsbundlesid != null ? Number(item.dealsbundlesid) : null,
-            bundletype: item.bundletype || item.bundleType || null,
-            bundleItems: Array.isArray(item.bundleItems)
-              ? item.bundleItems
-              : Array.isArray(item.bundleitems)
-                ? item.bundleitems
-                : [],
+            bundletype,
+            bundleItems,
             addons: addonsForProduct.map((addon) => ({
               addonname: addon.addonname || addon.name,
               addonprice: addon.addonprice || addon.price || 0,
@@ -1252,6 +1325,16 @@ const OrderDetails = ({ orderId, onBack }) => {
                   ).toLowerCase() === "cancelled";
                   const isVeg =
                     String(product.itemtype || "veg").toLowerCase() === "veg";
+                  const isOrderPaidFlag =
+                    String(order.paymentstatus || "").toLowerCase() === "paid";
+                  const itemStatusText = product.itemstatus
+                    ? translations[product.itemstatus] ||
+                      translations[String(product.itemstatus).toLowerCase()] ||
+                      product.itemstatus
+                    : "";
+                  const itemStatusColor = product.itemstatus
+                    ? getItemStatusColor(product.itemstatus)
+                    : "";
 
                   return (
                     <div
@@ -1276,6 +1359,18 @@ const OrderDetails = ({ orderId, onBack }) => {
                             >
                               {product.productname}
                             </span>
+                            {!isOrderCancelled && !cancelled && !isOrderPaidFlag && product.itemstatus && (
+                              <span
+                                className="item-status-pill"
+                                style={{
+                                  backgroundColor: `${itemStatusColor}18`,
+                                  color: itemStatusColor,
+                                  borderColor: `${itemStatusColor}40`,
+                                }}
+                              >
+                                {itemStatusText}
+                              </span>
+                            )}
                             {product.isDeal && (
                               <span className="order-deal-tag">
                                 {product.bundletype

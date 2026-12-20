@@ -991,5 +991,7 @@
   "editweight": "Editează greutatea",
   "updateweight": "Actualizează greutatea",
   "weightupdated": "Greutatea a fost actualizată cu succes",
-  "invalidweightwarning": "Vă rugăm să introduceți o greutate validă mai mare decât zero"
+  "invalidweightwarning": "Vă rugăm să introduceți o greutate validă mai mare decât zero",
+  "Assigned": "Atribuit",
+  "Ready to Serve": "Gata de servire"
 }

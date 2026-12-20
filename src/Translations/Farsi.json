@@ -991,5 +991,7 @@
   "editweight": "ویرایش وزن",
   "updateweight": "به‌روزرسانی وزن",
   "weightupdated": "وزن با موفقیت به‌روزرسانی شد",
-  "invalidweightwarning": "لطفاً یک وزن معتبر بیشتر از صفر وارد کنید"
+  "invalidweightwarning": "لطفاً یک وزن معتبر بیشتر از صفر وارد کنید",
+  "Assigned": "تخصیص‌یافته",
+  "Ready to Serve": "آماده سرو"
 }

@@ -991,5 +991,7 @@
   "editweight": "تعديل الوزن",
   "updateweight": "تحديث الوزن",
   "weightupdated": "تم تحديث الوزن بنجاح",
-  "invalidweightwarning": "يرجى إدخال وزن صالح أكبر من الصفر"
+  "invalidweightwarning": "يرجى إدخال وزن صالح أكبر من الصفر",
+  "Assigned": "تم التعيين",
+  "Ready to Serve": "جاهز للتقديم"
 }

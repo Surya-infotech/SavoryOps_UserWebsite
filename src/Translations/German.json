@@ -991,5 +991,7 @@
   "editweight": "Gewicht bearbeiten",
   "updateweight": "Gewicht aktualisieren",
   "weightupdated": "Gewicht erfolgreich aktualisiert",
-  "invalidweightwarning": "Bitte geben Sie ein gültiges Gewicht größer als Null ein"
+  "invalidweightwarning": "Bitte geben Sie ein gültiges Gewicht größer als Null ein",
+  "Assigned": "Zugewiesen",
+  "Ready to Serve": "Bereit zum Servieren"
 }

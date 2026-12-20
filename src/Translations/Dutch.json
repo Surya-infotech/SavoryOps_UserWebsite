@@ -991,5 +991,7 @@
   "editweight": "Gewicht bewerken",
   "updateweight": "Gewicht bijwerken",
   "weightupdated": "Gewicht succesvol bijgewerkt",
-  "invalidweightwarning": "Voer een geldig gewicht groter dan nul in"
+  "invalidweightwarning": "Voer een geldig gewicht groter dan nul in",
+  "Assigned": "Toegewezen",
+  "Ready to Serve": "Klaar voor gebruik"
 }
