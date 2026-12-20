@@ -993,5 +993,13 @@
   "weightupdated": "وزن با موفقیت به‌روزرسانی شد",
   "invalidweightwarning": "لطفاً یک وزن معتبر بیشتر از صفر وارد کنید",
   "Assigned": "تخصیص‌یافته",
-  "Ready to Serve": "آماده سرو"
+  "Ready to Serve": "آماده سرو",
+  "paybill": "پرداخت صورت‌حساب",
+  "paybillsubtitle": "اعمال عضویت، کوپن، امتیاز وفاداری، کارت هدیه یا کیف پول کش‌بک",
+  "payremainingonline": "پرداخت آنلاین باقیمانده",
+  "paycashatcounter": "پرداخت نقدی باقیمانده در صندوق",
+  "completepayment": "تکمیل پرداخت",
+  "cashdueatcounter": "مبلغ نقدی باقیمانده در صندوق",
+  "ordersettledsuccessfully": "پرداخت با موفقیت انجام شد!",
+  "benefitsappliedcashdue": "مزایا اعمال شد! لطفاً باقیمانده مبلغ را نقدی در صندوق پرداخت کنید."
 }

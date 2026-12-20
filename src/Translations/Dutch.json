@@ -993,5 +993,13 @@
   "weightupdated": "Gewicht succesvol bijgewerkt",
   "invalidweightwarning": "Voer een geldig gewicht groter dan nul in",
   "Assigned": "Toegewezen",
-  "Ready to Serve": "Klaar voor gebruik"
+  "Ready to Serve": "Klaar voor gebruik",
+  "paybill": "Rekening betalen",
+  "paybillsubtitle": "Gebruik lidmaatschap, coupons, spaarpunten, cadeaubonnen of cashback-portemonnee",
+  "payremainingonline": "Resterend bedrag online betalen",
+  "paycashatcounter": "Resterend contant aan de balie betalen",
+  "completepayment": "Betaling voltooien",
+  "cashdueatcounter": "Resterend contant aan balie",
+  "ordersettledsuccessfully": "Betaling succesvol voltooid!",
+  "benefitsappliedcashdue": "Voordelen toegepast! Betaal het resterende bedrag contant aan de balie."
 }

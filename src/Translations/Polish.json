@@ -993,5 +993,13 @@
   "weightupdated": "Waga została pomyślnie zaktualizowana",
   "invalidweightwarning": "Wprowadź prawidłową wagę większą od zera",
   "Assigned": "Przypisane",
-  "Ready to Serve": "Gotowe do podania"
+  "Ready to Serve": "Gotowe do podania",
+  "paybill": "Opłać rachunek",
+  "paybillsubtitle": "Zastosuj członkostwo, kupony, punkty lojalnościowe, karty podarunkowe lub portfel cashback",
+  "payremainingonline": "Zapłać resztę online",
+  "paycashatcounter": "Zapłać resztę gotówką przy kasie",
+  "completepayment": "Zakończ płatność",
+  "cashdueatcounter": "Gotówka do zapłaty przy kasie",
+  "ordersettledsuccessfully": "Płatność zakończona pomyślnie!",
+  "benefitsappliedcashdue": "Zniżki zastosowane! Opłać resztę gotówką przy kasie."
 }

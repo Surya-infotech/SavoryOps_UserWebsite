@@ -993,5 +993,13 @@
   "weightupdated": "Peso actualizado correctamente",
   "invalidweightwarning": "Por favor, ingrese un peso válido mayor que cero",
   "Assigned": "Asignado",
-  "Ready to Serve": "Listo para servir"
+  "Ready to Serve": "Listo para servir",
+  "paybill": "Pagar cuenta",
+  "paybillsubtitle": "Aplica membresía, cupones, puntos de lealtad, tarjetas de regalo o billetera cashback",
+  "payremainingonline": "Pagar el resto en línea",
+  "paycashatcounter": "Pagar el resto en efectivo en caja",
+  "completepayment": "Completar pago",
+  "cashdueatcounter": "Resto en efectivo en caja",
+  "ordersettledsuccessfully": "¡Pago completado con éxito!",
+  "benefitsappliedcashdue": "¡Beneficios aplicados! Pague el resto en efectivo en caja."
 }

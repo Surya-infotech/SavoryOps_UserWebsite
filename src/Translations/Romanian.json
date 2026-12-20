@@ -993,5 +993,13 @@
   "weightupdated": "Greutatea a fost actualizată cu succes",
   "invalidweightwarning": "Vă rugăm să introduceți o greutate validă mai mare decât zero",
   "Assigned": "Atribuit",
-  "Ready to Serve": "Gata de servire"
+  "Ready to Serve": "Gata de servire",
+  "paybill": "Plătește nota",
+  "paybillsubtitle": "Aplică abonament, cupoane, puncte de loialitate, carduri cadou sau portofel cashback",
+  "payremainingonline": "Plătește diferența online",
+  "paycashatcounter": "Plătește diferența numerar la casă",
+  "completepayment": "Finalizează plata",
+  "cashdueatcounter": "Diferență numerar la casă",
+  "ordersettledsuccessfully": "Plata a fost finalizată cu succes!",
+  "benefitsappliedcashdue": "Beneficiile au fost aplicate! Plătiți restul numerar la casă."
 }

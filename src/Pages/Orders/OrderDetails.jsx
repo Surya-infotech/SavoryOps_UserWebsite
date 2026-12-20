@@ -64,11 +64,13 @@ import OrderStatusIcon from "./OrderStatusIcon.jsx";
 import "../../Scss/Pages/Orders/orderdetails.scss";
 import OrderStatusHistoryModal from "./OrderStatusHistoryModal.jsx";
 import OrderReviewModal from "./OrderReviewModal.jsx";
+import OrderPayBillModal from "./OrderPayBillModal.jsx";
 import RequestWaiterModal from "../../Components/Common/RequestWaiterModal.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
+const customerTokenName = import.meta.env.VITE_CUSTOMERTOKEN_NAME;
 
 const isEligibleForOrderReview = (orderObj) => {
   const status = String(orderObj?.orderstatus || orderObj?.orderStatus || "")
@@ -216,6 +218,8 @@ const OrderDetails = ({ orderId, onBack }) => {
   const [isDeleteReviewModalOpen, setIsDeleteReviewModalOpen] = useState(false);
   const [isDeletingReview, setIsDeletingReview] = useState(false);
   const [isWaiterModalOpen, setIsWaiterModalOpen] = useState(false);
+  const [isPayBillModalOpen, setIsPayBillModalOpen] = useState(false);
+  const [isVerifyingPayReturn, setIsVerifyingPayReturn] = useState(false);
 
   // Settings resolved from backend customer DB DateTime settings with localStorage fallback
   const storedDateFormat = localStorage.getItem("DateFormat") || "DD/MM/YYYY";
@@ -772,7 +776,13 @@ const OrderDetails = ({ orderId, onBack }) => {
   }, [orderId, cacheKey, fetchOrderReview, showSnackbar, translations]);
 
   useEffect(() => {
-    fetchOrderDetail();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) fetchOrderDetail();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchOrderDetail]);
 
   const handlePrintInvoice = async () => {
@@ -909,10 +919,82 @@ const OrderDetails = ({ orderId, onBack }) => {
     [locationDetails, order?.ordertype]
   );
 
+  const canPayOrderBill = useMemo(() => {
+    if (!order || !order._id) return false;
+    const status = String(order.orderstatus || order.orderStatus || "").trim().toLowerCase();
+    const payment = String(order.paymentstatus || order.paymentStatus || "").trim().toLowerCase();
+    if (status === "cancelled" || payment === "paid" || payment === "refunded") return false;
+    const hasToken = typeof localStorage !== "undefined" && customerTokenName
+      ? Boolean(localStorage.getItem(customerTokenName))
+      : false;
+    return hasToken;
+  }, [order]);
+
   const showReviewAndInvoiceActions = useMemo(
     () => isEligibleForOrderReview(order),
     [order]
   );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !order?.branchid || !orderId) return undefined;
+    const params = new URLSearchParams(window.location.search);
+    const paymentStatus = params.get("payment_status");
+    const txn = params.get("txn");
+    const sessionId = params.get("session_id");
+    const tokenParam = params.get("token");
+    if (!paymentStatus) return undefined;
+
+    if (paymentStatus === "cancel") {
+      showSnackbar(translations.paymentcancelled, "warning");
+      navigate(`/orderdetails/${orderId}`, { replace: true });
+      return undefined;
+    }
+    if (paymentStatus === "success" && (txn || sessionId || tokenParam)) {
+      let cancelled = false;
+      const token = customerTokenName ? localStorage.getItem(customerTokenName) : null;
+      (async () => {
+        await Promise.resolve();
+        if (cancelled) return;
+        setIsVerifyingPayReturn(true);
+        try {
+          const r = await fetch(`${adminPanelBackendPath}/Website/Order/VerifyPaymentAndComplete`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-user": "admin",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({
+              branchid: order.branchid,
+              transactionRef: txn || "",
+              sessionId: sessionId || "",
+              token: tokenParam || "",
+            }),
+          });
+          const d = await r.json().catch(() => ({}));
+          if (cancelled) return;
+          if (r.ok) {
+            showSnackbar(translations.ordersettledsuccessfully, "success");
+            fetchOrderDetail();
+          } else {
+            showSnackbar(d?.message || translations.paymentfailed, "error");
+          }
+          navigate(`/orderdetails/${orderId}`, { replace: true });
+        } catch {
+          if (!cancelled) {
+            showSnackbar(translations.paymentfailed, "error");
+            navigate(`/orderdetails/${orderId}`, { replace: true });
+          }
+        } finally {
+          if (!cancelled) setIsVerifyingPayReturn(false);
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
+    return undefined;
+  }, [order?.branchid, orderId, navigate, showSnackbar, fetchOrderDetail, translations.paymentcancelled, translations.paymentfailed, translations.ordersettledsuccessfully]);
 
   const beforeTaxCharges = useMemo(() => {
     return (order?.additionalCharges || [])
@@ -1329,8 +1411,8 @@ const OrderDetails = ({ orderId, onBack }) => {
                     String(order.paymentstatus || "").toLowerCase() === "paid";
                   const itemStatusText = product.itemstatus
                     ? translations[product.itemstatus] ||
-                      translations[String(product.itemstatus).toLowerCase()] ||
-                      product.itemstatus
+                    translations[String(product.itemstatus).toLowerCase()] ||
+                    product.itemstatus
                     : "";
                   const itemStatusColor = product.itemstatus
                     ? getItemStatusColor(product.itemstatus)
@@ -1989,6 +2071,31 @@ const OrderDetails = ({ orderId, onBack }) => {
                 })()}
               </div>
 
+              {/* Pay Bill CTA for Unpaid Orders */}
+              {canPayOrderBill && (
+                <div className="invoice-action-wrap">
+                  {Number(order.balanceDue || 0) > 0 && String(order.remainingPaymentMethod || "").toLowerCase() === "cash" && (
+                    <div className="pay-bill-cash-due-note">
+                      <span>{translations.cashdueatcounter}:</span>
+                      <strong>{formatOrderPrice(order.balanceDue, order)}</strong>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    className="invoice-download-btn pay-bill-cta-btn"
+                    onClick={() => setIsPayBillModalOpen(true)}
+                    disabled={isVerifyingPayReturn}
+                  >
+                    {isVerifyingPayReturn ? (
+                      <CircularProgress size={18} color="inherit" />
+                    ) : (
+                      <PaymentsOutlinedIcon fontSize="small" />
+                    )}
+                    <span>{translations.paybill}</span>
+                  </button>
+                </div>
+              )}
+
               {/* Invoice Button (Parity with UserApp: only show when order is Paid and Completed/Delivered) */}
               {showReviewAndInvoiceActions && (
                 <div className="invoice-action-wrap">
@@ -2145,6 +2252,16 @@ const OrderDetails = ({ orderId, onBack }) => {
               : null)
           }
           ownerId={order?.owner_id || order?.ownerid}
+        />
+      )}
+
+      {isPayBillModalOpen && (
+        <OrderPayBillModal
+          isOpen={isPayBillModalOpen}
+          onClose={() => setIsPayBillModalOpen(false)}
+          order={order}
+          onSettled={() => fetchOrderDetail()}
+          showSnackbar={showSnackbar}
         />
       )}
 

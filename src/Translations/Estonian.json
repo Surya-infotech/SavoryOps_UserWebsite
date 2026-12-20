@@ -993,5 +993,13 @@
   "weightupdated": "Kaal edukalt uuendatud",
   "invalidweightwarning": "Palun sisesta kehtiv kaal, mis on suurem kui null",
   "Assigned": "Määratud",
-  "Ready to Serve": "Serveerimiseks valmis"
+  "Ready to Serve": "Serveerimiseks valmis",
+  "paybill": "Maksa arve",
+  "paybillsubtitle": "Kasuta liikmelisust, kuponge, lojaalsuspunkte, kinkekaarte või raha tagasi rahakotti",
+  "payremainingonline": "Maksa ülejäänud summa veebis",
+  "paycashatcounter": "Maksa ülejäänud sularahas kassas",
+  "completepayment": "Lõpeta makse",
+  "cashdueatcounter": "Kassas tasumisele kuuluv sularaha",
+  "ordersettledsuccessfully": "Makse edukalt lõpetatud!",
+  "benefitsappliedcashdue": "Soodustused rakendatud! Palun tasu ülejäänud sularaha kassas."
 }

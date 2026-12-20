@@ -993,5 +993,13 @@
   "weightupdated": "重量更新成功",
   "invalidweightwarning": "請輸入大於零的有效重量",
   "Assigned": "已指派",
-  "Ready to Serve": "可上菜"
+  "Ready to Serve": "可上菜",
+  "paybill": "支付帳單",
+  "paybillsubtitle": "套用會員、優惠券、點數、禮品卡或回饋錢包",
+  "payremainingonline": "線上支付餘額",
+  "paycashatcounter": "於櫃檯支付剩餘現金",
+  "completepayment": "完成付款",
+  "cashdueatcounter": "櫃檯應付剩餘現金",
+  "ordersettledsuccessfully": "付款成功完成！",
+  "benefitsappliedcashdue": "優惠已套用！請於櫃檯支付剩餘現金。"
 }

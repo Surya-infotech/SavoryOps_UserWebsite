@@ -993,5 +993,13 @@
   "weightupdated": "تم تحديث الوزن بنجاح",
   "invalidweightwarning": "يرجى إدخال وزن صالح أكبر من الصفر",
   "Assigned": "تم التعيين",
-  "Ready to Serve": "جاهز للتقديم"
+  "Ready to Serve": "جاهز للتقديم",
+  "paybill": "دفع الفاتورة",
+  "paybillsubtitle": "طبّق العضوية أو القسائم أو نقاط الولاء أو بطاقات الهدايا أو محفظة الكاش باك",
+  "payremainingonline": "ادفع المتبقي أونلاين",
+  "paycashatcounter": "دفع المتبقي نقداً عند الكاونتر",
+  "completepayment": "إتمام الدفع",
+  "cashdueatcounter": "المتبقي نقداً عند الكاونتر",
+  "ordersettledsuccessfully": "تم إتمام الدفع بنجاح!",
+  "benefitsappliedcashdue": "تم تطبيق المزايا! يرجى دفع المبلغ المتبقي نقداً عند الكاونتر."
 }

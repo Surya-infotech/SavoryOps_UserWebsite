@@ -993,5 +993,13 @@
   "weightupdated": "Вес успешно обновлён",
   "invalidweightwarning": "Пожалуйста, введите корректный вес больше нуля",
   "Assigned": "Назначено",
-  "Ready to Serve": "Готово к подаче"
+  "Ready to Serve": "Готово к подаче",
+  "paybill": "Оплатить счёт",
+  "paybillsubtitle": "Примените подписку, купоны, баллы лояльности, подарочные карты или кэшбэк-кошелёк",
+  "payremainingonline": "Оплатить остаток онлайн",
+  "paycashatcounter": "Оплатить остаток наличными на кассе",
+  "completepayment": "Завершить оплату",
+  "cashdueatcounter": "Остаток наличными на кассе",
+  "ordersettledsuccessfully": "Оплата успешно завершена!",
+  "benefitsappliedcashdue": "Преимущества применены! Оплатите остаток наличными на кассе."
 }

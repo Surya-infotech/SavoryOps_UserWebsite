@@ -993,5 +993,13 @@
   "weightupdated": "Poids mis à jour avec succès",
   "invalidweightwarning": "Veuillez saisir un poids valide supérieur à zéro",
   "Assigned": "Attribué",
-  "Ready to Serve": "Prêt à servir"
+  "Ready to Serve": "Prêt à servir",
+  "paybill": "Payer la note",
+  "paybillsubtitle": "Appliquez abonnement, coupons, points fidélité, cartes cadeaux ou portefeuille cashback",
+  "payremainingonline": "Payer le reste en ligne",
+  "paycashatcounter": "Payer le reste en espèces au comptoir",
+  "completepayment": "Finaliser le paiement",
+  "cashdueatcounter": "Reste en espèces au comptoir",
+  "ordersettledsuccessfully": "Paiement effectué avec succès !",
+  "benefitsappliedcashdue": "Avantages appliqués ! Veuillez régler le reste en espèces au comptoir."
 }

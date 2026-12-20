@@ -993,5 +993,13 @@
   "weightupdated": "Gewicht erfolgreich aktualisiert",
   "invalidweightwarning": "Bitte geben Sie ein gültiges Gewicht größer als Null ein",
   "Assigned": "Zugewiesen",
-  "Ready to Serve": "Bereit zum Servieren"
+  "Ready to Serve": "Bereit zum Servieren",
+  "paybill": "Rechnung bezahlen",
+  "paybillsubtitle": "Mitgliedschaft, Gutscheine, Treuepunkte, Geschenkkarten oder Cashback-Wallet anwenden",
+  "payremainingonline": "Restbetrag online zahlen",
+  "paycashatcounter": "Restbetrag bar an der Kasse zahlen",
+  "completepayment": "Zahlung abschließen",
+  "cashdueatcounter": "Restbetrag bar an Kasse",
+  "ordersettledsuccessfully": "Zahlung erfolgreich abgeschlossen!",
+  "benefitsappliedcashdue": "Vorteile angewendet! Bitte zahlen Sie den Restbetrag bar an der Kasse."
 }

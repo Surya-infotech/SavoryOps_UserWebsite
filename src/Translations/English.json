@@ -993,5 +993,13 @@
   "weightupdated": "Weight updated successfully",
   "invalidweightwarning": "Please enter a valid weight greater than zero",
   "Assigned": "Assigned",
-  "Ready to Serve": "Ready to Serve"
+  "Ready to Serve": "Ready to Serve",
+  "paybill": "Pay Bill",
+  "paybillsubtitle": "Apply membership, coupons, loyalty points, gift cards, or cashback wallet",
+  "payremainingonline": "Pay Remaining Online",
+  "paycashatcounter": "Pay Remaining Cash at Counter",
+  "completepayment": "Complete Payment",
+  "cashdueatcounter": "Remaining Cash Due at Counter",
+  "ordersettledsuccessfully": "Payment completed successfully!",
+  "benefitsappliedcashdue": "Benefits applied! Please pay remaining cash at the counter."
 }

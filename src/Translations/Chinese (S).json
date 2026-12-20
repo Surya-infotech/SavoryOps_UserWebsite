@@ -993,5 +993,13 @@
   "weightupdated": "重量更新成功",
   "invalidweightwarning": "请输入大于零的有效重量",
   "Assigned": "已分配",
-  "Ready to Serve": "待上菜"
+  "Ready to Serve": "待上菜",
+  "paybill": "支付账单",
+  "paybillsubtitle": "使用会员、优惠券、积分、礼品卡或返现钱包",
+  "payremainingonline": "在线支付余额",
+  "paycashatcounter": "在柜台支付剩余现金",
+  "completepayment": "完成支付",
+  "cashdueatcounter": "柜台应付剩余现金",
+  "ordersettledsuccessfully": "支付成功完成！",
+  "benefitsappliedcashdue": "优惠已应用！请在柜台支付剩余现金。"
 }

@@ -993,5 +993,13 @@
   "weightupdated": "Ağırlık başarıyla güncellendi",
   "invalidweightwarning": "Lütfen sıfırdan büyük geçerli bir ağırlık girin",
   "Assigned": "Atandı",
-  "Ready to Serve": "Servise Hazır"
+  "Ready to Serve": "Servise Hazır",
+  "paybill": "Hesabı Öde",
+  "paybillsubtitle": "Üyelik, kupon, sadakat puanı, hediye kartı veya nakit iade cüzdanı uygula",
+  "payremainingonline": "Kalanı Çevrimiçi Öde",
+  "paycashatcounter": "Kalanı Kasada Nakit Öde",
+  "completepayment": "Ödemeyi Tamamla",
+  "cashdueatcounter": "Kasada Ödenecek Nakit",
+  "ordersettledsuccessfully": "Ödeme başarıyla tamamlandı!",
+  "benefitsappliedcashdue": "Avantajlar uygulandı! Lütfen kalan tutarı kasada nakit ödeyin."
 }

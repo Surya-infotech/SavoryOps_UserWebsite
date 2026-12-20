@@ -993,5 +993,13 @@
   "weightupdated": "Peso aggiornato con successo",
   "invalidweightwarning": "Inserisci un peso valido maggiore di zero",
   "Assigned": "Assegnato",
-  "Ready to Serve": "Pronto per la consegna"
+  "Ready to Serve": "Pronto per la consegna",
+  "paybill": "Paga il conto",
+  "paybillsubtitle": "Applica abbonamento, coupon, punti fedeltà, gift card o portafoglio cashback",
+  "payremainingonline": "Paga il resto online",
+  "paycashatcounter": "Paga il resto in contanti alla cassa",
+  "completepayment": "Completa pagamento",
+  "cashdueatcounter": "Resto in contanti alla cassa",
+  "ordersettledsuccessfully": "Pagamento completato con successo!",
+  "benefitsappliedcashdue": "Vantaggi applicati! Paga il resto in contanti alla cassa."
 }
