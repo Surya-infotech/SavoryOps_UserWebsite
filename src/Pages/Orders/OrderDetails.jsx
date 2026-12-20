@@ -923,7 +923,8 @@ const OrderDetails = ({ orderId, onBack }) => {
     if (!order || !order._id) return false;
     const status = String(order.orderstatus || order.orderStatus || "").trim().toLowerCase();
     const payment = String(order.paymentstatus || order.paymentStatus || "").trim().toLowerCase();
-    if (status === "cancelled" || payment === "paid" || payment === "refunded") return false;
+    const isCompleted = status === "completed" || status === "complete";
+    if (!isCompleted || payment === "paid" || payment === "refunded" || payment === "refund") return false;
     const hasToken = typeof localStorage !== "undefined" && customerTokenName
       ? Boolean(localStorage.getItem(customerTokenName))
       : false;
