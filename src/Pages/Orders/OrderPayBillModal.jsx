@@ -450,9 +450,16 @@ const OrderPayBillModal = ({
   const afterTaxCharges = allQuoteOrOrderCharges.filter(
     (c) => c?.applicationtiming !== "before_tax"
   );
-  const taxesList = Array.isArray(quoteHasLineData ? quote?.taxes : order?.taxes)
-    ? (quoteHasLineData ? quote.taxes : order.taxes)
-    : [];
+  const taxesList = (
+    Array.isArray(quoteHasLineData ? quote?.taxes : order?.taxes)
+      ? (quoteHasLineData ? quote.taxes : order.taxes)
+      : []
+  ).filter(
+    (t) =>
+      t &&
+      t.taxname &&
+      String(t.taxcomputation ?? "exclusive").toLowerCase() !== "inclusive"
+  );
   const totalTaxVal = Number(
     (quoteHasLineData ? quote?.totaltax : order?.totaltax) ?? order?.totaltax ?? 0
   );
@@ -470,10 +477,10 @@ const OrderPayBillModal = ({
     const valLabel =
       rawVal != null && rawVal !== ""
         ? chg.chargetype === "percentage"
-          ? ` (${rawVal}%)`
+          ? `(${rawVal}%)`
           : chg.chargetype === "fixed"
-            ? ` (${formatOrderPrice(rawVal, order)})`
-            : ` (${rawVal})`
+            ? `(${formatOrderPrice(rawVal, order)})`
+            : `(${rawVal})`
         : "";
     return (
       <div key={key} className="pay-bill-sum-row is-charge">
