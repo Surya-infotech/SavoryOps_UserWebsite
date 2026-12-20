@@ -487,11 +487,13 @@ const CartPage = () => {
   };
 
   // Calculations & Billing Summary
-  const activeCartCoupon = currentOrderNo ? null : appliedCoupon;
+  const activeCartCoupon = currentOrderNo || isDineIn ? null : appliedCoupon;
   const activeCartMembership =
-    !membershipEnabled || currentOrderNo || !cartItems.length || membershipRemoved ? null : membershipState;
+    !membershipEnabled || currentOrderNo || isDineIn || !cartItems.length || membershipRemoved ? null : membershipState;
   const activeCartReward =
-    !rewardsEnabled || currentOrderNo || !cartItems.length ? null : appliedReward;
+    !rewardsEnabled || currentOrderNo || isDineIn || !cartItems.length ? null : appliedReward;
+  const effectiveAppliedGiftCards = currentOrderNo || isDineIn ? [] : appliedGiftCards;
+  const effectiveWalletAmountUsed = currentOrderNo || isDineIn ? 0 : walletAmountUsed;
   const billingSummary = useMemo(() => {
     return computeCartBilling(cartItems, posPayload, selectedOrderType, activeCartCoupon, activeCartMembership, activeCartReward);
   }, [cartItems, posPayload, selectedOrderType, activeCartCoupon, activeCartMembership, activeCartReward]);
@@ -506,7 +508,7 @@ const CartPage = () => {
   const cartSubdomain = getWebsiteSubdomain();
 
   useEffect(() => {
-    if (!membershipEnabled || currentOrderNo || !cartItems.length || !activeBranchIdForCoupon || !cartSubdomain) {
+    if (!membershipEnabled || currentOrderNo || isDineIn || !cartItems.length || !activeBranchIdForCoupon || !cartSubdomain) {
       return;
     }
     let cancelled = false;
@@ -541,6 +543,7 @@ const CartPage = () => {
   }, [
     membershipEnabled,
     currentOrderNo,
+    isDineIn,
     cartItems,
     activeBranchIdForCoupon,
     cartCustomerId,
@@ -551,7 +554,7 @@ const CartPage = () => {
 
   // Re-validate applied coupon whenever subtotal, remaining payable amount, branch, or order type changes
   useEffect(() => {
-    if (!appliedCoupon?.couponcode || currentOrderNo || !cartItems.length || !activeBranchIdForCoupon) {
+    if (!appliedCoupon?.couponcode || currentOrderNo || isDineIn || !cartItems.length || !activeBranchIdForCoupon) {
       return;
     }
     if (billingSummary.subtotal > 0 && billingSummary.remainingAfterMembership <= 0) {
@@ -595,6 +598,7 @@ const CartPage = () => {
   }, [
     appliedCoupon?.couponcode,
     currentOrderNo,
+    isDineIn,
     cartItems.length,
     activeBranchIdForCoupon,
     cartCustomerId,
@@ -607,7 +611,7 @@ const CartPage = () => {
   ]);
 
   useEffect(() => {
-    if (!rewardsEnabled || currentOrderNo || !cartItems.length || !cartSubdomain) {
+    if (!rewardsEnabled || currentOrderNo || isDineIn || !cartItems.length || !cartSubdomain) {
       return;
     }
     let cancelled = false;
@@ -623,7 +627,7 @@ const CartPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [rewardsEnabled, currentOrderNo, cartItems.length, cartSubdomain, activeBranchIdForCoupon, cartCustomerId]);
+  }, [rewardsEnabled, currentOrderNo, isDineIn, cartItems.length, cartSubdomain, activeBranchIdForCoupon, cartCustomerId]);
 
   useEffect(() => {
     if (!appliedReward) return;
@@ -830,7 +834,7 @@ const CartPage = () => {
           removeMembership: Boolean(membershipRemoved),
           loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
           pointsToRedeem: !billingSummary.loyaltyBlocked && activeCartReward ? Number(activeCartReward.pointsToRedeem || 0) : 0,
-          giftCards: (appliedGiftCards || [])
+          giftCards: (effectiveAppliedGiftCards || [])
             .filter((c) => Number(c.amount || 0) > 0)
             .map((c) => ({
               giftCardId: c.giftCardId,
@@ -839,7 +843,7 @@ const CartPage = () => {
               pin: c.pin,
               amount: Number(c.amount || 0),
             })),
-          walletAmount: Number(walletAmountUsed || 0) > 0 ? Number(walletAmountUsed) : 0,
+          walletAmount: Number(effectiveWalletAmountUsed || 0) > 0 ? Number(effectiveWalletAmountUsed) : 0,
           channel: "website",
           beforeTaxCharges: billingSummary.beforeTaxCharges,
           taxes: billingSummary.taxRows,
@@ -974,7 +978,7 @@ const CartPage = () => {
           removeMembership: Boolean(membershipRemoved),
           loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
           pointsToRedeem: !billingSummary.loyaltyBlocked && activeCartReward ? Number(activeCartReward.pointsToRedeem || 0) : 0,
-          giftCards: (appliedGiftCards || [])
+          giftCards: (effectiveAppliedGiftCards || [])
             .filter((c) => Number(c.amount || 0) > 0)
             .map((c) => ({
               giftCardId: c.giftCardId,
@@ -983,7 +987,7 @@ const CartPage = () => {
               pin: c.pin,
               amount: Number(c.amount || 0),
             })),
-          walletAmount: Number(walletAmountUsed || 0) > 0 ? Number(walletAmountUsed) : 0,
+          walletAmount: Number(effectiveWalletAmountUsed || 0) > 0 ? Number(effectiveWalletAmountUsed) : 0,
           channel: "website",
           beforeTaxCharges: billingSummary.beforeTaxCharges,
           taxes: billingSummary.taxRows,
@@ -1432,7 +1436,7 @@ const CartPage = () => {
                 </div>
 
                 <div className="cart-bill-summary-card">
-                  {!currentOrderNo && (
+                  {!currentOrderNo && !isDineIn && (
                     <>
                       <MembershipPerkBox
                         membershipEnabled={membershipEnabled}
@@ -1708,9 +1712,9 @@ const CartPage = () => {
                     </span>
                   </div>
                   {(() => {
-                    const gcPaid = Math.min(Number(grandTotal || 0), (appliedGiftCards || []).reduce((s, c) => s + Math.max(0, Number(c.amount || 0)), 0));
+                    const gcPaid = Math.min(Number(grandTotal || 0), (effectiveAppliedGiftCards || []).reduce((s, c) => s + Math.max(0, Number(c.amount || 0)), 0));
                     const afterGc = Math.max(0, Number(grandTotal || 0) - gcPaid);
-                    const walPaid = Math.min(afterGc, Math.max(0, Number(walletAmountUsed || 0)));
+                    const walPaid = Math.min(afterGc, Math.max(0, Number(effectiveWalletAmountUsed || 0)));
                     const remDue = Math.max(0, afterGc - walPaid);
                     if (gcPaid <= 0 && walPaid <= 0) return null;
                     return (

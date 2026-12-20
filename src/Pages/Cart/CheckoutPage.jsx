@@ -482,11 +482,13 @@ const CheckoutPage = () => {
 
   // Billing Calculations
   const isUpdatingExistingOrder = Boolean(localStorage.getItem("currentOrderNo"));
-  const activeCheckoutCoupon = isUpdatingExistingOrder ? null : appliedCoupon;
+  const activeCheckoutCoupon = isUpdatingExistingOrder || isDineIn ? null : appliedCoupon;
   const activeCheckoutMembership =
-    !membershipEnabled || isUpdatingExistingOrder || !cartItems.length || membershipRemoved ? null : membershipState;
+    !membershipEnabled || isUpdatingExistingOrder || isDineIn || !cartItems.length || membershipRemoved ? null : membershipState;
   const activeCheckoutReward =
-    !rewardsEnabled || isUpdatingExistingOrder || !cartItems.length ? null : appliedReward;
+    !rewardsEnabled || isUpdatingExistingOrder || isDineIn || !cartItems.length ? null : appliedReward;
+  const effectiveAppliedGiftCards = isUpdatingExistingOrder || isDineIn ? [] : appliedGiftCards;
+  const effectiveWalletAmountUsed = isUpdatingExistingOrder || isDineIn ? 0 : walletAmountUsed;
   const billingSummary = useMemo(() => {
     return computeCartBilling(cartItems, posPayload, selectedOrderType, activeCheckoutCoupon, activeCheckoutMembership, activeCheckoutReward);
   }, [cartItems, posPayload, selectedOrderType, activeCheckoutCoupon, activeCheckoutMembership, activeCheckoutReward]);
@@ -494,12 +496,12 @@ const CheckoutPage = () => {
   const checkoutGiftCardPaid = Math.min(
     Number(billingSummary?.grandTotal || 0),
     Math.round(
-      ((appliedGiftCards || []).reduce((acc, c) => acc + Math.max(0, Number(c.amount || 0)), 0) + Number.EPSILON) * 100
+      ((effectiveAppliedGiftCards || []).reduce((acc, c) => acc + Math.max(0, Number(c.amount || 0)), 0) + Number.EPSILON) * 100
     ) / 100
   );
   const checkoutWalletPaid = Math.min(
     Math.max(0, Number(billingSummary?.grandTotal || 0) - checkoutGiftCardPaid),
-    Math.max(0, Math.round((Number(walletAmountUsed || 0) + Number.EPSILON) * 100) / 100)
+    Math.max(0, Math.round((Number(effectiveWalletAmountUsed || 0) + Number.EPSILON) * 100) / 100)
   );
   const checkoutRemainingDue = Math.max(
     0,
@@ -530,7 +532,7 @@ const CheckoutPage = () => {
   const checkoutSubdomain = getWebsiteSubdomain();
 
   useEffect(() => {
-    if (!membershipEnabled || isUpdatingExistingOrder || !cartItems.length || !checkoutBranchId || !checkoutSubdomain) {
+    if (!membershipEnabled || isUpdatingExistingOrder || isDineIn || !cartItems.length || !checkoutBranchId || !checkoutSubdomain) {
       return;
     }
     let cancelled = false;
@@ -565,6 +567,7 @@ const CheckoutPage = () => {
   }, [
     membershipEnabled,
     isUpdatingExistingOrder,
+    isDineIn,
     cartItems,
     checkoutBranchId,
     checkoutCustomerId,
@@ -574,7 +577,7 @@ const CheckoutPage = () => {
   ]);
 
   useEffect(() => {
-    if (!rewardsEnabled || isUpdatingExistingOrder || !cartItems.length || !checkoutBranchId || !checkoutSubdomain) {
+    if (!rewardsEnabled || isUpdatingExistingOrder || isDineIn || !cartItems.length || !checkoutBranchId || !checkoutSubdomain) {
       return;
     }
     let cancelled = false;
@@ -590,7 +593,7 @@ const CheckoutPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [rewardsEnabled, isUpdatingExistingOrder, cartItems.length, checkoutBranchId, checkoutSubdomain, checkoutCustomerId]);
+  }, [rewardsEnabled, isUpdatingExistingOrder, isDineIn, cartItems.length, checkoutBranchId, checkoutSubdomain, checkoutCustomerId]);
 
   const estimatedEarnPoints = useMemo(() => {
     if (!rewardsEnabled || !rewardInfo?.eligible || !rewardInfo?.program || isUpdatingExistingOrder) return 0;
@@ -739,7 +742,7 @@ const CheckoutPage = () => {
   ]);
 
   useEffect(() => {
-    if (!appliedCoupon?.couponcode || isUpdatingExistingOrder || !cartItems.length || !checkoutBranchId) {
+    if (!appliedCoupon?.couponcode || isUpdatingExistingOrder || isDineIn || !cartItems.length || !checkoutBranchId) {
       return;
     }
     if (billingSummary.subtotal > 0 && billingSummary.remainingAfterMembership <= 0) {
@@ -776,6 +779,7 @@ const CheckoutPage = () => {
   }, [
     appliedCoupon?.couponcode,
     isUpdatingExistingOrder,
+    isDineIn,
     cartItems.length,
     checkoutBranchId,
     checkoutCustomerId,
@@ -1081,7 +1085,7 @@ const CheckoutPage = () => {
         removeMembership: Boolean(membershipRemoved),
         loyaltyPointsDiscount: billingSummary.loyaltyPointsDiscount || 0,
         pointsToRedeem: !billingSummary.loyaltyBlocked && activeCheckoutReward ? Number(activeCheckoutReward.pointsToRedeem || 0) : 0,
-        giftCards: (appliedGiftCards || [])
+        giftCards: (effectiveAppliedGiftCards || [])
           .filter((c) => Number(c.amount || 0) > 0)
           .map((c) => ({
             giftCardId: c.giftCardId,
@@ -1555,7 +1559,7 @@ const CheckoutPage = () => {
                 <h3>{translations.billdetails}</h3>
               </div>
 
-              {!isUpdatingExistingOrder && (
+              {!isUpdatingExistingOrder && !isDineIn && (
                 <>
                   <MembershipPerkBox
                     membershipEnabled={membershipEnabled}
