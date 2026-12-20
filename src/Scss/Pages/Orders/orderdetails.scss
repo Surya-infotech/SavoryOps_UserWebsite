@@ -2522,7 +2522,7 @@
 
   .pay-bill-modal-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
     padding: 1.1rem 1.35rem;
@@ -2533,12 +2533,6 @@
       font-size: 1.1rem;
       font-weight: 800;
       color: #0f172a;
-    }
-
-    p {
-      margin: 0.25rem 0 0;
-      font-size: 0.82rem;
-      color: #64748b;
     }
 
     .pay-bill-close-btn {

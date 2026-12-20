@@ -422,7 +422,6 @@ const OrderPayBillModal = ({
             <h3>
               {translations.paybill} — #{order.orderno}
             </h3>
-            <p>{translations.paybillsubtitle}</p>
           </div>
           <button
             type="button"
