@@ -2691,3 +2691,173 @@
     }
   }
 }
+
+.pay-bill-modal-card .pay-bill-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  .pay-bill-sum-row {
+    gap: 0.75rem;
+
+    .pay-bill-sum-label {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .pay-bill-rate-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 0.08rem 0.4rem;
+      border-radius: 6px;
+      white-space: nowrap;
+
+      &.is-discount-badge {
+        color: #028802;
+        background: #dcfce7;
+      }
+
+      &.is-loyalty-badge {
+        color: #b45309;
+        background: #fef3c7;
+      }
+    }
+
+    &.is-subtotal {
+      font-weight: 600;
+      color: #1e293b;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    &.is-subnote {
+      font-size: 0.76rem;
+      color: #64748b;
+      margin-top: -0.2rem;
+    }
+
+    &.is-subtotal-step {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    &.is-loyalty {
+      color: #d97706;
+      font-weight: 700;
+    }
+
+    &.is-roundoff {
+      color: #64748b;
+
+      .is-negative {
+        color: #16a34a;
+      }
+    }
+  }
+
+  .pay-bill-tax-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.65rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0.15rem 0;
+
+    .pay-bill-tax-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      .pay-bill-tax-title {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+      }
+
+      .pay-bill-tax-badge {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #64748b;
+        background: #e2e8f0;
+        padding: 0.08rem 0.45rem;
+        border-radius: 10px;
+      }
+    }
+
+    .pay-bill-tax-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+
+      .pay-bill-tax-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.84rem;
+
+        .pay-bill-tax-label {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.35rem;
+          min-width: 0;
+          flex: 1;
+
+          .pay-bill-tax-bullet {
+            color: #94a3b8;
+            font-weight: 700;
+            line-height: 1.35;
+          }
+
+          .pay-bill-tax-name {
+            color: #475569;
+            font-weight: 500;
+            line-height: 1.35;
+
+            .pay-bill-tax-rate {
+              color: #64748b;
+              font-size: 0.76rem;
+              font-weight: 600;
+              margin-left: 0.3rem;
+              white-space: nowrap;
+              display: inline-block;
+            }
+          }
+        }
+
+        .pay-bill-tax-value {
+          font-weight: 600;
+          color: #1e293b;
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+      }
+    }
+
+    .pay-bill-tax-total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.4rem;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.84rem;
+
+      .pay-bill-total-tax-label,
+      .pay-bill-total-tax-value {
+        font-weight: 700;
+        color: #0f172a;
+      }
+    }
+  }
+}

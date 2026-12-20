@@ -404,12 +404,87 @@ const OrderPayBillModal = ({
 
   if (!isOpen || !order || typeof document === "undefined") return null;
 
-  const subtotalVal = Number(quote?.subtotalprice ?? order.subtotalprice ?? 0);
-  const memberDiscVal = Number(quote?.membershipDiscountAmount ?? 0);
-  const couponDiscVal = Number(quote?.discountAmount ?? 0);
-  const loyaltyDiscVal = Number(quote?.loyaltyPointsDiscount ?? 0);
+  const quoteHasLineData = Boolean(
+    quote &&
+    (Number(quote.subtotalprice || 0) > 0 || Number(order?.subtotalprice || 0) <= 0)
+  );
+  const subtotalVal = Number(
+    (quoteHasLineData ? quote?.subtotalprice : order?.subtotalprice) ??
+    order?.subtotalprice ??
+    0
+  );
+  const memberDiscVal = Number(
+    (quoteHasLineData ? quote?.membershipDiscountAmount : order?.membershipDiscountAmount) ??
+    0
+  );
+  const couponDiscVal = Number(
+    (quoteHasLineData
+      ? quote?.discountAmount
+      : (order?.discountAmount ?? order?.coupon?.discountamount)) ?? 0
+  );
+  const loyaltyDiscVal = Number(
+    (quoteHasLineData
+      ? quote?.loyaltyPointsDiscount
+      : (order?.loyaltyPointsDiscount ?? order?.loyalty?.discountAmount)) ?? 0
+  );
+  const activeMemberObj = quoteHasLineData ? (quote?.membership ?? null) : (order?.membership ?? null);
+  const activeCouponObj = quoteHasLineData ? (quote?.coupon ?? null) : (order?.coupon ?? null);
+  const activeLoyaltyObj = quoteHasLineData ? (quote?.loyalty ?? null) : (order?.loyalty ?? null);
+  const allowSave = Number(activeMemberObj?.allowanceSavings || 0);
+  const planSave = Number(activeMemberObj?.discountamount || 0);
   const remainingAfterMem = Math.max(0, subtotalVal - memberDiscVal);
   const remainingAfterCouponAndMember = Math.max(0, remainingAfterMem - couponDiscVal);
+  const netSubtotalVal =
+    quoteHasLineData && quote?.netSubtotal != null
+      ? Number(quote.netSubtotal)
+      : Math.max(0, subtotalVal - memberDiscVal - couponDiscVal - loyaltyDiscVal);
+
+  const allQuoteOrOrderCharges = (
+    (quoteHasLineData ? quote?.additionalCharges : order?.additionalCharges) || []
+  ).concat(
+    (quoteHasLineData ? quote?.specialDayCharges : order?.specialDayCharges) || []
+  );
+  const beforeTaxCharges = allQuoteOrOrderCharges.filter(
+    (c) => c?.applicationtiming === "before_tax"
+  );
+  const afterTaxCharges = allQuoteOrOrderCharges.filter(
+    (c) => c?.applicationtiming !== "before_tax"
+  );
+  const taxesList = Array.isArray(quoteHasLineData ? quote?.taxes : order?.taxes)
+    ? (quoteHasLineData ? quote.taxes : order.taxes)
+    : [];
+  const totalTaxVal = Number(
+    (quoteHasLineData ? quote?.totaltax : order?.totaltax) ?? order?.totaltax ?? 0
+  );
+  const roundoffObj =
+    (quoteHasLineData ? quote?.roundoff : order?.roundoff) ?? order?.roundoff ?? null;
+  const roundoffAmount = Number(
+    (quoteHasLineData
+      ? (quote?.roundoffAmount ?? quote?.roundoff?.roundedAmount)
+      : (order?.roundoffAmount ?? order?.roundoff?.roundedAmount)) ?? 0
+  );
+  const showRoundoff = Boolean(roundoffObj?.status) || roundoffAmount !== 0;
+
+  const renderChargeRow = (chg, key) => {
+    const rawVal = chg?.chargevalue ?? chg?.val ?? chg?.value;
+    const valLabel =
+      rawVal != null && rawVal !== ""
+        ? chg.chargetype === "percentage"
+          ? ` (${rawVal}%)`
+          : chg.chargetype === "fixed"
+            ? ` (${formatOrderPrice(rawVal, order)})`
+            : ` (${rawVal})`
+        : "";
+    return (
+      <div key={key} className="pay-bill-sum-row is-charge">
+        <span className="pay-bill-sum-label">
+          <span>{chg?.name || chg?.chargename || chg?.eventname}</span>
+          {valLabel && <span className="pay-bill-rate-badge">{valLabel}</span>}
+        </span>
+        <span>{formatOrderPrice(chg?.amount ?? 0, order)}</span>
+      </div>
+    );
+  };
 
   const modalContent = (
     <div
@@ -534,38 +609,151 @@ const OrderPayBillModal = ({
           />
 
           <div className="pay-bill-summary-card">
-            <div className="pay-bill-sum-row">
+            <div className="pay-bill-sum-row is-subtotal">
               <span>{translations.subtotal}</span>
               <span>{formatOrderPrice(subtotalVal, order)}</span>
             </div>
             {memberDiscVal > 0 && (
-              <div className="pay-bill-sum-row is-discount">
-                <span>{translations.membership}</span>
-                <span>- {formatOrderPrice(memberDiscVal, order)}</span>
-              </div>
+              <>
+                <div className="pay-bill-sum-row is-discount">
+                  <span className="pay-bill-sum-label">
+                    <span>{translations.membership}</span>
+                    {activeMemberObj?.memberCode && (
+                      <span className="pay-bill-rate-badge is-discount-badge">
+                        ({activeMemberObj.badgeText || translations.vip} · {activeMemberObj.memberCode})
+                      </span>
+                    )}
+                  </span>
+                  <span>- {formatOrderPrice(memberDiscVal, order)}</span>
+                </div>
+                {allowSave > 0 && planSave > 0 && (
+                  <div className="pay-bill-sum-row is-subnote">
+                    <span>
+                      {translations.freeitems} {formatOrderPrice(allowSave, order)} ·{" "}
+                      {translations.plan} {formatOrderPrice(planSave, order)}
+                    </span>
+                  </div>
+                )}
+                {couponDiscVal > 0 && (
+                  <div className="pay-bill-sum-row is-subtotal-step">
+                    <span>{translations.aftermembership}</span>
+                    <span>{formatOrderPrice(remainingAfterMem, order)}</span>
+                  </div>
+                )}
+              </>
             )}
             {couponDiscVal > 0 && (
               <div className="pay-bill-sum-row is-discount">
-                <span>{translations.discount}</span>
+                <span className="pay-bill-sum-label">
+                  <span>{translations.discount}</span>
+                  {activeCouponObj?.couponcode && (
+                    <span className="pay-bill-rate-badge is-discount-badge">
+                      ({activeCouponObj.couponcode}
+                      {String(activeCouponObj.discounttype || "").toLowerCase() === "percentage" &&
+                        Number(activeCouponObj.discountvalue) > 0
+                        ? ` · ${activeCouponObj.discountvalue}%`
+                        : ""}
+                      )
+                    </span>
+                  )}
+                </span>
                 <span>- {formatOrderPrice(couponDiscVal, order)}</span>
               </div>
             )}
             {loyaltyDiscVal > 0 && (
-              <div className="pay-bill-sum-row is-discount">
-                <span>{translations.loyaltypointsdiscount}</span>
+              <div className="pay-bill-sum-row is-loyalty">
+                <span className="pay-bill-sum-label">
+                  <span>{translations.loyaltypointsdiscount}</span>
+                  {activeLoyaltyObj?.pointsRedeemed > 0 && (
+                    <span className="pay-bill-rate-badge is-loyalty-badge">
+                      ({activeLoyaltyObj.pointsRedeemed} {translations.loyaltypointsabbr})
+                    </span>
+                  )}
+                </span>
                 <span>- {formatOrderPrice(loyaltyDiscVal, order)}</span>
               </div>
             )}
-            {Number(quote?.totaltax ?? order.totaltax ?? 0) > 0 && (
-              <div className="pay-bill-sum-row">
-                <span>{translations.taxes}</span>
-                <span>{formatOrderPrice(quote?.totaltax ?? order.totaltax ?? 0, order)}</span>
+            {(memberDiscVal > 0 || couponDiscVal > 0 || loyaltyDiscVal > 0) && (
+              <div className="pay-bill-sum-row is-subtotal-step">
+                <span>{translations.netsubtotal}</span>
+                <span>{formatOrderPrice(netSubtotalVal, order)}</span>
+              </div>
+            )}
+            {beforeTaxCharges.map((chg, idx) => renderChargeRow(chg, `btc-${idx}`))}
+            {taxesList.length > 0 ? (
+              <div className="pay-bill-tax-card">
+                <div className="pay-bill-tax-header">
+                  <span className="pay-bill-tax-title">{translations.taxes}</span>
+                  {taxesList.length > 1 && (
+                    <span className="pay-bill-tax-badge">
+                      {taxesList.length} {translations.taxes}
+                    </span>
+                  )}
+                </div>
+                <div className="pay-bill-tax-items">
+                  {taxesList.map((tax, idx) => {
+                    const rateLabel =
+                      tax.taxtype === "percentage"
+                        ? `(${tax.price ?? tax.rate}%)`
+                        : tax.taxtype === "fixed"
+                          ? `(${formatOrderPrice(tax.price ?? tax.rate, order)})`
+                          : "";
+                    return (
+                      <div key={`pbtax-${idx}`} className="pay-bill-tax-row">
+                        <div className="pay-bill-tax-label">
+                          <span className="pay-bill-tax-bullet">+</span>
+                          <span className="pay-bill-tax-name">
+                            {tax.taxname}
+                            {rateLabel && <span className="pay-bill-tax-rate">{rateLabel}</span>}
+                          </span>
+                        </div>
+                        <span className="pay-bill-tax-value">
+                          {formatOrderPrice(tax.calculatedAmount ?? tax.amount ?? 0, order)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+                {taxesList.length > 1 && (
+                  <div className="pay-bill-tax-total-row">
+                    <span className="pay-bill-total-tax-label">{translations.totaltax}</span>
+                    <span className="pay-bill-total-tax-value">
+                      {formatOrderPrice(totalTaxVal, order)}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              totalTaxVal > 0 && (
+                <div className="pay-bill-sum-row">
+                  <span>{translations.taxes}</span>
+                  <span>{formatOrderPrice(totalTaxVal, order)}</span>
+                </div>
+              )
+            )}
+            {afterTaxCharges.map((chg, idx) => renderChargeRow(chg, `atc-${idx}`))}
+            {showRoundoff && (
+              <div className="pay-bill-sum-row is-roundoff">
+                <span>{translations.roundoff}</span>
+                <span className={roundoffAmount < 0 ? "is-negative" : ""}>
+                  {roundoffAmount > 0
+                    ? `+${formatOrderPrice(roundoffAmount, order)}`
+                    : roundoffAmount < 0
+                      ? `-${formatOrderPrice(Math.abs(roundoffAmount), order)}`
+                      : formatOrderPrice(0, order)}
+                </span>
               </div>
             )}
             <div className="pay-bill-sum-row is-total">
               <span>{translations.grandtotal}</span>
               <span>{formatOrderPrice(effectiveTotalAfterDiscounts, order)}</span>
             </div>
+            {effectiveDeposit > 0 && (
+              <div className="pay-bill-sum-row is-discount">
+                <span>{translations.bookingdeposit}</span>
+                <span>- {formatOrderPrice(effectiveDeposit, order)}</span>
+              </div>
+            )}
             {effectiveExistingPaid > 0 && (
               <div className="pay-bill-sum-row is-discount">
                 <span>{translations.giftcardpaid} / {translations.walletpaid}</span>
