@@ -94,6 +94,18 @@ const OrderPayBillModal = ({
   const [quoting, setQuoting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const activeOrderItems = useMemo(() => {
+    if (Array.isArray(order?.items) && order.items.length > 0) return order.items;
+    const kotItems = (order?.kotDetails || []).flatMap((k) =>
+      String(k?.kotStatus || "").trim().toLowerCase() === "cancelled"
+        ? []
+        : (k?.kotItems || []).filter(
+            (it) => String(it?.itemStatus || it?.itemstatus || it?.status || "").trim().toLowerCase() !== "cancelled"
+          )
+    );
+    return kotItems;
+  }, [order]);
+
   const branchCurrencyMeta = useMemo(
     () => ({
       businessid: order?.businessid ?? null,
@@ -148,7 +160,7 @@ const OrderPayBillModal = ({
         customerId,
         orderType: order.ordertype || "Dine-in",
         subtotalprice: Number(order.subtotalprice || 0),
-        items: order.items || [],
+        items: activeOrderItems,
         subdomain,
       })
         .then((res) => {
@@ -174,7 +186,7 @@ const OrderPayBillModal = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, order, membershipEnabled, rewardsEnabled, hasPriorPartialTender, subdomain, customerId]);
+  }, [isOpen, order, membershipEnabled, rewardsEnabled, hasPriorPartialTender, subdomain, customerId, activeOrderItems]);
 
   const buildSettlePayload = useCallback(
     () => ({
@@ -413,6 +425,14 @@ const OrderPayBillModal = ({
     order?.subtotalprice ??
     0
   );
+  const effectiveAllowCouponStacking = Boolean(
+    quote?.allowCouponStacking ??
+    quote?.membership?.allowCouponStacking ??
+    membershipState?.allowCouponStacking ??
+    membershipState?.benefits?.allowCouponStacking ??
+    membershipState?.membership?.allowCouponStacking ??
+    membershipState?.membership?.benefits?.allowCouponStacking
+  );
   const memberDiscVal = Number(
     (quoteHasLineData ? quote?.membershipDiscountAmount : order?.membershipDiscountAmount) ??
     0
@@ -543,7 +563,7 @@ const OrderPayBillModal = ({
                   !membershipRemoved &&
                   membershipState?.valid &&
                   membershipState?.membership &&
-                  !membershipState?.allowCouponStacking
+                  !effectiveAllowCouponStacking
                 )}
                 subdomain={subdomain}
                 couponEnabled={couponEnabled}
@@ -575,7 +595,7 @@ const OrderPayBillModal = ({
                 remainingAfterCouponAndMember={remainingAfterCouponAndMember}
                 hasCoupon={couponDiscVal > 0}
                 hasMembership={Boolean(!membershipRemoved && membershipState?.valid && membershipState?.membership)}
-                items={order.items || []}
+                items={activeOrderItems}
                 subdomain={subdomain}
                 onApplyReward={(r) => {
                   setRewardRemoved(false);
