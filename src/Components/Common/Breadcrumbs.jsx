@@ -25,7 +25,6 @@ const Breadcrumbs = ({
   currentPage,
   showHomeIcon = true,
   separator = null,
-  variant = "pill", // "pill" (default) | "inline"
   className = "",
   containerClassName = "",
   noContainer = false,
@@ -40,7 +39,7 @@ const Breadcrumbs = ({
 
   const breadcrumbsNav = (
     <nav
-      className={`app-breadcrumbs app-breadcrumbs--${variant} ${isRtl ? "is-rtl" : ""} ${className}`}
+      className={`app-breadcrumbs app-breadcrumbs--pill ${isRtl ? "is-rtl" : ""} ${className}`}
       aria-label={translations.breadcrumb}
     >
       <ol className="breadcrumbs-list">

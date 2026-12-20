@@ -1,4 +1,4 @@
-export const VALID_WEIGHT_UNITS = ["kg", "g", "lb"];
+const VALID_WEIGHT_UNITS = ["kg", "g", "lb"];
 
 export const normalizeWeightUnit = (unit) => {
   const norm = String(unit || "").trim().toLowerCase();
