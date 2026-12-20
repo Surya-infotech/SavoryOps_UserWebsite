@@ -1108,7 +1108,11 @@ const OrderDetails = ({ orderId, onBack }) => {
                   }}
                 >
                   <OrderStatusIcon status={order.orderstatus} fontSize="inherit" />
-                  <span>{translations[order.orderstatus] || order.orderstatus}</span>
+                  <span>
+                    {translations[order.orderstatus] ||
+                      translations[String(order.orderstatus || "").trim().toLowerCase()] ||
+                      order.orderstatus}
+                  </span>
                 </span>
 
                 <span
@@ -1120,7 +1124,11 @@ const OrderDetails = ({ orderId, onBack }) => {
                   }}
                 >
                   <PaymentsOutlinedIcon fontSize="inherit" />
-                  <span>{translations[order.paymentstatus] || order.paymentstatus}</span>
+                  <span>
+                    {translations[order.paymentstatus] ||
+                      translations[String(order.paymentstatus || "").trim().toLowerCase()] ||
+                      order.paymentstatus}
+                  </span>
                 </span>
               </div>
 
@@ -1170,7 +1178,11 @@ const OrderDetails = ({ orderId, onBack }) => {
                       {getOrderTypeComponentIcon(order.ordertype)}
                     </div>
                     <div className="info-text">
-                      <span>{translations[order.ordertype] || order.ordertype}</span>
+                      <span>
+                        {translations[order.ordertype] ||
+                          translations[String(order.ordertype || "").trim().toLowerCase()] ||
+                          order.ordertype}
+                      </span>
                     </div>
                   </div>
                 )}

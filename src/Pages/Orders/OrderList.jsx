@@ -284,7 +284,11 @@ const OrderList = ({ onSelectOrder }) => {
                           }}
                         >
                           {getOrderTypeComponentIcon(order.ordertype)}
-                          <span>{translations[order.ordertype] || order.ordertype}</span>
+                          <span>
+                            {translations[order.ordertype] ||
+                              translations[String(order.ordertype || "").trim().toLowerCase()] ||
+                              order.ordertype}
+                          </span>
                         </span>
                       )}
                     </div>
@@ -298,7 +302,11 @@ const OrderList = ({ onSelectOrder }) => {
                       }}
                     >
                       <OrderStatusIcon status={order.orderstatus} fontSize="inherit" />
-                      <span>{translations[order.orderstatus] || order.orderstatus}</span>
+                      <span>
+                        {translations[order.orderstatus] ||
+                          translations[String(order.orderstatus || "").trim().toLowerCase()] ||
+                          order.orderstatus}
+                      </span>
                     </span>
                   </div>
 
@@ -349,7 +357,11 @@ const OrderList = ({ onSelectOrder }) => {
                       }}
                     >
                       <PaymentsOutlinedIcon fontSize="inherit" />
-                      <span>{translations[order.paymentstatus] || order.paymentstatus}</span>
+                      <span>
+                        {translations[order.paymentstatus] ||
+                          translations[String(order.paymentstatus || "").trim().toLowerCase()] ||
+                          order.paymentstatus}
+                      </span>
                     </span>
 
                     <div className="order-date-pill">

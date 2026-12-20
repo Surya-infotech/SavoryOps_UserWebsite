@@ -1000,5 +1000,16 @@
   "completepayment": "Завершить оплату",
   "cashdueatcounter": "Остаток наличными на кассе",
   "ordersettledsuccessfully": "Оплата успешно завершена!",
-  "benefitsappliedcashdue": "Преимущества применены! Оплатите остаток наличными на кассе."
+  "benefitsappliedcashdue": "Преимущества применены! Оплатите остаток наличными на кассе.",
+  "qr": "QR",
+  "Complete": "Завершен",
+  "Served": "Подано",
+  "Canceled": "Отменен",
+  "Expired": "Истекло",
+  "Payment Confirmed": "Оплата подтверждена",
+  "Order Placed": "Заказ оформлен",
+  "Order Confirmed": "Заказ подтвержден",
+  "Payment Refunded": "Оплата возвращена",
+  "Split Tender Applied (Cash Due at Counter)": "Применена частичная оплата (наличными на кассе)",
+  "Benefits Applied (Cash Due at Counter)": "Применены скидки (наличными на кассе)"
 }

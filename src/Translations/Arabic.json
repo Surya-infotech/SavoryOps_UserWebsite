@@ -1000,5 +1000,16 @@
   "completepayment": "إتمام الدفع",
   "cashdueatcounter": "المتبقي نقداً عند الكاونتر",
   "ordersettledsuccessfully": "تم إتمام الدفع بنجاح!",
-  "benefitsappliedcashdue": "تم تطبيق المزايا! يرجى دفع المبلغ المتبقي نقداً عند الكاونتر."
+  "benefitsappliedcashdue": "تم تطبيق المزايا! يرجى دفع المبلغ المتبقي نقداً عند الكاونتر.",
+  "qr": "رمز QR",
+  "Complete": "مكتمل",
+  "Served": "تم التقديم",
+  "Canceled": "ملغي",
+  "Expired": "منتهي الصلاحية",
+  "Payment Confirmed": "تم تأكيد الدفع",
+  "Order Placed": "تم تقديم الطلب",
+  "Order Confirmed": "تم تأكيد الطلب",
+  "Payment Refunded": "تم استرداد الدفع",
+  "Split Tender Applied (Cash Due at Counter)": "تم تطبيق الدفع المجزأ (نقدًا عند الكاونتر)",
+  "Benefits Applied (Cash Due at Counter)": "تم تطبيق المزايا (نقدًا عند الكاونتر)"
 }

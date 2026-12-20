@@ -578,7 +578,7 @@ const GiftCardsPage = () => {
                                       e.stopPropagation();
                                       setQrModalCard(c);
                                     }}
-                                    aria-label="QR"
+                                    aria-label={translations.qr}
                                   >
                                     <QrCode2Icon fontSize="small" />
                                   </button>

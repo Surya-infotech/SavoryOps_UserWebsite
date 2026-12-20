@@ -1000,5 +1000,16 @@
   "completepayment": "تکمیل پرداخت",
   "cashdueatcounter": "مبلغ نقدی باقیمانده در صندوق",
   "ordersettledsuccessfully": "پرداخت با موفقیت انجام شد!",
-  "benefitsappliedcashdue": "مزایا اعمال شد! لطفاً باقیمانده مبلغ را نقدی در صندوق پرداخت کنید."
+  "benefitsappliedcashdue": "مزایا اعمال شد! لطفاً باقیمانده مبلغ را نقدی در صندوق پرداخت کنید.",
+  "qr": "کد QR",
+  "Complete": "تکمیل شده",
+  "Served": "سرو شد",
+  "Canceled": "لغو شده",
+  "Expired": "منقضی شده",
+  "Payment Confirmed": "پرداخت تأیید شد",
+  "Order Placed": "سفارش ثبت شد",
+  "Order Confirmed": "سفارش تأیید شد",
+  "Payment Refunded": "پرداخت بازپرداخت شد",
+  "Split Tender Applied (Cash Due at Counter)": "پرداخت ترکیبی اعمال شد (نقدی در صندوق)",
+  "Benefits Applied (Cash Due at Counter)": "مزایا اعمال شد (نقدی در صندوق)"
 }

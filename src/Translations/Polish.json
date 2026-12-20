@@ -1000,5 +1000,16 @@
   "completepayment": "Zakończ płatność",
   "cashdueatcounter": "Gotówka do zapłaty przy kasie",
   "ordersettledsuccessfully": "Płatność zakończona pomyślnie!",
-  "benefitsappliedcashdue": "Zniżki zastosowane! Opłać resztę gotówką przy kasie."
+  "benefitsappliedcashdue": "Zniżki zastosowane! Opłać resztę gotówką przy kasie.",
+  "qr": "QR",
+  "Complete": "Zakończone",
+  "Served": "Podano",
+  "Canceled": "Anulowano",
+  "Expired": "Wygasła",
+  "Payment Confirmed": "Płatność potwierdzona",
+  "Order Placed": "Zamówienie złożone",
+  "Order Confirmed": "Zamówienie potwierdzone",
+  "Payment Refunded": "Płatność zwrócona",
+  "Split Tender Applied (Cash Due at Counter)": "Zastosowano płatność dzieloną (gotówka przy kasie)",
+  "Benefits Applied (Cash Due at Counter)": "Zastosowano korzyści (gotówka przy kasie)"
 }

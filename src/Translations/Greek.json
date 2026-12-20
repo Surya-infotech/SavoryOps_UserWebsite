@@ -1000,5 +1000,16 @@
   "completepayment": "Ολοκλήρωση πληρωμής",
   "cashdueatcounter": "Υπόλοιπο μετρητών στο ταμείο",
   "ordersettledsuccessfully": "Η πληρωμή ολοκληρώθηκε με επιτυχία!",
-  "benefitsappliedcashdue": "Τα οφέλη εφαρμόστηκαν! Πληρώστε το υπόλοιπο με μετρητά στο ταμείο."
+  "benefitsappliedcashdue": "Τα οφέλη εφαρμόστηκαν! Πληρώστε το υπόλοιπο με μετρητά στο ταμείο.",
+  "qr": "QR",
+  "Complete": "Ολοκληρώθηκε",
+  "Served": "Σερβιρίστηκε",
+  "Canceled": "Ακυρώθηκε",
+  "Expired": "Έληξε",
+  "Payment Confirmed": "Η πληρωμή επιβεβαιώθηκε",
+  "Order Placed": "Η παραγγελία υποβλήθηκε",
+  "Order Confirmed": "Η παραγγελία επιβεβαιώθηκε",
+  "Payment Refunded": "Η πληρωμή επιστράφηκε",
+  "Split Tender Applied (Cash Due at Counter)": "Εφαρμόστηκε μερική πληρωμή (μετρητά στο ταμείο)",
+  "Benefits Applied (Cash Due at Counter)": "Εφαρμόστηκαν προνόμια (μετρητά στο ταμείο)"
 }

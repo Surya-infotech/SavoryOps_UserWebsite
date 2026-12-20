@@ -1000,5 +1000,16 @@
   "completepayment": "Completa pagamento",
   "cashdueatcounter": "Resto in contanti alla cassa",
   "ordersettledsuccessfully": "Pagamento completato con successo!",
-  "benefitsappliedcashdue": "Vantaggi applicati! Paga il resto in contanti alla cassa."
+  "benefitsappliedcashdue": "Vantaggi applicati! Paga il resto in contanti alla cassa.",
+  "qr": "QR",
+  "Complete": "Completato",
+  "Served": "Servito",
+  "Canceled": "Annullato",
+  "Expired": "Scaduto",
+  "Payment Confirmed": "Pagamento confermato",
+  "Order Placed": "Ordine effettuato",
+  "Order Confirmed": "Ordine confermato",
+  "Payment Refunded": "Pagamento rimborsato",
+  "Split Tender Applied (Cash Due at Counter)": "Pagamento misto applicato (contanti alla cassa)",
+  "Benefits Applied (Cash Due at Counter)": "Vantaggi applicati (contanti alla cassa)"
 }

@@ -1000,5 +1000,16 @@
   "completepayment": "Concluir pagamento",
   "cashdueatcounter": "Valor em dinheiro no caixa",
   "ordersettledsuccessfully": "Pagamento concluído com sucesso!",
-  "benefitsappliedcashdue": "Benefícios aplicados! Pague o restante em dinheiro no caixa."
+  "benefitsappliedcashdue": "Benefícios aplicados! Pague o restante em dinheiro no caixa.",
+  "qr": "QR",
+  "Complete": "Concluído",
+  "Served": "Servido",
+  "Canceled": "Cancelado",
+  "Expired": "Expirado",
+  "Payment Confirmed": "Pagamento confirmado",
+  "Order Placed": "Pedido realizado",
+  "Order Confirmed": "Pedido confirmado",
+  "Payment Refunded": "Pagamento reembolsado",
+  "Split Tender Applied (Cash Due at Counter)": "Pagamento dividido aplicado (dinheiro no caixa)",
+  "Benefits Applied (Cash Due at Counter)": "Benefícios aplicados (dinheiro no caixa)"
 }

@@ -1000,5 +1000,16 @@
   "completepayment": "完成支付",
   "cashdueatcounter": "柜台应付剩余现金",
   "ordersettledsuccessfully": "支付成功完成！",
-  "benefitsappliedcashdue": "优惠已应用！请在柜台支付剩余现金。"
+  "benefitsappliedcashdue": "优惠已应用！请在柜台支付剩余现金。",
+  "qr": "二维码",
+  "Complete": "已完成",
+  "Served": "已上菜",
+  "Canceled": "已取消",
+  "Expired": "已过期",
+  "Payment Confirmed": "已确认付款",
+  "Order Placed": "已下单",
+  "Order Confirmed": "订单已确认",
+  "Payment Refunded": "已退款",
+  "Split Tender Applied (Cash Due at Counter)": "已应用分拆付款（柜台付现）",
+  "Benefits Applied (Cash Due at Counter)": "已应用优惠权益（柜台付现）"
 }

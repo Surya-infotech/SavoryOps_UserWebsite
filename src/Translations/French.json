@@ -1000,5 +1000,16 @@
   "completepayment": "Finaliser le paiement",
   "cashdueatcounter": "Reste en espèces au comptoir",
   "ordersettledsuccessfully": "Paiement effectué avec succès !",
-  "benefitsappliedcashdue": "Avantages appliqués ! Veuillez régler le reste en espèces au comptoir."
+  "benefitsappliedcashdue": "Avantages appliqués ! Veuillez régler le reste en espèces au comptoir.",
+  "qr": "QR",
+  "Complete": "Terminée",
+  "Served": "Servi",
+  "Canceled": "Annulée",
+  "Expired": "Expiré",
+  "Payment Confirmed": "Paiement confirmé",
+  "Order Placed": "Commande passée",
+  "Order Confirmed": "Commande confirmée",
+  "Payment Refunded": "Paiement remboursé",
+  "Split Tender Applied (Cash Due at Counter)": "Paiement fractionné appliqué (espèces au comptoir)",
+  "Benefits Applied (Cash Due at Counter)": "Avantages appliqués (espèces au comptoir)"
 }

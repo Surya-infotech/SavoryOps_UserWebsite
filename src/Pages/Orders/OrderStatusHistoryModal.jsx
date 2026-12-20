@@ -96,7 +96,11 @@ const OrderStatusHistoryModal = ({
                           }}
                         >
                           <OrderStatusIcon status={log.newStatus} fontSize="inherit" />
-                          <span>{translations[log.newStatus] || log.newStatus}</span>
+                          <span>
+                            {translations[log.newStatus] ||
+                              translations[String(log.newStatus || "").trim().toLowerCase()] ||
+                              log.newStatus}
+                          </span>
                         </span>
                       </div>
                       <div className="timeline-timestamp">

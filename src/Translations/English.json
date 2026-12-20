@@ -1000,5 +1000,16 @@
   "completepayment": "Complete Payment",
   "cashdueatcounter": "Remaining Cash Due at Counter",
   "ordersettledsuccessfully": "Payment completed successfully!",
-  "benefitsappliedcashdue": "Benefits applied! Please pay remaining cash at the counter."
+  "benefitsappliedcashdue": "Benefits applied! Please pay remaining cash at the counter.",
+  "qr": "QR",
+  "Complete": "Complete",
+  "Served": "Served",
+  "Canceled": "Cancelled",
+  "Expired": "Expired",
+  "Payment Confirmed": "Payment Confirmed",
+  "Order Placed": "Order Placed",
+  "Order Confirmed": "Order Confirmed",
+  "Payment Refunded": "Payment Refunded",
+  "Split Tender Applied (Cash Due at Counter)": "Split Tender Applied (Cash Due at Counter)",
+  "Benefits Applied (Cash Due at Counter)": "Benefits Applied (Cash Due at Counter)"
 }

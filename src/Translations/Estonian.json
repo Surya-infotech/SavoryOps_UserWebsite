@@ -1000,5 +1000,16 @@
   "completepayment": "Lõpeta makse",
   "cashdueatcounter": "Kassas tasumisele kuuluv sularaha",
   "ordersettledsuccessfully": "Makse edukalt lõpetatud!",
-  "benefitsappliedcashdue": "Soodustused rakendatud! Palun tasu ülejäänud sularaha kassas."
+  "benefitsappliedcashdue": "Soodustused rakendatud! Palun tasu ülejäänud sularaha kassas.",
+  "qr": "QR",
+  "Complete": "Valmis",
+  "Served": "Serveeritud",
+  "Canceled": "Tühistatud",
+  "Expired": "Aegunud",
+  "Payment Confirmed": "Makse kinnitatud",
+  "Order Placed": "Tellimus esitatud",
+  "Order Confirmed": "Tellimus kinnitatud",
+  "Payment Refunded": "Makse tagastatud",
+  "Split Tender Applied (Cash Due at Counter)": "Osamakse rakendatud (sularaha kassas)",
+  "Benefits Applied (Cash Due at Counter)": "Soodustused rakendatud (sularaha kassas)"
 }

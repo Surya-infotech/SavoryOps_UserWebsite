@@ -1000,5 +1000,16 @@
   "completepayment": "Betaling voltooien",
   "cashdueatcounter": "Resterend contant aan balie",
   "ordersettledsuccessfully": "Betaling succesvol voltooid!",
-  "benefitsappliedcashdue": "Voordelen toegepast! Betaal het resterende bedrag contant aan de balie."
+  "benefitsappliedcashdue": "Voordelen toegepast! Betaal het resterende bedrag contant aan de balie.",
+  "qr": "QR",
+  "Complete": "Voltooid",
+  "Served": "Geserveerd",
+  "Canceled": "Geannuleerd",
+  "Expired": "Verlopen",
+  "Payment Confirmed": "Betaling bevestigd",
+  "Order Placed": "Bestelling geplaatst",
+  "Order Confirmed": "Bestelling bevestigd",
+  "Payment Refunded": "Betaling terugbetaald",
+  "Split Tender Applied (Cash Due at Counter)": "Gesplitste betaling toegepast (contant aan de balie)",
+  "Benefits Applied (Cash Due at Counter)": "Voordelen toegepast (contant aan de balie)"
 }

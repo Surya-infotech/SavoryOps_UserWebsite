@@ -1000,5 +1000,16 @@
   "completepayment": "Zahlung abschließen",
   "cashdueatcounter": "Restbetrag bar an Kasse",
   "ordersettledsuccessfully": "Zahlung erfolgreich abgeschlossen!",
-  "benefitsappliedcashdue": "Vorteile angewendet! Bitte zahlen Sie den Restbetrag bar an der Kasse."
+  "benefitsappliedcashdue": "Vorteile angewendet! Bitte zahlen Sie den Restbetrag bar an der Kasse.",
+  "qr": "QR",
+  "Complete": "Abgeschlossen",
+  "Served": "Serviert",
+  "Canceled": "Storniert",
+  "Expired": "Abgelaufen",
+  "Payment Confirmed": "Zahlung bestätigt",
+  "Order Placed": "Bestellung aufgegeben",
+  "Order Confirmed": "Bestellung bestätigt",
+  "Payment Refunded": "Zahlung erstattet",
+  "Split Tender Applied (Cash Due at Counter)": "Geteilte Zahlung angewendet (Barzahlung an der Kasse)",
+  "Benefits Applied (Cash Due at Counter)": "Vorteile angewendet (Barzahlung an der Kasse)"
 }

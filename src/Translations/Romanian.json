@@ -1000,5 +1000,16 @@
   "completepayment": "Finalizează plata",
   "cashdueatcounter": "Diferență numerar la casă",
   "ordersettledsuccessfully": "Plata a fost finalizată cu succes!",
-  "benefitsappliedcashdue": "Beneficiile au fost aplicate! Plătiți restul numerar la casă."
+  "benefitsappliedcashdue": "Beneficiile au fost aplicate! Plătiți restul numerar la casă.",
+  "qr": "QR",
+  "Complete": "Finalizată",
+  "Served": "Servit",
+  "Canceled": "Anulată",
+  "Expired": "Expirat",
+  "Payment Confirmed": "Plată confirmată",
+  "Order Placed": "Comandă plasată",
+  "Order Confirmed": "Comandă confirmată",
+  "Payment Refunded": "Plată rambursată",
+  "Split Tender Applied (Cash Due at Counter)": "Plată divizată aplicată (numerar la casă)",
+  "Benefits Applied (Cash Due at Counter)": "Beneficii aplicate (numerar la casă)"
 }

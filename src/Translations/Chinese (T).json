@@ -1000,5 +1000,16 @@
   "completepayment": "完成付款",
   "cashdueatcounter": "櫃檯應付剩餘現金",
   "ordersettledsuccessfully": "付款成功完成！",
-  "benefitsappliedcashdue": "優惠已套用！請於櫃檯支付剩餘現金。"
+  "benefitsappliedcashdue": "優惠已套用！請於櫃檯支付剩餘現金。",
+  "qr": "QR 碼",
+  "Complete": "已完成",
+  "Served": "已上菜",
+  "Canceled": "已取消",
+  "Expired": "已過期",
+  "Payment Confirmed": "已確認付款",
+  "Order Placed": "已下單",
+  "Order Confirmed": "訂單已確認",
+  "Payment Refunded": "已退款",
+  "Split Tender Applied (Cash Due at Counter)": "已套用拆分付款（櫃檯付現）",
+  "Benefits Applied (Cash Due at Counter)": "已套用優惠權益（櫃檯付現）"
 }

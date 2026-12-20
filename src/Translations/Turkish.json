@@ -1000,5 +1000,16 @@
   "completepayment": "Ödemeyi Tamamla",
   "cashdueatcounter": "Kasada Ödenecek Nakit",
   "ordersettledsuccessfully": "Ödeme başarıyla tamamlandı!",
-  "benefitsappliedcashdue": "Avantajlar uygulandı! Lütfen kalan tutarı kasada nakit ödeyin."
+  "benefitsappliedcashdue": "Avantajlar uygulandı! Lütfen kalan tutarı kasada nakit ödeyin.",
+  "qr": "QR",
+  "Complete": "Tamamlandı",
+  "Served": "Servis Edildi",
+  "Canceled": "İptal Edildi",
+  "Expired": "Süresi Doldu",
+  "Payment Confirmed": "Ödeme Onaylandı",
+  "Order Placed": "Sipariş Verildi",
+  "Order Confirmed": "Sipariş Onaylandı",
+  "Payment Refunded": "Ödeme İade Edildi",
+  "Split Tender Applied (Cash Due at Counter)": "Parçalı Ödeme Uygulandı (Kasada Nakit)",
+  "Benefits Applied (Cash Due at Counter)": "Avantajlar Uygulandı (Kasada Nakit)"
 }
