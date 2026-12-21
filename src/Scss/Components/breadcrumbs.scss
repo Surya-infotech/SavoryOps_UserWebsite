@@ -123,15 +123,6 @@
     }
   }
 
-  /* Inline Variant (if explicitly passed) */
-  &.app-breadcrumbs--inline {
-    background: transparent;
-    border: none;
-    padding: 0;
-    box-shadow: none;
-    border-radius: 0;
-  }
-
   /* RTL Support */
   &.is-rtl {
     direction: rtl;
