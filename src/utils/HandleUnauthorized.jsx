@@ -8,9 +8,13 @@ const HandleUnauthorized = (result, logoutUser, navigate) => {
         "Token expired, please log in again",
         "Invalid token, please log in again",
         "Unauthorized HTTP, Token not provided",
+        "Unauthorized customer session.",
     ];
 
-    if (unauthorizedMessages.includes(result?.message) || result?.status === 401) {
+    const isUnauthorizedMessage = unauthorizedMessages.includes(result?.message);
+    const isAuthExpired = Boolean(result?.authExpired);
+
+    if (isUnauthorizedMessage || isAuthExpired || result?.status === 401) {
         console.log("Unauthorized / Token expired. Cleaning FCM and redirecting to Home...");
         try {
             removeCustomerFcmToken();
