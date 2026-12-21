@@ -143,4 +143,60 @@ describe("UserWebsite billingCalculator", () => {
         expect(res.grandTotal).toBe(2.35);
         expect(res.roundoff.roundedAmount).toBe(0.005);
     });
+
+    it("enforces loyalty stacking rules and special-day charge priority", () => {
+        const today = new Date().toISOString().slice(0, 10);
+        const items = [{ itemid: 5, itemname: "Steak", price: 50, quantity: 1 }];
+        const payload = {
+            decimal: 2,
+            additionalCharges: [
+                {
+                    chargeid: 1,
+                    chargename: "Regular Packaging",
+                    chargetype: "fixed",
+                    applicationtiming: "before_tax",
+                    chargevalue: 2,
+                    status: true,
+                    applicableDays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                },
+            ],
+            specialDayCharges: [
+                {
+                    specialdayid: 8,
+                    eventname: "Holiday Surcharge",
+                    chargetype: "percentage",
+                    applicationtiming: "after_tax",
+                    chargevalue: 10,
+                    status: true,
+                    startdate: today,
+                    enddate: today,
+                },
+            ],
+            roundoff: { status: true, roundofftype: "round_down" },
+        };
+        const member = { valid: true, memberCode: "VIP", membershipDiscountAmount: 10, allowCouponStacking: true };
+        const coupon = { couponcode: "SAVE5", discounttype: "fixed", discountvalue: 5 };
+        const rewardBlocked = {
+            valid: true,
+            pointsToRedeem: 200,
+            discountAmount: 4,
+            allowStackWithMembership: false,
+            allowStackWithCoupon: true,
+        };
+
+        const blocked = computeCartBilling(items, payload, "Dine-In", coupon, member, rewardBlocked);
+        expect(blocked.loyaltyBlockedByMembership).toBe(true);
+        expect(blocked.loyaltyPointsDiscount).toBe(0);
+        // Net = 50 - 10 - 5 = 35; Special Day overrides Regular: 10% after_tax = 3.5 -> rawGrand 38.5 -> round_down 38
+        expect(blocked.beforeTaxCharges).toEqual([]);
+        expect(blocked.specialDayCharges).toHaveLength(1);
+        expect(blocked.grandTotal).toBe(38);
+
+        const rewardAllowed = { ...rewardBlocked, allowStackWithMembership: true };
+        const stacked = computeCartBilling(items, payload, "Dine-In", coupon, member, rewardAllowed);
+        expect(stacked.loyaltyPointsDiscount).toBe(4);
+        expect(stacked.netSubtotal).toBe(31);
+        // 31 + 10% (3.1) = 34.1 -> round_down = 34
+        expect(stacked.grandTotal).toBe(34);
+    });
 });
