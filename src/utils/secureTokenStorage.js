@@ -273,6 +273,16 @@ export const initSecureTokenStorage = ({
           nextConfig.credentials = "include";
         }
 
+        const sessionToken = customerTokenKey
+          ? window.sessionStorage.getItem(customerTokenKey)
+          : null;
+        const hasRealSessionToken = Boolean(
+          sessionToken &&
+          sessionToken !== COOKIE_SESSION_MARKER &&
+          sessionToken !== "null" &&
+          sessionToken !== "undefined"
+        );
+
         let headers = nextConfig.headers;
         if (headers instanceof Headers) {
           const auth = headers.get("Authorization");
@@ -284,6 +294,9 @@ export const initSecureTokenStorage = ({
           ) {
             headers.delete("Authorization");
           }
+          if (!headers.get("Authorization") && hasRealSessionToken) {
+            headers.set("Authorization", `Bearer ${sessionToken}`);
+          }
         } else if (Array.isArray(headers)) {
           headers = headers.filter(([k, v]) => {
             if (!k || k.toLowerCase() !== "authorization") return true;
@@ -294,8 +307,12 @@ export const initSecureTokenStorage = ({
                 v === "Bearer undefined")
             );
           });
-        } else if (headers && typeof headers === "object") {
-          const nextHeaders = { ...headers };
+          const hasAuth = headers.some(([k]) => String(k).toLowerCase() === "authorization");
+          if (!hasAuth && hasRealSessionToken) {
+            headers = [...headers, ["Authorization", `Bearer ${sessionToken}`]];
+          }
+        } else {
+          const nextHeaders = headers && typeof headers === "object" ? { ...headers } : {};
           const authKey = Object.keys(nextHeaders).find(
             (k) => k.toLowerCase() === "authorization"
           );
@@ -308,6 +325,12 @@ export const initSecureTokenStorage = ({
             ) {
               delete nextHeaders[authKey];
             }
+          }
+          const stillHasAuth = Object.keys(nextHeaders).some(
+            (k) => k.toLowerCase() === "authorization"
+          );
+          if (!stillHasAuth && hasRealSessionToken) {
+            nextHeaders.Authorization = `Bearer ${sessionToken}`;
           }
           headers = nextHeaders;
         }
