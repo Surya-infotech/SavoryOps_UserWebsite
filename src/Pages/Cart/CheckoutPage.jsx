@@ -1539,7 +1539,9 @@ const CheckoutPage = () => {
                               <span
                                 className={`tag-badge deal-ribbon-badge checkout-item-deal-badge ${String(item.bundletype || "combo").toLowerCase()}`}
                               >
-                                {item.bundletype ? item.bundletype.toUpperCase() : "COMBO"}
+                                {item.bundletype
+                                  ? (translations[String(item.bundletype).toLowerCase()] || item.bundletype)
+                                  : translations.combo}
                               </span>
                             )}
                           </div>

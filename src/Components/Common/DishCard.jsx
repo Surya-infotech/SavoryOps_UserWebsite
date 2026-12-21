@@ -141,7 +141,7 @@ const DishCard = ({
       onClick={handleCardClick}
       tabIndex={0}
       role="button"
-      aria-label={`View details for ${dish.title}`}
+      aria-label={`${translations.viewdetails}: ${dish.title}`}
       onKeyDown={handleKeyDown}
     >
       {/* 1. Image Box */}

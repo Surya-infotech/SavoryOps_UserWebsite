@@ -137,7 +137,7 @@ const OrderReviewModal = ({
         <form onSubmit={handleSubmit}>
           <div className="order-review-modal-body modal-body">
             <div className="order-review-order-summary review-order-summary">
-              <span className="order-review-order-tag order-tag">Order #{order.orderno}</span>
+              <span className="order-review-order-tag order-tag">{translations.orderno} #{order.orderno}</span>
               <span className="order-review-restaurant-name restaurant-name">{order.businessname}</span>
             </div>
 

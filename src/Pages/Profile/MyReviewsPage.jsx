@@ -231,7 +231,7 @@ const MyReviewsPage = () => {
 
                     <div
                       className="rating-stars-container"
-                      aria-label={`Rating: ${rev.rating} out of 5 stars`}
+                      aria-label={`${translations.rating}: ${rev.rating} / 5 ${translations.stars}`}
                     >
                       {renderStars(rev.rating)}
                     </div>

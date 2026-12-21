@@ -199,7 +199,7 @@ const CarouselRow = ({
                   onClick={() => navigate(`/menu?menu=${menuId}`)}
                   tabIndex={0}
                   role="button"
-                  aria-label={`View ${menuName}`}
+                  aria-label={`${translations.viewdetails}: ${menuName}`}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
@@ -240,7 +240,7 @@ const CarouselRow = ({
                   onClick={() => navigate(`/menu?category=${catId}`)}
                   tabIndex={0}
                   role="button"
-                  aria-label={`View ${catName}`}
+                  aria-label={`${translations.viewdetails}: ${catName}`}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();

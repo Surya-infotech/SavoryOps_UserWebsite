@@ -732,13 +732,13 @@ const HomeReviews = ({ reviews = [] }) => {
                         onMouseEnter={() => setHoverRating(val)}
                         onMouseLeave={() => setHoverRating(0)}
                         onClick={() => setNewRating(val)}
-                        aria-label={`${val} Star`}
+                        aria-label={`${val} ${val === 1 ? translations.star : translations.stars}`}
                       >
                         <StarIcon fontSize="large" />
                       </button>
                     ))}
                     <span className="rating-hint-text">
-                      {hoverRating || newRating} / 5 Stars
+                      {hoverRating || newRating} / 5 {translations.stars}
                     </span>
                   </div>
                 </div>

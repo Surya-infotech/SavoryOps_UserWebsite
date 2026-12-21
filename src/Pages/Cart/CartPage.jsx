@@ -1342,7 +1342,9 @@ const CartPage = () => {
                             <span
                               className={`tag-badge deal-ribbon-badge cart-item-deal-badge ${String(item.bundletype || "combo").toLowerCase()}`}
                             >
-                              {item.bundletype ? item.bundletype.toUpperCase() : "COMBO"}
+                              {item.bundletype
+                                ? (translations[String(item.bundletype).toLowerCase()] || item.bundletype)
+                                : translations.combo}
                             </span>
                           )}
                         </div>
@@ -1486,7 +1488,7 @@ const CartPage = () => {
                             className="remove-item-btn"
                             onClick={() => handleRemove(item.cartItemId, item.name)}
                             title={translations.delete}
-                            aria-label={`Remove ${item.name} from cart`}
+                            aria-label={`${translations.remove} ${item.name}`}
                           >
                             <DeleteOutlineOutlinedIcon fontSize="small" />
                           </button>
@@ -1513,6 +1515,8 @@ const CartPage = () => {
                           <button
                             type="button"
                             className="ai-rec-add-btn"
+                            title={translations.addtocart}
+                            aria-label={`${translations.addtocart}: ${rec.itemname}`}
                             onClick={() => handleAddRecommendedItem(rec)}
                           >
                             <AddIcon fontSize="small" />

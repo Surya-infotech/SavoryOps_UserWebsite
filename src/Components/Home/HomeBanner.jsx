@@ -205,7 +205,7 @@ const HomeBanner = ({ banners = [] }) => {
                 type="button"
                 className={`hero-dot-btn ${isActive ? "active" : ""}`}
                 onClick={() => goToSlide(index)}
-                aria-label={`Go to slide ${index + 1}`}
+                aria-label={`${translations.gotoslide} ${index + 1}`}
               >
                 {isActive && <div className="hero-dot-progress" key={`progress-${activeSlideIndex}`} />}
               </button>
