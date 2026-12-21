@@ -442,7 +442,11 @@ const SigninPage = () => {
           <div className="signin-card-header">
             {/* Brand Identity: Business Image & Name */}
             <div className="brand-header-section">
-              <Link to="/" className="brand-identity-link" title={`${brandDisplayName} Home`}>
+              <Link
+                to="/"
+                className="brand-identity-link"
+                title={[brandDisplayName, translations.home].filter(Boolean).join(" ")}
+              >
                 <div className="brand-avatar-wrapper">
                   {brandLogoUrl && !logoError ? (
                     <img

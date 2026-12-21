@@ -1499,7 +1499,7 @@ const CartPage = () => {
                   <div className="cart-ai-recommendations-box">
                     <div className="ai-rec-header">
                       <AutoAwesomeIcon fontSize="small" />
-                      <span>{translations.pairsgreatwith || "Pairs Great With Your Order"}</span>
+                      <span>{translations.pairsgreatwith}</span>
                     </div>
                     <div className="ai-rec-scroll">
                       {visibleAiRecommendations.map((rec) => (
