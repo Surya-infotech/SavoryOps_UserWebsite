@@ -17,6 +17,7 @@ import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import TableRestaurantIcon from "@mui/icons-material/TableRestaurant";
 import DeliveryDiningIcon from "@mui/icons-material/DeliveryDining";
 import TakeoutDiningIcon from "@mui/icons-material/TakeoutDining";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { isDineInOrderType } from "../Orders/orderHelpers.js";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import CouponBox from "../../Components/Common/CouponBox.jsx";
@@ -27,6 +28,7 @@ import { formatPriceFromBranch, getActiveBranch } from "../../utils/formatCurren
 import { evaluateBranchOperatingHours } from "../../utils/operatingHoursHelper.js";
 import {
   getCart,
+  addItemToCart,
   saveCart,
   clearCart,
   updateCartItemQuantity,
@@ -132,11 +134,12 @@ const getOrderTypeIcon = (orderType) => {
 const CartPage = () => {
   const navigate = useNavigate();
   const { translations = {}, isRtl } = useLanguage();
-  const { business, couponEnabled: ctxCouponEnabled, membershipEnabled: ctxMembershipEnabled, rewardsEnabled: ctxRewardsEnabled, giftCardsEnabled: ctxGiftCardsEnabled, cashbackEnabled: ctxCashbackEnabled } = useWebsiteStatus();
+  const { business, couponEnabled: ctxCouponEnabled, membershipEnabled: ctxMembershipEnabled, rewardsEnabled: ctxRewardsEnabled, giftCardsEnabled: ctxGiftCardsEnabled, cashbackEnabled: ctxCashbackEnabled, aiAssistantEnabled: ctxAiAssistantEnabled } = useWebsiteStatus();
   const { showSnackbar } = useSnackbar();
   const businessDisplayName = business?.businessname || "";
 
   const [cartItems, setCartItems] = useState(getCart);
+  const [aiCartRecommendations, setAiCartRecommendations] = useState([]);
   const [appliedCoupon, setAppliedCoupon] = useState(getAppliedCoupon);
   const [branchCouponEnabled, setBranchCouponEnabled] = useState(() =>
     Boolean(typeof window !== "undefined" && window.__couponEnabled)
@@ -158,6 +161,7 @@ const CartPage = () => {
   const rewardsEnabled = Boolean(ctxRewardsEnabled || branchRewardsEnabled);
   const giftCardsEnabled = Boolean(ctxGiftCardsEnabled || branchGiftCardsEnabled);
   const cashbackEnabled = Boolean(ctxCashbackEnabled || branchCashbackEnabled);
+  const aiAssistantEnabled = Boolean(ctxAiAssistantEnabled || (typeof window !== "undefined" && window.__aiAssistantEnabled));
   const [appliedGiftCards, setAppliedGiftCards] = useState(getWebsiteGiftCardSession);
   const [walletAmountUsed, setWalletAmountUsed] = useState(getWebsiteWalletSession);
   const [membershipState, setMembershipState] = useState(null);
@@ -223,6 +227,65 @@ const CartPage = () => {
       window.removeEventListener("cashbackWalletUpdated", handleWalletUpdated);
     };
   }, []);
+
+  const cartItemIdsKey = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          cartItems
+            .filter((it) => !it.isDeal && (it.itemId || it.itemid || it.id))
+            .map((it) => Number(it.itemId || it.itemid || it.id))
+            .filter((n) => Number.isFinite(n) && n > 0)
+        )
+      )
+        .sort((a, b) => a - b)
+        .join(","),
+    [cartItems]
+  );
+
+  useEffect(() => {
+    const branchIdParam = selectedBranch?._id || localStorage.getItem("selectedBranchId");
+    const sub = getWebsiteSubdomain();
+    if (!aiAssistantEnabled || !branchIdParam || !sub || !cartItemIdsKey) {
+      return;
+    }
+    let cancelled = false;
+    fetch(`${adminPanelBackendPath}/Website/Menu/AiRecommendations/${branchIdParam}?itemIds=${encodeURIComponent(cartItemIdsKey)}&limit=5`, {
+      method: "GET",
+      headers: { "Content-Type": "application/json", "x-user": "customer", "x-subdomain": sub },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled) {
+          setAiCartRecommendations(Array.isArray(data?.recommendations) ? data.recommendations : []);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setAiCartRecommendations([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [aiAssistantEnabled, cartItemIdsKey, selectedBranch?._id]);
+
+  const visibleAiRecommendations =
+    aiAssistantEnabled && cartItemIdsKey ? aiCartRecommendations : [];
+
+  const handleAddRecommendedItem = (rec) => {
+    const price = calculateItemPrice(rec, posPayload, selectedOrderType || "Delivery");
+    const addons = Array.isArray(rec.addons)
+      ? rec.addons.map((a) => ({
+          addonid: a.addonid,
+          addonname: a.addonname,
+          price: Number(a.price ?? 0),
+          selected: false,
+        }))
+      : [];
+    addItemToCart(
+      { ...rec, id: String(rec.itemid), name: rec.itemname, price, rawPrice: rec.rawPrice ?? rec.price },
+      { addons, availableAddons: rec.addons || [], image: rec.imageUrl, description: rec.description, showToast: showSnackbar }
+    );
+  };
 
   // Sync active branch currency settings
   useEffect(() => {
@@ -1432,6 +1495,33 @@ const CartPage = () => {
                     </div>
                   );
                 })}
+                {visibleAiRecommendations.length > 0 && (
+                  <div className="cart-ai-recommendations-box">
+                    <div className="ai-rec-header">
+                      <AutoAwesomeIcon fontSize="small" />
+                      <span>{translations.pairsgreatwith || "Pairs Great With Your Order"}</span>
+                    </div>
+                    <div className="ai-rec-scroll">
+                      {visibleAiRecommendations.map((rec) => (
+                        <div key={rec.itemid} className="ai-rec-card">
+                          <div className="ai-rec-info">
+                            <span className="ai-rec-name">{rec.itemname}</span>
+                            <span className="ai-rec-price">
+                              {formatPriceFromBranch(calculateItemPrice(rec, posPayload, selectedOrderType || "Delivery"), selectedBranch)}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="ai-rec-add-btn"
+                            onClick={() => handleAddRecommendedItem(rec)}
+                          >
+                            <AddIcon fontSize="small" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Right Column: Bill Details / Order Summary Card */}

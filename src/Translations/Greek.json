@@ -1011,5 +1011,8 @@
   "Order Confirmed": "Η παραγγελία επιβεβαιώθηκε",
   "Payment Refunded": "Η πληρωμή επιστράφηκε",
   "Split Tender Applied (Cash Due at Counter)": "Εφαρμόστηκε μερική πληρωμή (μετρητά στο ταμείο)",
-  "Benefits Applied (Cash Due at Counter)": "Εφαρμόστηκαν προνόμια (μετρητά στο ταμείο)"
+  "Benefits Applied (Cash Due at Counter)": "Εφαρμόστηκαν προνόμια (μετρητά στο ταμείο)",
+  "aisearchplaceholder": "Ask AI: e.g. veg starters under 250 or quick meal...",
+  "askai": "Ask AI",
+  "pairsgreatwith": "Pairs Great With Your Order"
 }

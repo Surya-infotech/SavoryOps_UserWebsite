@@ -1011,5 +1011,8 @@
   "Order Confirmed": "訂單已確認",
   "Payment Refunded": "已退款",
   "Split Tender Applied (Cash Due at Counter)": "已套用拆分付款（櫃檯付現）",
-  "Benefits Applied (Cash Due at Counter)": "已套用優惠權益（櫃檯付現）"
+  "Benefits Applied (Cash Due at Counter)": "已套用優惠權益（櫃檯付現）",
+  "aisearchplaceholder": "Ask AI: e.g. veg starters under 250 or quick meal...",
+  "askai": "Ask AI",
+  "pairsgreatwith": "Pairs Great With Your Order"
 }

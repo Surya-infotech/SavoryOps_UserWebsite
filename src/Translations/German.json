@@ -1011,5 +1011,8 @@
   "Order Confirmed": "Bestellung bestätigt",
   "Payment Refunded": "Zahlung erstattet",
   "Split Tender Applied (Cash Due at Counter)": "Geteilte Zahlung angewendet (Barzahlung an der Kasse)",
-  "Benefits Applied (Cash Due at Counter)": "Vorteile angewendet (Barzahlung an der Kasse)"
+  "Benefits Applied (Cash Due at Counter)": "Vorteile angewendet (Barzahlung an der Kasse)",
+  "aisearchplaceholder": "Ask AI: e.g. veg starters under 250 or quick meal...",
+  "askai": "Ask AI",
+  "pairsgreatwith": "Pairs Great With Your Order"
 }

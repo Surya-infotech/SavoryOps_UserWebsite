@@ -1011,5 +1011,8 @@
   "Order Confirmed": "Заказ подтвержден",
   "Payment Refunded": "Оплата возвращена",
   "Split Tender Applied (Cash Due at Counter)": "Применена частичная оплата (наличными на кассе)",
-  "Benefits Applied (Cash Due at Counter)": "Применены скидки (наличными на кассе)"
+  "Benefits Applied (Cash Due at Counter)": "Применены скидки (наличными на кассе)",
+  "aisearchplaceholder": "Ask AI: e.g. veg starters under 250 or quick meal...",
+  "askai": "Ask AI",
+  "pairsgreatwith": "Pairs Great With Your Order"
 }

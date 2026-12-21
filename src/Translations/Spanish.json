@@ -1011,5 +1011,8 @@
   "Order Confirmed": "Pedido confirmado",
   "Payment Refunded": "Pago reembolsado",
   "Split Tender Applied (Cash Due at Counter)": "Pago dividido aplicado (efectivo en caja)",
-  "Benefits Applied (Cash Due at Counter)": "Beneficios aplicados (efectivo en caja)"
+  "Benefits Applied (Cash Due at Counter)": "Beneficios aplicados (efectivo en caja)",
+  "aisearchplaceholder": "Ask AI: e.g. veg starters under 250 or quick meal...",
+  "askai": "Ask AI",
+  "pairsgreatwith": "Pairs Great With Your Order"
 }

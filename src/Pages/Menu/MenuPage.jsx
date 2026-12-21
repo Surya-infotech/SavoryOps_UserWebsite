@@ -4,6 +4,7 @@ import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { useLanguage } from "../../Context/useLanguage.js";
 import { useSnackbar } from "../../Context/useSnackbar.js";
 import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/websiteStatusContext.js";
@@ -20,10 +21,14 @@ const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 
 
 const MenuPage = () => {
-  const { translations = {} } = useLanguage();
+  const { translations = {}, selectedLanguage } = useLanguage();
   const { showSnackbar } = useSnackbar();
-  const { business } = useWebsiteStatus();
+  const { business, aiAssistantEnabled } = useWebsiteStatus();
   const businessDisplayName = business?.businessname;
+  const [aiQuery, setAiQuery] = useState("");
+  const [aiSearchActive, setAiSearchActive] = useState(false);
+  const [aiSearchLoading, setAiSearchLoading] = useState(false);
+  const [aiMatchedIds, setAiMatchedIds] = useState(null);
 
   const initialSubdomain = getWebsiteSubdomain() || "";
   const initialBranchId =
@@ -416,7 +421,15 @@ const MenuPage = () => {
 
   // Filter items based on selected Menu, Item Category, and Diet (Veg/Non-Veg)
   const filteredItems = useMemo(() => {
+    const matchedIdSet = aiSearchActive && Array.isArray(aiMatchedIds)
+      ? new Set(aiMatchedIds.map((id) => String(id)))
+      : null;
+
     return allCombinedItems.filter((item) => {
+      if (matchedIdSet) {
+        return matchedIdSet.has(String(item.itemid || item.id));
+      }
+
       // 1. Menu Filter
       if (selectedMenu !== "all") {
         if (String(item.menuid) !== String(selectedMenu)) {
@@ -440,15 +453,54 @@ const MenuPage = () => {
 
       return true;
     });
-  }, [allCombinedItems, selectedMenu, selectedCategory, selectedDiet]);
+  }, [allCombinedItems, selectedMenu, selectedCategory, selectedDiet, aiSearchActive, aiMatchedIds]);
 
   const isFilterActive =
-    selectedMenu !== "all" || selectedCategory !== "all" || selectedDiet !== "all";
+    selectedMenu !== "all" || selectedCategory !== "all" || selectedDiet !== "all" || aiSearchActive;
 
   const handleClearFilters = () => {
     setSelectedMenu("all");
     setSelectedCategory("all");
     setSelectedDiet("all");
+    setAiQuery("");
+    setAiSearchActive(false);
+    setAiMatchedIds(null);
+  };
+
+  const handleRunAiSearch = async (e) => {
+    if (e) e.preventDefault();
+    const q = aiQuery.trim();
+    if (!q) {
+      setAiSearchActive(false);
+      setAiMatchedIds(null);
+      return;
+    }
+    const branchParam = selectedBranch?._id || localStorage.getItem("selectedBranchId");
+    const sub = getWebsiteSubdomain();
+    if (!branchParam || !sub) return;
+    try {
+      setAiSearchLoading(true);
+      const res = await fetch(`${adminPanelBackendPath}/Website/Menu/AiSearch/${branchParam}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-user": "customer",
+          "x-subdomain": sub,
+        },
+        body: JSON.stringify({ query: q, language: selectedLanguage || "English" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setAiMatchedIds((data.items || []).map((i) => i.itemid));
+        setAiSearchActive(true);
+      } else {
+        showSnackbar?.("error", translations.error || "Error", data?.message || translations.servererror);
+      }
+    } catch {
+      showSnackbar?.("error", translations.error || "Error", translations.servererror);
+    } finally {
+      setAiSearchLoading(false);
+    }
   };
 
 
@@ -518,6 +570,42 @@ const MenuPage = () => {
         {/* --- Modern Interactive Filters (Ultra-Compact Single Row Bar) --- */}
         {!loading && allCombinedItems.length > 0 && (
           <div className="menu-filters-wrapper">
+            {aiAssistantEnabled && (
+              <form className="menu-ai-search-bar" onSubmit={handleRunAiSearch}>
+                <AutoAwesomeIcon className="menu-ai-search-icon" fontSize="small" />
+                <input
+                  type="text"
+                  className="menu-ai-search-input"
+                  value={aiQuery}
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    setAiQuery(nextVal);
+                    if (!nextVal.trim() && aiSearchActive) {
+                      setAiSearchActive(false);
+                      setAiMatchedIds(null);
+                    }
+                  }}
+                  placeholder={translations.aisearchplaceholder || "Ask AI: e.g. veg starters under 250 or quick meal..."}
+                />
+                {aiSearchActive && (
+                  <button
+                    type="button"
+                    className="menu-ai-clear-btn"
+                    onClick={() => {
+                      setAiQuery("");
+                      setAiSearchActive(false);
+                      setAiMatchedIds(null);
+                    }}
+                    aria-label="Clear AI search"
+                  >
+                    <CloseIcon fontSize="small" />
+                  </button>
+                )}
+                <button type="submit" className="menu-ai-submit-btn" disabled={aiSearchLoading || !aiQuery.trim()}>
+                  {aiSearchLoading ? "..." : (translations.askai || "Ask AI")}
+                </button>
+              </form>
+            )}
             <div className="menu-filter-bar">
               <div className="filter-controls-group">
                 {/* 1. Menu Filter Dropdown (Custom Searchable Dropdown) */}

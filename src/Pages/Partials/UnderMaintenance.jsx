@@ -41,6 +41,7 @@ export const WebsiteStatusProvider = ({ children }) => {
   const [rewardsEnabled, setRewardsEnabled] = useState(false);
   const [giftCardsEnabled, setGiftCardsEnabled] = useState(false);
   const [cashbackEnabled, setCashbackEnabled] = useState(false);
+  const [aiAssistantEnabled, setAiAssistantEnabled] = useState(false);
   const [subdomain, setSubdomain] = useState(() => getWebsiteSubdomain());
   const [error, setError] = useState(null);
   const [lastChecked, setLastChecked] = useState(null);
@@ -120,12 +121,14 @@ export const WebsiteStatusProvider = ({ children }) => {
             ? Boolean(data.giftCardsEnabled)
             : nextModules.giftcards === true;
         const nextCashbackEnabled = data.cashbackEnabled === true || nextModules.cashback === true;
+        const nextAiAssistantEnabled = data.aiAssistantEnabled === true || nextModules.aiassistant === true;
         setModules(nextModules);
         setCouponEnabled(nextCouponEnabled);
         setMembershipEnabled(nextMembershipEnabled);
         setRewardsEnabled(nextRewardsEnabled);
         setGiftCardsEnabled(nextGiftCardsEnabled);
         setCashbackEnabled(nextCashbackEnabled);
+        setAiAssistantEnabled(nextAiAssistantEnabled);
         if (!nextRewardsEnabled) {
           clearRewardSessionState();
         }
@@ -136,6 +139,7 @@ export const WebsiteStatusProvider = ({ children }) => {
           window.__rewardsEnabled = nextRewardsEnabled;
           window.__giftCardsEnabled = nextGiftCardsEnabled;
           window.__cashbackEnabled = nextCashbackEnabled;
+          window.__aiAssistantEnabled = nextAiAssistantEnabled;
         }
         setError(null);
       } else {
@@ -222,6 +226,7 @@ export const WebsiteStatusProvider = ({ children }) => {
     rewardsEnabled,
     giftCardsEnabled,
     cashbackEnabled,
+    aiAssistantEnabled,
     subdomain,
     error,
     lastChecked,
