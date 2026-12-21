@@ -494,10 +494,10 @@ const MenuPage = () => {
         setAiMatchedIds((data.items || []).map((i) => i.itemid));
         setAiSearchActive(true);
       } else {
-        showSnackbar?.("error", translations.error || "Error", data?.message || translations.servererror);
+        showSnackbar?.(data?.message || translations.servererror, "error");
       }
     } catch {
-      showSnackbar?.("error", translations.error || "Error", translations.servererror);
+      showSnackbar?.(translations.servererror, "error");
     } finally {
       setAiSearchLoading(false);
     }
@@ -530,11 +530,11 @@ const MenuPage = () => {
     };
     const addons = itemWithPrice.addons
       ? itemWithPrice.addons.map((addon) => ({
-          addonid: addon.addonid || addon._id || addon.id,
-          addonname: addon.addonname || addon.name,
-          price: Number(addon.price ?? addon.addonprice ?? 0),
-          selected: false,
-        }))
+        addonid: addon.addonid || addon._id || addon.id,
+        addonname: addon.addonname || addon.name,
+        price: Number(addon.price ?? addon.addonprice ?? 0),
+        selected: false,
+      }))
       : [];
 
     addItemToCart(itemWithPrice, {
@@ -585,9 +585,9 @@ const MenuPage = () => {
                       setAiMatchedIds(null);
                     }
                   }}
-                  placeholder={translations.aisearchplaceholder || "Ask AI: e.g. veg starters under 250 or quick meal..."}
+                  placeholder={translations.aisearchplaceholder}
                 />
-                {aiSearchActive && (
+                {(aiSearchActive || aiQuery.trim()) && (
                   <button
                     type="button"
                     className="menu-ai-clear-btn"
@@ -596,13 +596,13 @@ const MenuPage = () => {
                       setAiSearchActive(false);
                       setAiMatchedIds(null);
                     }}
-                    aria-label="Clear AI search"
+                    aria-label={translations.clear}
                   >
                     <CloseIcon fontSize="small" />
                   </button>
                 )}
                 <button type="submit" className="menu-ai-submit-btn" disabled={aiSearchLoading || !aiQuery.trim()}>
-                  {aiSearchLoading ? "..." : (translations.askai || "Ask AI")}
+                  {aiSearchLoading ? "..." : translations.askai}
                 </button>
               </form>
             )}
