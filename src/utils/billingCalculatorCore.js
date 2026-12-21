@@ -1,10 +1,4 @@
 /**
- * AUTO-SYNCED FROM shared/billing/billingCalculatorCore.js — DO NOT EDIT DIRECTLY.
- * Update shared/billing/billingCalculatorCore.js and run:
- *   node shared/billing/syncBillingCore.mjs
- */
-
-/**
  * Shared Cart Billing & Tax Breakdown Core Engine for SavoryOps
  * Single canonical source of truth across:
  *   - SavoryOps_UserWebsite
