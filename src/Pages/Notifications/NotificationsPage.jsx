@@ -8,7 +8,7 @@ import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import NotificationTypeIcon from "../../Components/Common/NotificationTypeIcon.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import {
   getNotifications,
   getNotificationTypeLabel,

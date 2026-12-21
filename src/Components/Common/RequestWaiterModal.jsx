@@ -11,7 +11,7 @@ import RadioButtonCheckedIcon from "@mui/icons-material/RadioButtonChecked";
 import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import "../../Scss/Components/General/requestwaitermodal.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;

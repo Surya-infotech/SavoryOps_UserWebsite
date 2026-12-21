@@ -28,8 +28,8 @@ import CouponBox from "../../Components/Common/CouponBox.jsx";
 import MembershipPerkBox from "../../Components/Common/MembershipPerkBox.jsx";
 import RewardRedeemBox from "../../Components/Common/RewardRedeemBox.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
-import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/UnderMaintenance.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
+import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/websiteStatusContext.js";
 import { formatPriceFromBranch, getActiveBranch } from "../../utils/formatCurrency.js";
 import { getCart, clearCart, saveCart } from "../../utils/cartService.js";
 import { formatWeightLabel, isWeightedItem } from "../../utils/weightUtils.js";
@@ -398,18 +398,26 @@ const CheckoutPage = () => {
     });
 
     if (hasPriceChange) {
-      setCartItems(updated);
-      saveCart(updated);
+      let cancelled = false;
+      Promise.resolve().then(() => {
+        if (cancelled) return;
+        setCartItems(updated);
+        saveCart(updated);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [posPayload, selectedOrderType, cartItems]);
 
-
   // Adjust default payment method per order type (UserApp rule)
-  useEffect(() => {
+  const [prevIsDelivery, setPrevIsDelivery] = useState(isDelivery);
+  if (prevIsDelivery !== isDelivery) {
+    setPrevIsDelivery(isDelivery);
     if (isDelivery) {
       setSelectedPaymentMethod("Online");
     }
-  }, [isDelivery]);
+  }
 
   // Fetch Delivery Addresses when order type is delivery
   const fetchAddresses = useCallback(async (selectAddressId = null) => {
@@ -467,10 +475,16 @@ const CheckoutPage = () => {
     } finally {
       setLoadingAddresses(false);
     }
-  }, [isDelivery]);
+  }, [isDelivery, navigate]);
 
   useEffect(() => {
-    fetchAddresses();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) fetchAddresses();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchAddresses]);
 
   // Dynamic document title

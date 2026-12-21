@@ -5,7 +5,7 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import SparklesIcon from "@mui/icons-material/AutoAwesome";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import { getActiveBranch } from "../../utils/formatCurrency.js";
 import DishCard, { DishDetailModal, DishAddonModal } from "../../Components/Common/DishCard.jsx";
 import { addItemToCart, getItemQuantitiesMap } from "../../utils/cartService.js";

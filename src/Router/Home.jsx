@@ -2,7 +2,7 @@ import { createContext, lazy, Suspense, useContext } from "react";
 import { Route, Routes, Navigate, useLocation } from "react-router-dom";
 import LoadingSpinner from "../Pages/Custom/LoadingSpinner.jsx";
 import { getSkeletonTypeForPath } from "../utils/routeSkeleton.js";
-import { useWebsiteStatus } from "../Pages/Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus } from "../Pages/Partials/websiteStatusContext.js";
 
 // Lazy-loaded route pages
 const HomePage = lazy(() => import("../Pages/Home/HomePage.jsx"));

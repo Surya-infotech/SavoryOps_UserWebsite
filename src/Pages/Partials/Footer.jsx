@@ -12,7 +12,7 @@ import PinterestIcon from "@mui/icons-material/Pinterest";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import LanguageIcon from "@mui/icons-material/Language";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus, getWebsiteSubdomain } from "./UnderMaintenance.jsx";
+import { useWebsiteStatus, getWebsiteSubdomain } from "./websiteStatusContext.js";
 import "../../Scss/Pages/Partials/footer.scss";
 
 const getSocialIcon = (platform = "") => {
@@ -128,10 +128,6 @@ const Footer = () => {
   }, [selectedBranch, adminPanelBackendPath]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.__selectedBranch) {
-      setSelectedBranch(window.__selectedBranch);
-    }
-
     const handleBranchChange = (e) => {
       if (e?.detail) {
         setSelectedBranch(e.detail);

@@ -6,7 +6,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { getWebsiteSubdomain } from "./UnderMaintenance.jsx";
+import { getWebsiteSubdomain } from "./websiteStatusContext.js";
 import DishDetailModal from "../../Components/Common/DishDetailModal.jsx";
 import { getItemQuantitiesMap } from "../../utils/cartService.js";
 import { getActiveBranch } from "../../utils/formatCurrency.js";
@@ -145,9 +145,14 @@ const NavSearchBar = ({ branch, branchId }) => {
   }, []);
 
   useEffect(() => {
-    if (branchId) {
-      loadDishes(branchId);
-    }
+    if (!branchId) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) loadDishes(branchId);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [branchId, loadDishes]);
 
   // Close dropdown on click outside
@@ -180,15 +185,18 @@ const NavSearchBar = ({ branch, branchId }) => {
     return matchingDishes.slice(0, 6);
   }, [matchingDishes]);
 
-  // Reset selected index when query or matches change
-  useEffect(() => {
+  const [prevQuery, setPrevQuery] = useState(query);
+  if (prevQuery !== query) {
+    setPrevQuery(query);
     setSelectedIndex(-1);
-  }, [query]);
+  }
 
-  // When route changes, close dropdown
-  useEffect(() => {
+  const routeKey = `${location.pathname}${location.search}`;
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
+  if (prevRouteKey !== routeKey) {
+    setPrevRouteKey(routeKey);
     setIsOpen(false);
-  }, [location.pathname, location.search]);
+  }
 
   const handleInputChange = (e) => {
     const val = e.target.value;

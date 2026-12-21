@@ -19,7 +19,7 @@ import PaymentOutlinedIcon from "@mui/icons-material/PaymentOutlined";
 import CircularProgress from "@mui/material/CircularProgress";
 
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import {
   getReservationStatusConfig,
   getDepositStatusLabel,

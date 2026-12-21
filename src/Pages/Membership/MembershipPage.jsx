@@ -13,8 +13,8 @@ import StorefrontIcon from "@mui/icons-material/Storefront";
 import CloseIcon from "@mui/icons-material/Close";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
-import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
+import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import { getActiveBranch } from "../../utils/formatCurrency.js";
 import {
   fetchWebsiteMembershipHistory,

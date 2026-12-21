@@ -6,7 +6,7 @@ import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/websiteStatusContext.js";
 import MembershipPerkBox from "../../Components/Common/MembershipPerkBox.jsx";
 import CouponBox from "../../Components/Common/CouponBox.jsx";
 import RewardRedeemBox from "../../Components/Common/RewardRedeemBox.jsx";

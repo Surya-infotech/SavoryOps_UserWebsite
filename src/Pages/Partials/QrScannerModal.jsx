@@ -6,7 +6,7 @@ import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import jsQR from "jsqr";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import { processTableQrCode } from "../../utils/qrTableService.js";
 import "../../Scss/Pages/Partials/qrscannermodal.scss";
 
@@ -204,16 +204,27 @@ const QrScannerModal = ({ isOpen, onClose }) => {
     }
   }, [handleQrSuccess, stopCamera, translations]);
 
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  if (prevIsOpen !== isOpen) {
+    setPrevIsOpen(isOpen);
+    if (!isOpen) {
+      setCameraError(null);
+    }
+  }
+
   // Modal open/close lifecycle
   useEffect(() => {
+    let cancelled = false;
     if (isOpen) {
-      startCamera();
+      Promise.resolve().then(() => {
+        if (!cancelled) startCamera();
+      });
     } else {
       stopCamera();
-      setCameraError(null);
     }
 
     return () => {
+      cancelled = true;
       stopCamera();
     };
   }, [isOpen, startCamera, stopCamera]);

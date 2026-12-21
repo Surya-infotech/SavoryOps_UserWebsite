@@ -10,8 +10,8 @@ import PublicIcon from "@mui/icons-material/Public";
 import CircularProgress from "@mui/material/CircularProgress";
 
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
-import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
+import { useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import { getActiveBranch } from "../../utils/formatCurrency.js";
 import {
   formatTime12h,

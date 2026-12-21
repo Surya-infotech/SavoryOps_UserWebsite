@@ -1,4 +1,4 @@
-import { getWebsiteSubdomain } from "../Pages/Partials/UnderMaintenance.jsx";
+import { getWebsiteSubdomain } from "../Pages/Partials/websiteStatusContext.js";
 import HandleUnauthorized from "./HandleUnauthorized.jsx";
 import { getActiveTranslations } from "./LanguageLoader.jsx";
 

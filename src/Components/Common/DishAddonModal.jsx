@@ -3,7 +3,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { addItemToCart } from "../../utils/cartService.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
@@ -43,15 +43,21 @@ export const DishAddonModal = ({
   const isWeighted = !isDeal && isWeightedItem(item);
   const weightUnit = normalizeWeightUnit(item?.weightUnit);
 
-  const [quantity, setQuantity] = useState(
-    isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1
-  );
+  const defaultQuantity = isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1;
+  const [quantity, setQuantity] = useState(defaultQuantity);
   const [selectedAddonIds, setSelectedAddonIds] = useState([]);
+  const [prevSyncKey, setPrevSyncKey] = useState({ item, initialQuantity, isWeighted, weightUnit });
 
-  useEffect(() => {
-    setQuantity(isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1);
+  if (
+    prevSyncKey.item !== item ||
+    prevSyncKey.initialQuantity !== initialQuantity ||
+    prevSyncKey.isWeighted !== isWeighted ||
+    prevSyncKey.weightUnit !== weightUnit
+  ) {
+    setPrevSyncKey({ item, initialQuantity, isWeighted, weightUnit });
+    setQuantity(defaultQuantity);
     setSelectedAddonIds([]);
-  }, [item, initialQuantity, isWeighted, weightUnit]);
+  }
 
   // Close on Escape key
   useEffect(() => {

@@ -8,7 +8,7 @@ import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import LedgerPagination from "../../Components/Common/LedgerPagination.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import { getActiveBranch, formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import {
   fetchMyCashbackWallet,

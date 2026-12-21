@@ -87,18 +87,27 @@ const Dropdown = ({
     setIsDropdownOpen(false);
   };
 
-  useEffect(() => {
+  const [prevSelectedValue, setPrevSelectedValue] = useState(selectedValue);
+  if (prevSelectedValue !== selectedValue) {
+    setPrevSelectedValue(selectedValue);
     setSelected(selectedValue);
-  }, [selectedValue]);
+  }
 
-  useEffect(() => {
+  const [prevDropdownOpen, setPrevDropdownOpen] = useState(isDropdownOpen);
+  if (prevDropdownOpen !== isDropdownOpen) {
+    setPrevDropdownOpen(isDropdownOpen);
     if (!isDropdownOpen) {
       setSearchTerm("");
       setOpenUpward(false);
-    } else if (showSearch) {
-      setTimeout(() => {
+    }
+  }
+
+  useEffect(() => {
+    if (isDropdownOpen && showSearch) {
+      const timer = setTimeout(() => {
         searchInputRef.current?.focus();
       }, 50);
+      return () => clearTimeout(timer);
     }
   }, [isDropdownOpen, showSearch]);
 

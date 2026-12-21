@@ -9,9 +9,9 @@ import EditIcon from "@mui/icons-material/Edit";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 import CircularProgress from "@mui/material/CircularProgress";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus } from "./UnderMaintenance.jsx";
+import { useWebsiteStatus } from "./websiteStatusContext.js";
 import { getBrowserAndDeviceDetails, getIpAndLocation } from "../../utils/deviceDetails.js";
 import {
   CUSTOMER_FCM_STORAGE_KEY,

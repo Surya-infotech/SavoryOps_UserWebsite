@@ -5,8 +5,8 @@ import CloseIcon from "@mui/icons-material/Close";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
-import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/UnderMaintenance.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
+import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/websiteStatusContext.js";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import DishCard, { DishDetailModal, DishAddonModal } from "../../Components/Common/DishCard.jsx";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
@@ -158,7 +158,10 @@ const MenuPage = () => {
 
   // Listen for branch selection changes across the website
   useEffect(() => {
-    fetchMenuData();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) fetchMenuData();
+    });
 
     const handleBranchChange = (e) => {
       const newBranch = e?.detail;
@@ -201,6 +204,7 @@ const MenuPage = () => {
     window.dispatchEvent(new CustomEvent("requestBranchSetting"));
 
     return () => {
+      cancelled = true;
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("orderTypeChange", handleOrderTypeChange);
       window.removeEventListener("branchSettingChange", handleBranchSettingChange);
@@ -307,7 +311,19 @@ const MenuPage = () => {
     }
   }, [availableMenus]);
 
-  useEffect(() => {
+  const searchParamsString = searchParams.toString();
+  const [prevMenuSync, setPrevMenuSync] = useState({
+    searchParamsString,
+    state: location.state,
+    availableMenus,
+  });
+
+  if (
+    prevMenuSync.searchParamsString !== searchParamsString ||
+    prevMenuSync.state !== location.state ||
+    prevMenuSync.availableMenus !== availableMenus
+  ) {
+    setPrevMenuSync({ searchParamsString, state: location.state, availableMenus });
     const stateMenu = location.state?.selectedMenuId || location.state?.menuId;
     const m = searchParams.get("menu") || stateMenu;
     const c = searchParams.get("category");
@@ -330,15 +346,6 @@ const MenuPage = () => {
       if (!c) {
         setSelectedCategory("all");
       }
-
-      // Hide ?menu=... from the browser URL so it cleanly displays /menu
-      if (searchParams.has("menu")) {
-        const currentPath = window.location.pathname;
-        const newParams = new URLSearchParams(window.location.search);
-        newParams.delete("menu");
-        const newSearch = newParams.toString() ? `?${newParams.toString()}` : "";
-        window.history.replaceState(null, "", `${currentPath}${newSearch}`);
-      }
     } else if (!stateMenu && location.state === null) {
       setSelectedMenu("all");
     }
@@ -348,7 +355,21 @@ const MenuPage = () => {
     } else if (!m && location.state === null) {
       setSelectedCategory("all");
     }
-  }, [searchParams, location.state, availableMenus]);
+  }
+
+  useEffect(() => {
+    const stateMenu = location.state?.selectedMenuId || location.state?.menuId;
+    const m = searchParams.get("menu") || stateMenu;
+
+    // Hide ?menu=... from the browser URL so it cleanly displays /menu
+    if (m && searchParams.has("menu")) {
+      const currentPath = window.location.pathname;
+      const newParams = new URLSearchParams(window.location.search);
+      newParams.delete("menu");
+      const newSearch = newParams.toString() ? `?${newParams.toString()}` : "";
+      window.history.replaceState(null, "", `${currentPath}${newSearch}`);
+    }
+  }, [searchParams, location.state]);
 
   // Options for custom Dropdown component
   const menuOptions = useMemo(() => {

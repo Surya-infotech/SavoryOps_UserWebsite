@@ -19,7 +19,7 @@ import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import ReplyIcon from "@mui/icons-material/Reply";
 import SparklesIcon from "@mui/icons-material/AutoAwesome";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus } from "../../Pages/Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus } from "../../Pages/Partials/websiteStatusContext.js";
 import "../../Scss/Components/Home/homereviews.scss";
 
 const HomeReviews = ({ reviews = [] }) => {

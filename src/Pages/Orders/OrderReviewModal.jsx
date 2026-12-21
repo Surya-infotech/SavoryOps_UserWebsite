@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import StarIcon from "@mui/icons-material/Star";
 import StarBorderIcon from "@mui/icons-material/StarBorder";
@@ -24,8 +24,14 @@ const OrderReviewModal = ({
   const [reviewText, setReviewText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [prevSyncState, setPrevSyncState] = useState({ isOpen, isEdit, existingReview });
 
-  useEffect(() => {
+  if (
+    prevSyncState.isOpen !== isOpen ||
+    prevSyncState.isEdit !== isEdit ||
+    prevSyncState.existingReview !== existingReview
+  ) {
+    setPrevSyncState({ isOpen, isEdit, existingReview });
     if (isOpen) {
       if (isEdit && existingReview) {
         setRating(existingReview.rating || 0);
@@ -37,7 +43,7 @@ const OrderReviewModal = ({
       setHoverRating(0);
       setErrorMsg("");
     }
-  }, [isOpen, isEdit, existingReview]);
+  }
 
   if (!isOpen || !order) return null;
 

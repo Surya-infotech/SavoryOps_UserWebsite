@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import moment from "moment-timezone";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
@@ -9,9 +9,9 @@ import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import CircularProgress from "@mui/material/CircularProgress";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
@@ -93,7 +93,7 @@ const SettingsPage = () => {
   }, [resendCountdown]);
 
   // Load registered customer phone for delete account display hint
-  const loadCustomerPhone = async (customerId, token) => {
+  const loadCustomerPhone = useCallback(async (customerId, token) => {
     if (!customerId || !token || !adminPanelBackendPath) return;
     try {
       const response = await fetch(
@@ -117,10 +117,10 @@ const SettingsPage = () => {
     } catch (err) {
       console.error("Error loading phone for delete account:", err);
     }
-  };
+  }, [navigate]);
 
   // Fetch saved settings from backend API
-  const fetchDateTimeSettings = async (customerId, token) => {
+  const fetchDateTimeSettings = useCallback(async (customerId, token) => {
     if (!customerId || !token || !adminPanelBackendPath) return;
 
     setIsLoadingSettings(true);
@@ -162,18 +162,25 @@ const SettingsPage = () => {
     } finally {
       setIsLoadingSettings(false);
     }
-  };
+  }, [navigate]);
 
   // Fetch saved settings & customer phone on mount only if customer account is logged in
   useEffect(() => {
+    let cancelled = false;
     const customerId = localStorage.getItem(customerIdName);
     const token = localStorage.getItem(customerTokenName);
 
     if (customerId && token) {
-      fetchDateTimeSettings(customerId, token);
-      loadCustomerPhone(customerId, token);
+      Promise.resolve().then(() => {
+        if (cancelled) return;
+        fetchDateTimeSettings(customerId, token);
+        loadCustomerPhone(customerId, token);
+      });
     }
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchDateTimeSettings, loadCustomerPhone]);
 
   // Formatted preview string
   const formattedPreview = useMemo(() => {

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/websiteStatusContext.js";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import HomeBanner from "../../Components/Home/HomeBanner.jsx";
 import HomeFeatures from "../../Components/Home/HomeFeatures.jsx";

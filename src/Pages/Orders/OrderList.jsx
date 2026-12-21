@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
 import SearchIcon from "@mui/icons-material/Search";
 import CloseIcon from "@mui/icons-material/Close";
@@ -19,7 +19,7 @@ import RestaurantIcon from "@mui/icons-material/Restaurant";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import {
   getOrderStatusColor,
   getPaymentStatusColor,
@@ -89,7 +89,6 @@ const OrderList = ({ onSelectOrder }) => {
   const cachedOrders = cacheKey ? getSwrCache(cacheKey) : undefined;
 
   const [orders, setOrders] = useState(cachedOrders || []);
-  const [filteredOrders, setFilteredOrders] = useState(cachedOrders || []);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(!cachedOrders);
   useRestoreScrollPosition("/orders", !loading);
@@ -129,10 +128,8 @@ const OrderList = ({ onSelectOrder }) => {
       if (response.ok && Array.isArray(data)) {
         setSwrCache(cacheKey, data);
         setOrders(data);
-        setFilteredOrders(data);
       } else if (!getSwrCache(cacheKey)) {
         setOrders([]);
-        setFilteredOrders([]);
       }
     } catch (err) {
       console.error("Error fetching customer orders:", err);
@@ -142,7 +139,6 @@ const OrderList = ({ onSelectOrder }) => {
       );
       if (!getSwrCache(cacheKey)) {
         setOrders([]);
-        setFilteredOrders([]);
       }
     } finally {
       setLoading(false);
@@ -150,18 +146,22 @@ const OrderList = ({ onSelectOrder }) => {
   }, [customerId, cacheKey, showSnackbar, translations]);
 
   useEffect(() => {
-    fetchOrders();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) fetchOrders();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchOrders]);
 
-  // Search filter
-  useEffect(() => {
+  const filteredOrders = useMemo(() => {
     if (!search.trim()) {
-      setFilteredOrders(orders);
-      return;
+      return orders;
     }
 
     const q = search.trim().toLowerCase();
-    const filtered = orders.filter((item) => {
+    return orders.filter((item) => {
       const orderNo = String(item.orderno || "").toLowerCase();
       const businessName = String(item.businessname || "").toLowerCase();
       const branchName = String(item.branchname || "").toLowerCase();
@@ -171,8 +171,6 @@ const OrderList = ({ onSelectOrder }) => {
         branchName.includes(q)
       );
     });
-
-    setFilteredOrders(filtered);
   }, [orders, search]);
 
   return (

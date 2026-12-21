@@ -12,9 +12,9 @@ import MarkunreadMailboxOutlinedIcon from "@mui/icons-material/MarkunreadMailbox
 import CircularProgress from "@mui/material/CircularProgress";
 import { Country, State, City } from "country-state-city";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
@@ -174,7 +174,13 @@ const ManageAddressPage = () => {
   }, [navigate, showSnackbar, translations]);
 
   useEffect(() => {
-    fetchAddresses();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) fetchAddresses();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchAddresses]);
 
   // Open modal for Adding new address

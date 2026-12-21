@@ -5,8 +5,8 @@ import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
-import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/UnderMaintenance.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
+import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/websiteStatusContext.js";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import DishCard, { DishDetailModal, DishAddonModal } from "../../Components/Common/DishCard.jsx";
 import { getActiveBranch } from "../../utils/formatCurrency.js";
@@ -184,7 +184,10 @@ const OffersPage = () => {
 
   // Listen for branch selection changes
   useEffect(() => {
-    fetchOffersData();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) fetchOffersData();
+    });
 
     const handleBranchChange = (e) => {
       const newBranch = e?.detail;
@@ -224,6 +227,7 @@ const OffersPage = () => {
     window.dispatchEvent(new CustomEvent("requestBranchSetting"));
 
     return () => {
+      cancelled = true;
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("orderTypeChange", handleOrderTypeChange);
       window.removeEventListener("branchSettingChange", handleBranchSettingChange);

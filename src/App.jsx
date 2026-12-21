@@ -3,7 +3,8 @@ import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from "re
 import { Box, CssBaseline, ThemeProvider } from "@mui/material";
 import { muiTheme } from "./theme/muiTheme.js";
 import { SnackbarProvider } from "./Context/SnackbarContext.jsx";
-import { WebsiteStatusProvider, useWebsiteStatus, UnderMaintenance } from "./Pages/Partials/UnderMaintenance.jsx";
+import { WebsiteStatusProvider, UnderMaintenance } from "./Pages/Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus } from "./Pages/Partials/websiteStatusContext.js";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
 import Navbar from "./Pages/Partials/Navbar.jsx";
 import Footer from "./Pages/Partials/Footer.jsx";

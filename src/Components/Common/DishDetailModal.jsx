@@ -4,7 +4,7 @@ import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import AllInclusiveRoundedIcon from "@mui/icons-material/AllInclusiveRounded";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import { formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { addItemToCart } from "../../utils/cartService.js";
 import { calculateItemPrice } from "../../utils/priceCalculator.js";
@@ -44,15 +44,21 @@ export const DishDetailModal = ({
   const isWeighted = !isComboItem && isWeightedItem(item);
   const weightUnit = normalizeWeightUnit(item?.weightUnit);
 
-  const [quantity, setQuantity] = useState(
-    isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1
-  );
+  const defaultQuantity = isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1;
+  const [quantity, setQuantity] = useState(defaultQuantity);
   const [selectedAddonIds, setSelectedAddonIds] = useState([]);
+  const [prevSyncKey, setPrevSyncKey] = useState({ item, initialQuantity, isWeighted, weightUnit });
 
-  useEffect(() => {
-    setQuantity(isWeighted ? getDefaultWeightForUnit(weightUnit) : initialQuantity || 1);
+  if (
+    prevSyncKey.item !== item ||
+    prevSyncKey.initialQuantity !== initialQuantity ||
+    prevSyncKey.isWeighted !== isWeighted ||
+    prevSyncKey.weightUnit !== weightUnit
+  ) {
+    setPrevSyncKey({ item, initialQuantity, isWeighted, weightUnit });
+    setQuantity(defaultQuantity);
     setSelectedAddonIds([]);
-  }, [item, initialQuantity, isWeighted, weightUnit]);
+  }
 
   // Close on Escape key
   useEffect(() => {

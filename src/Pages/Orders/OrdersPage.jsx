@@ -3,7 +3,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import { saveScrollPosition } from "../../utils/scrollRestoration.js";
 import "../../Scss/Pages/Orders/orderspage.scss";
 

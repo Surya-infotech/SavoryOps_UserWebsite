@@ -13,9 +13,9 @@ import FormatQuoteRoundedIcon from "@mui/icons-material/FormatQuoteRounded";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { getSwrCache, setSwrCache } from "../../utils/swrCache.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import { formatOrderDateTime } from "../Orders/orderHelpers.js";
 import "../../Scss/Pages/Profile/myreviewspage.scss";
 
@@ -152,7 +152,13 @@ const MyReviewsPage = () => {
   }, [showSnackbar, translations.somethingWentWrong]);
 
   useEffect(() => {
-    fetchMyReviews();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) fetchMyReviews();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchMyReviews]);
 
   // Render 5 stars

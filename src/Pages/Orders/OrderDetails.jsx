@@ -39,7 +39,7 @@ import AllInclusiveRoundedIcon from "@mui/icons-material/AllInclusiveRounded";
 import RoomServiceIcon from "@mui/icons-material/RoomService";
 
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import {
   getOrderStatusColor,
   getPaymentStatusColor,

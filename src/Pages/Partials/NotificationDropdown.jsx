@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import NotificationsOutlinedIcon from "@mui/icons-material/NotificationsOutlined";
 import NotificationTypeIcon from "../../Components/Common/NotificationTypeIcon.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import {
   enableCustomerPushNotifications,
   getCustomerPushStatus,

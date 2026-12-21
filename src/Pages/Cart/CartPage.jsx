@@ -21,8 +21,8 @@ import { isDineInOrderType } from "../Orders/orderHelpers.js";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import CouponBox from "../../Components/Common/CouponBox.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
-import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/UnderMaintenance.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
+import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/websiteStatusContext.js";
 import { formatPriceFromBranch, getActiveBranch } from "../../utils/formatCurrency.js";
 import { evaluateBranchOperatingHours } from "../../utils/operatingHoursHelper.js";
 import {
@@ -351,8 +351,15 @@ const CartPage = () => {
     });
 
     if (hasPriceChange) {
-      setCartItems(updated);
-      saveCart(updated);
+      let cancelled = false;
+      Promise.resolve().then(() => {
+        if (cancelled) return;
+        setCartItems(updated);
+        saveCart(updated);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [posPayload, selectedOrderType, cartItems]);
 

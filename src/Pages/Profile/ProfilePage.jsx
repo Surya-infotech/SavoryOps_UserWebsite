@@ -12,9 +12,9 @@ import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
 import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import CircularProgress from "@mui/material/CircularProgress";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import { Country, State, City } from "country-state-city";
 import CustomDatePicker from "../../Components/Common/CustomDatePicker.jsx";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
@@ -32,6 +32,10 @@ const ProfilePage = () => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const { translations = {}, isRtl } = useLanguage();
+  const translationsRef = useRef(translations);
+  useEffect(() => {
+    translationsRef.current = translations;
+  }, [translations]);
   const { business } = useWebsiteStatus();
   const businessDisplayName = business?.businessname;
 
@@ -195,7 +199,7 @@ const ProfilePage = () => {
         }
       } catch (error) {
         console.error("Error fetching customer profile:", error);
-        showSnackbar(translations.servererror, "error");
+        showSnackbar(translationsRef.current.servererror, "error");
       } finally {
         setIsLoading(false);
       }
@@ -214,7 +218,7 @@ const ProfilePage = () => {
     return () => {
       window.removeEventListener("customerAuthChange", handleAuthChange);
     };
-  }, [navigate]);
+  }, [navigate, showSnackbar]);
 
   // Handle Location Dropdowns Change
   const handleCountryChange = (value) => {

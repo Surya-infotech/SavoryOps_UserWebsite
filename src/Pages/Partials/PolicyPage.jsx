@@ -5,7 +5,7 @@ import PolicyOutlinedIcon from "@mui/icons-material/PolicyOutlined";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import RestaurantIcon from "@mui/icons-material/Restaurant";
-import { useWebsiteStatus } from "./UnderMaintenance.jsx";
+import { useWebsiteStatus } from "./websiteStatusContext.js";
 import { useLanguage } from "../../Context/useLanguage.js";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";

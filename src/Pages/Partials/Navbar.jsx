@@ -25,7 +25,7 @@ import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 import NightsStayIcon from "@mui/icons-material/NightsStay";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
 
 const QrScannerModal = lazy(() => import("./QrScannerModal.jsx"));
 import { useLanguage } from "../../Context/useLanguage.js";
@@ -41,11 +41,17 @@ import { clearStorageOnLogout, logoutCustomerApi } from "../../utils/authUtils.j
 import HandleUnauthorized from "../../utils/HandleUnauthorized.jsx";
 import { clearSelectedTable } from "../../utils/qrTableService.js";
 import { getAvailableOrderTypes } from "../../utils/operatingHoursHelper.js";
-import { useWebsiteStatus, getWebsiteSubdomain } from "./UnderMaintenance.jsx";
+import { useWebsiteStatus, getWebsiteSubdomain } from "./websiteStatusContext.js";
 import { LanguageDropdown } from "./LanguageDropdown.jsx";
 import NotificationDropdown from "./NotificationDropdown.jsx";
 import NavSearchBar from "./NavSearchBar.jsx";
 import "../../Scss/Components/General/dropdown.scss";
+
+const setGlobalSelectedBranch = (branch) => {
+  if (typeof window !== "undefined") {
+    window.__selectedBranch = branch;
+  }
+};
 import "../../Scss/Pages/Partials/navbar.scss";
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
@@ -84,14 +90,21 @@ const BranchDropdown = ({ className = "", onBranchChange }) => {
   const dropdownRef = useRef(null);
   const searchInputRef = useRef(null);
 
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  if (prevIsOpen !== isOpen) {
+    setPrevIsOpen(isOpen);
+    if (!isOpen) {
+      setSearch("");
+    }
+  }
+
   // Auto focus search input when dropdown is opened
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         searchInputRef.current?.focus();
       }, 50);
-    } else {
-      setSearch("");
+      return () => clearTimeout(timer);
     }
   }, [isOpen]);
 
@@ -122,7 +135,7 @@ const BranchDropdown = ({ className = "", onBranchChange }) => {
           if (current) {
             resolvedBranch = current;
             const branchId = current._id;
-            window.__selectedBranch = current;
+            setGlobalSelectedBranch(current);
             const savedId = localStorage.getItem("selectedBranchId");
             if (!savedId || !data.branches.some(b => String(b._id) === String(savedId))) {
               localStorage.setItem("selectedBranchId", branchId);
@@ -256,7 +269,7 @@ const BranchDropdown = ({ className = "", onBranchChange }) => {
       localStorage.setItem("ownerid", String(branch.ownerid));
     }
     localStorage.removeItem("owner_id");
-    window.__selectedBranch = branch;
+    setGlobalSelectedBranch(branch);
     setIsOpen(false);
     setSearch("");
 
@@ -402,6 +415,10 @@ const getOrderTypeNavIcon = (typeName = "") => {
 
 const OrderTypeDropdown = ({ className = "" }) => {
   const { isRtl, translations = {} } = useLanguage();
+  const translationsRef = useRef(translations);
+  useEffect(() => {
+    translationsRef.current = translations;
+  }, [translations]);
   const [isOpen, setIsOpen] = useState(false);
   const [orderTypes, setOrderTypes] = useState([]);
   const [isAfterHours, setIsAfterHours] = useState(false);
@@ -476,7 +493,7 @@ const OrderTypeDropdown = ({ className = "" }) => {
         const hoursInfo = getAvailableOrderTypes({
           branchSetting: data.branchSetting,
           branchHoursDoc: data.branchHours,
-          translations,
+          translations: translationsRef.current,
         });
 
         setIsAfterHours(Boolean(hoursInfo.isAfterHours));
@@ -510,7 +527,10 @@ const OrderTypeDropdown = ({ className = "" }) => {
   }, []);
 
   useEffect(() => {
-    fetchOrderTypes();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) fetchOrderTypes();
+    });
 
     const handleBranchChange = (e) => {
       fetchOrderTypes(e?.detail?._id);
@@ -533,6 +553,7 @@ const OrderTypeDropdown = ({ className = "" }) => {
     window.addEventListener("orderTypeChange", handleOrderTypeChange);
 
     return () => {
+      cancelled = true;
       window.removeEventListener("branchChange", handleBranchChange);
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("orderTypeChange", handleOrderTypeChange);
@@ -704,6 +725,10 @@ const useCustomerAuth = () => {
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
   const { translations = {} } = useLanguage();
+  const translationsRef = useRef(translations);
+  useEffect(() => {
+    translationsRef.current = translations;
+  }, [translations]);
 
   const [customerDetails, setCustomerDetails] = useState(null);
   const [isLoggedIn, setIsLoggedIn] = useState(() => {
@@ -712,7 +737,38 @@ const useCustomerAuth = () => {
     return Boolean(token || customerId);
   });
 
-  const fetchCustomerDetails = async (customerId, token) => {
+  const handleSignOut = useCallback(async () => {
+    const token = localStorage.getItem(customerTokenName);
+    const customerId = localStorage.getItem(customerIdName);
+
+    // Call backend API to remove token from database tokens array
+    await logoutCustomerApi(token, customerId);
+    clearMembershipSessionState();
+    clearRewardSessionState();
+    clearWebsiteGiftCardSession();
+    clearWebsiteWalletSession();
+    clearStorageOnLogout();
+    window.dispatchEvent(
+      new CustomEvent("cartUpdated", {
+        detail: [],
+      })
+    );
+
+    setCustomerDetails(null);
+    setIsLoggedIn(false);
+
+    showSnackbar(translationsRef.current.signedoutsuccessfully, "success");
+
+    window.dispatchEvent(
+      new CustomEvent("customerAuthChange", {
+        detail: { isLoggedIn: false },
+      })
+    );
+
+    navigate("/");
+  }, [navigate, showSnackbar]);
+
+  const fetchCustomerDetails = useCallback(async (customerId, token) => {
     if (!customerId || !adminPanelBackendPath) return;
 
     try {
@@ -735,13 +791,16 @@ const useCustomerAuth = () => {
     } catch (error) {
       console.error("Error fetching customer details:", error);
     }
-  };
+  }, [handleSignOut, navigate]);
 
   useEffect(() => {
+    let cancelled = false;
     const token = localStorage.getItem(customerTokenName);
     const customerId = localStorage.getItem(customerIdName);
     if (customerId) {
-      fetchCustomerDetails(customerId, token);
+      Promise.resolve().then(() => {
+        if (!cancelled) fetchCustomerDetails(customerId, token);
+      });
     }
 
     const handleAuthChange = (event) => {
@@ -758,40 +817,10 @@ const useCustomerAuth = () => {
 
     window.addEventListener("customerAuthChange", handleAuthChange);
     return () => {
+      cancelled = true;
       window.removeEventListener("customerAuthChange", handleAuthChange);
     };
-  }, []);
-
-  const handleSignOut = async () => {
-    const token = localStorage.getItem(customerTokenName);
-    const customerId = localStorage.getItem(customerIdName);
-
-    // Call backend API to remove token from database tokens array
-    await logoutCustomerApi(token, customerId);
-    clearMembershipSessionState();
-    clearRewardSessionState();
-    clearWebsiteGiftCardSession();
-    clearWebsiteWalletSession();
-    clearStorageOnLogout();
-    window.dispatchEvent(
-      new CustomEvent("cartUpdated", {
-        detail: [],
-      })
-    );
-
-    setCustomerDetails(null);
-    setIsLoggedIn(false);
-
-    showSnackbar(translations.signedoutsuccessfully, "success");
-
-    window.dispatchEvent(
-      new CustomEvent("customerAuthChange", {
-        detail: { isLoggedIn: false },
-      })
-    );
-
-    navigate("/");
-  };
+  }, [fetchCustomerDetails]);
 
   const fullName = customerDetails
     ? `${customerDetails.customerfirstname || ""} ${customerDetails.customerlastname || ""}`.trim()
@@ -823,10 +852,12 @@ const ProfileDropdown = ({ className = "", auth: externalAuth, onOpenDrawer }) =
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
   const [imgError, setImgError] = useState(false);
+  const [prevProfileUrl, setPrevProfileUrl] = useState(customerDetails?.profileurl);
 
-  useEffect(() => {
+  if (prevProfileUrl !== customerDetails?.profileurl) {
+    setPrevProfileUrl(customerDetails?.profileurl);
     setImgError(false);
-  }, [customerDetails?.profileurl]);
+  }
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -1100,10 +1131,6 @@ const Navbar = () => {
   });
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.__selectedBranch) {
-      setSelectedBranch(window.__selectedBranch);
-    }
-
     const handleBranchChange = (e) => {
       if (e?.detail) {
         setSelectedBranch(e.detail);
@@ -1121,9 +1148,12 @@ const Navbar = () => {
   const displayPhone = selectedBranch?.phone || "";
 
   // Close mobile drawer whenever language or route changes
-  useEffect(() => {
+  const navCloseKey = `${language}:${location.pathname}`;
+  const [prevNavCloseKey, setPrevNavCloseKey] = useState(navCloseKey);
+  if (prevNavCloseKey !== navCloseKey) {
+    setPrevNavCloseKey(navCloseKey);
     setMobileMenuOpen(false);
-  }, [language, location.pathname]);
+  }
 
   // Listen to close event and handle desktop resize
   useEffect(() => {

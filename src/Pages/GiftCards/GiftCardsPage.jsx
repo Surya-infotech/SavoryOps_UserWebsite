@@ -16,8 +16,8 @@ import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import Dropdown from "../../Components/Dropdown/Dropdown.jsx";
 import LoadingSpinner from "../Custom/LoadingSpinner.jsx";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useSnackbar } from "../../Context/SnackbarContext.jsx";
-import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/UnderMaintenance.jsx";
+import { useSnackbar } from "../../Context/useSnackbar.js";
+import { getWebsiteSubdomain, useWebsiteStatus } from "../Partials/websiteStatusContext.js";
 import { getActiveBranch, formatCardPrice, formatPriceFromBranch } from "../../utils/formatCurrency.js";
 import { loadRazorpayCheckoutScript } from "../../utils/loadRazorpayScript.js";
 import {

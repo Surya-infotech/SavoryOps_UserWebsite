@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useLanguage } from "../../Context/useLanguage.js";
+import { WebsiteStatusContext, getWebsiteSubdomain, useWebsiteStatus } from "./websiteStatusContext.js";
 import { LanguageDropdown } from "./LanguageDropdown.jsx";
 import {
   clearRewardSessionState,
@@ -17,29 +18,6 @@ import InstagramIcon from "@mui/icons-material/Instagram";
 import FacebookIcon from "@mui/icons-material/Facebook";
 import TwitterIcon from "@mui/icons-material/Twitter";
 import "../../Scss/Pages/Partials/undermaintenance.scss";
-
-const WebsiteStatusContext = createContext(null);
-
-export const useWebsiteStatus = () => {
-  const context = useContext(WebsiteStatusContext);
-  if (!context) {
-    throw new Error("useWebsiteStatus must be used within a WebsiteStatusProvider");
-  }
-  return context;
-};
-
-/**
- * Extracts subdomain from current website host (e.g. "restaurant" from "restaurant.savoryops.website")
- */
-export const getWebsiteSubdomain = () => {
-  if (typeof window === "undefined") return "";
-
-  const host = window.location.hostname;
-  const parts = host.split(".");
-  if (parts.length > 1) {
-    return parts[0].toLowerCase().trim();
-  }
-};
 
 const adminPanelBackendPath = import.meta.env.VITE_BACKEND_URL;
 const POLL_INTERVAL_MS = 30000;
@@ -176,7 +154,13 @@ export const WebsiteStatusProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    checkStatus();
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) checkStatus();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [checkStatus]);
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Snackbar from "@mui/material/Snackbar";
 import Alert from "@mui/material/Alert";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
@@ -6,13 +6,8 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import { useLanguage } from "./useLanguage.js";
+import { SnackbarContext } from "./useSnackbar.js";
 import "../Scss/Components/snackbar.scss";
-
-const SnackbarContext = createContext({
-  showSnackbar: () => {},
-});
-
-export const useSnackbar = () => useContext(SnackbarContext);
 
 export const SnackbarProvider = ({ children }) => {
   const { isRtl } = useLanguage();

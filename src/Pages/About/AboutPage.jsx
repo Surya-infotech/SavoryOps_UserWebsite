@@ -20,7 +20,7 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import LanguageIcon from "@mui/icons-material/Language";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import { useLanguage } from "../../Context/useLanguage.js";
-import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/UnderMaintenance.jsx";
+import { useWebsiteStatus, getWebsiteSubdomain } from "../Partials/websiteStatusContext.js";
 import Breadcrumbs from "../../Components/Common/Breadcrumbs.jsx";
 import "../../Scss/Pages/About/aboutpage.scss";
 
@@ -132,10 +132,6 @@ const AboutPage = () => {
   }, [businessName, translations.aboutus]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && window.__selectedBranch) {
-      setSelectedBranch(window.__selectedBranch);
-    }
-
     const handleBranchChange = (e) => {
       if (e?.detail) {
         setSelectedBranch(e.detail);
