@@ -18,7 +18,7 @@
 
 export const isWeightedOrderItem = (item) => item?.pricingMode === "weight";
 
-export const getOrderItemBaseLineAmount = (item, useExactEmbeddedPrice = true) => {
+const getOrderItemBaseLineAmount = (item, useExactEmbeddedPrice = true) => {
   const rawQty = Number(item?.quantity ?? item?.qty);
   const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
   const price = Number(item?.price || 0);
@@ -33,7 +33,7 @@ export const getOrderItemBaseLineAmount = (item, useExactEmbeddedPrice = true) =
   return price * qty;
 };
 
-export const resolveActiveCharges = (payload) => {
+const resolveActiveCharges = (payload) => {
   if (!payload) return { activeCharges: [], isSpecialDay: false };
   const now = new Date();
   const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -90,7 +90,7 @@ export const resolveActiveCharges = (payload) => {
   return { activeCharges: dedupeCharges(activeAdditional), isSpecialDay: false };
 };
 
-export const computeCouponDiscount = (coupon, subtotal, decimalPlaces = 2) => {
+const computeCouponDiscount = (coupon, subtotal, decimalPlaces = 2) => {
   const sub = Math.max(0, Number(subtotal) || 0);
   if (!coupon || sub <= 0) return 0;
 
